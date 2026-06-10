@@ -10,6 +10,15 @@
     Ending
 }
 
+public enum BootStartMode
+{
+    Title,
+    ChapterSelect,
+    Chapter,
+    Ending,
+    StayInBoot
+}
+
 public enum SceneId
 {
     None,
@@ -21,7 +30,8 @@ public enum SceneId
     Chapter03LivingRoom,
     Chapter04Hallway,
     Chapter05OwnerRoom,
-    Ending
+    Ending,
+    DevelopBoot
 }
 
 public enum ChapterId

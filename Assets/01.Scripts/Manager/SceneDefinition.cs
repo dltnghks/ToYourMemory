@@ -18,7 +18,7 @@ public sealed class SceneDefinition : ScriptableObject
     public SceneId SceneId => sceneId;
     public string SceneName => sceneName;
     public string ScenePath => scenePath;
-    public string LoadName => string.IsNullOrWhiteSpace(sceneName) ? scenePath : sceneName;
+    public string LoadName => string.IsNullOrWhiteSpace(scenePath) ? sceneName : scenePath;
 
 #if UNITY_EDITOR
     private void OnValidate()
@@ -33,3 +33,4 @@ public sealed class SceneDefinition : ScriptableObject
     }
 #endif
 }
+

@@ -5,9 +5,13 @@ public sealed class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
+    [Header("Core")]
     [SerializeField] private GameState initialState = GameState.Boot;
     [SerializeField] private SceneFlowManager sceneFlowManager;
     [SerializeField] private DataRegistry dataRegistry;
+
+    [Header("Boot Flow")]
+    [SerializeField] private bool loadTitleOnStart = true;
 
     public GameState CurrentState { get; private set; }
     public SceneFlowManager SceneFlow => sceneFlowManager;
@@ -27,6 +31,14 @@ public sealed class GameManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         BindServices();
         SetState(initialState);
+    }
+
+    private void Start()
+    {
+        if (CurrentState == GameState.Boot && loadTitleOnStart)
+        {
+            sceneFlowManager.LoadTitle();
+        }
     }
 
     public void SetState(GameState nextState)
@@ -86,4 +98,3 @@ public sealed class GameManager : MonoBehaviour
         return gameObject.AddComponent<T>();
     }
 }
-
