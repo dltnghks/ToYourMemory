@@ -5,26 +5,26 @@ using UnityEngine.SceneManagement;
 [DisallowMultipleComponent]
 public sealed class SceneFlowManager : MonoBehaviour
 {
-    [SerializeField] private string titleSceneName = "Title";
-    [SerializeField] private string chapterSelectSceneName = "ChapterSelect";
-    [SerializeField] private string endingSceneName = "Ending";
+    [SerializeField] private SceneId titleScene = SceneId.Title;
+    [SerializeField] private SceneId chapterSelectScene = SceneId.ChapterSelect;
+    [SerializeField] private SceneId endingScene = SceneId.Ending;
 
-    public string CurrentChapterId { get; private set; }
+    public ChapterId CurrentChapterId { get; private set; }
     public bool IsLoading { get; private set; }
 
     public void LoadTitle()
     {
-        CurrentChapterId = string.Empty;
-        LoadScene(titleSceneName, GameState.Title);
+        CurrentChapterId = ChapterId.None;
+        LoadScene(titleScene, GameState.Title);
     }
 
     public void LoadChapterSelect()
     {
-        CurrentChapterId = string.Empty;
-        LoadScene(chapterSelectSceneName, GameState.ChapterSelect);
+        CurrentChapterId = ChapterId.None;
+        LoadScene(chapterSelectScene, GameState.ChapterSelect);
     }
 
-    public void LoadChapter(string chapterId)
+    public void LoadChapter(ChapterId chapterId)
     {
         ChapterDefinition chapter = GameManager.Instance.Data.GetChapter(chapterId);
         if (chapter == null)
@@ -34,19 +34,32 @@ public sealed class SceneFlowManager : MonoBehaviour
         }
 
         CurrentChapterId = chapter.ChapterId;
-        EventBus.Publish(new ChapterLoadRequestedEvent(chapter.ChapterId, chapter.SceneName));
-        LoadScene(chapter.SceneName, GameState.Playing);
+        string sceneName = GameManager.Instance.Data.GetSceneLoadName(chapter.SceneId);
+        EventBus.Publish(new ChapterLoadRequestedEvent(chapter.ChapterId, chapter.SceneId, sceneName));
+        LoadScene(chapter.SceneId, GameState.Playing);
     }
 
     public void LoadEnding(string endingId)
     {
         EventBus.Publish(new EndingRequestedEvent(endingId));
-        LoadScene(endingSceneName, GameState.Ending);
+        LoadScene(endingScene, GameState.Ending);
     }
 
     public void ReloadActiveScene()
     {
         LoadScene(SceneManager.GetActiveScene().name, GameManager.Instance.CurrentState);
+    }
+
+    private void LoadScene(SceneId sceneId, GameState stateAfterLoad)
+    {
+        string sceneName = GameManager.Instance.Data.GetSceneLoadName(sceneId);
+        if (string.IsNullOrWhiteSpace(sceneName))
+        {
+            Debug.LogError($"Scene definition not found or empty: {sceneId}");
+            return;
+        }
+
+        LoadScene(sceneName, stateAfterLoad);
     }
 
     private void LoadScene(string sceneName, GameState stateAfterLoad)
@@ -88,5 +101,3 @@ public sealed class SceneFlowManager : MonoBehaviour
         GameManager.Instance.SetState(stateAfterLoad);
     }
 }
-
-

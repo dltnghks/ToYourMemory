@@ -12,13 +12,15 @@
 
 public readonly struct ChapterLoadRequestedEvent
 {
-    public ChapterLoadRequestedEvent(string chapterId, string sceneName)
+    public ChapterLoadRequestedEvent(ChapterId chapterId, SceneId sceneId, string sceneName)
     {
         ChapterId = chapterId;
+        SceneId = sceneId;
         SceneName = sceneName;
     }
 
-    public string ChapterId { get; }
+    public ChapterId ChapterId { get; }
+    public SceneId SceneId { get; }
     public string SceneName { get; }
 }
 

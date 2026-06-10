@@ -3,15 +3,15 @@
 [CreateAssetMenu(menuName = "ToYourMemory/Chapter Definition", fileName = "ChapterDefinition")]
 public sealed class ChapterDefinition : ScriptableObject
 {
-    [SerializeField] private string chapterId;
+    [SerializeField] private ChapterId chapterId;
     [SerializeField] private string displayName;
-    [SerializeField] private string sceneName;
+    [SerializeField] private SceneId sceneId;
     [SerializeField] private string mainNpcId;
     [SerializeField] private string memorySymbolId;
 
-    public string ChapterId => chapterId;
+    public ChapterId ChapterId => chapterId;
     public string DisplayName => displayName;
-    public string SceneName => sceneName;
+    public SceneId SceneId => sceneId;
     public string MainNpcId => mainNpcId;
     public string MemorySymbolId => memorySymbolId;
 }

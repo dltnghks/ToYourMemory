@@ -1,17 +1,5 @@
 ﻿using UnityEngine;
 
-public enum GameState
-{
-    Boot,
-    Title,
-    ChapterSelect,
-    Playing,
-    Puzzle,
-    Paused,
-    Cutscene,
-    Ending
-}
-
 [DisallowMultipleComponent]
 public sealed class GameManager : MonoBehaviour
 {
@@ -98,3 +86,4 @@ public sealed class GameManager : MonoBehaviour
         return gameObject.AddComponent<T>();
     }
 }
+
