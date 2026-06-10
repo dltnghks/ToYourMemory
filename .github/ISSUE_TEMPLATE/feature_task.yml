@@ -1,0 +1,81 @@
+﻿name: Feature Task
+description: 기능 구현 또는 시스템 작업 이슈를 생성합니다.
+title: "[Area] "
+labels: ["type:feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        기능 단위로 작성합니다. 주차 관리는 `week-1` ~ `week-4`, 영역 관리는 `area:*` 라벨을 함께 사용합니다.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: 이 작업이 주로 속하는 영역을 선택하세요.
+      options:
+        - core
+        - player
+        - interaction
+        - inventory
+        - puzzle
+        - chapter
+        - npc
+        - save
+        - collection
+        - ending
+        - ui
+        - audio
+        - camera
+    validations:
+      required: true
+  - type: dropdown
+    id: target_week
+    attributes:
+      label: Target Week
+      description: 1개월 MVP 기준 목표 주차를 선택하세요.
+      options:
+        - Week 1
+        - Week 2
+        - Week 3
+        - Week 4
+        - Unscheduled
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 목표
+      description: 이 이슈가 해결해야 하는 플레이어/개발 관점의 목표를 적으세요.
+      placeholder: 예) 로로가 다락방에서 상호작용 가능한 오브젝트를 하이라이트하고 좌클릭으로 반응하게 한다.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 작업 범위
+      description: 구현할 항목을 체크리스트로 작성하세요.
+      value: |
+        - [ ] 
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 기준
+      description: 리뷰어가 이 이슈를 닫아도 된다고 판단할 기준을 적으세요.
+      value: |
+        - [ ] Unity 에디터에서 기능을 재현할 수 있다.
+        - [ ] 관련 상태가 저장/진행도와 충돌하지 않는다.
+        - [ ] 실패/예외 상황에 대한 피드백이 있다.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 참고 사항
+      description: 관련 기획, 씬, 프리팹, ScriptableObject, 의존 이슈를 적으세요.
+      placeholder: 예) Depends on #5, Chapter_Attic 씬에서 검증
+    validations:
+      required: false
