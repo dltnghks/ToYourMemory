@@ -52,3 +52,11 @@ public enum PuzzleState
     Completed,
     Rewarded
 }
+
+public enum PlayerMoveState
+{
+    Idle,
+    Move,
+    Jump,
+    Push
+}

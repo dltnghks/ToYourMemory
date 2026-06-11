@@ -1,4 +1,4 @@
-﻿ using UnityEngine;
+ using UnityEngine;
 #if ENABLE_INPUT_SYSTEM 
 using UnityEngine.InputSystem;
 #endif
@@ -16,10 +16,10 @@ namespace StarterAssets
     {
         [Header("Player")]
         [Tooltip("Move speed of the character in m/s")]
-        public float MoveSpeed = 2.0f;
+        public float MoveSpeed = 5.0f;
 
         [Tooltip("Sprint speed of the character in m/s")]
-        public float SprintSpeed = 5.335f;
+        public float SprintSpeed = 5.0f;
 
         [Tooltip("How fast the character turns to face movement direction")]
         [Range(0.0f, 0.3f)]
@@ -34,7 +34,7 @@ namespace StarterAssets
 
         [Space(10)]
         [Tooltip("The height the player can jump")]
-        public float JumpHeight = 1.2f;
+        public float JumpHeight = 2.5f;
 
         [Tooltip("The character uses its own gravity value. The engine default is -9.81f")]
         public float Gravity = -15.0f;
@@ -76,6 +76,13 @@ namespace StarterAssets
         public bool LockCameraPosition = false;
 
         public Vector2  LookSensitivity = new Vector2(7.5f, 5.0f);
+
+        [Header("ToYourMemory Movement")]
+        [Tooltip("External multiplier applied to the resolved movement speed. Used by push and chapter effects.")]
+        public float SpeedMultiplier = 1.0f;
+
+        public PlayerMoveState CurrentMoveState { get; private set; } = PlayerMoveState.Idle;
+        public bool IsPushMovement { get; set; }
 
         // cinemachine
         private float _cinemachineTargetYaw;
@@ -241,8 +248,8 @@ public bool IsRespawning { get; set; } = false;
 
         private void Move()
         {
-            // set target speed based on move speed, sprint speed and if sprint is pressed
-            float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
+            // SHIFT is reserved for push interactions in ToYourMemory, so base locomotion uses MoveSpeed.
+            float targetSpeed = MoveSpeed * Mathf.Max(0.0f, SpeedMultiplier);
 
             // a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
 
@@ -299,6 +306,8 @@ public bool IsRespawning { get; set; } = false;
             _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
                              new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
 
+            UpdateMoveState();
+
             // update animator if using character
             if (_hasAnimator)
             {
@@ -307,6 +316,22 @@ public bool IsRespawning { get; set; } = false;
             }
         }
 
+        private void UpdateMoveState()
+        {
+            if (IsPushMovement && _input.move != Vector2.zero)
+            {
+                CurrentMoveState = PlayerMoveState.Push;
+                return;
+            }
+
+            if (!Grounded)
+            {
+                CurrentMoveState = PlayerMoveState.Jump;
+                return;
+            }
+
+            CurrentMoveState = _input.move == Vector2.zero ? PlayerMoveState.Idle : PlayerMoveState.Move;
+        }
         private void JumpAndGravity()
         {
             if (Grounded)
