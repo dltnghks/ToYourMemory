@@ -5,22 +5,22 @@ public static class GameDebugger
 {
     [Conditional("UNITY_EDITOR")]
     [Conditional("DEVELOPMENT_BUILD")]
-    public static void Log(string message, Object context = null)
+    public static void Log(string message, UnityEngine.Object context = null)
     {
-        Debug.Log(message, context);
+        UnityEngine.Debug.Log(message, context);
     }
 
     [Conditional("UNITY_EDITOR")]
     [Conditional("DEVELOPMENT_BUILD")]
-    public static void LogWarning(string message, Object context = null)
+    public static void LogWarning(string message, UnityEngine.Object context = null)
     {
-        Debug.LogWarning(message, context);
+        UnityEngine.Debug.LogWarning(message, context);
     }
 
     [Conditional("UNITY_EDITOR")]
     [Conditional("DEVELOPMENT_BUILD")]
-    public static void LogError(string message, Object context = null)
+    public static void LogError(string message, UnityEngine.Object context = null)
     {
-        Debug.LogError(message, context);
+        UnityEngine.Debug.LogError(message, context);
     }
 }
