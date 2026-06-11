@@ -1601,9 +1601,9 @@ MonoBehaviour:
   ShoulderOffset: {x: 1, y: 0, z: 0}
   VerticalArmLength: 0
   CameraSide: 0.6
-  CameraDistance: 7
+  CameraDistance: 3
   AvoidObstacles:
-    Enabled: 1
+    Enabled: 0
     CollisionFilter:
       serializedVersion: 2
       m_Bits: 1
@@ -1834,6 +1834,8 @@ GameObject:
   - component: {fileID: 8296376290313619657}
   - component: {fileID: 2563429732134213952}
   - component: {fileID: 1764945173950795790}
+  - component: {fileID: 9100000000000000001}
+  - component: {fileID: 9100000000000000002}
   - component: {fileID: 7477988938871578672}
   - component: {fileID: 3849205041736059348}
   - component: {fileID: 7888870423227802977}
@@ -1953,8 +1955,9 @@ MonoBehaviour:
   TopClamp: 70
   BottomClamp: -30
   CameraAngleOverride: 0
-  LockCameraPosition: 0
+  LockCameraPosition: 1
   LookSensitivity: {x: 5, y: 5}
+  SpeedMultiplier: 1
 --- !u!114 &1764945173950795790
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1974,6 +1977,72 @@ MonoBehaviour:
   analogMovement: 0
   cursorLocked: 1
   cursorInputForLook: 1
+--- !u!114 &9100000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5633379113638269974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58c8d568288948ada31efffeb5200650, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  grabInputHoldSeconds: 0.2
+  grabbedMoveSpeedMultiplier: 0.5
+  grabMoveSpeed: 1.5
+  contactGraceSeconds: 0.2
+  movableLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  useKeyboardShiftFallback: 1
+  requireMoveInputToMove: 0
+  pullInputThreshold: -0.35
+  forwardProbeDistance: 0.9
+  forwardProbeRadius: 0.28
+  forwardProbeHeight: 0.9
+  drawDebugGizmos: 1
+  tintContactTarget: 0
+  logGrabEvents: 1
+  gizmoRadius: 0.35
+  contactGizmoColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  movingGizmoColor: {r: 0, g: 1, b: 0, a: 1}
+  contactTintColor: {r: 1, g: 0.8, b: 0.1, a: 1}
+  movingTintColor: {r: 0.1, g: 1, b: 0.3, a: 1}
+  debugGrabInputPressed: 0
+  debugMoveInput: {x: 0, y: 0}
+  debugHasRecentContact: 0
+  debugHasMovableTarget: 0
+  debugGrabMode: 0
+  debugContactTarget:
+  debugBlockReason:
+  debugGrabHoldTimer: 0
+--- !u!114 &9100000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5633379113638269974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a3e4bbfcb8d4c9ea68cf7efb7bc0a91, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  cameraTransform: {fileID: 3795091336040275115}
+  thirdPersonFollow: {fileID: 6518318217412876499}
+  target: {fileID: 7891991899054359580}
+  targetRoot: {fileID: 8303322781246357501}
+  pitch: 45
+  yaw: 45
+  fixedCameraDistance: 3
+  obstructionRadius: 0.25
+  fadeAlpha: 0.35
+  fadeSpeed: 12
+  obstructionLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &7477988938871578672
 MonoBehaviour:
   m_ObjectHideFlags: 0
