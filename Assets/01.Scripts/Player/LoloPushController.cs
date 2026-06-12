@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(ThirdPersonController))]
+[RequireComponent(typeof(PlayerStateController))]
 [RequireComponent(typeof(StarterAssetsInputs))]
 public sealed class LoloPushController : MonoBehaviour
 {
@@ -48,6 +49,7 @@ public sealed class LoloPushController : MonoBehaviour
     private MaterialPropertyBlock debugPropertyBlock;
     private readonly Renderer[] emptyRenderers = new Renderer[0];
     private ThirdPersonController movementController;
+    private PlayerStateController stateController;
     private StarterAssetsInputs input;
     private CharacterController characterController;
     private Renderer[] tintedRenderers;
@@ -72,6 +74,7 @@ public sealed class LoloPushController : MonoBehaviour
     {
         debugPropertyBlock = new MaterialPropertyBlock();
         movementController = GetComponent<ThirdPersonController>();
+        stateController = GetComponent<PlayerStateController>();
         input = GetComponent<StarterAssetsInputs>();
         characterController = GetComponent<CharacterController>();
         tintedRenderers = emptyRenderers;
@@ -97,8 +100,8 @@ public sealed class LoloPushController : MonoBehaviour
         grabHoldTimer = wantsGrabMove ? grabHoldTimer + Time.deltaTime : 0f;
         IsGrabbing = wantsGrabMove && grabHoldTimer >= grabInputHoldSeconds;
 
-        movementController.IsPushMovement = IsGrabbing;
         movementController.SpeedMultiplier = IsGrabbing ? grabbedMoveSpeedMultiplier : 1.0f;
+        UpdatePlayerStateOverride();
 
         if (!hasRecentContact)
         {
@@ -120,8 +123,12 @@ public sealed class LoloPushController : MonoBehaviour
 
         if (movementController != null)
         {
-            movementController.IsPushMovement = false;
             movementController.SpeedMultiplier = 1.0f;
+        }
+
+        if (stateController != null)
+        {
+            stateController.ClearActionState(this);
         }
     }
 
@@ -281,6 +288,23 @@ public sealed class LoloPushController : MonoBehaviour
         }
 
         contactedMovable.MoveGrabbed(lastMoveDirection, grabMoveSpeed, currentGrabMode);
+    }
+
+    private void UpdatePlayerStateOverride()
+    {
+        if (stateController == null)
+        {
+            return;
+        }
+
+        if (!IsGrabbing)
+        {
+            stateController.ClearActionState(this);
+            return;
+        }
+
+        PlayerMoveState nextState = currentGrabMode == GrabMoveMode.Pull ? PlayerMoveState.Pull : PlayerMoveState.Push;
+        stateController.RequestActionState(nextState, this);
     }
 
     private void EndGrab()

@@ -1833,6 +1833,7 @@ GameObject:
   - component: {fileID: 4600121433946913498}
   - component: {fileID: 8296376290313619657}
   - component: {fileID: 2563429732134213952}
+  - component: {fileID: 9100000000000000003}
   - component: {fileID: 1764945173950795790}
   - component: {fileID: 9100000000000000001}
   - component: {fileID: 9100000000000000002}
@@ -1958,6 +1959,24 @@ MonoBehaviour:
   LockCameraPosition: 1
   LookSensitivity: {x: 5, y: 5}
   SpeedMultiplier: 1
+--- !u!114 &9100000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5633379113638269974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9f2d3c4b5e6472180acbd3e4f657890, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  currentState: 0
+  baseState: 0
+  actionState: 0
+  lockState: 0
+  hasActionState: 0
+  hasLockState: 0
 --- !u!114 &1764945173950795790
 MonoBehaviour:
   m_ObjectHideFlags: 0

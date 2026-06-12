@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 namespace StarterAssets
 {
     [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(PlayerStateController))]
 #if ENABLE_INPUT_SYSTEM 
     [RequireComponent(typeof(PlayerInput))]
 #endif
@@ -81,8 +82,7 @@ namespace StarterAssets
         [Tooltip("External multiplier applied to the resolved movement speed. Used by push and chapter effects.")]
         public float SpeedMultiplier = 1.0f;
 
-        public PlayerMoveState CurrentMoveState { get; private set; } = PlayerMoveState.Idle;
-        public bool IsPushMovement { get; set; }
+        public PlayerMoveState CurrentMoveState => stateController != null ? stateController.CurrentState : PlayerMoveState.Idle;
 
         // cinemachine
         private float _cinemachineTargetYaw;
@@ -121,6 +121,7 @@ public bool IsRespawning { get; set; } = false;
         private Animator _animator;
         private CharacterController _controller;
         private StarterAssetsInputs _input;
+        private PlayerStateController stateController;
         private GameObject _mainCamera;
 
         private const float _threshold = 0.01f;
@@ -156,6 +157,7 @@ public bool IsRespawning { get; set; } = false;
     _hasAnimator = TryGetComponent(out _animator);
     _controller = GetComponent<CharacterController>();
     _input = GetComponent<StarterAssetsInputs>();
+    stateController = GetComponent<PlayerStateController>();
 #if ENABLE_INPUT_SYSTEM 
     _playerInput = GetComponent<PlayerInput>();
 #else
@@ -306,7 +308,10 @@ public bool IsRespawning { get; set; } = false;
             _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
                              new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
 
-            UpdateMoveState();
+            if (stateController != null)
+            {
+                stateController.SetBaseState(Grounded, _input.move != Vector2.zero);
+            }
 
             // update animator if using character
             if (_hasAnimator)
@@ -316,22 +321,6 @@ public bool IsRespawning { get; set; } = false;
             }
         }
 
-        private void UpdateMoveState()
-        {
-            if (IsPushMovement && _input.move != Vector2.zero)
-            {
-                CurrentMoveState = PlayerMoveState.Push;
-                return;
-            }
-
-            if (!Grounded)
-            {
-                CurrentMoveState = PlayerMoveState.Jump;
-                return;
-            }
-
-            CurrentMoveState = _input.move == Vector2.zero ? PlayerMoveState.Idle : PlayerMoveState.Move;
-        }
         private void JumpAndGravity()
         {
             if (Grounded)

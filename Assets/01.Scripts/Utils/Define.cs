@@ -58,5 +58,6 @@ public enum PlayerMoveState
     Idle,
     Move,
     Jump,
-    Push
+    Push,
+    Pull
 }
