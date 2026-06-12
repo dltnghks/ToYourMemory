@@ -432,6 +432,11 @@ public bool IsRespawning { get; set; } = false;
         }
         public void ResetCameraRotation(float targetYaw)
 {
+    if (LockCameraPosition)
+    {
+        return;
+    }
+
     // Reset the yaw and pitch to default values (targetYaw for Y rotation, and 0 for pitch)
     _cinemachineTargetYaw = targetYaw;
     _cinemachineTargetPitch = 0f;
