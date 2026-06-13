@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6512224332870587263
 RectTransform:
   m_ObjectHideFlags: 0
@@ -154,7 +154,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &9094841097818600389
 RectTransform:
   m_ObjectHideFlags: 0
@@ -291,7 +291,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7667815348060653148
 RectTransform:
   m_ObjectHideFlags: 0
@@ -544,7 +544,7 @@ GameObject:
   - component: {fileID: 373754895854783041}
   - component: {fileID: 2027121388927566165}
   m_Layer: 5
-  m_Name: TextGroup
+  m_Name: ButtonGroup
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -957,6 +957,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6370135213781768526}
+  - component: {fileID: 706449924010694544}
   m_Layer: 5
   m_Name: TitleScene
   m_TagString: Untagged
@@ -985,6 +986,32 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &706449924010694544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3634913127128590941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed071100ef55eb14aa3b27cd5b7e5a19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITitleScene
+  hideOnAwake: 0
+  canvasGroup: {fileID: 0}
+  gameStartButton: {fileID: 6108128329083419924}
+  loadButton: {fileID: 406500182684958681}
+  optionButton: {fileID: 2740792757799320037}
+  exitButton: {fileID: 2038410405775774835}
+  gameStartSelectIcon: {fileID: 510187289666016256}
+  loadSelectIcon: {fileID: 7387286515082485791}
+  optionSelectIcon: {fileID: 147722740328473986}
+  exitSelectIcon: {fileID: 520022568018152310}
+  gameStartText: {fileID: 1239959214081000034}
+  loadText: {fileID: 4305851689926691084}
+  optionText: {fileID: 7405448957364879124}
+  exitText: {fileID: 1806311127784690937}
 --- !u!1 &4075855852584064779
 GameObject:
   m_ObjectHideFlags: 0
@@ -1596,7 +1623,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &966192379690402586
 RectTransform:
   m_ObjectHideFlags: 0
