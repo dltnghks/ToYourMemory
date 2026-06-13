@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [DisallowMultipleComponent]
 public sealed class GameManager : MonoBehaviour
@@ -35,9 +37,40 @@ public sealed class GameManager : MonoBehaviour
         SetState(initialState);
     }
 
-    private void Start()
+    private IEnumerator Start()
     {
-        if (CurrentState == GameState.Boot && loadTitleOnStart)
+        yield return null;
+
+        if (CurrentState != GameState.Boot)
+        {
+            yield break;
+        }
+
+        Scene activeScene = SceneManager.GetActiveScene();
+        SceneId activeSceneId = dataRegistry.GetSceneIdByPath(activeScene.path);
+
+        if (activeSceneId == SceneId.DevelopBoot)
+        {
+            yield break;
+        }
+
+        if (activeSceneId == SceneId.Boot)
+        {
+            if (loadTitleOnStart)
+            {
+                sceneFlowManager.LoadTitle();
+            }
+
+            yield break;
+        }
+
+        if (activeSceneId != SceneId.None)
+        {
+            SetState(GetStateForScene(activeSceneId));
+            yield break;
+        }
+
+        if (loadTitleOnStart)
         {
             sceneFlowManager.LoadTitle();
         }
@@ -99,5 +132,20 @@ public sealed class GameManager : MonoBehaviour
         }
 
         return gameObject.AddComponent<T>();
+    }
+
+    private GameState GetStateForScene(SceneId sceneId)
+    {
+        switch (sceneId)
+        {
+            case SceneId.Title:
+                return GameState.Title;
+            case SceneId.ChapterSelect:
+                return GameState.ChapterSelect;
+            case SceneId.Ending:
+                return GameState.Ending;
+            default:
+                return dataRegistry.GetChapterByScene(sceneId) != null ? GameState.Playing : GameState.Boot;
+        }
     }
 }
