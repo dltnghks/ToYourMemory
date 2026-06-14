@@ -12,6 +12,7 @@ public sealed class UIManager : MonoBehaviour
 
     [Header("Root")]
     [SerializeField] private Canvas rootCanvas;
+    [SerializeField] private RectTransform sceneRoot;
     [SerializeField] private RectTransform popupRoot;
     [SerializeField] private RectTransform overlayRoot;
     [SerializeField] private bool dontDestroyOnLoad = true;
@@ -19,13 +20,14 @@ public sealed class UIManager : MonoBehaviour
     [Header("Loading")]
     [SerializeField] private string popupResourcesRootPath = "UI/Popup";
 
-    private readonly Dictionary<Type, UIPopupBase> cachedPopups = new Dictionary<Type, UIPopupBase>();
+    private readonly List<UIPopupBase> cachedPopups = new List<UIPopupBase>();
     private readonly List<UIPopupBase> popupStack = new List<UIPopupBase>();
 
     private GameState stateBeforePopupPause;
     private bool pausedByPopup;
 
     public Canvas RootCanvas => rootCanvas;
+    public RectTransform SceneRoot => sceneRoot;
     public RectTransform PopupRoot => popupRoot;
     public RectTransform OverlayRoot => overlayRoot;
     public bool HasOpenPopup => popupStack.Count > 0;
@@ -58,7 +60,7 @@ public sealed class UIManager : MonoBehaviour
         }
 
         T popup = GetOrCreate(prefab, popupRoot);
-        OpenPopup(popup);
+        OpenPopup((UIPopupBase)popup);
         return popup;
     }
 
@@ -68,10 +70,23 @@ public sealed class UIManager : MonoBehaviour
         return OpenPopup(prefab);
     }
 
+    public void AttachSceneUI(UISceneBase sceneUI)
+    {
+        if (sceneUI == null)
+        {
+            return;
+        }
+
+        EnsureCanvas();
+        sceneUI.transform.SetParent(sceneRoot, false);
+        sceneUI.transform.SetAsLastSibling();
+    }
+
     public void OpenPopup(UIPopupBase popup)
     {
         if (popup == null)
         {
+            Debug.LogError("Popup is null.");
             return;
         }
 
@@ -152,10 +167,13 @@ public sealed class UIManager : MonoBehaviour
 
     public bool TryGetPopup<T>(out T popup) where T : UIPopupBase
     {
-        if (cachedPopups.TryGetValue(typeof(T), out UIPopupBase cached))
+        for (int i = 0; i < cachedPopups.Count; i++)
         {
-            popup = cached as T;
-            return popup != null;
+            if (cachedPopups[i] is T typedPopup)
+            {
+                popup = typedPopup;
+                return true;
+            }
         }
 
         popup = null;
@@ -169,10 +187,9 @@ public sealed class UIManager : MonoBehaviour
             return;
         }
 
-        Type type = popup.GetType();
-        if (!cachedPopups.ContainsKey(type))
+        if (!cachedPopups.Contains(popup))
         {
-            cachedPopups.Add(type, popup);
+            cachedPopups.Add(popup);
         }
 
         if (popup.Manager != this)
@@ -183,14 +200,23 @@ public sealed class UIManager : MonoBehaviour
 
     private T GetOrCreate<T>(T prefab, RectTransform parent) where T : UIPopupBase
     {
-        Type type = prefab.GetType();
-        if (cachedPopups.TryGetValue(type, out UIPopupBase cached) && cached != null)
+        if (parent == null)
         {
-            return (T)cached;
+            Debug.LogError("Popup root is null.");
+            return null;
+        }
+
+        for (int i = 0; i < cachedPopups.Count; i++)
+        {
+            if (cachedPopups[i] is T cached)
+            {
+                return cached;
+            }
         }
 
         T instance = Instantiate(prefab, parent);
         instance.name = prefab.name;
+        instance.transform.SetParent(parent, false);
         RegisterPopup(instance);
         return instance;
     }
@@ -220,10 +246,15 @@ public sealed class UIManager : MonoBehaviour
         if (rootCanvas == null)
         {
             GameObject canvasObject = new GameObject("UIRoot", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            canvasObject.transform.SetParent(transform, false);
 
             rootCanvas = canvasObject.GetComponent<Canvas>();
             rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            rootCanvas.sortingOrder = 100;
+
+            if (dontDestroyOnLoad)
+            {
+                DontDestroyOnLoad(canvasObject);
+            }
 
             CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -231,8 +262,12 @@ public sealed class UIManager : MonoBehaviour
             scaler.matchWidthOrHeight = 0.5f;
         }
 
+        sceneRoot = EnsureLayer(sceneRoot, "SceneRoot");
         popupRoot = EnsureLayer(popupRoot, "PopupRoot");
         overlayRoot = EnsureLayer(overlayRoot, "OverlayRoot");
+        sceneRoot.SetSiblingIndex(0);
+        popupRoot.SetSiblingIndex(1);
+        overlayRoot.SetSiblingIndex(2);
     }
 
     private RectTransform EnsureLayer(RectTransform layer, string layerName)

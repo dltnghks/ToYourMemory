@@ -433,6 +433,7 @@ MonoBehaviour:
   initialState: 0
   sceneFlowManager: {fileID: 2100000003}
   dataRegistry: {fileID: 2100000004}
+  uiManager: {fileID: 0}
   loadTitleOnStart: 0
 --- !u!114 &2100000003
 MonoBehaviour:
@@ -489,7 +490,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2cf7ef7b8b94c7cba317898d7b0d484, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  startMode: 2
+  startMode: 0
   developmentChapter: 1
   developmentEndingId: normal
 --- !u!1660057539 &9223372036854775807

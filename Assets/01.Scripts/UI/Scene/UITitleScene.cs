@@ -12,6 +12,9 @@ public sealed class UITitleScene : UISceneBase
     [SerializeField] private Button optionButton;
     [SerializeField] private Button exitButton;
 
+    [Header("Popups")]
+    [SerializeField] private UISettingPopup settingPopupPrefab;
+
     [Header("Selection")]
     [SerializeField] private GameObject gameStartSelectIcon;
     [SerializeField] private GameObject loadSelectIcon;
@@ -169,7 +172,7 @@ public sealed class UITitleScene : UISceneBase
             return;
         }
 
-        GameManager.Instance.SceneFlow.LoadChapterSelect();
+        GameManager.Instance.SceneFlow.StartNewGame();
     }
 
     private void OnClickLoad()
@@ -179,7 +182,26 @@ public sealed class UITitleScene : UISceneBase
 
     private void OnClickOption()
     {
-        Debug.Log("Option popup is not implemented yet.");
+        if (GameManager.Instance == null)
+        {
+            Debug.LogError("UITitleScene requires GameManager in the scene.");
+            return;
+        }
+
+        UIManager uiManager = GameManager.Instance.UI;
+        if (uiManager == null)
+        {
+            Debug.LogError("UITitleScene requires UIManager in GameManager.");
+            return;
+        }
+
+        if (settingPopupPrefab == null)
+        {
+            Debug.LogError("Setting popup prefab is not assigned.");
+            return;
+        }
+
+        uiManager.OpenPopup(settingPopupPrefab);
     }
 
     private void OnClickExit()
