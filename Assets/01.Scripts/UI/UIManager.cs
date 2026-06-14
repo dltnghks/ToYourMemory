@@ -1,0 +1,345 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+[DisallowMultipleComponent]
+public sealed class UIManager : MonoBehaviour
+{
+    public static UIManager Instance { get; private set; }
+
+    [Header("Root")]
+    [SerializeField] private Canvas rootCanvas;
+    [SerializeField] private RectTransform sceneRoot;
+    [SerializeField] private RectTransform popupRoot;
+    [SerializeField] private RectTransform overlayRoot;
+    [SerializeField] private bool dontDestroyOnLoad = true;
+
+    [Header("Loading")]
+    [SerializeField] private string popupResourcesRootPath = "UI/Popup";
+
+    private readonly List<UIPopupBase> cachedPopups = new List<UIPopupBase>();
+    private readonly List<UIPopupBase> popupStack = new List<UIPopupBase>();
+
+    private GameState stateBeforePopupPause;
+    private bool pausedByPopup;
+
+    public Canvas RootCanvas => rootCanvas;
+    public RectTransform SceneRoot => sceneRoot;
+    public RectTransform PopupRoot => popupRoot;
+    public RectTransform OverlayRoot => overlayRoot;
+    public bool HasOpenPopup => popupStack.Count > 0;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+
+        if (dontDestroyOnLoad)
+        {
+            DontDestroyOnLoad(gameObject);
+        }
+
+        EnsureCanvas();
+        EnsureEventSystem();
+    }
+
+    public T OpenPopup<T>(T prefab) where T : UIPopupBase
+    {
+        if (prefab == null)
+        {
+            Debug.LogError("Popup prefab is null.");
+            return null;
+        }
+
+        T popup = GetOrCreate(prefab, popupRoot);
+        OpenPopup((UIPopupBase)popup);
+        return popup;
+    }
+
+    public T OpenPopup<T>(string resourcesPath) where T : UIPopupBase
+    {
+        T prefab = LoadPopupPrefab<T>(resourcesPath);
+        return OpenPopup(prefab);
+    }
+
+    public void AttachSceneUI(UISceneBase sceneUI)
+    {
+        if (sceneUI == null)
+        {
+            return;
+        }
+
+        EnsureCanvas();
+        sceneUI.transform.SetParent(sceneRoot, false);
+        sceneUI.transform.SetAsLastSibling();
+    }
+
+    public void OpenPopup(UIPopupBase popup)
+    {
+        if (popup == null)
+        {
+            Debug.LogError("Popup is null.");
+            return;
+        }
+
+        RegisterPopup(popup);
+        popup.transform.SetParent(popupRoot, false);
+        popup.transform.SetAsLastSibling();
+
+        if (!popupStack.Contains(popup))
+        {
+            popupStack.Add(popup);
+        }
+
+        popup.Show();
+        ApplyPauseState();
+    }
+
+    public void ClosePopup(UIPopupBase popup)
+    {
+        if (popup == null)
+        {
+            return;
+        }
+
+        popup.Hide();
+        popupStack.Remove(popup);
+        ApplyPauseState();
+    }
+
+    public bool CloseTopPopup()
+    {
+        if (popupStack.Count == 0)
+        {
+            return false;
+        }
+
+        UIPopupBase popup = popupStack[popupStack.Count - 1];
+        ClosePopup(popup);
+        return true;
+    }
+
+    public void CloseAllPopups()
+    {
+        for (int i = popupStack.Count - 1; i >= 0; i--)
+        {
+            popupStack[i].Hide();
+        }
+
+        popupStack.Clear();
+        ApplyPauseState();
+    }
+
+    public void Close(UIBase ui)
+    {
+        if (ui == null)
+        {
+            return;
+        }
+
+        if (ui is UIPopupBase popup)
+        {
+            ClosePopup(popup);
+            return;
+        }
+
+        ui.Hide();
+    }
+
+    public bool HandleBack()
+    {
+        if (popupStack.Count == 0)
+        {
+            return false;
+        }
+
+        UIPopupBase popup = popupStack[popupStack.Count - 1];
+        return popup.HandleBack();
+    }
+
+    public bool TryGetPopup<T>(out T popup) where T : UIPopupBase
+    {
+        for (int i = 0; i < cachedPopups.Count; i++)
+        {
+            if (cachedPopups[i] is T typedPopup)
+            {
+                popup = typedPopup;
+                return true;
+            }
+        }
+
+        popup = null;
+        return false;
+    }
+
+    private void RegisterPopup(UIPopupBase popup)
+    {
+        if (popup == null)
+        {
+            return;
+        }
+
+        if (!cachedPopups.Contains(popup))
+        {
+            cachedPopups.Add(popup);
+        }
+
+        if (popup.Manager != this)
+        {
+            popup.Initialize(this);
+        }
+    }
+
+    private T GetOrCreate<T>(T prefab, RectTransform parent) where T : UIPopupBase
+    {
+        if (parent == null)
+        {
+            Debug.LogError("Popup root is null.");
+            return null;
+        }
+
+        for (int i = 0; i < cachedPopups.Count; i++)
+        {
+            if (cachedPopups[i] is T cached)
+            {
+                return cached;
+            }
+        }
+
+        T instance = Instantiate(prefab, parent);
+        instance.name = prefab.name;
+        instance.transform.SetParent(parent, false);
+        RegisterPopup(instance);
+        return instance;
+    }
+
+    private T LoadPopupPrefab<T>(string resourcesPath) where T : UIPopupBase
+    {
+        string path = string.IsNullOrWhiteSpace(resourcesPath)
+            ? typeof(T).Name
+            : resourcesPath;
+
+        if (!path.StartsWith(popupResourcesRootPath, StringComparison.Ordinal) && !path.Contains("/"))
+        {
+            path = $"{popupResourcesRootPath}/{path}";
+        }
+
+        T prefab = Resources.Load<T>(path);
+        if (prefab == null)
+        {
+            Debug.LogError($"Popup prefab not found in Resources: {path}");
+        }
+
+        return prefab;
+    }
+
+    private void EnsureCanvas()
+    {
+        if (rootCanvas == null)
+        {
+            GameObject canvasObject = new GameObject("UIRoot", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+
+            rootCanvas = canvasObject.GetComponent<Canvas>();
+            rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            rootCanvas.sortingOrder = 100;
+
+            if (dontDestroyOnLoad)
+            {
+                DontDestroyOnLoad(canvasObject);
+            }
+
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+        }
+
+        sceneRoot = EnsureLayer(sceneRoot, "SceneRoot");
+        popupRoot = EnsureLayer(popupRoot, "PopupRoot");
+        overlayRoot = EnsureLayer(overlayRoot, "OverlayRoot");
+        sceneRoot.SetSiblingIndex(0);
+        popupRoot.SetSiblingIndex(1);
+        overlayRoot.SetSiblingIndex(2);
+    }
+
+    private RectTransform EnsureLayer(RectTransform layer, string layerName)
+    {
+        if (layer != null)
+        {
+            return layer;
+        }
+
+        GameObject layerObject = new GameObject(layerName, typeof(RectTransform));
+        RectTransform rectTransform = layerObject.GetComponent<RectTransform>();
+        rectTransform.SetParent(rootCanvas.transform, false);
+        rectTransform.anchorMin = Vector2.zero;
+        rectTransform.anchorMax = Vector2.one;
+        rectTransform.offsetMin = Vector2.zero;
+        rectTransform.offsetMax = Vector2.zero;
+        return rectTransform;
+    }
+
+    private void EnsureEventSystem()
+    {
+        if (FindFirstObjectByType<EventSystem>() != null)
+        {
+            return;
+        }
+
+        GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        eventSystemObject.transform.SetParent(transform, false);
+    }
+
+    private void ApplyPauseState()
+    {
+        if (GameManager.Instance == null)
+        {
+            return;
+        }
+
+        bool shouldPause = false;
+        for (int i = 0; i < popupStack.Count; i++)
+        {
+            if (popupStack[i].PauseWhileOpen)
+            {
+                shouldPause = true;
+                break;
+            }
+        }
+
+        if (shouldPause)
+        {
+            if (pausedByPopup)
+            {
+                return;
+            }
+
+            GameState currentState = GameManager.Instance.CurrentState;
+            if (currentState != GameState.Playing && currentState != GameState.Puzzle)
+            {
+                return;
+            }
+
+            stateBeforePopupPause = currentState;
+            pausedByPopup = true;
+            GameManager.Instance.Pause();
+            return;
+        }
+
+        if (!pausedByPopup)
+        {
+            return;
+        }
+
+        pausedByPopup = false;
+        GameManager.Instance.SetState(stateBeforePopupPause);
+    }
+}

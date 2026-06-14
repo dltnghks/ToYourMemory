@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -432,6 +432,7 @@ MonoBehaviour:
   initialState: 0
   sceneFlowManager: {fileID: 2100000003}
   dataRegistry: {fileID: 2100000004}
+  uiManager: {fileID: 0}
   loadTitleOnStart: 1
 --- !u!114 &2100000003
 MonoBehaviour:
@@ -448,6 +449,9 @@ MonoBehaviour:
   titleScene: 2
   chapterSelectScene: 3
   endingScene: 9
+  introVideoClip: {fileID: 32900000, guid: c760d48b95377554f957e17ed269d9e8, type: 3}
+  firstChapter: 1
+  loadChapterSelectAfterIntro: 0
 --- !u!114 &2100000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -483,4 +487,3 @@ SceneRoots:
   - {fileID: 60931590}
   - {fileID: 1547091282}
   - {fileID: 2100000001}
-

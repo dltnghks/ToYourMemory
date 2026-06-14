@@ -1,6 +1,7 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Video;
 
 [DisallowMultipleComponent]
 public sealed class SceneFlowManager : MonoBehaviour
@@ -8,6 +9,13 @@ public sealed class SceneFlowManager : MonoBehaviour
     [SerializeField] private SceneId titleScene = SceneId.Title;
     [SerializeField] private SceneId chapterSelectScene = SceneId.ChapterSelect;
     [SerializeField] private SceneId endingScene = SceneId.Ending;
+
+    [Header("New Game")]
+    [SerializeField] private VideoClip introVideoClip;
+    [SerializeField] private ChapterId firstChapter = ChapterId.Attic;
+    [SerializeField] private bool loadChapterSelectAfterIntro;
+
+    private bool isStartingNewGame;
 
     public ChapterId CurrentChapterId { get; private set; }
     public bool IsLoading { get; private set; }
@@ -22,6 +30,16 @@ public sealed class SceneFlowManager : MonoBehaviour
     {
         CurrentChapterId = ChapterId.None;
         LoadScene(chapterSelectScene, GameState.ChapterSelect);
+    }
+
+    public void StartNewGame()
+    {
+        if (IsLoading || isStartingNewGame)
+        {
+            return;
+        }
+
+        StartCoroutine(StartNewGameRoutine());
     }
 
     public void LoadChapter(ChapterId chapterId)
@@ -76,6 +94,70 @@ public sealed class SceneFlowManager : MonoBehaviour
         }
 
         StartCoroutine(LoadSceneRoutine(sceneName, stateAfterLoad));
+    }
+
+    private IEnumerator StartNewGameRoutine()
+    {
+        isStartingNewGame = true;
+        GameManager.Instance.SetState(GameState.Cutscene);
+
+        if (introVideoClip != null)
+        {
+            yield return PlayIntroVideoRoutine();
+        }
+
+        isStartingNewGame = false;
+
+        if (loadChapterSelectAfterIntro)
+        {
+            LoadChapterSelect();
+            yield break;
+        }
+
+        LoadChapter(firstChapter);
+    }
+
+    private IEnumerator PlayIntroVideoRoutine()
+    {
+        GameObject videoObject = new GameObject("IntroVideoPlayer");
+        VideoPlayer videoPlayer = videoObject.AddComponent<VideoPlayer>();
+        Camera targetCamera = Camera.main;
+        GameObject temporaryCameraObject = null;
+
+        if (targetCamera == null)
+        {
+            temporaryCameraObject = new GameObject("IntroVideoCamera", typeof(Camera));
+            targetCamera = temporaryCameraObject.GetComponent<Camera>();
+            targetCamera.clearFlags = CameraClearFlags.SolidColor;
+            targetCamera.backgroundColor = Color.black;
+        }
+
+        videoPlayer.playOnAwake = false;
+        videoPlayer.source = VideoSource.VideoClip;
+        videoPlayer.clip = introVideoClip;
+        videoPlayer.renderMode = VideoRenderMode.CameraNearPlane;
+        videoPlayer.targetCamera = targetCamera;
+        videoPlayer.aspectRatio = VideoAspectRatio.FitInside;
+        videoPlayer.audioOutputMode = VideoAudioOutputMode.Direct;
+
+        videoPlayer.Prepare();
+        while (!videoPlayer.isPrepared)
+        {
+            yield return null;
+        }
+
+        videoPlayer.Play();
+        while (videoPlayer.isPlaying)
+        {
+            yield return null;
+        }
+
+        Destroy(videoObject);
+
+        if (temporaryCameraObject != null)
+        {
+            Destroy(temporaryCameraObject);
+        }
     }
 
     private IEnumerator LoadSceneRoutine(string sceneName, GameState stateAfterLoad)

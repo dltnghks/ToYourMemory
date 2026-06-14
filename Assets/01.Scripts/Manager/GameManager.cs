@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [DisallowMultipleComponent]
 public sealed class GameManager : MonoBehaviour
@@ -9,6 +11,7 @@ public sealed class GameManager : MonoBehaviour
     [SerializeField] private GameState initialState = GameState.Boot;
     [SerializeField] private SceneFlowManager sceneFlowManager;
     [SerializeField] private DataRegistry dataRegistry;
+    [SerializeField] private UIManager uiManager;
 
     [Header("Boot Flow")]
     [SerializeField] private bool loadTitleOnStart = true;
@@ -16,6 +19,7 @@ public sealed class GameManager : MonoBehaviour
     public GameState CurrentState { get; private set; }
     public SceneFlowManager SceneFlow => sceneFlowManager;
     public DataRegistry Data => dataRegistry;
+    public UIManager UI => uiManager;
 
     public bool IsPaused => CurrentState == GameState.Paused;
 
@@ -33,9 +37,40 @@ public sealed class GameManager : MonoBehaviour
         SetState(initialState);
     }
 
-    private void Start()
+    private IEnumerator Start()
     {
-        if (CurrentState == GameState.Boot && loadTitleOnStart)
+        yield return null;
+
+        if (CurrentState != GameState.Boot)
+        {
+            yield break;
+        }
+
+        Scene activeScene = SceneManager.GetActiveScene();
+        SceneId activeSceneId = dataRegistry.GetSceneIdByPath(activeScene.path);
+
+        if (activeSceneId == SceneId.DevelopBoot)
+        {
+            yield break;
+        }
+
+        if (activeSceneId == SceneId.Boot)
+        {
+            if (loadTitleOnStart)
+            {
+                sceneFlowManager.LoadTitle();
+            }
+
+            yield break;
+        }
+
+        if (activeSceneId != SceneId.None)
+        {
+            SetState(GetStateForScene(activeSceneId));
+            yield break;
+        }
+
+        if (loadTitleOnStart)
         {
             sceneFlowManager.LoadTitle();
         }
@@ -74,6 +109,7 @@ public sealed class GameManager : MonoBehaviour
     {
         sceneFlowManager = ResolveService(sceneFlowManager);
         dataRegistry = ResolveService(dataRegistry);
+        uiManager = ResolveService(uiManager);
         dataRegistry.Initialize();
     }
 
@@ -96,5 +132,20 @@ public sealed class GameManager : MonoBehaviour
         }
 
         return gameObject.AddComponent<T>();
+    }
+
+    private GameState GetStateForScene(SceneId sceneId)
+    {
+        switch (sceneId)
+        {
+            case SceneId.Title:
+                return GameState.Title;
+            case SceneId.ChapterSelect:
+                return GameState.ChapterSelect;
+            case SceneId.Ending:
+                return GameState.Ending;
+            default:
+                return dataRegistry.GetChapterByScene(sceneId) != null ? GameState.Playing : GameState.Boot;
+        }
     }
 }

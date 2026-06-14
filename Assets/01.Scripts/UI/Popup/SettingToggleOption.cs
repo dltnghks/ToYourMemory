@@ -1,0 +1,73 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class SettingToggleOption : MonoBehaviour
+{
+    [SerializeField] private TMP_Text labelText;
+    [SerializeField] private Button onButton;
+    [SerializeField] private Button offButton;
+    [SerializeField] private GameObject onSelectedObject;
+    [SerializeField] private GameObject offSelectedObject;
+    [SerializeField] private bool value;
+
+    private Action<bool> onValueChanged;
+
+    public bool Value => value;
+
+    private void Awake()
+    {
+        if (onButton != null)
+        {
+            onButton.onClick.AddListener(() => SetValue(true));
+        }
+
+        if (offButton != null)
+        {
+            offButton.onClick.AddListener(() => SetValue(false));
+        }
+
+        Refresh();
+    }
+
+    public void Initialize(string label, bool initialValue, Action<bool> valueChanged)
+    {
+        if (labelText != null)
+        {
+            labelText.text = label;
+        }
+
+        onValueChanged = valueChanged;
+        SetValue(initialValue, false);
+    }
+
+    public void SetValue(bool newValue)
+    {
+        SetValue(newValue, true);
+    }
+
+    private void SetValue(bool newValue, bool notify)
+    {
+        value = newValue;
+        Refresh();
+
+        if (notify)
+        {
+            onValueChanged?.Invoke(value);
+        }
+    }
+
+    private void Refresh()
+    {
+        if (onSelectedObject != null)
+        {
+            onSelectedObject.SetActive(value);
+        }
+
+        if (offSelectedObject != null)
+        {
+            offSelectedObject.SetActive(!value);
+        }
+    }
+}

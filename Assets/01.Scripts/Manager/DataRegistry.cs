@@ -1,4 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -15,6 +18,9 @@ public sealed class DataRegistry : MonoBehaviour
 
     public void Initialize()
     {
+#if UNITY_EDITOR
+        AutoAssignDefinitionsInEditor();
+#endif
         InitializeScenes();
         InitializeChapters();
     }
@@ -35,6 +41,29 @@ public sealed class DataRegistry : MonoBehaviour
         return scene == null ? string.Empty : scene.LoadName;
     }
 
+    public SceneId GetSceneIdByPath(string scenePath)
+    {
+        if (string.IsNullOrWhiteSpace(scenePath))
+        {
+            return SceneId.None;
+        }
+
+        foreach (SceneDefinition scene in scenes)
+        {
+            if (scene == null)
+            {
+                continue;
+            }
+
+            if (scene.ScenePath == scenePath || scene.LoadName == scenePath)
+            {
+                return scene.SceneId;
+            }
+        }
+
+        return SceneId.None;
+    }
+
     public ChapterDefinition GetChapter(ChapterId chapterId)
     {
         if (chapterId == ChapterId.None)
@@ -44,6 +73,53 @@ public sealed class DataRegistry : MonoBehaviour
 
         return chapterById.TryGetValue(chapterId, out ChapterDefinition chapter) ? chapter : null;
     }
+
+    public ChapterDefinition GetChapterByScene(SceneId sceneId)
+    {
+        if (sceneId == SceneId.None)
+        {
+            return null;
+        }
+
+        foreach (ChapterDefinition chapter in chapters)
+        {
+            if (chapter != null && chapter.SceneId == sceneId)
+            {
+                return chapter;
+            }
+        }
+
+        return null;
+    }
+
+#if UNITY_EDITOR
+    private void AutoAssignDefinitionsInEditor()
+    {
+        if (scenes.Count == 0)
+        {
+            LoadAssetsByType(scenes);
+        }
+
+        if (chapters.Count == 0)
+        {
+            LoadAssetsByType(chapters);
+        }
+    }
+
+    private void LoadAssetsByType<T>(List<T> assets) where T : Object
+    {
+        string[] guids = AssetDatabase.FindAssets($"t:{typeof(T).Name}");
+        foreach (string guid in guids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            T asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null && !assets.Contains(asset))
+            {
+                assets.Add(asset);
+            }
+        }
+    }
+#endif
 
     private void InitializeScenes()
     {
