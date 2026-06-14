@@ -32,7 +32,12 @@ public sealed class UITitleScene : UISceneBase
     {
         InitializeButtonSelections();
         AddButtonListeners();
-        SelectDefaultButton();
+
+        if (!IsPopupOpen())
+        {
+            SelectDefaultButton();
+        }
+
         RefreshSelection();
     }
 
@@ -49,7 +54,18 @@ public sealed class UITitleScene : UISceneBase
             return;
         }
 
-        if (eventSystem.currentSelectedGameObject == null)
+        if (IsPopupOpen())
+        {
+            if (currentSelectedObject != null)
+            {
+                currentSelectedObject = null;
+                ClearSelection();
+            }
+
+            return;
+        }
+
+        if (eventSystem.currentSelectedGameObject == null || !IsTitleButton(eventSystem.currentSelectedGameObject))
         {
             SelectDefaultButton();
         }
@@ -81,7 +97,7 @@ public sealed class UITitleScene : UISceneBase
     private void SelectDefaultButton()
     {
         EventSystem eventSystem = EventSystem.current;
-        if (eventSystem == null || gameStartButton == null)
+        if (eventSystem == null || gameStartButton == null || IsPopupOpen())
         {
             return;
         }
@@ -110,6 +126,19 @@ public sealed class UITitleScene : UISceneBase
         }
     }
 
+    private void ClearSelection()
+    {
+        if (buttonSelections == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < buttonSelections.Length; i++)
+        {
+            buttonSelections[i].SetSelected(null);
+        }
+    }
+
     private bool IsTitleButton(GameObject selectedObject)
     {
         if (selectedObject == null || buttonSelections == null)
@@ -126,6 +155,12 @@ public sealed class UITitleScene : UISceneBase
         }
 
         return false;
+    }
+
+    private bool IsPopupOpen()
+    {
+        UIManager uiManager = GameManager.Instance != null ? GameManager.Instance.UI : UIManager.Instance;
+        return uiManager != null && uiManager.HasOpenPopup;
     }
 
     private void AddButtonListeners()
@@ -202,6 +237,8 @@ public sealed class UITitleScene : UISceneBase
         }
 
         uiManager.OpenPopup(settingPopupPrefab);
+        currentSelectedObject = null;
+        ClearSelection();
     }
 
     private void OnClickExit()

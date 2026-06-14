@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,8 +14,15 @@ public sealed class UISettingPopup : UIPopupBase
     [SerializeField] private Button returnButton;
     [SerializeField] private SettingCategory defaultCategory = SettingCategory.Game;
 
+    [Header("Keyboard Focus")]
+    [SerializeField] private Color keyboardHighlightColor = new Color(0.45f, 1f, 0f, 1f);
+    [SerializeField] private Vector2 keyboardHighlightDistance = new Vector2(4f, -4f);
+
+    private readonly Dictionary<Graphic, Outline> keyboardOutlines = new Dictionary<Graphic, Outline>();
     private SettingCategory currentCategory;
     private bool initialized;
+    private GameObject currentKeyboardSelectedObject;
+    private Outline currentKeyboardOutline;
 
     protected override void Awake()
     {
@@ -40,12 +49,33 @@ public sealed class UISettingPopup : UIPopupBase
         ShowCategory(currentCategory);
     }
 
+    private void OnDisable()
+    {
+        ClearKeyboardHighlight();
+    }
+
+    private void Update()
+    {
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        KeepSelectionInsidePopup();
+        RefreshKeyboardHighlight();
+    }
+
     protected override void OnShow()
     {
         RebuildReferences();
         BindTabs();
         BindButtons();
         ShowCategory(currentCategory);
+    }
+
+    protected override void OnHide()
+    {
+        ClearKeyboardHighlight();
     }
 
     private void RebuildReferences()
@@ -183,6 +213,177 @@ public sealed class UISettingPopup : UIPopupBase
         }
 
         EventSystem.current.SetSelectedGameObject(selectable.gameObject);
+    }
+
+    private void KeepSelectionInsidePopup()
+    {
+        EventSystem eventSystem = EventSystem.current;
+        if (eventSystem == null)
+        {
+            return;
+        }
+
+        GameObject selectedObject = eventSystem.currentSelectedGameObject;
+        if (selectedObject != null && selectedObject.transform.IsChildOf(transform))
+        {
+            return;
+        }
+
+        SelectFirstPageControl(GetCurrentPage());
+    }
+
+    private SettingPageView GetCurrentPage()
+    {
+        if (pages == null)
+        {
+            return null;
+        }
+
+        foreach (SettingPageView page in pages)
+        {
+            if (page != null && page.Category == currentCategory)
+            {
+                return page;
+            }
+        }
+
+        return null;
+    }
+
+    private void RefreshKeyboardHighlight()
+    {
+        EventSystem eventSystem = EventSystem.current;
+        GameObject selectedObject = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+        if (selectedObject == currentKeyboardSelectedObject)
+        {
+            return;
+        }
+
+        ClearKeyboardHighlight();
+        currentKeyboardSelectedObject = selectedObject;
+
+        if (selectedObject == null || !selectedObject.transform.IsChildOf(transform))
+        {
+            return;
+        }
+
+        Graphic highlightGraphic = FindHighlightGraphic(selectedObject);
+        if (highlightGraphic == null)
+        {
+            return;
+        }
+
+        currentKeyboardOutline = GetOrCreateKeyboardOutline(highlightGraphic);
+        currentKeyboardOutline.effectColor = keyboardHighlightColor;
+        currentKeyboardOutline.effectDistance = keyboardHighlightDistance;
+        currentKeyboardOutline.useGraphicAlpha = false;
+        currentKeyboardOutline.enabled = true;
+    }
+
+    private void ClearKeyboardHighlight()
+    {
+        if (currentKeyboardOutline != null)
+        {
+            currentKeyboardOutline.enabled = false;
+        }
+
+        currentKeyboardOutline = null;
+        currentKeyboardSelectedObject = null;
+    }
+
+    private Outline GetOrCreateKeyboardOutline(Graphic graphic)
+    {
+        if (!keyboardOutlines.TryGetValue(graphic, out Outline outline) || outline == null)
+        {
+            outline = graphic.gameObject.AddComponent<Outline>();
+            outline.enabled = false;
+            keyboardOutlines[graphic] = outline;
+        }
+
+        return outline;
+    }
+
+    private Graphic FindHighlightGraphic(GameObject selectedObject)
+    {
+        Transform optionRoot = FindOptionRoot(selectedObject.transform);
+        if (optionRoot != null)
+        {
+            Graphic background = FindChildGraphic(optionRoot, "Background");
+            if (background != null)
+            {
+                return background;
+            }
+
+            Graphic optionGraphic = optionRoot.GetComponent<Graphic>();
+            if (optionGraphic != null)
+            {
+                return optionGraphic;
+            }
+        }
+
+        SettingTabButton tabButton = selectedObject.GetComponentInParent<SettingTabButton>();
+        if (tabButton != null && tabButton.transform.IsChildOf(transform))
+        {
+            Selectable tabSelectable = tabButton.GetComponent<Selectable>();
+            if (tabSelectable != null && tabSelectable.targetGraphic != null)
+            {
+                return tabSelectable.targetGraphic;
+            }
+
+            Graphic tabGraphic = tabButton.GetComponent<Graphic>();
+            if (tabGraphic != null)
+            {
+                return tabGraphic;
+            }
+        }
+
+        Selectable selectable = selectedObject.GetComponent<Selectable>();
+        if (selectable != null && selectable.targetGraphic != null)
+        {
+            return selectable.targetGraphic;
+        }
+
+        return selectedObject.GetComponent<Graphic>();
+    }
+
+    private Transform FindOptionRoot(Transform selectedTransform)
+    {
+        Transform cursor = selectedTransform;
+        while (cursor != null && cursor != transform)
+        {
+            if (cursor.name.StartsWith("ToggleElement", StringComparison.Ordinal) ||
+                cursor.name.StartsWith("SelectElement", StringComparison.Ordinal))
+            {
+                return cursor;
+            }
+
+            cursor = cursor.parent;
+        }
+
+        return null;
+    }
+
+    private Graphic FindChildGraphic(Transform root, string childName)
+    {
+        Transform[] children = root.GetComponentsInChildren<Transform>(true);
+
+        foreach (Transform child in children)
+        {
+            if (child.parent == root && child.name == childName && child.TryGetComponent(out Graphic graphic))
+            {
+                return graphic;
+            }
+        }
+
+        foreach (Transform child in children)
+        {
+            if (child.name == childName && child.TryGetComponent(out Graphic graphic))
+            {
+                return graphic;
+            }
+        }
+
+        return null;
     }
 
     private void ApplySettings()
