@@ -13,19 +13,62 @@ public sealed class UISettingPopup : UIPopupBase
     [SerializeField] private SettingCategory defaultCategory = SettingCategory.Game;
 
     private SettingCategory currentCategory;
+    private bool initialized;
 
     protected override void Awake()
     {
         base.Awake();
 
+        currentCategory = defaultCategory;
+        RebuildReferences();
         BindTabs();
         BindButtons();
-        ShowCategory(defaultCategory);
+        initialized = true;
+        ShowCategory(currentCategory);
+    }
+
+    private void OnEnable()
+    {
+        if (!Application.isPlaying || !initialized)
+        {
+            return;
+        }
+
+        RebuildReferences();
+        BindTabs();
+        BindButtons();
+        ShowCategory(currentCategory);
     }
 
     protected override void OnShow()
     {
+        RebuildReferences();
+        BindTabs();
+        BindButtons();
         ShowCategory(currentCategory);
+    }
+
+    private void RebuildReferences()
+    {
+        titleText = titleText != null ? titleText : FindChildComponent<TMP_Text>("SettingTitleText");
+        tabButtons = GetComponentsInChildren<SettingTabButton>(true);
+        pages = GetComponentsInChildren<SettingPageView>(true);
+        confirmButton = confirmButton != null ? confirmButton : FindChildComponent<Button>("ConfirmButton");
+        returnButton = returnButton != null ? returnButton : FindChildComponent<Button>("ReturnButton");
+    }
+
+    private T FindChildComponent<T>(string childName) where T : Component
+    {
+        Transform[] children = GetComponentsInChildren<Transform>(true);
+        foreach (Transform child in children)
+        {
+            if (child.name == childName && child.TryGetComponent(out T component))
+            {
+                return component;
+            }
+        }
+
+        return null;
     }
 
     private void BindTabs()
@@ -153,15 +196,15 @@ public sealed class UISettingPopup : UIPopupBase
         switch (category)
         {
             case SettingCategory.Game:
-                return "게임";
+                return "\uAC8C\uC784";
             case SettingCategory.Control:
-                return "조작";
+                return "\uC870\uC791";
             case SettingCategory.Graphics:
-                return "화면";
+                return "\uD654\uBA74";
             case SettingCategory.Audio:
-                return "소리";
+                return "\uC18C\uB9AC";
             case SettingCategory.Accessibility:
-                return "접근성";
+                return "\uC811\uADFC\uC131";
             default:
                 return string.Empty;
         }
