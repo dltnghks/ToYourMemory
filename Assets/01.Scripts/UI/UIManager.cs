@@ -78,8 +78,33 @@ public sealed class UIManager : MonoBehaviour
         }
 
         EnsureCanvas();
+        ClearSceneUI(sceneUI.transform);
         sceneUI.transform.SetParent(sceneRoot, false);
         sceneUI.transform.SetAsLastSibling();
+    }
+
+    public void ClearSceneUI()
+    {
+        ClearSceneUI(null);
+    }
+
+    private void ClearSceneUI(Transform except)
+    {
+        if (sceneRoot == null)
+        {
+            return;
+        }
+
+        for (int i = sceneRoot.childCount - 1; i >= 0; i--)
+        {
+            Transform child = sceneRoot.GetChild(i);
+            if (child == except)
+            {
+                continue;
+            }
+
+            Destroy(child.gameObject);
+        }
     }
 
     public void OpenPopup(UIPopupBase popup)

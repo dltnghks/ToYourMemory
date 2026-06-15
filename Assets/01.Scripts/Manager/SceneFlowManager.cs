@@ -99,6 +99,13 @@ public sealed class SceneFlowManager : MonoBehaviour
     private IEnumerator StartNewGameRoutine()
     {
         isStartingNewGame = true;
+        UIManager uiManager = GameManager.Instance.UI;
+        if (uiManager != null)
+        {
+            uiManager.CloseAllPopups();
+            uiManager.ClearSceneUI();
+        }
+
         GameManager.Instance.SetState(GameState.Cutscene);
 
         if (introVideoClip != null)
