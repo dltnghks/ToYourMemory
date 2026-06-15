@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public sealed class UISettingPopup : UIPopupBase
@@ -62,6 +63,7 @@ public sealed class UISettingPopup : UIPopupBase
         }
 
         KeepSelectionInsidePopup();
+        HandleKeyboardInput();
         RefreshKeyboardHighlight();
     }
 
@@ -232,6 +234,134 @@ public sealed class UISettingPopup : UIPopupBase
         SelectFirstPageControl(GetCurrentPage());
     }
 
+    private void HandleKeyboardInput()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || EventSystem.current == null)
+        {
+            return;
+        }
+
+        if (keyboard.escapeKey.wasPressedThisFrame)
+        {
+            Close();
+            return;
+        }
+
+        if (TryGetNavigationDirection(keyboard, out Vector2 direction))
+        {
+            MoveSelection(direction);
+        }
+
+        if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
+        {
+            SubmitSelection();
+        }
+    }
+
+    private bool TryGetNavigationDirection(Keyboard keyboard, out Vector2 direction)
+    {
+        if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame)
+        {
+            direction = Vector2.up;
+            return true;
+        }
+
+        if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame)
+        {
+            direction = Vector2.down;
+            return true;
+        }
+
+        if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame)
+        {
+            direction = Vector2.left;
+            return true;
+        }
+
+        if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame)
+        {
+            direction = Vector2.right;
+            return true;
+        }
+
+        direction = Vector2.zero;
+        return false;
+    }
+
+    private void MoveSelection(Vector2 direction)
+    {
+        EventSystem eventSystem = EventSystem.current;
+        if (eventSystem == null)
+        {
+            return;
+        }
+
+        GameObject selectedObject = eventSystem.currentSelectedGameObject;
+        if (selectedObject == null || !selectedObject.transform.IsChildOf(transform))
+        {
+            SelectFirstPageControl(GetCurrentPage());
+            return;
+        }
+
+        Selectable current = selectedObject.GetComponent<Selectable>();
+        if (current == null)
+        {
+            return;
+        }
+
+        Selectable next = GetNextSelectable(current, direction);
+        if (next == null || !next.gameObject.activeInHierarchy || !next.IsInteractable())
+        {
+            return;
+        }
+
+        eventSystem.SetSelectedGameObject(next.gameObject);
+    }
+
+    private Selectable GetNextSelectable(Selectable current, Vector2 direction)
+    {
+        if (direction == Vector2.up)
+        {
+            return current.FindSelectableOnUp();
+        }
+
+        if (direction == Vector2.down)
+        {
+            return current.FindSelectableOnDown();
+        }
+
+        if (direction == Vector2.left)
+        {
+            return current.FindSelectableOnLeft();
+        }
+
+        if (direction == Vector2.right)
+        {
+            return current.FindSelectableOnRight();
+        }
+
+        return null;
+    }
+
+    private void SubmitSelection()
+    {
+        EventSystem eventSystem = EventSystem.current;
+        GameObject selectedObject = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+        if (selectedObject == null || !selectedObject.transform.IsChildOf(transform))
+        {
+            return;
+        }
+
+        Button button = selectedObject.GetComponent<Button>();
+        if (button == null || !button.IsInteractable())
+        {
+            return;
+        }
+
+        button.onClick.Invoke();
+    }
+
     private SettingPageView GetCurrentPage()
     {
         if (pages == null)
@@ -324,17 +454,7 @@ public sealed class UISettingPopup : UIPopupBase
         SettingTabButton tabButton = selectedObject.GetComponentInParent<SettingTabButton>();
         if (tabButton != null && tabButton.transform.IsChildOf(transform))
         {
-            Selectable tabSelectable = tabButton.GetComponent<Selectable>();
-            if (tabSelectable != null && tabSelectable.targetGraphic != null)
-            {
-                return tabSelectable.targetGraphic;
-            }
-
-            Graphic tabGraphic = tabButton.GetComponent<Graphic>();
-            if (tabGraphic != null)
-            {
-                return tabGraphic;
-            }
+            return null;
         }
 
         Selectable selectable = selectedObject.GetComponent<Selectable>();
