@@ -1,0 +1,407 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+[DisallowMultipleComponent]
+public sealed class AudioManager : MonoBehaviour
+{
+    [Header("Definitions")]
+    [SerializeField] private string resourcesDefinitionPath = "Audio";
+    [SerializeField] private List<SoundDefinition> soundDefinitions = new List<SoundDefinition>();
+
+    [Header("Sources")]
+    [SerializeField] private AudioSource bgmSource;
+    [SerializeField] private AudioSource ambienceSource;
+    [SerializeField] private AudioSource uiSource;
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private int initialPooledSources = 8;
+
+    [Header("Volumes")]
+    [SerializeField, Range(0f, 1f)] private float masterVolume = 1f;
+    [SerializeField, Range(0f, 1f)] private float bgmVolume = 1f;
+    [SerializeField, Range(0f, 1f)] private float ambienceVolume = 1f;
+    [SerializeField, Range(0f, 1f)] private float sfxVolume = 1f;
+    [SerializeField, Range(0f, 1f)] private float uiVolume = 1f;
+    [SerializeField, Range(0f, 1f)] private float voiceVolume = 1f;
+
+    private readonly Dictionary<SoundId, SoundDefinition> definitionById = new Dictionary<SoundId, SoundDefinition>();
+    private readonly List<AudioSource> pooledSources = new List<AudioSource>();
+    private Coroutine bgmFadeRoutine;
+    private Coroutine ambienceFadeRoutine;
+
+    public float MasterVolume => masterVolume;
+    public float BgmVolume => bgmVolume;
+    public float AmbienceVolume => ambienceVolume;
+    public float SfxVolume => sfxVolume;
+    public float UiVolume => uiVolume;
+    public float VoiceVolume => voiceVolume;
+
+    private void Awake()
+    {
+        EnsureSources();
+        LoadResourceDefinitions();
+        RebuildDefinitions();
+        ApplyPersistentSourceVolumes();
+    }
+
+    private void LoadResourceDefinitions()
+    {
+        if (string.IsNullOrWhiteSpace(resourcesDefinitionPath))
+        {
+            return;
+        }
+
+        SoundDefinition[] loadedDefinitions = Resources.LoadAll<SoundDefinition>(resourcesDefinitionPath);
+        for (int i = 0; i < loadedDefinitions.Length; i++)
+        {
+            SoundDefinition definition = loadedDefinitions[i];
+            if (definition != null && !soundDefinitions.Contains(definition))
+            {
+                soundDefinitions.Add(definition);
+            }
+        }
+    }
+
+    public void RebuildDefinitions()
+    {
+        definitionById.Clear();
+
+        for (int i = 0; i < soundDefinitions.Count; i++)
+        {
+            SoundDefinition definition = soundDefinitions[i];
+            if (definition == null || definition.SoundId == SoundId.None)
+            {
+                continue;
+            }
+
+            if (definitionById.ContainsKey(definition.SoundId))
+            {
+                GameDebugger.LogWarning($"Duplicate sound id ignored: {definition.SoundId}", this);
+                continue;
+            }
+
+            definitionById.Add(definition.SoundId, definition);
+        }
+    }
+
+    public void Play(SoundId soundId)
+    {
+        Play(soundId, 1f);
+    }
+
+    public void Play(SoundId soundId, float volumeScale)
+    {
+        if (!TryGetDefinition(soundId, out SoundDefinition definition))
+        {
+            return;
+        }
+
+        PlayDefinition(definition, null, volumeScale);
+    }
+
+    public void PlayAt(SoundId soundId, Vector3 position)
+    {
+        PlayAt(soundId, position, 1f);
+    }
+
+    public void PlayAt(SoundId soundId, Vector3 position, float volumeScale)
+    {
+        if (!TryGetDefinition(soundId, out SoundDefinition definition))
+        {
+            return;
+        }
+
+        PlayDefinition(definition, position, volumeScale);
+    }
+
+    public void PlayClip(AudioClip clip, AudioChannel channel = AudioChannel.Sfx, float volume = 1f)
+    {
+        if (clip == null)
+        {
+            return;
+        }
+
+        AudioSource source = GetDefaultSource(channel);
+        source.pitch = 1f;
+        source.spatialBlend = 0f;
+        source.PlayOneShot(clip, Mathf.Clamp01(volume) * GetChannelVolume(channel));
+    }
+
+    public void PlayClipAt(AudioClip clip, Vector3 position, AudioChannel channel = AudioChannel.Sfx, float volume = 1f, float spatialBlend = 1f)
+    {
+        if (clip == null)
+        {
+            return;
+        }
+
+        AudioSource source = GetAvailablePooledSource();
+        source.transform.position = position;
+        source.clip = clip;
+        source.loop = false;
+        source.pitch = 1f;
+        source.spatialBlend = Mathf.Clamp01(spatialBlend);
+        source.volume = Mathf.Clamp01(volume) * GetChannelVolume(channel);
+        source.Play();
+    }
+
+    public void PlayBgm(SoundId soundId, float fadeSeconds = 0.5f)
+    {
+        PlayPersistent(soundId, bgmSource, AudioChannel.Bgm, fadeSeconds, ref bgmFadeRoutine);
+    }
+
+    public void PlayAmbience(SoundId soundId, float fadeSeconds = 0.5f)
+    {
+        PlayPersistent(soundId, ambienceSource, AudioChannel.Ambience, fadeSeconds, ref ambienceFadeRoutine);
+    }
+
+    public void StopBgm(float fadeSeconds = 0.5f)
+    {
+        StopPersistent(bgmSource, fadeSeconds, ref bgmFadeRoutine);
+    }
+
+    public void StopAmbience(float fadeSeconds = 0.5f)
+    {
+        StopPersistent(ambienceSource, fadeSeconds, ref ambienceFadeRoutine);
+    }
+
+    public void SetVolume(AudioChannel channel, float volume)
+    {
+        float clampedVolume = Mathf.Clamp01(volume);
+        switch (channel)
+        {
+            case AudioChannel.Master:
+                masterVolume = clampedVolume;
+                break;
+            case AudioChannel.Bgm:
+                bgmVolume = clampedVolume;
+                break;
+            case AudioChannel.Ambience:
+                ambienceVolume = clampedVolume;
+                break;
+            case AudioChannel.Sfx:
+                sfxVolume = clampedVolume;
+                break;
+            case AudioChannel.Ui:
+                uiVolume = clampedVolume;
+                break;
+            case AudioChannel.Voice:
+                voiceVolume = clampedVolume;
+                break;
+        }
+
+        ApplyPersistentSourceVolumes();
+    }
+
+    private void EnsureSources()
+    {
+        bgmSource = bgmSource != null ? bgmSource : CreateChildSource("BGM Source");
+        ambienceSource = ambienceSource != null ? ambienceSource : CreateChildSource("Ambience Source");
+        uiSource = uiSource != null ? uiSource : CreateChildSource("UI Source");
+        sfxSource = sfxSource != null ? sfxSource : CreateChildSource("SFX Source");
+
+        bgmSource.loop = true;
+        ambienceSource.loop = true;
+        uiSource.spatialBlend = 0f;
+        sfxSource.spatialBlend = 0f;
+
+        while (pooledSources.Count < initialPooledSources)
+        {
+            pooledSources.Add(CreateChildSource($"Pooled SFX Source {pooledSources.Count + 1}"));
+        }
+    }
+
+    private AudioSource CreateChildSource(string sourceName)
+    {
+        GameObject sourceObject = new GameObject(sourceName);
+        sourceObject.transform.SetParent(transform, false);
+        AudioSource source = sourceObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        return source;
+    }
+
+    private bool TryGetDefinition(SoundId soundId, out SoundDefinition definition)
+    {
+        if (definitionById.TryGetValue(soundId, out definition))
+        {
+            return true;
+        }
+
+        GameDebugger.LogWarning($"Sound definition not found: {soundId}", this);
+        return false;
+    }
+
+    private void PlayDefinition(SoundDefinition definition, Vector3? position, float volumeScale)
+    {
+        AudioClip clip = definition.GetClip();
+        if (clip == null)
+        {
+            return;
+        }
+
+        AudioSource source = position.HasValue ? GetAvailablePooledSource() : GetDefaultSource(definition.Channel);
+        source.transform.position = position ?? transform.position;
+        source.pitch = definition.GetPitch();
+        source.spatialBlend = position.HasValue ? Mathf.Clamp01(definition.SpatialBlend) : 0f;
+        source.loop = false;
+
+        float volume = definition.Volume * Mathf.Clamp01(volumeScale) * GetChannelVolume(definition.Channel);
+        if (position.HasValue)
+        {
+            source.clip = clip;
+            source.volume = volume;
+            source.Play();
+        }
+        else
+        {
+            source.PlayOneShot(clip, volume);
+        }
+    }
+
+    private void PlayPersistent(SoundId soundId, AudioSource source, AudioChannel channel, float fadeSeconds, ref Coroutine fadeRoutine)
+    {
+        if (!TryGetDefinition(soundId, out SoundDefinition definition))
+        {
+            return;
+        }
+
+        AudioClip clip = definition.GetClip();
+        if (clip == null)
+        {
+            return;
+        }
+
+        if (fadeRoutine != null)
+        {
+            StopCoroutine(fadeRoutine);
+        }
+
+        fadeRoutine = StartCoroutine(FadePersistentRoutine(source, clip, channel, Mathf.Clamp01(definition.Volume), fadeSeconds));
+    }
+
+    private void StopPersistent(AudioSource source, float fadeSeconds, ref Coroutine fadeRoutine)
+    {
+        if (source == null)
+        {
+            return;
+        }
+
+        if (fadeRoutine != null)
+        {
+            StopCoroutine(fadeRoutine);
+        }
+
+        fadeRoutine = StartCoroutine(StopPersistentRoutine(source, fadeSeconds));
+    }
+
+    private IEnumerator FadePersistentRoutine(AudioSource source, AudioClip clip, AudioChannel channel, float clipVolume, float fadeSeconds)
+    {
+        if (source.clip == clip && source.isPlaying)
+        {
+            yield break;
+        }
+
+        float startVolume = source.isPlaying ? source.volume : 0f;
+        float targetVolume = clipVolume * GetChannelVolume(channel);
+        source.clip = clip;
+        source.loop = true;
+        source.volume = startVolume;
+        source.Play();
+
+        yield return FadeVolumeRoutine(source, startVolume, targetVolume, fadeSeconds);
+    }
+
+    private IEnumerator StopPersistentRoutine(AudioSource source, float fadeSeconds)
+    {
+        float startVolume = source.volume;
+        yield return FadeVolumeRoutine(source, startVolume, 0f, fadeSeconds);
+        source.Stop();
+        source.clip = null;
+    }
+
+    private IEnumerator FadeVolumeRoutine(AudioSource source, float startVolume, float targetVolume, float fadeSeconds)
+    {
+        if (fadeSeconds <= 0f)
+        {
+            source.volume = targetVolume;
+            yield break;
+        }
+
+        float elapsed = 0f;
+        while (elapsed < fadeSeconds)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            source.volume = Mathf.Lerp(startVolume, targetVolume, elapsed / fadeSeconds);
+            yield return null;
+        }
+
+        source.volume = targetVolume;
+    }
+
+    private AudioSource GetDefaultSource(AudioChannel channel)
+    {
+        switch (channel)
+        {
+            case AudioChannel.Ui:
+                return uiSource;
+            case AudioChannel.Bgm:
+                return bgmSource;
+            case AudioChannel.Ambience:
+                return ambienceSource;
+            default:
+                return sfxSource;
+        }
+    }
+
+    private AudioSource GetAvailablePooledSource()
+    {
+        for (int i = 0; i < pooledSources.Count; i++)
+        {
+            if (!pooledSources[i].isPlaying)
+            {
+                return pooledSources[i];
+            }
+        }
+
+        AudioSource source = CreateChildSource($"Pooled SFX Source {pooledSources.Count + 1}");
+        pooledSources.Add(source);
+        return source;
+    }
+
+    private float GetChannelVolume(AudioChannel channel)
+    {
+        float channelVolume = 1f;
+        switch (channel)
+        {
+            case AudioChannel.Bgm:
+                channelVolume = bgmVolume;
+                break;
+            case AudioChannel.Ambience:
+                channelVolume = ambienceVolume;
+                break;
+            case AudioChannel.Sfx:
+                channelVolume = sfxVolume;
+                break;
+            case AudioChannel.Ui:
+                channelVolume = uiVolume;
+                break;
+            case AudioChannel.Voice:
+                channelVolume = voiceVolume;
+                break;
+        }
+
+        return masterVolume * channelVolume;
+    }
+
+    private void ApplyPersistentSourceVolumes()
+    {
+        if (bgmSource != null)
+        {
+            bgmSource.volume = bgmVolume * masterVolume;
+        }
+
+        if (ambienceSource != null)
+        {
+            ambienceSource.volume = ambienceVolume * masterVolume;
+        }
+    }
+}

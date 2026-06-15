@@ -19,6 +19,9 @@ public sealed class SettingTabButton : MonoBehaviour
     [SerializeField, Min(1f)] private float selectedIconScale = 1.2f;
     [SerializeField] private bool growSelectedIconUpward = true;
 
+    [Header("Audio")]
+    [SerializeField] private SoundId clickSoundId = SoundId.UiSelect;
+
     private Button button;
     private Action<SettingCategory> onClick;
     private RectTransform iconRectTransform;
@@ -119,6 +122,11 @@ public sealed class SettingTabButton : MonoBehaviour
 
     private void HandleClick()
     {
+        if (GameManager.Instance != null && GameManager.Instance.Audio != null && clickSoundId != SoundId.None)
+        {
+            GameManager.Instance.Audio.Play(clickSoundId);
+        }
+
         onClick?.Invoke(category);
     }
 }

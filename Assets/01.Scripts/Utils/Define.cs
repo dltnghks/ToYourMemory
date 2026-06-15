@@ -61,3 +61,28 @@ public enum PlayerMoveState
     Push,
     Pull
 }
+
+public enum AudioChannel
+{
+    Master,
+    Bgm,
+    Ambience,
+    Sfx,
+    Ui,
+    Voice
+}
+
+public enum SoundId
+{
+    None,
+    TitleBgm,
+    Chapter01Bgm,
+    Chapter01Ambience,
+    UiSelect,
+    UiConfirm,
+    UiCancel,
+    PlayerFootstep,
+    PlayerLand,
+    PlayerRespawn,
+    ObjectMove
+}

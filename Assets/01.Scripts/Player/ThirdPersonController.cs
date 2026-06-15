@@ -29,8 +29,8 @@ namespace StarterAssets
         [Tooltip("Acceleration and deceleration")]
         public float SpeedChangeRate = 10.0f;
 
-        public AudioClip LandingAudioClip;
-        public AudioClip[] FootstepAudioClips;
+        [SerializeField] private SoundId landingSoundId = SoundId.PlayerLand;
+        [SerializeField] private SoundId footstepSoundId = SoundId.PlayerFootstep;
         [Range(0, 1)] public float FootstepAudioVolume = 0.5f;
 
         [Space(10)]
@@ -411,25 +411,33 @@ public bool IsRespawning { get; set; } = false;
                 GroundedRadius);
         }
 
-        private void OnFootstep(AnimationEvent animationEvent)
+        public void OnFootstep(AnimationEvent animationEvent)
         {
             if (animationEvent.animatorClipInfo.weight > 0.5f)
             {
-                if (FootstepAudioClips.Length > 0)
-                {
-                    var index = Random.Range(0, FootstepAudioClips.Length);
-                    AudioSource.PlayClipAtPoint(FootstepAudioClips[index], transform.TransformPoint(_controller.center), FootstepAudioVolume);
-                }
+                PlayPlayerSfx(footstepSoundId);
             }
         }
 
-        private void OnLand(AnimationEvent animationEvent)
+        public void OnLand(AnimationEvent animationEvent)
         {
             if (animationEvent.animatorClipInfo.weight > 0.5f)
             {
-                AudioSource.PlayClipAtPoint(LandingAudioClip, transform.TransformPoint(_controller.center), FootstepAudioVolume);
+                PlayPlayerSfx(landingSoundId);
             }
         }
+
+        private void PlayPlayerSfx(SoundId soundId)
+        {
+            if (soundId == SoundId.None || GameManager.Instance == null || GameManager.Instance.Audio == null)
+            {
+                return;
+            }
+
+            Vector3 position = transform.TransformPoint(_controller.center);
+            GameManager.Instance.Audio.PlayAt(soundId, position, FootstepAudioVolume);
+        }
+
         public void ResetCameraRotation(float targetYaw)
 {
     if (LockCameraPosition)

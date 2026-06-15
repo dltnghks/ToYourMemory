@@ -18,7 +18,7 @@ namespace StarterAssets
         public CinemachineCamera vCam;
 
         private ThirdPersonController _thirdPersonController;
-        public AudioClip respawnSound;
+        [SerializeField] private SoundId respawnSoundId = SoundId.PlayerRespawn;
         [SerializeField] private bool resetCameraOnRespawn;
 
 
@@ -76,7 +76,10 @@ namespace StarterAssets
         _thirdPersonController.ResetCameraRotation(90f);
     }
 
-    AudioSource.PlayClipAtPoint(respawnSound, transform.position);
+    if (respawnSoundId != SoundId.None && GameManager.Instance != null && GameManager.Instance.Audio != null)
+    {
+        GameManager.Instance.Audio.PlayAt(respawnSoundId, transform.position);
+    }
 
 }
 

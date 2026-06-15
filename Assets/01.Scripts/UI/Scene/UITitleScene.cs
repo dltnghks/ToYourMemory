@@ -15,6 +15,12 @@ public sealed class UITitleScene : UISceneBase
     [Header("Popups")]
     [SerializeField] private UISettingPopup settingPopupPrefab;
 
+    [Header("Audio")]
+    [SerializeField] private SoundId titleBgmSoundId = SoundId.TitleBgm;
+    [SerializeField] private SoundId selectSoundId = SoundId.UiSelect;
+    [SerializeField] private SoundId confirmSoundId = SoundId.UiConfirm;
+    [SerializeField] private SoundId cancelSoundId = SoundId.UiCancel;
+
     [Header("Selection")]
     [SerializeField] private GameObject gameStartSelectIcon;
     [SerializeField] private GameObject loadSelectIcon;
@@ -32,6 +38,7 @@ public sealed class UITitleScene : UISceneBase
     {
         InitializeButtonSelections();
         AddButtonListeners();
+        PlayTitleBgm();
 
         if (!IsPopupOpen())
         {
@@ -113,6 +120,7 @@ public sealed class UITitleScene : UISceneBase
     private void RefreshSelection()
     {
         EventSystem eventSystem = EventSystem.current;
+        GameObject previousSelectedObject = currentSelectedObject;
         currentSelectedObject = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
 
         if (buttonSelections == null)
@@ -123,6 +131,11 @@ public sealed class UITitleScene : UISceneBase
         for (int i = 0; i < buttonSelections.Length; i++)
         {
             buttonSelections[i].SetSelected(currentSelectedObject);
+        }
+
+        if (currentSelectedObject != null && currentSelectedObject != previousSelectedObject)
+        {
+            PlayUiSound(selectSoundId);
         }
     }
 
@@ -201,6 +214,8 @@ public sealed class UITitleScene : UISceneBase
 
     private void OnClickGameStart()
     {
+        PlayUiSound(confirmSoundId);
+
         if (GameManager.Instance == null)
         {
             Debug.LogError("UITitleScene requires GameManager in the scene.");
@@ -212,11 +227,14 @@ public sealed class UITitleScene : UISceneBase
 
     private void OnClickLoad()
     {
+        PlayUiSound(confirmSoundId);
         Debug.Log("Load is not implemented yet.");
     }
 
     private void OnClickOption()
     {
+        PlayUiSound(confirmSoundId);
+
         if (GameManager.Instance == null)
         {
             Debug.LogError("UITitleScene requires GameManager in the scene.");
@@ -243,11 +261,33 @@ public sealed class UITitleScene : UISceneBase
 
     private void OnClickExit()
     {
+        PlayUiSound(cancelSoundId);
+
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
         Application.Quit();
 #endif
+    }
+
+    private void PlayTitleBgm()
+    {
+        if (GameManager.Instance == null || GameManager.Instance.Audio == null || titleBgmSoundId == SoundId.None)
+        {
+            return;
+        }
+
+        GameManager.Instance.Audio.PlayBgm(titleBgmSoundId);
+    }
+
+    private void PlayUiSound(SoundId soundId)
+    {
+        if (GameManager.Instance == null || GameManager.Instance.Audio == null || soundId == SoundId.None)
+        {
+            return;
+        }
+
+        GameManager.Instance.Audio.Play(soundId);
     }
 
     private sealed class ButtonSelection

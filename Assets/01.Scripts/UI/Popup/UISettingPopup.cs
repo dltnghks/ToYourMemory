@@ -19,6 +19,11 @@ public sealed class UISettingPopup : UIPopupBase
     [SerializeField] private Color keyboardHighlightColor = new Color(0.45f, 1f, 0f, 1f);
     [SerializeField] private Vector2 keyboardHighlightDistance = new Vector2(4f, -4f);
 
+    [Header("Audio")]
+    [SerializeField] private SoundId selectSoundId = SoundId.UiSelect;
+    [SerializeField] private SoundId confirmSoundId = SoundId.UiConfirm;
+    [SerializeField] private SoundId cancelSoundId = SoundId.UiCancel;
+
     private readonly Dictionary<Graphic, Outline> keyboardOutlines = new Dictionary<Graphic, Outline>();
     private SettingCategory currentCategory;
     private bool initialized;
@@ -131,8 +136,8 @@ public sealed class UISettingPopup : UIPopupBase
 
         if (returnButton != null)
         {
-            returnButton.onClick.RemoveListener(Close);
-            returnButton.onClick.AddListener(Close);
+            returnButton.onClick.RemoveListener(CloseWithCancelSound);
+            returnButton.onClick.AddListener(CloseWithCancelSound);
         }
     }
 
@@ -244,7 +249,7 @@ public sealed class UISettingPopup : UIPopupBase
 
         if (keyboard.escapeKey.wasPressedThisFrame)
         {
-            Close();
+            CloseWithCancelSound();
             return;
         }
 
@@ -317,6 +322,7 @@ public sealed class UISettingPopup : UIPopupBase
         }
 
         eventSystem.SetSelectedGameObject(next.gameObject);
+        PlayUiSound(selectSoundId);
     }
 
     private Selectable GetNextSelectable(Selectable current, Vector2 direction)
@@ -509,7 +515,24 @@ public sealed class UISettingPopup : UIPopupBase
     private void ApplySettings()
     {
         // TODO: Connect this to SettingsManager when persistent setting data is added.
+        PlayUiSound(confirmSoundId);
         Close();
+    }
+
+    private void CloseWithCancelSound()
+    {
+        PlayUiSound(cancelSoundId);
+        Close();
+    }
+
+    private void PlayUiSound(SoundId soundId)
+    {
+        if (GameManager.Instance == null || GameManager.Instance.Audio == null || soundId == SoundId.None)
+        {
+            return;
+        }
+
+        GameManager.Instance.Audio.Play(soundId);
     }
 
     private string GetTitle(SettingCategory category)
