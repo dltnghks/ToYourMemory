@@ -30,6 +30,7 @@ public static class GameManagerBootstrapper
         GetOrAddComponent<SceneFlowManager>(managers);
         GetOrAddComponent<DataRegistry>(managers);
         GetOrAddComponent<UIManager>(managers);
+        GetOrAddComponent<CursorManager>(managers);
         GetOrAddComponent<GameManager>(managers);
     }
 

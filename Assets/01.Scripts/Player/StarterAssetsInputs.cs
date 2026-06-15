@@ -17,7 +17,7 @@ namespace StarterAssets
 		public bool analogMovement;
 
 		[Header("Mouse Cursor Settings")]
-		public bool cursorLocked = true;
+		public bool cursorLocked;
 		public bool cursorInputForLook = true;
 
 
@@ -50,13 +50,10 @@ namespace StarterAssets
 		}
 #endif
 
-			private void Awake()
-	{
-		SetCursorState(cursorLocked);
-		Cursor.visible = false;
-
-		
-	}
+		private void Awake()
+		{
+			SetCursorState(cursorLocked);
+		}
 
 		public void MoveInput(Vector2 newMoveDirection)
 		{
@@ -80,6 +77,11 @@ namespace StarterAssets
 
 		private void OnApplicationFocus(bool hasFocus)
 		{
+			if (!hasFocus)
+			{
+				return;
+			}
+
 			SetCursorState(cursorLocked);
 		}
 

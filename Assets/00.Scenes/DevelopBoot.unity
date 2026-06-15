@@ -395,6 +395,7 @@ GameObject:
   - component: {fileID: 2100000002}
   - component: {fileID: 2100000003}
   - component: {fileID: 2100000004}
+  - component: {fileID: 2100000006}
   - component: {fileID: 2100000005}
   m_Layer: 0
   m_Name: __DevelopCore
@@ -434,6 +435,7 @@ MonoBehaviour:
   sceneFlowManager: {fileID: 2100000003}
   dataRegistry: {fileID: 2100000004}
   uiManager: {fileID: 0}
+  cursorManager: {fileID: 2100000006}
   loadTitleOnStart: 0
 --- !u!114 &2100000003
 MonoBehaviour:
@@ -493,6 +495,23 @@ MonoBehaviour:
   startMode: 0
   developmentChapter: 1
   developmentEndingId: normal
+--- !u!114 &2100000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 394e9fa7988d40c79413ea893dedfe57, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  defaultCursor: {fileID: 2800000, guid: f51955c51d8c132498299409cf3f7bb3, type: 3}
+  pressedCursor: {fileID: 2800000, guid: d5e57d4bd291db8418c9b5afe14996f8, type: 3}
+  hotspot: {x: 0, y: 0}
+  cursorMode: 0
+  forceVisible: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

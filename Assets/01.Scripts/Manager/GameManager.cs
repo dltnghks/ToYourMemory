@@ -12,6 +12,7 @@ public sealed class GameManager : MonoBehaviour
     [SerializeField] private SceneFlowManager sceneFlowManager;
     [SerializeField] private DataRegistry dataRegistry;
     [SerializeField] private UIManager uiManager;
+    [SerializeField] private CursorManager cursorManager;
 
     [Header("Boot Flow")]
     [SerializeField] private bool loadTitleOnStart = true;
@@ -20,6 +21,7 @@ public sealed class GameManager : MonoBehaviour
     public SceneFlowManager SceneFlow => sceneFlowManager;
     public DataRegistry Data => dataRegistry;
     public UIManager UI => uiManager;
+    public CursorManager Cursor => cursorManager;
 
     public bool IsPaused => CurrentState == GameState.Paused;
 
@@ -110,6 +112,7 @@ public sealed class GameManager : MonoBehaviour
         sceneFlowManager = ResolveService(sceneFlowManager);
         dataRegistry = ResolveService(dataRegistry);
         uiManager = ResolveService(uiManager);
+        cursorManager = ResolveService(cursorManager);
         dataRegistry.Initialize();
     }
 
