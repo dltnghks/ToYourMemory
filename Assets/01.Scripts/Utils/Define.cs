@@ -31,7 +31,8 @@ public enum SceneId
     Chapter04Hallway,
     Chapter05OwnerRoom,
     Ending,
-    DevelopBoot
+    DevelopBoot,
+    TestScene
 }
 
 public enum ChapterId

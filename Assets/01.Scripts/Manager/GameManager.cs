@@ -150,6 +150,8 @@ public sealed class GameManager : MonoBehaviour
                 return GameState.ChapterSelect;
             case SceneId.Ending:
                 return GameState.Ending;
+            case SceneId.TestScene:
+                return GameState.Playing;
             default:
                 return dataRegistry.GetChapterByScene(sceneId) != null ? GameState.Playing : GameState.Boot;
         }

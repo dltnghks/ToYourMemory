@@ -2255,6 +2255,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2a1d9f3630a2f6459a3d10c8e9a014e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MailoAnimationController
+  footstepSoundId: 7
+  footstepVolume: 1
 --- !u!1 &691238118
 GameObject:
   m_ObjectHideFlags: 0
@@ -5624,6 +5626,10 @@ PrefabInstance:
     - target: {fileID: 7736108665850884707, guid: 332df604d1fc7fd46ae4013ce9b4a5d6, type: 3}
       propertyPath: m_ConstrainProportionsScale
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7888870423227802977, guid: 332df604d1fc7fd46ae4013ce9b4a5d6, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8303322781246357501, guid: 332df604d1fc7fd46ae4013ce9b4a5d6, type: 3}
       propertyPath: m_LocalRotation.w
