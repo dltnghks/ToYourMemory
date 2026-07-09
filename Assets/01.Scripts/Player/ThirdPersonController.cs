@@ -257,10 +257,31 @@ public bool IsRespawning { get; set; } = false;
         {
             // SHIFT is reserved for grab-move interactions in ToYourMemory, so base locomotion uses MoveSpeed.
             float targetSpeed = MoveSpeed * Mathf.Max(0.0f, SpeedMultiplier);
-            Vector3 inputDirection = new Vector3(_input.move.x, 0.0f, _input.move.y).normalized;
-            bool hasMoveInput = _input.move != Vector2.zero;
-            float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
+            bool movementInputBlocked = IsMovementInputBlocked();
+            Vector2 moveInput = movementInputBlocked ? Vector2.zero : _input.move;
+            Vector3 inputDirection = new Vector3(moveInput.x, 0.0f, moveInput.y).normalized;
+            bool hasMoveInput = moveInput != Vector2.zero;
+            float inputMagnitude = _input.analogMovement ? moveInput.magnitude : 1f;
             float targetRotation = _targetRotation;
+
+            if (movementInputBlocked)
+            {
+                _speed = 0.0f;
+                _animationBlend = 0.0f;
+
+                if (stateController != null)
+                {
+                    stateController.SetBaseState(Grounded, false);
+                }
+
+                if (_hasAnimator)
+                {
+                    _animator.SetFloat(_animIDSpeed, 0.0f);
+                    _animator.SetFloat(_animIDMotionSpeed, 0.0f);
+                }
+
+                return;
+            }
 
             // note: Vector2's != operator uses approximation so is not floating point error prone, and is cheaper than magnitude
             // if there is a move input rotate player when the player is moving
@@ -334,7 +355,7 @@ public bool IsRespawning { get; set; } = false;
 
             if (stateController != null)
             {
-                stateController.SetBaseState(Grounded, _input.move != Vector2.zero);
+                stateController.SetBaseState(Grounded, hasMoveInput);
             }
 
             // update animator if using character
@@ -396,6 +417,7 @@ public bool IsRespawning { get; set; } = false;
 
         private void JumpAndGravity()
         {
+            bool movementInputBlocked = IsMovementInputBlocked();
             if (Grounded)
             {
                 // reset the fall timeout timer
@@ -415,7 +437,7 @@ public bool IsRespawning { get; set; } = false;
                 }
 
                 // Jump
-                if (_input.jump && _jumpTimeoutDelta <= 0.0f)
+                if (!movementInputBlocked && _input.jump && _jumpTimeoutDelta <= 0.0f)
                 {
                     // the square root of H * -2 * G = how much velocity needed to reach desired height
                     _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
@@ -468,6 +490,16 @@ public bool IsRespawning { get; set; } = false;
             if (lfAngle < -360f) lfAngle += 360f;
             if (lfAngle > 360f) lfAngle -= 360f;
             return Mathf.Clamp(lfAngle, lfMin, lfMax);
+        }
+
+        private bool IsMovementInputBlocked()
+        {
+            if (GameManager.Instance != null && GameManager.Instance.IsPaused)
+            {
+                return true;
+            }
+
+            return UIManager.Instance != null && UIManager.Instance.HasOpenPopup;
         }
 
         private void OnDrawGizmosSelected()

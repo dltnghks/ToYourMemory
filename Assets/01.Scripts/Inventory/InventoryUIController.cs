@@ -1,54 +1,88 @@
-using System.Text;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 [DisallowMultipleComponent]
 public sealed class InventoryUIController : MonoBehaviour
 {
-    [SerializeField] private InventoryManager inventory;
-    [SerializeField] private bool showWhenEmpty = true;
-    [SerializeField] private Vector2 anchoredPosition = new Vector2(24f, -24f);
-    [SerializeField] private Vector2 size = new Vector2(360f, 220f);
-    [SerializeField] private Color backgroundColor = new Color(0f, 0f, 0f, 0.55f);
-    [SerializeField] private Color textColor = Color.white;
+    private const string DefaultPopupResourcePath = "UI/Popup/UIInventory/InventoryPopup";
 
-    private readonly StringBuilder builder = new StringBuilder();
-    private CanvasGroup panelGroup;
-    private TMP_Text inventoryText;
+    [SerializeField] private InventoryManager inventory;
+    [SerializeField] private InventoryPopup inventoryPopupPrefab;
+    [SerializeField] private string popupResourcePath = DefaultPopupResourcePath;
+    [SerializeField] private Key openKey = Key.I;
+    [SerializeField] private bool allowKeyboardToggle = true;
+
+    private InventoryPopup popup;
 
     private void Awake()
     {
         ResolveInventory();
-        EventBus.Subscribe<InventoryChangedEvent>(HandleInventoryChanged);
     }
 
     private void Start()
     {
-        EnsureView();
-        Refresh();
+        EnsurePopup();
     }
 
-    private void OnDestroy()
+    private void Update()
     {
-        EventBus.Unsubscribe<InventoryChangedEvent>(HandleInventoryChanged);
-    }
-
-    private void HandleInventoryChanged(InventoryChangedEvent changedEvent)
-    {
-        if (inventory == null)
+        if (!allowKeyboardToggle || Keyboard.current == null)
         {
-            inventory = changedEvent.Inventory;
+            return;
         }
 
-        Refresh();
+        KeyControl key = Keyboard.current[openKey];
+        if (key != null && key.wasPressedThisFrame)
+        {
+            ToggleInventory();
+        }
     }
 
-    private void ResolveInventory()
+    public void OpenInventory()
+    {
+        EnsurePopup();
+        if (popup == null)
+        {
+            return;
+        }
+
+        UIManager uiManager = ResolveUIManager();
+        if (uiManager == null)
+        {
+            return;
+        }
+
+        popup.SetInventory(ResolveInventory());
+        uiManager.OpenPopup(popup);
+    }
+
+    public void CloseInventory()
+    {
+        if (popup == null || !popup.IsOpen)
+        {
+            return;
+        }
+
+        popup.Close();
+    }
+
+    public void ToggleInventory()
+    {
+        if (popup != null && popup.IsOpen)
+        {
+            CloseInventory();
+            return;
+        }
+
+        OpenInventory();
+    }
+
+    private InventoryManager ResolveInventory()
     {
         if (inventory != null)
         {
-            return;
+            return inventory;
         }
 
         if (GameManager.Instance != null)
@@ -60,93 +94,62 @@ public sealed class InventoryUIController : MonoBehaviour
         {
             inventory = FindAnyObjectByType<InventoryManager>();
         }
+
+        return inventory;
     }
 
-    private void EnsureView()
+    private UIManager ResolveUIManager()
     {
-        if (panelGroup != null && inventoryText != null)
+        return GameManager.Instance != null ? GameManager.Instance.UI : UIManager.Instance;
+    }
+
+    private void EnsurePopup()
+    {
+        if (popup != null)
         {
             return;
         }
 
-        UIManager uiManager = GameManager.Instance != null ? GameManager.Instance.UI : UIManager.Instance;
-        RectTransform parent = uiManager != null ? uiManager.OverlayRoot : null;
+        UIManager uiManager = ResolveUIManager();
+        RectTransform parent = uiManager != null ? uiManager.PopupRoot : null;
         if (parent == null)
         {
             return;
         }
 
-        GameObject panel = new GameObject("InventoryPanel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
-        RectTransform panelRect = panel.GetComponent<RectTransform>();
-        panelRect.SetParent(parent, false);
-        panelRect.anchorMin = new Vector2(0f, 1f);
-        panelRect.anchorMax = new Vector2(0f, 1f);
-        panelRect.pivot = new Vector2(0f, 1f);
-        panelRect.anchoredPosition = anchoredPosition;
-        panelRect.sizeDelta = size;
+        InventoryPopup prefab = ResolvePopupPrefab();
+        if (prefab == null)
+        {
+            return;
+        }
 
-        Image background = panel.GetComponent<Image>();
-        background.color = backgroundColor;
-        background.raycastTarget = false;
+        popup = Instantiate(prefab, parent);
+        popup.name = prefab.name;
 
-        panelGroup = panel.GetComponent<CanvasGroup>();
-        panelGroup.blocksRaycasts = false;
-        panelGroup.interactable = false;
+        RectTransform popupRect = popup.GetComponent<RectTransform>();
+        popupRect.anchorMin = Vector2.zero;
+        popupRect.anchorMax = Vector2.one;
+        popupRect.offsetMin = Vector2.zero;
+        popupRect.offsetMax = Vector2.zero;
 
-        GameObject textObject = new GameObject("InventoryText", typeof(RectTransform), typeof(TextMeshProUGUI));
-        RectTransform textRect = textObject.GetComponent<RectTransform>();
-        textRect.SetParent(panelRect, false);
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(18f, 14f);
-        textRect.offsetMax = new Vector2(-18f, -14f);
-
-        inventoryText = textObject.GetComponent<TextMeshProUGUI>();
-        inventoryText.color = textColor;
-        inventoryText.fontSize = 24f;
-        inventoryText.alignment = TextAlignmentOptions.TopLeft;
-        inventoryText.textWrappingMode = TextWrappingModes.Normal;
-        inventoryText.raycastTarget = false;
+        popup.SetInventory(ResolveInventory());
+        popup.Hide();
     }
 
-    private void Refresh()
+    private InventoryPopup ResolvePopupPrefab()
     {
-        EnsureView();
-        ResolveInventory();
-
-        if (panelGroup == null || inventoryText == null)
+        if (inventoryPopupPrefab != null)
         {
-            return;
+            return inventoryPopupPrefab;
         }
 
-        if (inventory == null || inventory.Items.Count == 0)
+        string path = string.IsNullOrWhiteSpace(popupResourcePath) ? DefaultPopupResourcePath : popupResourcePath;
+        inventoryPopupPrefab = Resources.Load<InventoryPopup>(path);
+        if (inventoryPopupPrefab == null)
         {
-            panelGroup.alpha = showWhenEmpty ? 1f : 0f;
-            inventoryText.text = "Inventory\n- Empty";
-            return;
+            Debug.LogError($"Inventory popup prefab not found in Resources: {path}", this);
         }
 
-        builder.Clear();
-        builder.AppendLine("Inventory");
-        foreach (InventoryItemStack stack in inventory.Items)
-        {
-            if (stack.Item == null)
-            {
-                continue;
-            }
-
-            builder.Append("- ");
-            builder.Append(stack.Item.DisplayName);
-            if (stack.Quantity > 1)
-            {
-                builder.Append(" x");
-                builder.Append(stack.Quantity);
-            }
-
-            builder.AppendLine();
-        }
-
-        panelGroup.alpha = 1f;
-        inventoryText.text = builder.ToString();
+        return inventoryPopupPrefab;
     }
 }
