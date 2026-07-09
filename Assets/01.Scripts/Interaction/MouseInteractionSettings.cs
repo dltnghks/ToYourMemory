@@ -20,10 +20,6 @@ public sealed class MouseInteractionSettings : ScriptableObject
     [SerializeField] private bool drawDebugGizmos = true;
     [Tooltip("When enabled, a mouse-hovered interactable can still be highlighted and shown even when Lolo is too far to use it.")]
     [SerializeField] private bool showOutOfRangeTarget = true;
-    [Tooltip("Shows the too-far message when the mouse hovers an interactable that Lolo is too far away from.")]
-    [SerializeField] private bool showTooFarMessageOnHover = true;
-    [Tooltip("Minimum seconds between repeated too-far hover messages for the same target.")]
-    [SerializeField] private float tooFarMessageCooldown = 1.25f;
     [Tooltip("Message published when the player clicks a mouse interactable that Lolo is too far away from.")]
     [SerializeField] private string tooFarMessage = "\uC870\uAE08 \uB354 \uAC00\uAE4C\uC774 \uB2E4\uAC00\uAC00\uC57C \uD560 \uAC83 \uAC19\uC544.";
 
@@ -34,7 +30,5 @@ public sealed class MouseInteractionSettings : ScriptableObject
     public float PlayerInteractionRange => playerInteractionRange;
     public bool DrawDebugGizmos => drawDebugGizmos;
     public bool ShowOutOfRangeTarget => showOutOfRangeTarget;
-    public bool ShowTooFarMessageOnHover => showTooFarMessageOnHover;
-    public float TooFarMessageCooldown => tooFarMessageCooldown;
     public string TooFarMessage => tooFarMessage;
 }

@@ -23,8 +23,6 @@ public sealed class MouseInteractionController : MonoBehaviour
     private IInteractionHighlight currentHighlight;
     private RaycastHit lastHit;
     private bool hasLastHit;
-    private IMouseInteractable lastTooFarFeedbackTarget;
-    private float lastTooFarFeedbackTime = float.NegativeInfinity;
 
     public IMouseInteractable CurrentTarget => currentTarget;
     public string CurrentPrompt => currentPrompt;
@@ -105,7 +103,7 @@ public sealed class MouseInteractionController : MonoBehaviour
 
         if (!IsCurrentTargetInPlayerRange())
         {
-            PublishTooFarFeedback(currentTarget, true);
+            PublishTooFarFeedback(currentTarget);
             return;
         }
 
@@ -147,11 +145,6 @@ public sealed class MouseInteractionController : MonoBehaviour
 
         SetCurrentHighlight(target);
         EventBus.Publish(new InteractionTargetChangedEvent(target, currentPrompt, currentTargetDistance));
-
-        if (target != null && !inPlayerRange)
-        {
-            PublishTooFarFeedback(target, false);
-        }
     }
 
     private void SetCurrentHighlight(IMouseInteractable target)
@@ -286,29 +279,13 @@ public sealed class MouseInteractionController : MonoBehaviour
         return currentTargetInPlayerRange || currentTarget == null || playerTransform == null;
     }
 
-    private void PublishTooFarFeedback(IMouseInteractable target, bool force)
+    private void PublishTooFarFeedback(IMouseInteractable target)
     {
         if (target == null || string.IsNullOrWhiteSpace(TooFarMessage))
         {
             return;
         }
 
-        if (!force)
-        {
-            if (!ShowTooFarMessageOnHover)
-            {
-                return;
-            }
-
-            float elapsed = Time.unscaledTime - lastTooFarFeedbackTime;
-            if (target == lastTooFarFeedbackTarget && elapsed < TooFarMessageCooldown)
-            {
-                return;
-            }
-        }
-
-        lastTooFarFeedbackTarget = target;
-        lastTooFarFeedbackTime = Time.unscaledTime;
         lastBlockedMessage = TooFarMessage;
         GameDebugger.Log(TooFarMessage, this);
         EventBus.Publish(new InteractionBlockedEvent(TooFarMessage));
@@ -359,7 +336,5 @@ public sealed class MouseInteractionController : MonoBehaviour
     private float PlayerInteractionRange => settings != null ? settings.PlayerInteractionRange : 2.5f;
     private bool DrawDebugGizmos => settings == null || settings.DrawDebugGizmos;
     private bool ShowOutOfRangeTarget => settings == null || settings.ShowOutOfRangeTarget;
-    private bool ShowTooFarMessageOnHover => settings == null || settings.ShowTooFarMessageOnHover;
-    private float TooFarMessageCooldown => settings != null ? Mathf.Max(0f, settings.TooFarMessageCooldown) : 1.25f;
     private string TooFarMessage => settings != null ? settings.TooFarMessage : "\uC870\uAE08 \uB354 \uAC00\uAE4C\uC774 \uB2E4\uAC00\uAC00\uC57C \uD560 \uAC83 \uAC19\uC544.";
 }
