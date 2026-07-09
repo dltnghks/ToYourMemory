@@ -33,3 +33,27 @@ public readonly struct EndingRequestedEvent
 
     public string EndingId { get; }
 }
+
+public readonly struct InteractionTargetChangedEvent
+{
+    public InteractionTargetChangedEvent(IInteractionTarget target, string prompt, float distance)
+    {
+        Target = target;
+        Prompt = prompt;
+        Distance = distance;
+    }
+
+    public IInteractionTarget Target { get; }
+    public string Prompt { get; }
+    public float Distance { get; }
+}
+
+public readonly struct InteractionBlockedEvent
+{
+    public InteractionBlockedEvent(string message)
+    {
+        Message = message;
+    }
+
+    public string Message { get; }
+}

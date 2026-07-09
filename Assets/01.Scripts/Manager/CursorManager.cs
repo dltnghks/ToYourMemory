@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -24,6 +25,8 @@ public sealed class CursorManager : MonoBehaviour
     [SerializeField] private bool forceVisible = true;
 
     private bool isPressed;
+    private bool interactionAvailable;
+    private readonly HashSet<Component> interactionAvailabilitySources = new HashSet<Component>();
     private Texture2D appliedCursor;
 
     private void Awake()
@@ -60,6 +63,35 @@ public sealed class CursorManager : MonoBehaviour
         ApplyCursor(isPressed, true);
     }
 
+    public void SetInteractionAvailable(bool available)
+    {
+        if (interactionAvailable == available)
+        {
+            return;
+        }
+
+        interactionAvailable = available;
+        ApplyCursor(isPressed, true);
+    }
+
+    public void SetInteractionAvailable(Component source, bool available)
+    {
+        if (source == null)
+        {
+            SetInteractionAvailable(available);
+            return;
+        }
+
+        bool changed = available
+            ? interactionAvailabilitySources.Add(source)
+            : interactionAvailabilitySources.Remove(source);
+
+        if (changed)
+        {
+            ApplyCursor(isPressed, true);
+        }
+    }
+
     private bool IsPrimaryButtonPressed()
     {
 #if ENABLE_INPUT_SYSTEM
@@ -89,7 +121,8 @@ public sealed class CursorManager : MonoBehaviour
     private void ApplyCursor(bool pressed, bool force)
     {
         isPressed = pressed;
-        Texture2D nextCursor = pressed && pressedCursor != null ? pressedCursor : defaultCursor;
+        bool hasInteractionSource = interactionAvailable || interactionAvailabilitySources.Count > 0;
+        Texture2D nextCursor = (pressed || hasInteractionSource) && pressedCursor != null ? pressedCursor : defaultCursor;
 
         if (!force && appliedCursor == nextCursor)
         {
