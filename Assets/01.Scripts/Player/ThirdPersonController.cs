@@ -31,7 +31,7 @@ namespace StarterAssets
 
         [SerializeField] private SoundId landingSoundId = SoundId.PlayerLand;
         [SerializeField] private SoundId footstepSoundId = SoundId.PlayerFootstep;
-        [Range(0, 1)] public float FootstepAudioVolume = 0.5f;
+        [Range(0, 1)] public float FootstepAudioVolume = 1f;
 
         [Space(10)]
         [Tooltip("The height the player can jump")]
