@@ -13,7 +13,10 @@ public sealed class PushableObject : MonoBehaviour, IGrabMovable
     private GameObject currentActor;
     private GrabMoveMode currentMode;
     private Vector3 pendingDirection;
+    private Vector3 grabOffsetFromActor;
+    private float pendingSpeed;
     private bool hasMoveRequest;
+    private bool hasGrabOffset;
 
     public Rigidbody GrabRigidbody => grabRigidbody;
 
@@ -38,8 +41,14 @@ public sealed class PushableObject : MonoBehaviour, IGrabMovable
             return;
         }
 
-        Vector3 movement = pendingDirection.normalized * grabMoveSpeed * Time.fixedDeltaTime;
-        grabRigidbody.MovePosition(grabRigidbody.position + movement);
+        Vector3 direction = pendingDirection.normalized;
+        float moveDistance = GetMoveDistance(direction);
+
+        if (moveDistance > 0.0001f)
+        {
+            grabRigidbody.MovePosition(grabRigidbody.position + direction * moveDistance);
+        }
+
         DampHorizontalVelocity();
         ClearMoveRequest();
     }
@@ -53,6 +62,7 @@ public sealed class PushableObject : MonoBehaviour, IGrabMovable
     {
         currentActor = actor;
         currentMode = mode;
+        CaptureGrabOffset();
     }
 
     public void MoveGrabbed(Vector3 direction, float speed, GrabMoveMode mode)
@@ -69,7 +79,7 @@ public sealed class PushableObject : MonoBehaviour, IGrabMovable
         }
 
         currentMode = mode;
-        grabMoveSpeed = Mathf.Max(0f, speed);
+        pendingSpeed = Mathf.Max(0f, speed);
         pendingDirection = horizontalDirection.normalized;
         hasMoveRequest = true;
     }
@@ -81,7 +91,55 @@ public sealed class PushableObject : MonoBehaviour, IGrabMovable
             currentActor = null;
         }
 
+        hasGrabOffset = false;
         ClearMoveRequest();
+    }
+
+    private float GetMoveDistance(Vector3 direction)
+    {
+        float intendedDistance = pendingSpeed > 0f ? pendingSpeed * Time.fixedDeltaTime : 0f;
+        float attachmentDistance = GetAttachmentMoveDistance(direction);
+        return Mathf.Max(attachmentDistance, intendedDistance);
+    }
+
+    private float GetAttachmentMoveDistance(Vector3 direction)
+    {
+        if (currentActor == null)
+        {
+            return 0f;
+        }
+
+        if (!hasGrabOffset)
+        {
+            CaptureGrabOffset();
+            return 0f;
+        }
+
+        Vector3 attachedPosition = currentActor.transform.position + grabOffsetFromActor;
+        Vector3 attachmentDelta = attachedPosition - grabRigidbody.position;
+        attachmentDelta.y = 0f;
+
+        float projectedDistance = Vector3.Dot(attachmentDelta, direction);
+        if (projectedDistance <= 0f)
+        {
+            return 0f;
+        }
+
+        float maxDistance = pendingSpeed > 0f ? pendingSpeed * Time.fixedDeltaTime : grabMoveSpeed * Time.fixedDeltaTime;
+        return maxDistance > 0f ? Mathf.Min(projectedDistance, maxDistance) : projectedDistance;
+    }
+
+    private void CaptureGrabOffset()
+    {
+        if (currentActor == null)
+        {
+            hasGrabOffset = false;
+            return;
+        }
+
+        grabOffsetFromActor = grabRigidbody.position - currentActor.transform.position;
+        grabOffsetFromActor.y = 0f;
+        hasGrabOffset = true;
     }
 
     private void DampHorizontalVelocity()
@@ -96,6 +154,7 @@ public sealed class PushableObject : MonoBehaviour, IGrabMovable
     private void ClearMoveRequest()
     {
         pendingDirection = Vector3.zero;
+        pendingSpeed = 0f;
         hasMoveRequest = false;
     }
 }

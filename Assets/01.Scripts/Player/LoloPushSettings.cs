@@ -1,0 +1,64 @@
+using UnityEngine;
+
+[CreateAssetMenu(menuName = "ToYourMemory/Player/Lolo Push Settings", fileName = "LoloPushSettings")]
+public sealed class LoloPushSettings : ScriptableObject
+{
+    [Header("Grab Move Settings")]
+    [Tooltip("Seconds the grab input must be held before Lolo grabs a pushable object.")]
+    [SerializeField] private float grabInputHoldSeconds = 0.2f;
+    [Tooltip("Movement speed multiplier applied to the player while holding a pushable object.")]
+    [SerializeField] private float grabbedMoveSpeedMultiplier = 0.5f;
+    [Tooltip("Maximum movement speed applied to the grabbed object while push input is active.")]
+    [SerializeField] private float grabMoveSpeed = 1.5f;
+    [Tooltip("Seconds that a detected pushable target remains valid after contact or forward probing.")]
+    [SerializeField] private float contactGraceSeconds = 0.2f;
+    [Tooltip("Physics layers that can be detected as pushable objects.")]
+    [SerializeField] private LayerMask movableLayers = ~0;
+    [Tooltip("Allows Left Shift to act as a grab input even if the Input System sprint value is not set.")]
+    [SerializeField] private bool useKeyboardShiftFallback = true;
+    [Tooltip("When enabled, the object is only moved while a movement key is pressed. This prevents instant movement on grab.")]
+    [SerializeField] private bool requireMoveInputToMove = true;
+    [Tooltip("Forward sphere-cast distance used to find a pushable object in front of Lolo.")]
+    [SerializeField] private float forwardProbeDistance = 0.9f;
+    [Tooltip("Radius of the forward sphere cast used to detect pushable objects.")]
+    [SerializeField] private float forwardProbeRadius = 0.28f;
+    [Tooltip("Vertical offset from Lolo's base position where the push probe starts.")]
+    [SerializeField] private float forwardProbeHeight = 0.9f;
+
+    [Header("Debug")]
+    [Tooltip("Draws push probe and target gizmos in the Scene view.")]
+    [SerializeField] private bool drawDebugGizmos = true;
+    [Tooltip("Temporarily tints the detected pushable target for debugging.")]
+    [SerializeField] private bool tintContactTarget;
+    [Tooltip("Logs grab state changes and block reasons to the console.")]
+    [SerializeField] private bool logGrabEvents = true;
+    [Tooltip("Radius of debug gizmos drawn around the contacted pushable object.")]
+    [SerializeField] private float gizmoRadius = 0.35f;
+    [Tooltip("Gizmo color for a detected but not actively moved pushable target.")]
+    [SerializeField] private Color contactGizmoColor = Color.yellow;
+    [Tooltip("Gizmo color for an actively pushed target.")]
+    [SerializeField] private Color movingGizmoColor = Color.green;
+    [Tooltip("Renderer tint color for a detected pushable target when debug tinting is enabled.")]
+    [SerializeField] private Color contactTintColor = new Color(1f, 0.8f, 0.1f, 1f);
+    [Tooltip("Renderer tint color for an actively pushed target when debug tinting is enabled.")]
+    [SerializeField] private Color movingTintColor = new Color(0.1f, 1f, 0.3f, 1f);
+
+    public float GrabInputHoldSeconds => grabInputHoldSeconds;
+    public float GrabbedMoveSpeedMultiplier => grabbedMoveSpeedMultiplier;
+    public float GrabMoveSpeed => grabMoveSpeed;
+    public float ContactGraceSeconds => contactGraceSeconds;
+    public LayerMask MovableLayers => movableLayers;
+    public bool UseKeyboardShiftFallback => useKeyboardShiftFallback;
+    public bool RequireMoveInputToMove => requireMoveInputToMove;
+    public float ForwardProbeDistance => forwardProbeDistance;
+    public float ForwardProbeRadius => forwardProbeRadius;
+    public float ForwardProbeHeight => forwardProbeHeight;
+    public bool DrawDebugGizmos => drawDebugGizmos;
+    public bool TintContactTarget => tintContactTarget;
+    public bool LogGrabEvents => logGrabEvents;
+    public float GizmoRadius => gizmoRadius;
+    public Color ContactGizmoColor => contactGizmoColor;
+    public Color MovingGizmoColor => movingGizmoColor;
+    public Color ContactTintColor => contactTintColor;
+    public Color MovingTintColor => movingTintColor;
+}

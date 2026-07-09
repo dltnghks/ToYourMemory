@@ -13,28 +13,7 @@ public sealed class LoloPushController : MonoBehaviour
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int ColorId = Shader.PropertyToID("_Color");
 
-    [Header("Grab Move Settings")]
-    [SerializeField] private float grabInputHoldSeconds = 0.2f;
-    [SerializeField] private float grabbedMoveSpeedMultiplier = 0.5f;
-    [SerializeField] private float grabMoveSpeed = 1.5f;
-    [SerializeField] private float contactGraceSeconds = 0.2f;
-    [SerializeField] private LayerMask movableLayers = ~0;
-    [SerializeField] private bool useKeyboardShiftFallback = true;
-    [SerializeField] private bool requireMoveInputToMove;
-    [SerializeField] private float pullInputThreshold = -0.35f;
-    [SerializeField] private float forwardProbeDistance = 0.9f;
-    [SerializeField] private float forwardProbeRadius = 0.28f;
-    [SerializeField] private float forwardProbeHeight = 0.9f;
-
-    [Header("Debug")]
-    [SerializeField] private bool drawDebugGizmos = true;
-    [SerializeField] private bool tintContactTarget;
-    [SerializeField] private bool logGrabEvents = true;
-    [SerializeField] private float gizmoRadius = 0.35f;
-    [SerializeField] private Color contactGizmoColor = Color.yellow;
-    [SerializeField] private Color movingGizmoColor = Color.green;
-    [SerializeField] private Color contactTintColor = new Color(1f, 0.8f, 0.1f, 1f);
-    [SerializeField] private Color movingTintColor = new Color(0.1f, 1f, 0.3f, 1f);
+    [SerializeField] private LoloPushSettings settings;
 
     [Header("Debug State")]
     [SerializeField] private bool debugGrabInputPressed;
@@ -66,9 +45,9 @@ public sealed class LoloPushController : MonoBehaviour
 
     public bool IsGrabbing { get; private set; }
     public bool IsPushing => IsGrabbing && currentGrabMode == GrabMoveMode.Push;
-    public bool IsPulling => IsGrabbing && currentGrabMode == GrabMoveMode.Pull;
+    public bool IsPulling => false;
 
-    private bool HasActiveContact => contactedMovable != null && Time.time - lastContactTime <= contactGraceSeconds;
+    private bool HasActiveContact => contactedMovable != null && Time.time - lastContactTime <= ContactGraceSeconds;
 
     private void Awake()
     {
@@ -85,8 +64,8 @@ public sealed class LoloPushController : MonoBehaviour
     private void Update()
     {
         bool grabInputPressed = IsGrabInputPressed();
-        bool hasMoveInput = input.move != Vector2.zero;
-        currentGrabMode = ResolveGrabMoveMode();
+        bool hasMoveInput = HasMoveInput();
+        currentGrabMode = GrabMoveMode.Push;
 
         if (grabInputPressed)
         {
@@ -95,12 +74,12 @@ public sealed class LoloPushController : MonoBehaviour
 
         bool hasRecentContact = HasActiveContact;
         bool hasMovableTarget = contactedMovable != null && contactedMovable.CanGrab(gameObject) && contactedRigidbody != null;
-        bool wantsGrabMove = grabInputPressed && (!requireMoveInputToMove || hasMoveInput) && hasRecentContact && hasMovableTarget;
+        bool wantsGrab = grabInputPressed && hasRecentContact && hasMovableTarget;
 
-        grabHoldTimer = wantsGrabMove ? grabHoldTimer + Time.deltaTime : 0f;
-        IsGrabbing = wantsGrabMove && grabHoldTimer >= grabInputHoldSeconds;
+        grabHoldTimer = wantsGrab ? grabHoldTimer + Time.deltaTime : 0f;
+        IsGrabbing = wantsGrab && grabHoldTimer >= GrabInputHoldSeconds;
 
-        movementController.SpeedMultiplier = IsGrabbing ? grabbedMoveSpeedMultiplier : 1.0f;
+        movementController.SpeedMultiplier = IsGrabbing ? GrabbedMoveSpeedMultiplier : 1.0f;
         UpdatePlayerStateOverride();
 
         if (!hasRecentContact)
@@ -111,7 +90,7 @@ public sealed class LoloPushController : MonoBehaviour
         UpdateDebugState(grabInputPressed, hasRecentContact, hasMovableTarget);
         LogDebugStateIfNeeded();
         UpdateDebugTint(hasRecentContact && hasMovableTarget);
-        UpdateGrabMoveState();
+        UpdateGrabMoveState(hasMoveInput);
     }
 
     private void OnDisable()
@@ -134,22 +113,22 @@ public sealed class LoloPushController : MonoBehaviour
 
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        TrySetMovableTarget(hit.collider, hit.point, GetMoveDirectionForMode(currentGrabMode));
+        TrySetMovableTarget(hit.collider, hit.point);
     }
 
     private void OnDrawGizmosSelected()
     {
-        if (!drawDebugGizmos)
+        if (!DrawDebugGizmos)
         {
             return;
         }
 
         Vector3 probeOrigin = GetForwardProbeOrigin();
         Vector3 probeDirection = GetForwardDirection();
-        Gizmos.color = contactGizmoColor;
-        Gizmos.DrawWireSphere(probeOrigin, forwardProbeRadius);
-        Gizmos.DrawLine(probeOrigin, probeOrigin + probeDirection * forwardProbeDistance);
-        Gizmos.DrawWireSphere(probeOrigin + probeDirection * forwardProbeDistance, forwardProbeRadius);
+        Gizmos.color = ContactGizmoColor;
+        Gizmos.DrawWireSphere(probeOrigin, ForwardProbeRadius);
+        Gizmos.DrawLine(probeOrigin, probeOrigin + probeDirection * ForwardProbeDistance);
+        Gizmos.DrawWireSphere(probeOrigin + probeDirection * ForwardProbeDistance, ForwardProbeRadius);
 
         if (contactedRigidbody == null)
         {
@@ -157,14 +136,14 @@ public sealed class LoloPushController : MonoBehaviour
         }
 
         bool activeContact = Application.isPlaying && HasActiveContact;
-        Gizmos.color = IsGrabbing ? movingGizmoColor : contactGizmoColor;
-        Gizmos.DrawWireSphere(contactedRigidbody.worldCenterOfMass, gizmoRadius);
+        Gizmos.color = IsGrabbing ? MovingGizmoColor : ContactGizmoColor;
+        Gizmos.DrawWireSphere(contactedRigidbody.worldCenterOfMass, GizmoRadius);
         Gizmos.DrawLine(transform.position, contactedRigidbody.worldCenterOfMass);
 
         if (activeContact)
         {
-            Gizmos.DrawSphere(lastContactPoint, gizmoRadius * 0.35f);
-            Gizmos.DrawRay(lastContactPoint, lastMoveDirection * gizmoRadius * 2f);
+            Gizmos.DrawSphere(lastContactPoint, GizmoRadius * 0.35f);
+            Gizmos.DrawRay(lastContactPoint, lastMoveDirection * GizmoRadius * 2f);
         }
     }
 
@@ -176,35 +155,25 @@ public sealed class LoloPushController : MonoBehaviour
         }
 
 #if ENABLE_INPUT_SYSTEM
-        return useKeyboardShiftFallback && Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+        return UseKeyboardShiftFallback && Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
 #else
         return false;
 #endif
-    }
-
-    private GrabMoveMode ResolveGrabMoveMode()
-    {
-        if (input != null && input.move.y <= pullInputThreshold)
-        {
-            return GrabMoveMode.Pull;
-        }
-
-        return GrabMoveMode.Push;
     }
 
     private void RefreshForwardMovableTarget()
     {
         Vector3 origin = GetForwardProbeOrigin();
         Vector3 direction = GetForwardDirection();
-        if (!Physics.SphereCast(origin, forwardProbeRadius, direction, out RaycastHit hit, forwardProbeDistance, movableLayers, QueryTriggerInteraction.Ignore))
+        if (!Physics.SphereCast(origin, ForwardProbeRadius, direction, out RaycastHit hit, ForwardProbeDistance, MovableLayers, QueryTriggerInteraction.Ignore))
         {
             return;
         }
 
-        TrySetMovableTarget(hit.collider, hit.point, GetMoveDirectionForMode(currentGrabMode));
+        TrySetMovableTarget(hit.collider, hit.point);
     }
 
-    private void TrySetMovableTarget(Collider hitCollider, Vector3 contactPoint, Vector3 moveDirection)
+    private void TrySetMovableTarget(Collider hitCollider, Vector3 contactPoint)
     {
         if (hitCollider == null || !IsLayerMovable(hitCollider.gameObject.layer))
         {
@@ -230,10 +199,10 @@ public sealed class LoloPushController : MonoBehaviour
         }
 
         lastContactTime = Time.time;
-        lastMoveDirection = moveDirection;
         lastContactPoint = contactPoint;
         contactedMovable = movable;
         contactedRigidbody = movable.GrabRigidbody;
+        lastMoveDirection = GetMoveDirectionForMode(currentGrabMode);
         debugBlockReason = string.Empty;
     }
 
@@ -242,10 +211,10 @@ public sealed class LoloPushController : MonoBehaviour
         if (characterController != null)
         {
             Bounds bounds = characterController.bounds;
-            return new Vector3(bounds.center.x, transform.position.y + forwardProbeHeight, bounds.center.z);
+            return new Vector3(bounds.center.x, transform.position.y + ForwardProbeHeight, bounds.center.z);
         }
 
-        return transform.position + Vector3.up * forwardProbeHeight;
+        return transform.position + Vector3.up * ForwardProbeHeight;
     }
 
     private Vector3 GetForwardDirection()
@@ -256,11 +225,10 @@ public sealed class LoloPushController : MonoBehaviour
 
     private Vector3 GetMoveDirectionForMode(GrabMoveMode mode)
     {
-        Vector3 forward = GetForwardDirection();
-        return mode == GrabMoveMode.Pull ? -forward : forward;
+        return GetGrabAxisDirection();
     }
 
-    private void UpdateGrabMoveState()
+    private void UpdateGrabMoveState(bool hasMoveInput)
     {
         if (!IsGrabbing)
         {
@@ -281,13 +249,18 @@ public sealed class LoloPushController : MonoBehaviour
             contactedMovable.BeginGrab(gameObject, currentGrabMode);
             grabStarted = true;
 
-            if (logGrabEvents)
+            if (LogGrabEvents)
             {
                 GameDebugger.Log($"Grab start ({currentGrabMode}): {debugContactTarget}", this);
             }
         }
 
-        contactedMovable.MoveGrabbed(lastMoveDirection, grabMoveSpeed, currentGrabMode);
+        if (RequireMoveInputToMove && !hasMoveInput)
+        {
+            return;
+        }
+
+        contactedMovable.MoveGrabbed(lastMoveDirection, GetCurrentPlayerMoveSpeed(), currentGrabMode);
     }
 
     private void UpdatePlayerStateOverride()
@@ -303,8 +276,7 @@ public sealed class LoloPushController : MonoBehaviour
             return;
         }
 
-        PlayerMoveState nextState = currentGrabMode == GrabMoveMode.Pull ? PlayerMoveState.Pull : PlayerMoveState.Push;
-        stateController.RequestActionState(nextState, this);
+        stateController.RequestActionState(PlayerMoveState.Push, this);
     }
 
     private void EndGrab()
@@ -318,7 +290,7 @@ public sealed class LoloPushController : MonoBehaviour
         contactedMovable.EndGrab(gameObject);
         grabStarted = false;
 
-        if (logGrabEvents)
+        if (LogGrabEvents)
         {
             GameDebugger.Log($"Grab end: {debugContactTarget}", this);
         }
@@ -346,7 +318,7 @@ public sealed class LoloPushController : MonoBehaviour
         {
             debugBlockReason = "Grab input is not pressed";
         }
-        else if (requireMoveInputToMove && debugMoveInput == Vector2.zero)
+        else if (RequireMoveInputToMove && debugMoveInput == Vector2.zero)
         {
             debugBlockReason = "Move input is zero";
         }
@@ -370,7 +342,7 @@ public sealed class LoloPushController : MonoBehaviour
 
     private void LogDebugStateIfNeeded()
     {
-        if (!logGrabEvents || debugBlockReason == lastLoggedBlockReason)
+        if (!LogGrabEvents || debugBlockReason == lastLoggedBlockReason)
         {
             return;
         }
@@ -381,7 +353,7 @@ public sealed class LoloPushController : MonoBehaviour
 
     private void UpdateDebugTint(bool hasDebugTarget)
     {
-        if (!tintContactTarget || !hasDebugTarget || contactedRigidbody == null)
+        if (!TintContactTarget || !hasDebugTarget || contactedRigidbody == null)
         {
             ClearDebugTint();
             return;
@@ -394,7 +366,7 @@ public sealed class LoloPushController : MonoBehaviour
             tintedRenderers = contactedRigidbody.GetComponentsInChildren<Renderer>();
         }
 
-        Color tintColor = IsGrabbing ? movingTintColor : contactTintColor;
+        Color tintColor = IsGrabbing ? MovingTintColor : ContactTintColor;
         for (int i = 0; i < tintedRenderers.Length; i++)
         {
             Renderer targetRenderer = tintedRenderers[i];
@@ -452,6 +424,69 @@ public sealed class LoloPushController : MonoBehaviour
 
     private bool IsLayerMovable(int layer)
     {
-        return (movableLayers.value & (1 << layer)) != 0;
+        return (MovableLayers.value & (1 << layer)) != 0;
     }
+
+    private bool HasMoveInput()
+    {
+        return input != null && input.move.sqrMagnitude > 0.0001f;
+    }
+
+    private Vector3 GetGrabAxisDirection()
+    {
+        if (contactedRigidbody != null)
+        {
+            Vector3 axis = contactedRigidbody.worldCenterOfMass - transform.position;
+            axis.y = 0f;
+            if (axis.sqrMagnitude > 0.0001f)
+            {
+                return axis.normalized;
+            }
+        }
+
+        return GetForwardDirection();
+    }
+
+    private float GetCurrentPlayerMoveSpeed()
+    {
+        if (!HasMoveInput())
+        {
+            return 0f;
+        }
+
+        float targetSpeed = 0f;
+        if (movementController != null)
+        {
+            targetSpeed = movementController.MoveSpeed * Mathf.Max(0f, movementController.SpeedMultiplier);
+        }
+
+        float actualSpeed = 0f;
+        if (characterController != null)
+        {
+            Vector3 velocity = characterController.velocity;
+            actualSpeed = new Vector3(velocity.x, 0f, velocity.z).magnitude;
+        }
+
+        float playerSpeed = targetSpeed > 0f ? targetSpeed : actualSpeed;
+        return GrabMoveSpeed > 0f ? Mathf.Min(playerSpeed, GrabMoveSpeed) : playerSpeed;
+    }
+
+    private float GrabInputHoldSeconds => settings != null ? settings.GrabInputHoldSeconds : 0.2f;
+    private float GrabbedMoveSpeedMultiplier => settings != null ? settings.GrabbedMoveSpeedMultiplier : 0.5f;
+    private float GrabMoveSpeed => settings != null ? settings.GrabMoveSpeed : 1.5f;
+    private float ContactGraceSeconds => settings != null ? settings.ContactGraceSeconds : 0.2f;
+    private LayerMask MovableLayers => settings != null ? settings.MovableLayers : ~0;
+    private bool UseKeyboardShiftFallback => settings == null || settings.UseKeyboardShiftFallback;
+    private bool RequireMoveInputToMove => settings == null || settings.RequireMoveInputToMove;
+    private float ForwardProbeDistance => settings != null ? settings.ForwardProbeDistance : 0.9f;
+    private float ForwardProbeRadius => settings != null ? settings.ForwardProbeRadius : 0.28f;
+    private float ForwardProbeHeight => settings != null ? settings.ForwardProbeHeight : 0.9f;
+    private bool DrawDebugGizmos => settings == null || settings.DrawDebugGizmos;
+    private bool TintContactTarget => settings != null && settings.TintContactTarget;
+    private bool LogGrabEvents => settings == null || settings.LogGrabEvents;
+    private float GizmoRadius => settings != null ? settings.GizmoRadius : 0.35f;
+    private Color ContactGizmoColor => settings != null ? settings.ContactGizmoColor : Color.yellow;
+    private Color MovingGizmoColor => settings != null ? settings.MovingGizmoColor : Color.green;
+    private Color ContactTintColor => settings != null ? settings.ContactTintColor : new Color(1f, 0.8f, 0.1f, 1f);
+    private Color MovingTintColor => settings != null ? settings.MovingTintColor : new Color(0.1f, 1f, 0.3f, 1f);
 }
