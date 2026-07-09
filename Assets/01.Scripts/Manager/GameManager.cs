@@ -14,6 +14,7 @@ public sealed class GameManager : MonoBehaviour
     [SerializeField] private UIManager uiManager;
     [SerializeField] private CursorManager cursorManager;
     [SerializeField] private AudioManager audioManager;
+    [SerializeField] private InventoryManager inventoryManager;
 
     [Header("Boot Flow")]
     [SerializeField] private bool loadTitleOnStart = true;
@@ -24,6 +25,7 @@ public sealed class GameManager : MonoBehaviour
     public UIManager UI => uiManager;
     public CursorManager Cursor => cursorManager;
     public AudioManager Audio => audioManager;
+    public InventoryManager Inventory => inventoryManager;
 
     public bool IsPaused => CurrentState == GameState.Paused;
 
@@ -116,6 +118,7 @@ public sealed class GameManager : MonoBehaviour
         uiManager = ResolveService(uiManager);
         cursorManager = ResolveService(cursorManager);
         audioManager = ResolveService(audioManager);
+        inventoryManager = ResolveService(inventoryManager);
         dataRegistry.Initialize();
     }
 

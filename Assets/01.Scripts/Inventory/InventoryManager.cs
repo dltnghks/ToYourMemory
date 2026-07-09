@@ -1,0 +1,239 @@
+using System.Collections.Generic;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+using UnityEngine;
+
+[DisallowMultipleComponent]
+public sealed class InventoryManager : MonoBehaviour
+{
+    [SerializeField] private List<ItemCombinationRecipe> combinationRecipes = new List<ItemCombinationRecipe>();
+
+    private readonly Dictionary<ItemDefinition, int> quantities = new Dictionary<ItemDefinition, int>();
+    private readonly List<InventoryItemStack> snapshot = new List<InventoryItemStack>();
+
+    public IReadOnlyList<InventoryItemStack> Items
+    {
+        get
+        {
+            RebuildSnapshot();
+            return snapshot;
+        }
+    }
+
+    private void Awake()
+    {
+#if UNITY_EDITOR
+        AutoAssignRecipesInEditor();
+#endif
+    }
+
+    public int GetQuantity(ItemDefinition item)
+    {
+        if (item == null)
+        {
+            return 0;
+        }
+
+        return quantities.TryGetValue(item, out int quantity) ? quantity : 0;
+    }
+
+    public bool HasItem(ItemDefinition item, int quantity = 1)
+    {
+        return item != null && GetQuantity(item) >= Mathf.Max(1, quantity);
+    }
+
+    public bool AddItem(ItemDefinition item, int quantity = 1)
+    {
+        if (item == null)
+        {
+            return false;
+        }
+
+        int amount = Mathf.Max(1, quantity);
+        int current = GetQuantity(item);
+        int next = Mathf.Min(current + amount, item.MaxStack);
+        if (next == current)
+        {
+            return false;
+        }
+
+        quantities[item] = next;
+        PublishChanged(item, next);
+        EventBus.Publish(new ItemAcquiredEvent(item, next - current));
+        return true;
+    }
+
+    public bool RemoveItem(ItemDefinition item, int quantity = 1)
+    {
+        if (item == null)
+        {
+            return false;
+        }
+
+        int amount = Mathf.Max(1, quantity);
+        int current = GetQuantity(item);
+        if (current < amount)
+        {
+            return false;
+        }
+
+        int next = current - amount;
+        if (next <= 0)
+        {
+            quantities.Remove(item);
+        }
+        else
+        {
+            quantities[item] = next;
+        }
+
+        PublishChanged(item, next);
+        return true;
+    }
+
+    public bool UseItem(ItemDefinition item, int quantity = 1)
+    {
+        return RemoveItem(item, quantity);
+    }
+
+    public bool HasRequirements(IReadOnlyList<InventoryRequirement> requirements)
+    {
+        if (requirements == null)
+        {
+            return true;
+        }
+
+        Dictionary<ItemDefinition, int> requiredQuantities = new Dictionary<ItemDefinition, int>();
+        for (int i = 0; i < requirements.Count; i++)
+        {
+            InventoryRequirement requirement = requirements[i];
+            if (requirement == null || requirement.Item == null)
+            {
+                continue;
+            }
+
+            requiredQuantities.TryGetValue(requirement.Item, out int currentRequired);
+            requiredQuantities[requirement.Item] = currentRequired + requirement.Quantity;
+        }
+
+        foreach (KeyValuePair<ItemDefinition, int> pair in requiredQuantities)
+        {
+            if (!HasItem(pair.Key, pair.Value))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public bool TryConsumeRequirements(IReadOnlyList<InventoryRequirement> requirements)
+    {
+        if (!HasRequirements(requirements))
+        {
+            return false;
+        }
+
+        if (requirements == null)
+        {
+            return true;
+        }
+
+        Dictionary<ItemDefinition, int> consumeQuantities = new Dictionary<ItemDefinition, int>();
+        for (int i = 0; i < requirements.Count; i++)
+        {
+            InventoryRequirement requirement = requirements[i];
+            if (requirement == null || !requirement.ConsumeOnUse || requirement.Item == null)
+            {
+                continue;
+            }
+
+            consumeQuantities.TryGetValue(requirement.Item, out int currentConsume);
+            consumeQuantities[requirement.Item] = currentConsume + requirement.Quantity;
+        }
+
+        foreach (KeyValuePair<ItemDefinition, int> pair in consumeQuantities)
+        {
+            RemoveItem(pair.Key, pair.Value);
+        }
+
+        return true;
+    }
+
+    public bool TryApplyRecipe(ItemCombinationRecipe recipe)
+    {
+        return recipe != null && recipe.TryApply(this);
+    }
+
+    public bool TryCombine(ItemDefinition first, ItemDefinition second, out InventoryItemStack result)
+    {
+        for (int i = 0; i < combinationRecipes.Count; i++)
+        {
+            ItemCombinationRecipe recipe = combinationRecipes[i];
+            if (recipe == null || !MatchesPair(recipe, first, second) || !recipe.TryApply(this))
+            {
+                continue;
+            }
+
+            result = new InventoryItemStack(recipe.OutputItem, recipe.OutputQuantity);
+            return true;
+        }
+
+        result = default;
+        return false;
+    }
+
+    private bool MatchesPair(ItemCombinationRecipe recipe, ItemDefinition first, ItemDefinition second)
+    {
+        IReadOnlyList<InventoryRequirement> inputs = recipe.Inputs;
+        if (inputs == null || inputs.Count != 2)
+        {
+            return false;
+        }
+
+        ItemDefinition inputA = inputs[0]?.Item;
+        ItemDefinition inputB = inputs[1]?.Item;
+        return (inputA == first && inputB == second) || (inputA == second && inputB == first);
+    }
+
+    private void PublishChanged(ItemDefinition item, int quantity)
+    {
+        RebuildSnapshot();
+        EventBus.Publish(new ItemQuantityChangedEvent(item, quantity));
+        EventBus.Publish(new InventoryChangedEvent(this));
+    }
+
+    private void RebuildSnapshot()
+    {
+        snapshot.Clear();
+        foreach (KeyValuePair<ItemDefinition, int> pair in quantities)
+        {
+            if (pair.Key != null && pair.Value > 0)
+            {
+                snapshot.Add(new InventoryItemStack(pair.Key, pair.Value));
+            }
+        }
+    }
+
+#if UNITY_EDITOR
+    private void AutoAssignRecipesInEditor()
+    {
+        if (combinationRecipes.Count > 0)
+        {
+            return;
+        }
+
+        string[] guids = AssetDatabase.FindAssets("t:ItemCombinationRecipe");
+        foreach (string guid in guids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            ItemCombinationRecipe recipe = AssetDatabase.LoadAssetAtPath<ItemCombinationRecipe>(path);
+            if (recipe != null && !combinationRecipes.Contains(recipe))
+            {
+                combinationRecipes.Add(recipe);
+            }
+        }
+    }
+#endif
+}

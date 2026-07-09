@@ -59,11 +59,13 @@ public sealed class UIManager : MonoBehaviour
         EnsureCanvas();
         EnsureEventSystem();
         EventBus.Subscribe<InteractionBlockedEvent>(HandleInteractionBlocked);
+        EventBus.Subscribe<ItemAcquiredEvent>(HandleItemAcquired);
     }
 
     private void OnDestroy()
     {
         EventBus.Unsubscribe<InteractionBlockedEvent>(HandleInteractionBlocked);
+        EventBus.Unsubscribe<ItemAcquiredEvent>(HandleItemAcquired);
 
         if (Instance == this)
         {
@@ -396,6 +398,19 @@ public sealed class UIManager : MonoBehaviour
     private void HandleInteractionBlocked(InteractionBlockedEvent blockedEvent)
     {
         ShowInteractionMessage(blockedEvent.Message);
+    }
+
+    private void HandleItemAcquired(ItemAcquiredEvent acquiredEvent)
+    {
+        if (acquiredEvent.Item == null)
+        {
+            return;
+        }
+
+        string message = acquiredEvent.Quantity > 1
+            ? $"{acquiredEvent.Item.DisplayName} x{acquiredEvent.Quantity} 획득"
+            : $"{acquiredEvent.Item.DisplayName} 획득";
+        ShowInteractionMessage(message);
     }
 
     private void ShowInteractionMessage(string message)

@@ -32,6 +32,8 @@ public static class GameManagerBootstrapper
         GetOrAddComponent<UIManager>(managers);
         GetOrAddComponent<CursorManager>(managers);
         GetOrAddComponent<AudioManager>(managers);
+        GetOrAddComponent<InventoryManager>(managers);
+        GetOrAddComponent<InventoryUIController>(managers);
         GetOrAddComponent<GameManager>(managers);
     }
 

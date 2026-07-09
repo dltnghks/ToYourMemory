@@ -57,3 +57,37 @@ public readonly struct InteractionBlockedEvent
 
     public string Message { get; }
 }
+
+public readonly struct InventoryChangedEvent
+{
+    public InventoryChangedEvent(InventoryManager inventory)
+    {
+        Inventory = inventory;
+    }
+
+    public InventoryManager Inventory { get; }
+}
+
+public readonly struct ItemQuantityChangedEvent
+{
+    public ItemQuantityChangedEvent(ItemDefinition item, int quantity)
+    {
+        Item = item;
+        Quantity = quantity;
+    }
+
+    public ItemDefinition Item { get; }
+    public int Quantity { get; }
+}
+
+public readonly struct ItemAcquiredEvent
+{
+    public ItemAcquiredEvent(ItemDefinition item, int quantity)
+    {
+        Item = item;
+        Quantity = quantity;
+    }
+
+    public ItemDefinition Item { get; }
+    public int Quantity { get; }
+}
