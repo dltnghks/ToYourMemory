@@ -1,8 +1,8 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Serialization;
 
 [RequireComponent(typeof(Rigidbody))]
-public sealed class PushableObject : MonoBehaviour, IGrabMovable
+public sealed class MovableObject : MonoBehaviour, IGrabMovable
 {
     [SerializeField] private bool canGrab = true;
     [FormerlySerializedAs("pushSpeed")]

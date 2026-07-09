@@ -244,10 +244,10 @@ public sealed class MouseInteractionController : MonoBehaviour
             return;
         }
 
-        LoloPushController pushController = FindAnyObjectByType<LoloPushController>();
-        if (pushController != null)
+        PlayerGrabMoveController grabMoveController = FindAnyObjectByType<PlayerGrabMoveController>();
+        if (grabMoveController != null)
         {
-            playerTransform = pushController.transform;
+            playerTransform = grabMoveController.transform;
             return;
         }
 

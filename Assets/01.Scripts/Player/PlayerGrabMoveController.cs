@@ -1,4 +1,4 @@
-using StarterAssets;
+﻿using StarterAssets;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -8,12 +8,12 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(ThirdPersonController))]
 [RequireComponent(typeof(PlayerStateController))]
 [RequireComponent(typeof(StarterAssetsInputs))]
-public sealed class LoloPushController : MonoBehaviour
+public sealed class PlayerGrabMoveController : MonoBehaviour
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int ColorId = Shader.PropertyToID("_Color");
 
-    [SerializeField] private LoloPushSettings settings;
+    [SerializeField] private PlayerGrabMoveSettings settings;
 
     [Header("Debug State")]
     [SerializeField] private bool debugGrabInputPressed;
