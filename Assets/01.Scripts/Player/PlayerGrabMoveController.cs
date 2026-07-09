@@ -12,6 +12,8 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int ColorId = Shader.PropertyToID("_Color");
+    private static readonly RaycastHit[] ForwardProbeHits = new RaycastHit[32];
+    private static readonly Collider[] ForwardOverlapHits = new Collider[32];
 
     [SerializeField] private PlayerGrabMoveSettings settings;
 
@@ -31,6 +33,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
     private PlayerStateController stateController;
     private StarterAssetsInputs input;
     private CharacterController characterController;
+    private Transform mainCameraTransform;
     private Renderer[] tintedRenderers;
     private Rigidbody tintedRigidbody;
     private float grabHoldTimer;
@@ -39,13 +42,15 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
     private Rigidbody contactedRigidbody;
     private Vector3 lastMoveDirection;
     private Vector3 lastContactPoint;
+    private Vector3 lockedGrabDirection;
     private bool grabStarted;
+    private bool hasLockedGrabDirection;
     private GrabMoveMode currentGrabMode;
     private string lastLoggedBlockReason;
 
     public bool IsGrabbing { get; private set; }
     public bool IsPushing => IsGrabbing && currentGrabMode == GrabMoveMode.Push;
-    public bool IsPulling => false;
+    public bool IsPulling => IsGrabbing && currentGrabMode == GrabMoveMode.Pull;
 
     private bool HasActiveContact => contactedMovable != null && Time.time - lastContactTime <= ContactGraceSeconds;
 
@@ -56,6 +61,8 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         stateController = GetComponent<PlayerStateController>();
         input = GetComponent<StarterAssetsInputs>();
         characterController = GetComponent<CharacterController>();
+        GameObject mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
+        mainCameraTransform = mainCamera != null ? mainCamera.transform : null;
         tintedRenderers = emptyRenderers;
         tintedRigidbody = null;
         currentGrabMode = GrabMoveMode.Push;
@@ -65,21 +72,40 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
     {
         bool grabInputPressed = IsGrabInputPressed();
         bool hasMoveInput = HasMoveInput();
+        bool wasGrabbing = IsGrabbing;
         currentGrabMode = GrabMoveMode.Push;
 
-        if (grabInputPressed)
+        if (!grabInputPressed)
         {
-            RefreshForwardMovableTarget();
+            ClearMovableTarget();
+        }
+        else if (!grabStarted)
+        {
+            bool hasForwardTarget = RefreshForwardMovableTarget();
+            if (!hasForwardTarget && !HasActiveContact)
+            {
+                ClearMovableTarget();
+            }
         }
 
-        bool hasRecentContact = HasActiveContact;
+        bool hasRecentContact = HasActiveContact || grabStarted;
         bool hasMovableTarget = contactedMovable != null && contactedMovable.CanGrab(gameObject) && contactedRigidbody != null;
         bool wantsGrab = grabInputPressed && hasRecentContact && hasMovableTarget;
 
         grabHoldTimer = wantsGrab ? grabHoldTimer + Time.deltaTime : 0f;
-        IsGrabbing = wantsGrab && grabHoldTimer >= GrabInputHoldSeconds;
+        IsGrabbing = wantsGrab;
+
+        if (IsGrabbing && !wasGrabbing)
+        {
+            LockGrabDirectionToTarget();
+        }
+        else if (!IsGrabbing)
+        {
+            ClearGrabDirectionLock();
+        }
 
         movementController.SpeedMultiplier = IsGrabbing ? GrabbedMoveSpeedMultiplier : 1.0f;
+        ConfigureGrabMovement();
         UpdatePlayerStateOverride();
 
         if (!hasRecentContact)
@@ -98,22 +124,20 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         IsGrabbing = false;
         grabHoldTimer = 0f;
         lastContactTime = float.NegativeInfinity;
+        ClearGrabDirectionLock();
         ClearMovableTarget();
 
         if (movementController != null)
         {
             movementController.SpeedMultiplier = 1.0f;
+            movementController.LockMoveRotation = false;
+            movementController.ClearMoveAxisConstraint();
         }
 
         if (stateController != null)
         {
             stateController.ClearActionState(this);
         }
-    }
-
-    private void OnControllerColliderHit(ControllerColliderHit hit)
-    {
-        TrySetMovableTarget(hit.collider, hit.point);
     }
 
     private void OnDrawGizmosSelected()
@@ -155,41 +179,141 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         }
 
 #if ENABLE_INPUT_SYSTEM
-        return UseKeyboardShiftFallback && Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+        return UseKeyboardShiftFallback &&
+               Keyboard.current != null &&
+               (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
 #else
         return false;
 #endif
     }
 
-    private void RefreshForwardMovableTarget()
+    private bool RefreshForwardMovableTarget()
     {
         Vector3 origin = GetForwardProbeOrigin();
         Vector3 direction = GetForwardDirection();
-        if (!Physics.SphereCast(origin, ForwardProbeRadius, direction, out RaycastHit hit, ForwardProbeDistance, MovableLayers, QueryTriggerInteraction.Ignore))
+        int hitCount = Physics.SphereCastNonAlloc(origin, ForwardProbeRadius, direction, ForwardProbeHits, ForwardProbeDistance, MovableLayers, QueryTriggerInteraction.Ignore);
+        if (hitCount <= 0)
         {
-            return;
+            return RefreshNearbyForwardMovableTarget(origin, direction);
         }
 
-        TrySetMovableTarget(hit.collider, hit.point);
+        int bestHitIndex = -1;
+        float bestDistance = float.PositiveInfinity;
+        for (int i = 0; i < hitCount; i++)
+        {
+            Collider hitCollider = ForwardProbeHits[i].collider;
+            if (hitCollider == null || IsSelfCollider(hitCollider) || !TryGetMovable(hitCollider, out IGrabMovable movable))
+            {
+                continue;
+            }
+
+            if (!movable.CanGrab(gameObject) || movable.GrabRigidbody == null)
+            {
+                continue;
+            }
+
+            float hitDistance = ForwardProbeHits[i].distance;
+            if (hitDistance < bestDistance)
+            {
+                bestDistance = hitDistance;
+                bestHitIndex = i;
+            }
+        }
+
+        if (bestHitIndex < 0)
+        {
+            debugBlockReason = "No forward IGrabMovable target";
+            return RefreshNearbyForwardMovableTarget(origin, direction);
+        }
+
+        RaycastHit bestHit = ForwardProbeHits[bestHitIndex];
+        return TrySetMovableTarget(bestHit.collider, bestHit.point);
     }
 
-    private void TrySetMovableTarget(Collider hitCollider, Vector3 contactPoint)
+    private bool RefreshNearbyForwardMovableTarget(Vector3 origin, Vector3 forward)
+    {
+        float radius = ForwardProbeDistance + ForwardProbeRadius;
+        int hitCount = Physics.OverlapSphereNonAlloc(origin, radius, ForwardOverlapHits, MovableLayers, QueryTriggerInteraction.Ignore);
+        if (hitCount <= 0)
+        {
+            debugBlockReason = "No forward IGrabMovable target";
+            return false;
+        }
+
+        Collider bestCollider = null;
+        Vector3 bestPoint = Vector3.zero;
+        float bestScore = float.NegativeInfinity;
+        float minimumForwardDot = Mathf.Cos(ForwardProbeAngle * 0.5f * Mathf.Deg2Rad);
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            Collider hitCollider = ForwardOverlapHits[i];
+            if (hitCollider == null || IsSelfCollider(hitCollider) || !TryGetMovable(hitCollider, out IGrabMovable movable))
+            {
+                continue;
+            }
+
+            if (!movable.CanGrab(gameObject) || movable.GrabRigidbody == null)
+            {
+                continue;
+            }
+
+            Vector3 closestPoint = hitCollider.ClosestPoint(origin);
+            Vector3 toCandidate = closestPoint - transform.position;
+            toCandidate.y = 0f;
+            if (toCandidate.sqrMagnitude <= 0.0001f)
+            {
+                toCandidate = hitCollider.bounds.center - transform.position;
+                toCandidate.y = 0f;
+            }
+
+            if (toCandidate.sqrMagnitude <= 0.0001f)
+            {
+                continue;
+            }
+
+            float forwardDot = Vector3.Dot(forward, toCandidate.normalized);
+            if (forwardDot < minimumForwardDot)
+            {
+                continue;
+            }
+
+            float distance = toCandidate.magnitude;
+            float score = forwardDot * 2f - distance;
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestCollider = hitCollider;
+                bestPoint = closestPoint;
+            }
+        }
+
+        if (bestCollider == null)
+        {
+            debugBlockReason = "No forward IGrabMovable target";
+            return false;
+        }
+
+        return TrySetMovableTarget(bestCollider, bestPoint);
+    }
+
+    private bool TrySetMovableTarget(Collider hitCollider, Vector3 contactPoint)
     {
         if (hitCollider == null || !IsLayerMovable(hitCollider.gameObject.layer))
         {
-            return;
+            return false;
         }
 
         if (!TryGetMovable(hitCollider, out IGrabMovable movable))
         {
             debugBlockReason = $"No IGrabMovable on {hitCollider.name}";
-            return;
+            return false;
         }
 
         if (!movable.CanGrab(gameObject) || movable.GrabRigidbody == null)
         {
             debugBlockReason = $"IGrabMovable cannot grab: {hitCollider.name}";
-            return;
+            return false;
         }
 
         if (contactedMovable != movable)
@@ -204,6 +328,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         contactedRigidbody = movable.GrabRigidbody;
         lastMoveDirection = GetMoveDirectionForMode(currentGrabMode);
         debugBlockReason = string.Empty;
+        return true;
     }
 
     private Vector3 GetForwardProbeOrigin()
@@ -260,7 +385,48 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
             return;
         }
 
+        if (!TryGetGrabMoveDirection(out Vector3 moveDirection))
+        {
+            return;
+        }
+
+        lastMoveDirection = moveDirection;
         contactedMovable.MoveGrabbed(lastMoveDirection, GetCurrentPlayerMoveSpeed(), currentGrabMode);
+    }
+
+    private void ConfigureGrabMovement()
+    {
+        if (movementController == null)
+        {
+            return;
+        }
+
+        movementController.LockMoveRotation = IsGrabbing;
+        if (!IsGrabbing)
+        {
+            movementController.ClearMoveAxisConstraint();
+            return;
+        }
+
+        movementController.SetMoveAxisConstraint(GetGrabAxisDirection(), MoveAxisInputThreshold);
+    }
+
+    private void LockGrabDirectionToTarget()
+    {
+        Vector3 targetDirection = GetRawGrabAxisDirection();
+        lockedGrabDirection = SnapDirectionToCameraCardinal(targetDirection);
+        hasLockedGrabDirection = lockedGrabDirection.sqrMagnitude > 0.0001f;
+
+        if (hasLockedGrabDirection && movementController != null)
+        {
+            movementController.FaceDirectionImmediate(lockedGrabDirection);
+        }
+    }
+
+    private void ClearGrabDirectionLock()
+    {
+        lockedGrabDirection = Vector3.zero;
+        hasLockedGrabDirection = false;
     }
 
     private void UpdatePlayerStateOverride()
@@ -276,7 +442,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
             return;
         }
 
-        stateController.RequestActionState(PlayerMoveState.Push, this);
+        stateController.RequestActionState(currentGrabMode == GrabMoveMode.Pull ? PlayerMoveState.Pull : PlayerMoveState.Push, this);
     }
 
     private void EndGrab()
@@ -301,7 +467,15 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         EndGrab();
         contactedMovable = null;
         contactedRigidbody = null;
+        ClearGrabDirectionLock();
         ClearDebugTint();
+
+        if (movementController != null)
+        {
+            movementController.SpeedMultiplier = 1.0f;
+            movementController.LockMoveRotation = false;
+            movementController.ClearMoveAxisConstraint();
+        }
     }
 
     private void UpdateDebugState(bool grabInputPressed, bool hasRecentContact, bool hasMovableTarget)
@@ -316,7 +490,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
 
         if (!grabInputPressed)
         {
-            debugBlockReason = "Grab input is not pressed";
+            debugBlockReason = string.Empty;
         }
         else if (RequireMoveInputToMove && debugMoveInput == Vector2.zero)
         {
@@ -330,9 +504,9 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         {
             debugBlockReason = "No valid movable target";
         }
-        else if (!IsGrabbing)
+        else if (HasMoveInput() && !IsMoveInputAlongGrabAxis())
         {
-            debugBlockReason = "Waiting for hold threshold";
+            debugBlockReason = "Move input is not aligned with grab axis";
         }
         else
         {
@@ -342,7 +516,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
 
     private void LogDebugStateIfNeeded()
     {
-        if (!LogGrabEvents || debugBlockReason == lastLoggedBlockReason)
+        if (!LogGrabEvents || string.IsNullOrEmpty(debugBlockReason) || debugBlockReason == lastLoggedBlockReason)
         {
             return;
         }
@@ -427,12 +601,67 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         return (MovableLayers.value & (1 << layer)) != 0;
     }
 
+    private bool IsSelfCollider(Collider source)
+    {
+        return source != null && source.transform.IsChildOf(transform);
+    }
+
     private bool HasMoveInput()
     {
         return input != null && input.move.sqrMagnitude > 0.0001f;
     }
 
+    private bool TryGetGrabMoveDirection(out Vector3 moveDirection)
+    {
+        moveDirection = Vector3.zero;
+        Vector3 grabAxis = GetGrabAxisDirection();
+        Vector3 inputDirection = GetWorldMoveInputDirection();
+        if (inputDirection.sqrMagnitude <= 0.0001f)
+        {
+            return !RequireMoveInputToMove;
+        }
+
+        float alignment = Vector3.Dot(inputDirection, grabAxis);
+        if (Mathf.Abs(alignment) < MoveAxisInputThreshold)
+        {
+            return false;
+        }
+
+        moveDirection = alignment < 0.0f ? -grabAxis : grabAxis;
+        currentGrabMode = alignment < 0.0f ? GrabMoveMode.Pull : GrabMoveMode.Push;
+        return true;
+    }
+
+    private bool IsMoveInputAlongGrabAxis()
+    {
+        return TryGetGrabMoveDirection(out _);
+    }
+
+    private Vector3 GetWorldMoveInputDirection()
+    {
+        if (input == null || input.move.sqrMagnitude <= 0.0001f)
+        {
+            return Vector3.zero;
+        }
+
+        Vector3 inputDirection = new Vector3(input.move.x, 0f, input.move.y).normalized;
+        float yaw = mainCameraTransform != null ? mainCameraTransform.eulerAngles.y : 0f;
+        Vector3 worldDirection = Quaternion.Euler(0f, yaw, 0f) * inputDirection;
+        worldDirection.y = 0f;
+        return worldDirection.sqrMagnitude > 0.0001f ? worldDirection.normalized : Vector3.zero;
+    }
+
     private Vector3 GetGrabAxisDirection()
+    {
+        if (hasLockedGrabDirection)
+        {
+            return lockedGrabDirection;
+        }
+
+        return GetRawGrabAxisDirection();
+    }
+
+    private Vector3 GetRawGrabAxisDirection()
     {
         if (contactedRigidbody != null)
         {
@@ -445,6 +674,43 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         }
 
         return GetForwardDirection();
+    }
+
+    private Vector3 SnapDirectionToCameraCardinal(Vector3 direction)
+    {
+        direction.y = 0f;
+        if (direction.sqrMagnitude <= 0.0001f)
+        {
+            return GetForwardDirection();
+        }
+
+        direction.Normalize();
+        float yaw = mainCameraTransform != null ? mainCameraTransform.eulerAngles.y : 0f;
+        Vector3 cameraForward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+        Vector3 cameraRight = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
+        cameraForward.y = 0f;
+        cameraRight.y = 0f;
+        cameraForward.Normalize();
+        cameraRight.Normalize();
+
+        Vector3 bestDirection = cameraForward;
+        float bestDot = Vector3.Dot(direction, cameraForward);
+        EvaluateCardinal(-cameraForward, direction, ref bestDirection, ref bestDot);
+        EvaluateCardinal(cameraRight, direction, ref bestDirection, ref bestDot);
+        EvaluateCardinal(-cameraRight, direction, ref bestDirection, ref bestDot);
+        return bestDirection;
+    }
+
+    private static void EvaluateCardinal(Vector3 candidate, Vector3 direction, ref Vector3 bestDirection, ref float bestDot)
+    {
+        float candidateDot = Vector3.Dot(direction, candidate);
+        if (candidateDot <= bestDot)
+        {
+            return;
+        }
+
+        bestDot = candidateDot;
+        bestDirection = candidate;
     }
 
     private float GetCurrentPlayerMoveSpeed()
@@ -478,9 +744,11 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
     private LayerMask MovableLayers => settings != null ? settings.MovableLayers : ~0;
     private bool UseKeyboardShiftFallback => settings == null || settings.UseKeyboardShiftFallback;
     private bool RequireMoveInputToMove => settings == null || settings.RequireMoveInputToMove;
+    private float MoveAxisInputThreshold => settings != null ? Mathf.Clamp01(settings.MoveAxisInputThreshold) : 0.25f;
     private float ForwardProbeDistance => settings != null ? settings.ForwardProbeDistance : 0.9f;
     private float ForwardProbeRadius => settings != null ? settings.ForwardProbeRadius : 0.28f;
     private float ForwardProbeHeight => settings != null ? settings.ForwardProbeHeight : 0.9f;
+    private float ForwardProbeAngle => settings != null ? Mathf.Clamp(settings.ForwardProbeAngle, 1f, 180f) : 120f;
     private bool DrawDebugGizmos => settings == null || settings.DrawDebugGizmos;
     private bool TintContactTarget => settings != null && settings.TintContactTarget;
     private bool LogGrabEvents => settings == null || settings.LogGrabEvents;

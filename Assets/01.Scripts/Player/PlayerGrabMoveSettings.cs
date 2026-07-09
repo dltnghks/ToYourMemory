@@ -18,12 +18,16 @@ public sealed class PlayerGrabMoveSettings : ScriptableObject
     [SerializeField] private bool useKeyboardShiftFallback = true;
     [Tooltip("When enabled, the object is only moved while a movement key is pressed. This prevents instant movement on grab.")]
     [SerializeField] private bool requireMoveInputToMove = true;
+    [Tooltip("Minimum camera-relative input alignment with the player-object axis required while grabbing. Sideways input below this value is blocked.")]
+    [SerializeField] private float moveAxisInputThreshold = 0.25f;
     [Tooltip("Forward sphere-cast distance used to find a movable object in front of the player.")]
     [SerializeField] private float forwardProbeDistance = 0.9f;
     [Tooltip("Radius of the forward sphere cast used to detect movable objects.")]
     [SerializeField] private float forwardProbeRadius = 0.28f;
     [Tooltip("Vertical offset from the player's base position where the grab probe starts.")]
     [SerializeField] private float forwardProbeHeight = 0.9f;
+    [Tooltip("Horizontal cone angle used when selecting a nearby movable object if the direct forward sphere cast misses. Objects behind the player are rejected.")]
+    [SerializeField] private float forwardProbeAngle = 120f;
 
     [Header("Debug")]
     [Tooltip("Draws grab probe and target gizmos in the Scene view.")]
@@ -50,9 +54,11 @@ public sealed class PlayerGrabMoveSettings : ScriptableObject
     public LayerMask MovableLayers => movableLayers;
     public bool UseKeyboardShiftFallback => useKeyboardShiftFallback;
     public bool RequireMoveInputToMove => requireMoveInputToMove;
+    public float MoveAxisInputThreshold => moveAxisInputThreshold;
     public float ForwardProbeDistance => forwardProbeDistance;
     public float ForwardProbeRadius => forwardProbeRadius;
     public float ForwardProbeHeight => forwardProbeHeight;
+    public float ForwardProbeAngle => forwardProbeAngle;
     public bool DrawDebugGizmos => drawDebugGizmos;
     public bool TintContactTarget => tintContactTarget;
     public bool LogGrabEvents => logGrabEvents;

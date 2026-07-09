@@ -81,6 +81,11 @@ namespace StarterAssets
         [Header("ToYourMemory Movement")]
         [Tooltip("External multiplier applied to the resolved movement speed. Used by push and chapter effects.")]
         public float SpeedMultiplier = 1.0f;
+        public bool LockMoveRotation { get; set; }
+
+        private bool hasMoveAxisConstraint;
+        private Vector3 moveAxisConstraint;
+        private float moveAxisInputThreshold;
 
         public PlayerMoveState CurrentMoveState => stateController != null ? stateController.CurrentState : PlayerMoveState.Idle;
 
@@ -250,23 +255,61 @@ public bool IsRespawning { get; set; } = false;
 
         private void Move()
         {
-            // SHIFT is reserved for push interactions in ToYourMemory, so base locomotion uses MoveSpeed.
+            // SHIFT is reserved for grab-move interactions in ToYourMemory, so base locomotion uses MoveSpeed.
             float targetSpeed = MoveSpeed * Mathf.Max(0.0f, SpeedMultiplier);
+            Vector3 inputDirection = new Vector3(_input.move.x, 0.0f, _input.move.y).normalized;
+            bool hasMoveInput = _input.move != Vector2.zero;
+            float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
+            float targetRotation = _targetRotation;
 
-            // a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
+            // note: Vector2's != operator uses approximation so is not floating point error prone, and is cheaper than magnitude
+            // if there is a move input rotate player when the player is moving
+            if (hasMoveInput)
+            {
+                targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
+                                 _mainCamera.transform.eulerAngles.y;
 
-            // note: Vector2's == operator uses approximation so is not floating point error prone, and is cheaper than magnitude
-            // if there is no input, set the target speed to 0
-            if (_input.move == Vector2.zero) targetSpeed = 0.0f;
+                if (!LockMoveRotation)
+                {
+                    _targetRotation = targetRotation;
+                    float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
+                        RotationSmoothTime);
+
+                    // rotate to face input direction relative to camera position
+                    transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
+                }
+            }
+
+            Vector3 targetDirection = Quaternion.Euler(0.0f, targetRotation, 0.0f) * Vector3.forward;
+            if (!hasMoveInput)
+            {
+                targetSpeed = 0.0f;
+            }
+            else if (hasMoveAxisConstraint)
+            {
+                targetDirection = ConstrainDirectionToGrabAxis(targetDirection, out float axisInputAmount);
+                if (axisInputAmount <= moveAxisInputThreshold)
+                {
+                    targetSpeed = 0.0f;
+                    inputMagnitude = 0.0f;
+                }
+                else
+                {
+                    inputMagnitude *= axisInputAmount;
+                }
+            }
 
             // a reference to the players current horizontal velocity
             float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
 
             float speedOffset = 0.1f;
-            float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
 
             // accelerate or decelerate to target speed
-            if (currentHorizontalSpeed < targetSpeed - speedOffset ||
+            if (targetSpeed <= 0.0001f)
+            {
+                _speed = 0.0f;
+            }
+            else if (currentHorizontalSpeed < targetSpeed - speedOffset ||
                 currentHorizontalSpeed > targetSpeed + speedOffset)
             {
                 // creates curved result rather than a linear one giving a more organic speed change
@@ -285,25 +328,6 @@ public bool IsRespawning { get; set; } = false;
             _animationBlend = Mathf.Lerp(_animationBlend, targetSpeed, Time.deltaTime * SpeedChangeRate);
             if (_animationBlend < 0.01f) _animationBlend = 0f;
 
-            // normalise input direction
-            Vector3 inputDirection = new Vector3(_input.move.x, 0.0f, _input.move.y).normalized;
-
-            // note: Vector2's != operator uses approximation so is not floating point error prone, and is cheaper than magnitude
-            // if there is a move input rotate player when the player is moving
-            if (_input.move != Vector2.zero)
-            {
-                _targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
-                                  _mainCamera.transform.eulerAngles.y;
-                float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
-                    RotationSmoothTime);
-
-                // rotate to face input direction relative to camera position
-                transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
-            }
-
-
-            Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
-
             // move the player
             _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
                              new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
@@ -319,6 +343,55 @@ public bool IsRespawning { get; set; } = false;
                 _animator.SetFloat(_animIDSpeed, _animationBlend);
                 _animator.SetFloat(_animIDMotionSpeed, inputMagnitude);
             }
+        }
+
+        public void SetMoveAxisConstraint(Vector3 axis, float inputThreshold)
+        {
+            axis.y = 0.0f;
+            if (axis.sqrMagnitude <= 0.0001f)
+            {
+                ClearMoveAxisConstraint();
+                return;
+            }
+
+            moveAxisConstraint = axis.normalized;
+            moveAxisInputThreshold = Mathf.Clamp01(inputThreshold);
+            hasMoveAxisConstraint = true;
+        }
+
+        public void ClearMoveAxisConstraint()
+        {
+            moveAxisConstraint = Vector3.zero;
+            moveAxisInputThreshold = 0.0f;
+            hasMoveAxisConstraint = false;
+        }
+
+        public void FaceDirectionImmediate(Vector3 direction)
+        {
+            direction.y = 0.0f;
+            if (direction.sqrMagnitude <= 0.0001f)
+            {
+                return;
+            }
+
+            _targetRotation = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+            _rotationVelocity = 0.0f;
+            transform.rotation = Quaternion.Euler(0.0f, _targetRotation, 0.0f);
+        }
+
+        private Vector3 ConstrainDirectionToGrabAxis(Vector3 direction, out float axisInputAmount)
+        {
+            direction.y = 0.0f;
+            if (direction.sqrMagnitude <= 0.0001f)
+            {
+                axisInputAmount = 0.0f;
+                return Vector3.zero;
+            }
+
+            Vector3 normalizedDirection = direction.normalized;
+            float alignment = Vector3.Dot(normalizedDirection, moveAxisConstraint);
+            axisInputAmount = Mathf.Abs(alignment);
+            return alignment < 0.0f ? -moveAxisConstraint : moveAxisConstraint;
         }
 
         private void JumpAndGravity()
