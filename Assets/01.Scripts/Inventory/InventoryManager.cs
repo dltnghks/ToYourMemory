@@ -8,6 +8,7 @@ using UnityEngine;
 public sealed class InventoryManager : MonoBehaviour
 {
     [SerializeField] private List<ItemCombinationRecipe> combinationRecipes = new List<ItemCombinationRecipe>();
+    [SerializeField] private string recipeResourcesPath = "Inventory/Recipes";
 
     private readonly Dictionary<ItemDefinition, int> quantities = new Dictionary<ItemDefinition, int>();
     private readonly List<InventoryItemStack> snapshot = new List<InventoryItemStack>();
@@ -23,6 +24,7 @@ public sealed class InventoryManager : MonoBehaviour
 
     private void Awake()
     {
+        LoadRecipesFromResources();
 #if UNITY_EDITOR
         AutoAssignRecipesInEditor();
 #endif
@@ -62,6 +64,17 @@ public sealed class InventoryManager : MonoBehaviour
         PublishChanged(item, next);
         EventBus.Publish(new ItemAcquiredEvent(item, next - current));
         return true;
+    }
+
+    public bool CanAddItem(ItemDefinition item, int quantity = 1)
+    {
+        if (item == null)
+        {
+            return false;
+        }
+
+        int amount = Mathf.Max(1, quantity);
+        return GetQuantity(item) + amount <= item.MaxStack;
     }
 
     public bool RemoveItem(ItemDefinition item, int quantity = 1)
@@ -166,16 +179,28 @@ public sealed class InventoryManager : MonoBehaviour
         return recipe != null && recipe.TryApply(this);
     }
 
-    public bool TryCombine(ItemDefinition first, ItemDefinition second, out InventoryItemStack result)
+    public bool TryFindCombination(ItemDefinition first, ItemDefinition second, out ItemCombinationRecipe resultRecipe)
     {
         for (int i = 0; i < combinationRecipes.Count; i++)
         {
             ItemCombinationRecipe recipe = combinationRecipes[i];
-            if (recipe == null || !MatchesPair(recipe, first, second) || !recipe.TryApply(this))
+            if (recipe == null || !MatchesPair(recipe, first, second) || !recipe.CanApply(this))
             {
                 continue;
             }
 
+            resultRecipe = recipe;
+            return true;
+        }
+
+        resultRecipe = null;
+        return false;
+    }
+
+    public bool TryCombine(ItemDefinition first, ItemDefinition second, out InventoryItemStack result)
+    {
+        if (TryFindCombination(first, second, out ItemCombinationRecipe recipe) && recipe.TryApply(this))
+        {
             result = new InventoryItemStack(recipe.OutputItem, recipe.OutputQuantity);
             return true;
         }
@@ -216,23 +241,37 @@ public sealed class InventoryManager : MonoBehaviour
         }
     }
 
-#if UNITY_EDITOR
-    private void AutoAssignRecipesInEditor()
+    private void LoadRecipesFromResources()
     {
-        if (combinationRecipes.Count > 0)
+        if (string.IsNullOrWhiteSpace(recipeResourcesPath))
         {
             return;
         }
 
+        ItemCombinationRecipe[] recipes = Resources.LoadAll<ItemCombinationRecipe>(recipeResourcesPath);
+        for (int i = 0; i < recipes.Length; i++)
+        {
+            AddRecipeIfMissing(recipes[i]);
+        }
+    }
+
+    private void AddRecipeIfMissing(ItemCombinationRecipe recipe)
+    {
+        if (recipe != null && !combinationRecipes.Contains(recipe))
+        {
+            combinationRecipes.Add(recipe);
+        }
+    }
+
+#if UNITY_EDITOR
+    private void AutoAssignRecipesInEditor()
+    {
         string[] guids = AssetDatabase.FindAssets("t:ItemCombinationRecipe");
         foreach (string guid in guids)
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
             ItemCombinationRecipe recipe = AssetDatabase.LoadAssetAtPath<ItemCombinationRecipe>(path);
-            if (recipe != null && !combinationRecipes.Contains(recipe))
-            {
-                combinationRecipes.Add(recipe);
-            }
+            AddRecipeIfMissing(recipe);
         }
     }
 #endif

@@ -17,7 +17,10 @@ public sealed class ItemCombinationRecipe : ScriptableObject
 
     public bool CanApply(InventoryManager inventory)
     {
-        return inventory != null && outputItem != null && inventory.HasRequirements(inputs);
+        return inventory != null &&
+               outputItem != null &&
+               inventory.HasRequirements(inputs) &&
+               inventory.CanAddItem(outputItem, OutputQuantity);
     }
 
     public bool TryApply(InventoryManager inventory)

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ef71f8ce06243b987d03648294fc755, type: 3}
+  m_Name: TestKeyRecipe
+  m_EditorClassIdentifier:
+  recipeId: test_key_from_parts
+  inputs:
+  - item: {fileID: 11400000, guid: b307bbdc29584e2083888ccbdb875481, type: 2}
+    quantity: 1
+    consumeOnUse: 1
+  - item: {fileID: 11400000, guid: 9d1af44112f641d9a738f65c4db00eaf, type: 2}
+    quantity: 1
+    consumeOnUse: 1
+  outputItem: {fileID: 11400000, guid: 936f727dbf434528a98769c703d780bd, type: 2}
+  outputQuantity: 1
