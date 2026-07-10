@@ -91,3 +91,39 @@ public readonly struct ItemAcquiredEvent
     public ItemDefinition Item { get; }
     public int Quantity { get; }
 }
+
+public readonly struct PuzzleStartedEvent
+{
+    public PuzzleStartedEvent(PuzzleController puzzle, string puzzleId)
+    {
+        Puzzle = puzzle;
+        PuzzleId = puzzleId;
+    }
+
+    public PuzzleController Puzzle { get; }
+    public string PuzzleId { get; }
+}
+
+public readonly struct PuzzleCompletedEvent
+{
+    public PuzzleCompletedEvent(PuzzleController puzzle, string puzzleId)
+    {
+        Puzzle = puzzle;
+        PuzzleId = puzzleId;
+    }
+
+    public PuzzleController Puzzle { get; }
+    public string PuzzleId { get; }
+}
+
+public readonly struct PuzzleRewardedEvent
+{
+    public PuzzleRewardedEvent(PuzzleController puzzle, string puzzleId)
+    {
+        Puzzle = puzzle;
+        PuzzleId = puzzleId;
+    }
+
+    public PuzzleController Puzzle { get; }
+    public string PuzzleId { get; }
+}

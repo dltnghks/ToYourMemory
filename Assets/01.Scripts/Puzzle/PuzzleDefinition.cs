@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+[CreateAssetMenu(menuName = "ToYourMemory/Puzzle/Puzzle Definition", fileName = "PuzzleDefinition")]
+public sealed class PuzzleDefinition : ScriptableObject
+{
+    [Header("Identity")]
+    [SerializeField] private string puzzleId;
+    [SerializeField] private string displayName = "New Puzzle";
+
+    [Header("Flow")]
+    [SerializeField] private PuzzleState initialState = PuzzleState.Available;
+    [SerializeField] private PuzzlePopupBase popupPrefab;
+    [SerializeField] private bool consumeRequirementsOnStart;
+    [SerializeField] private bool disableControllerAfterReward = true;
+
+    [Header("Requirements")]
+    [SerializeField] private List<InventoryRequirement> startRequirements = new List<InventoryRequirement>();
+    [SerializeField] private string missingRequirementsMessage = "필요한 아이템이 없어.";
+
+    [Header("Rewards")]
+    [SerializeField] private List<PuzzleReward> rewards = new List<PuzzleReward>();
+    [SerializeField] private string rewardBlockedMessage = "보상을 받을 수 없어.";
+
+    public string PuzzleId => string.IsNullOrWhiteSpace(puzzleId) ? name : puzzleId;
+    public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
+    public PuzzleState InitialState => initialState;
+    public PuzzlePopupBase PopupPrefab => popupPrefab;
+    public bool ConsumeRequirementsOnStart => consumeRequirementsOnStart;
+    public bool DisableControllerAfterReward => disableControllerAfterReward;
+    public IReadOnlyList<InventoryRequirement> StartRequirements => startRequirements;
+    public string MissingRequirementsMessage => missingRequirementsMessage;
+    public IReadOnlyList<PuzzleReward> Rewards => rewards;
+    public string RewardBlockedMessage => rewardBlockedMessage;
+}
