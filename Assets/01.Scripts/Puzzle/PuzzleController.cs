@@ -1,18 +1,21 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
 public class PuzzleController : MonoBehaviour
 {
     [SerializeField] private PuzzleDefinition definition;
+    [SerializeField] private MonoBehaviour puzzleRunner;
     [SerializeField] private PuzzlePopupBase popupPrefabOverride;
     [SerializeField] private PuzzleState state = PuzzleState.Available;
 
-    private PuzzlePopupBase activePopup;
+    private IPuzzleRunner runner;
+    private IPuzzleRunner activeRunner;
+    private GameObject activeActor;
     private GameState stateBeforePuzzle = GameState.Playing;
     private bool hasStateBeforePuzzle;
 
     public PuzzleDefinition Definition => definition;
+    public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
     public PuzzleState State => state;
     public string PuzzleId => definition != null ? definition.PuzzleId : name;
     public string DisplayName => definition != null ? definition.DisplayName : name;
@@ -23,6 +26,8 @@ public class PuzzleController : MonoBehaviour
         {
             state = definition.InitialState;
         }
+
+        ResolveRunner();
     }
 
     public bool CanOpenPuzzle(GameObject actor)
@@ -32,7 +37,14 @@ public class PuzzleController : MonoBehaviour
             return false;
         }
 
-        return state != PuzzleState.Available || HasStartRequirements();
+        if (state == PuzzleState.Available && !HasStartRequirements())
+        {
+            return false;
+        }
+
+        PuzzleContext context = CreateContext(actor);
+        IPuzzleRunner resolvedRunner = ResolveRunner();
+        return resolvedRunner != null && resolvedRunner.CanOpen(context);
     }
 
     public bool OpenPuzzle(GameObject actor)
@@ -40,6 +52,14 @@ public class PuzzleController : MonoBehaviour
         if (!CanOpenPuzzle(actor))
         {
             PublishBlocked(MissingRequirementsMessage);
+            return false;
+        }
+
+        PuzzleContext context = CreateContext(actor);
+        IPuzzleRunner resolvedRunner = ResolveRunner();
+        if (resolvedRunner == null)
+        {
+            Debug.LogError("Puzzle runner is missing.", this);
             return false;
         }
 
@@ -55,20 +75,22 @@ public class PuzzleController : MonoBehaviour
             EventBus.Publish(new PuzzleStartedEvent(this, PuzzleId));
         }
 
-        UIManager uiManager = GameServices.UI;
-        if (uiManager == null || uiManager.PopupRoot == null)
-        {
-            Debug.LogError("UIManager or popup root is missing.", this);
-            RestoreGameStateIfNeeded();
-            return false;
-        }
-
         EnterPuzzleState();
 
-        activePopup = EnsurePopup(uiManager.PopupRoot);
-        activePopup.InitializePuzzle(this);
-        uiManager.OpenPopup(activePopup);
-        return true;
+        if (resolvedRunner.Open(context))
+        {
+            activeRunner = resolvedRunner;
+            activeActor = actor;
+            return true;
+        }
+
+        if (state == PuzzleState.InProgress)
+        {
+            SetPuzzleState(PuzzleState.Available);
+        }
+
+        RestoreGameStateIfNeeded();
+        return false;
     }
 
     public bool CompletePuzzle()
@@ -109,9 +131,9 @@ public class PuzzleController : MonoBehaviour
             enabled = false;
         }
 
-        if (activePopup != null)
+        if (activeRunner != null)
         {
-            activePopup.Close();
+            activeRunner.Close(CreateContext(activeActor));
         }
         else
         {
@@ -137,14 +159,15 @@ public class PuzzleController : MonoBehaviour
         }
     }
 
-    public void NotifyPopupHidden(PuzzlePopupBase popup)
+    public void NotifyRunnerClosed(IPuzzleRunner closedRunner)
     {
-        if (activePopup != popup)
+        if (activeRunner != closedRunner)
         {
             return;
         }
 
-        activePopup = null;
+        activeRunner = null;
+        activeActor = null;
         if (state == PuzzleState.InProgress)
         {
             SetPuzzleState(PuzzleState.Available);
@@ -160,87 +183,22 @@ public class PuzzleController : MonoBehaviour
 
     private bool HasStartRequirements()
     {
-        IReadOnlyList<InventoryRequirement> requirements = definition != null ? definition.StartRequirements : null;
-        if (requirements == null || requirements.Count == 0)
-        {
-            return true;
-        }
-
-        InventoryManager inventory = GameServices.Inventory;
-        return inventory != null && inventory.HasRequirements(requirements);
+        return PuzzleRequirementEvaluator.HasStartRequirements(definition, GameServices.Inventory);
     }
 
     private bool ConsumeStartRequirements()
     {
-        if (definition == null || !definition.ConsumeRequirementsOnStart)
-        {
-            return true;
-        }
-
-        InventoryManager inventory = GameServices.Inventory;
-        return inventory != null && inventory.TryConsumeRequirements(definition.StartRequirements);
+        return PuzzleRequirementEvaluator.ConsumeStartRequirements(definition, GameServices.Inventory);
     }
 
     private bool CanGrantRewards()
     {
-        IReadOnlyList<PuzzleReward> rewards = definition != null ? definition.Rewards : null;
-        if (rewards == null || rewards.Count == 0)
-        {
-            return true;
-        }
-
-        InventoryManager inventory = GameServices.Inventory;
-        if (inventory == null)
-        {
-            return false;
-        }
-
-        Dictionary<ItemDefinition, int> totals = new Dictionary<ItemDefinition, int>();
-        for (int i = 0; i < rewards.Count; i++)
-        {
-            PuzzleReward reward = rewards[i];
-            if (reward == null || reward.Item == null)
-            {
-                continue;
-            }
-
-            totals.TryGetValue(reward.Item, out int current);
-            totals[reward.Item] = current + reward.Quantity;
-        }
-
-        foreach (KeyValuePair<ItemDefinition, int> pair in totals)
-        {
-            if (!inventory.CanAddItem(pair.Key, pair.Value))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return PuzzleRewardGrantor.CanGrantRewards(definition, GameServices.Inventory);
     }
 
     private void GrantRewards()
     {
-        IReadOnlyList<PuzzleReward> rewards = definition != null ? definition.Rewards : null;
-        if (rewards == null || rewards.Count == 0)
-        {
-            return;
-        }
-
-        InventoryManager inventory = GameServices.Inventory;
-        if (inventory == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < rewards.Count; i++)
-        {
-            PuzzleReward reward = rewards[i];
-            if (reward != null && reward.Item != null)
-            {
-                inventory.AddItem(reward.Item, reward.Quantity);
-            }
-        }
+        PuzzleRewardGrantor.GrantRewards(definition, GameServices.Inventory);
     }
 
     private void EnterPuzzleState()
@@ -277,37 +235,44 @@ public class PuzzleController : MonoBehaviour
         stateBeforePuzzle = GameState.Playing;
     }
 
-    private PuzzlePopupBase ResolvePopupPrefab()
-    {
-        if (popupPrefabOverride != null)
-        {
-            return popupPrefabOverride;
-        }
-
-        return definition != null ? definition.PopupPrefab : null;
-    }
-
-    private PuzzlePopupBase EnsurePopup(RectTransform parent)
-    {
-        if (activePopup != null)
-        {
-            return activePopup;
-        }
-
-        PuzzlePopupBase prefab = ResolvePopupPrefab();
-        if (prefab == null)
-        {
-            return SimplePuzzlePopup.Create(parent);
-        }
-
-        PuzzlePopupBase popup = Instantiate(prefab, parent);
-        popup.name = prefab.name;
-        return popup;
-    }
-
     private void PublishBlocked(LocalizedText message)
     {
         EventBus.Publish(new InteractionBlockedEvent(message));
+    }
+
+    private PuzzleContext CreateContext(GameObject actor)
+    {
+        return new PuzzleContext(this, actor);
+    }
+
+    private IPuzzleRunner ResolveRunner()
+    {
+        if (runner != null)
+        {
+            return runner;
+        }
+
+        if (puzzleRunner is IPuzzleRunner configuredRunner)
+        {
+            runner = configuredRunner;
+            return runner;
+        }
+
+        MonoBehaviour[] behaviours = GetComponents<MonoBehaviour>();
+        for (int i = 0; i < behaviours.Length; i++)
+        {
+            if (behaviours[i] != this && behaviours[i] is IPuzzleRunner foundRunner)
+            {
+                runner = foundRunner;
+                puzzleRunner = behaviours[i];
+                return runner;
+            }
+        }
+
+        PopupPuzzleRunner fallbackRunner = gameObject.AddComponent<PopupPuzzleRunner>();
+        runner = fallbackRunner;
+        puzzleRunner = fallbackRunner;
+        return runner;
     }
 
     private LocalizedText MissingRequirementsMessage => definition != null

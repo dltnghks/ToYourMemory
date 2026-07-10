@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,6 +11,7 @@ public abstract class PuzzlePopupBase : UIPopupBase
     [SerializeField] private Button closeButton;
 
     protected PuzzleController Controller { get; private set; }
+    public event Action<PuzzlePopupBase> Hidden;
 
     protected override void Awake()
     {
@@ -33,13 +35,8 @@ public abstract class PuzzlePopupBase : UIPopupBase
 
     protected override void OnHide()
     {
-        PuzzleController controller = Controller;
         base.OnHide();
-
-        if (controller != null)
-        {
-            controller.NotifyPopupHidden(this);
-        }
+        Hidden?.Invoke(this);
     }
 
     protected virtual void OnPuzzleInitialized(PuzzleController controller)
