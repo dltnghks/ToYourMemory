@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -20,20 +19,14 @@ public sealed class UIManager : MonoBehaviour
 
     [Header("Loading")]
     [SerializeField] private string popupResourcesRootPath = "UI/Popup";
-    [Header("Interaction Feedback")]
-    [SerializeField] private float interactionMessageDuration = 1.6f;
-    [SerializeField] private float interactionMessageBottomOffset = 180f;
-    [SerializeField] private Color interactionMessageBackgroundColor = new Color(0f, 0f, 0f, 0.72f);
-    [SerializeField] private Color interactionMessageTextColor = Color.white;
+    [Header("Feedback")]
+    [SerializeField] private InteractionMessagePresenter interactionMessagePresenter;
 
     private readonly List<UIPopupBase> cachedPopups = new List<UIPopupBase>();
     private readonly List<UIPopupBase> popupStack = new List<UIPopupBase>();
 
     private GameState stateBeforePopupPause;
     private bool pausedByPopup;
-    private CanvasGroup interactionMessageGroup;
-    private TMP_Text interactionMessageText;
-    private float interactionMessageTimer;
 
     public Canvas RootCanvas => rootCanvas;
     public RectTransform SceneRoot => sceneRoot;
@@ -58,24 +51,15 @@ public sealed class UIManager : MonoBehaviour
 
         EnsureCanvas();
         EnsureEventSystem();
-        EventBus.Subscribe<InteractionBlockedEvent>(HandleInteractionBlocked);
-        EventBus.Subscribe<ItemAcquiredEvent>(HandleItemAcquired);
+        EnsureInteractionMessagePresenter();
     }
 
     private void OnDestroy()
     {
-        EventBus.Unsubscribe<InteractionBlockedEvent>(HandleInteractionBlocked);
-        EventBus.Unsubscribe<ItemAcquiredEvent>(HandleItemAcquired);
-
         if (Instance == this)
         {
             Instance = null;
         }
-    }
-
-    private void Update()
-    {
-        UpdateInteractionMessage();
     }
 
     public T OpenPopup<T>(T prefab) where T : UIPopupBase
@@ -350,6 +334,21 @@ public sealed class UIManager : MonoBehaviour
         eventSystemObject.transform.SetParent(transform, false);
     }
 
+    private void EnsureInteractionMessagePresenter()
+    {
+        if (interactionMessagePresenter == null)
+        {
+            interactionMessagePresenter = GetComponent<InteractionMessagePresenter>();
+        }
+
+        if (interactionMessagePresenter == null)
+        {
+            interactionMessagePresenter = gameObject.AddComponent<InteractionMessagePresenter>();
+        }
+
+        interactionMessagePresenter.Initialize(overlayRoot);
+    }
+
     private void ApplyPauseState()
     {
         if (GameManager.Instance == null)
@@ -395,103 +394,4 @@ public sealed class UIManager : MonoBehaviour
         GameManager.Instance.SetState(stateBeforePopupPause);
     }
 
-    private void HandleInteractionBlocked(InteractionBlockedEvent blockedEvent)
-    {
-        ShowInteractionMessage(blockedEvent.Message);
-    }
-
-    private void HandleItemAcquired(ItemAcquiredEvent acquiredEvent)
-    {
-        if (acquiredEvent.Item == null)
-        {
-            return;
-        }
-
-        string message = acquiredEvent.Quantity > 1
-            ? $"{acquiredEvent.Item.DisplayName} x{acquiredEvent.Quantity} 획득"
-            : $"{acquiredEvent.Item.DisplayName} 획득";
-        ShowInteractionMessage(message);
-    }
-
-    private void ShowInteractionMessage(string message)
-    {
-        if (string.IsNullOrWhiteSpace(message))
-        {
-            return;
-        }
-
-        EnsureInteractionMessageView();
-        if (interactionMessageText == null || interactionMessageGroup == null)
-        {
-            return;
-        }
-
-        interactionMessageText.text = message;
-        interactionMessageTimer = Mathf.Max(0.1f, interactionMessageDuration);
-        interactionMessageGroup.alpha = 1f;
-        interactionMessageGroup.blocksRaycasts = false;
-        interactionMessageGroup.interactable = false;
-        interactionMessageGroup.gameObject.SetActive(true);
-        interactionMessageGroup.transform.SetAsLastSibling();
-    }
-
-    private void UpdateInteractionMessage()
-    {
-        if (interactionMessageGroup == null || interactionMessageTimer <= 0f)
-        {
-            return;
-        }
-
-        interactionMessageTimer -= Time.unscaledDeltaTime;
-        if (interactionMessageTimer > 0f)
-        {
-            return;
-        }
-
-        interactionMessageGroup.alpha = 0f;
-        interactionMessageGroup.gameObject.SetActive(false);
-    }
-
-    private void EnsureInteractionMessageView()
-    {
-        EnsureCanvas();
-        if (interactionMessageGroup != null && interactionMessageText != null)
-        {
-            return;
-        }
-
-        GameObject root = new GameObject("InteractionMessage", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
-        RectTransform rootRect = root.GetComponent<RectTransform>();
-        rootRect.SetParent(overlayRoot, false);
-        rootRect.anchorMin = new Vector2(0.5f, 0f);
-        rootRect.anchorMax = new Vector2(0.5f, 0f);
-        rootRect.pivot = new Vector2(0.5f, 0f);
-        rootRect.anchoredPosition = new Vector2(0f, interactionMessageBottomOffset);
-        rootRect.sizeDelta = new Vector2(680f, 72f);
-
-        Image background = root.GetComponent<Image>();
-        background.color = interactionMessageBackgroundColor;
-        background.raycastTarget = false;
-
-        interactionMessageGroup = root.GetComponent<CanvasGroup>();
-        interactionMessageGroup.alpha = 0f;
-        interactionMessageGroup.blocksRaycasts = false;
-        interactionMessageGroup.interactable = false;
-
-        GameObject textObject = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-        RectTransform textRect = textObject.GetComponent<RectTransform>();
-        textRect.SetParent(rootRect, false);
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(24f, 8f);
-        textRect.offsetMax = new Vector2(-24f, -8f);
-
-        interactionMessageText = textObject.GetComponent<TextMeshProUGUI>();
-        interactionMessageText.alignment = TextAlignmentOptions.Center;
-        interactionMessageText.color = interactionMessageTextColor;
-        interactionMessageText.fontSize = 28f;
-        interactionMessageText.textWrappingMode = TextWrappingModes.Normal;
-        interactionMessageText.raycastTarget = false;
-        root.SetActive(false);
-    }
 }
