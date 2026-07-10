@@ -281,14 +281,16 @@ public sealed class MouseInteractionController : MonoBehaviour
 
     private void PublishTooFarFeedback(IMouseInteractable target)
     {
-        if (target == null || string.IsNullOrWhiteSpace(TooFarMessage))
+        LocalizedText message = TooFarLocalizedMessage;
+        string resolvedMessage = LocalizationManager.ResolveText(message);
+        if (target == null || string.IsNullOrWhiteSpace(resolvedMessage))
         {
             return;
         }
 
-        lastBlockedMessage = TooFarMessage;
-        GameDebugger.Log(TooFarMessage, this);
-        EventBus.Publish(new InteractionBlockedEvent(TooFarMessage));
+        lastBlockedMessage = resolvedMessage;
+        GameDebugger.Log(resolvedMessage, this);
+        EventBus.Publish(new InteractionBlockedEvent(message));
     }
 
     private bool IsPointerOverUi()
@@ -337,4 +339,5 @@ public sealed class MouseInteractionController : MonoBehaviour
     private bool DrawDebugGizmos => settings == null || settings.DrawDebugGizmos;
     private bool ShowOutOfRangeTarget => settings == null || settings.ShowOutOfRangeTarget;
     private string TooFarMessage => settings != null ? settings.TooFarMessage : "\uC870\uAE08 \uB354 \uAC00\uAE4C\uC774 \uB2E4\uAC00\uAC00\uC57C \uD560 \uAC83 \uAC19\uC544.";
+    private LocalizedText TooFarLocalizedMessage => new LocalizedText("interaction.too_far", TooFarMessage);
 }

@@ -4,10 +4,11 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteractable, IMouseInteractable
 {
-    [SerializeField] private string interactionPrompt = "조사하기";
+    [SerializeField] private string interactionPrompt = "Interact";
     [SerializeField] private bool canInteract = true;
     [SerializeField] private List<InventoryRequirement> requiredItems = new List<InventoryRequirement>();
-    [SerializeField] private string missingItemMessage = "필요한 아이템이 없어.";
+    [SerializeField] private string missingItemMessage = "You do not have the required item.";
+    [SerializeField] private LocalizedText localizedMissingItemMessage = new LocalizedText("interaction.required_item.missing", "You do not have the required item.");
     [SerializeField] private bool disableAfterInteract;
     [SerializeField] private GameObject activateOnInteract;
     [SerializeField] private GameObject deactivateOnInteract;
@@ -45,13 +46,13 @@ public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteract
         InventoryManager inventory = GameServices.Inventory;
         if (inventory != null && !inventory.HasRequirements(requiredItems))
         {
-            EventBus.Publish(new InteractionBlockedEvent(missingItemMessage));
+            EventBus.Publish(new InteractionBlockedEvent(MissingItemMessage));
             return;
         }
 
         if (inventory != null && !inventory.TryConsumeRequirements(requiredItems))
         {
-            EventBus.Publish(new InteractionBlockedEvent(missingItemMessage));
+            EventBus.Publish(new InteractionBlockedEvent(MissingItemMessage));
             return;
         }
 
@@ -78,4 +79,8 @@ public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteract
         InventoryManager inventory = GameServices.Inventory;
         return inventory == null || inventory.HasRequirements(requiredItems);
     }
+
+    private LocalizedText MissingItemMessage => localizedMissingItemMessage.IsEmpty
+        ? new LocalizedText("interaction.required_item.missing", missingItemMessage)
+        : localizedMissingItemMessage;
 }

@@ -50,12 +50,12 @@ public readonly struct InteractionTargetChangedEvent
 
 public readonly struct InteractionBlockedEvent
 {
-    public InteractionBlockedEvent(string message)
+    public InteractionBlockedEvent(LocalizedText message)
     {
         Message = message;
     }
 
-    public string Message { get; }
+    public LocalizedText Message { get; }
 }
 
 public readonly struct InventoryChangedEvent

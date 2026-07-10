@@ -12,6 +12,7 @@ public sealed class GameManager : MonoBehaviour
     [SerializeField] private SceneFlowManager sceneFlowManager;
     [SerializeField] private DataRegistry dataRegistry;
     [SerializeField] private ResourceManager resourceManager;
+    [SerializeField] private LocalizationManager localizationManager;
     [SerializeField] private UIManager uiManager;
     [SerializeField] private CursorManager cursorManager;
     [SerializeField] private AudioManager audioManager;
@@ -23,6 +24,7 @@ public sealed class GameManager : MonoBehaviour
     public GameState CurrentState { get; private set; }
     public SceneFlowManager SceneFlow => sceneFlowManager;
     public DataRegistry Data => dataRegistry;
+    public LocalizationManager Localization => localizationManager;
     public UIManager UI => uiManager;
     public CursorManager Cursor => cursorManager;
     public AudioManager Audio => audioManager;
@@ -118,6 +120,7 @@ public sealed class GameManager : MonoBehaviour
         sceneFlowManager = ResolveService(sceneFlowManager);
         dataRegistry = ResolveService(dataRegistry);
         resourceManager = ResolveService(resourceManager);
+        localizationManager = ResolveService(localizationManager);
         uiManager = ResolveService(uiManager);
         cursorManager = ResolveService(cursorManager);
         audioManager = ResolveService(audioManager);

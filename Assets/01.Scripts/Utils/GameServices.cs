@@ -55,4 +55,17 @@ public static class GameServices
             return Object.FindAnyObjectByType<ResourceManager>();
         }
     }
+
+    public static LocalizationManager Localization
+    {
+        get
+        {
+            if (Manager != null && Manager.Localization != null)
+            {
+                return Manager.Localization;
+            }
+
+            return Object.FindAnyObjectByType<LocalizationManager>();
+        }
+    }
 }

@@ -305,11 +305,16 @@ public class PuzzleController : MonoBehaviour
         return popup;
     }
 
-    private void PublishBlocked(string message)
+    private void PublishBlocked(LocalizedText message)
     {
         EventBus.Publish(new InteractionBlockedEvent(message));
     }
 
-    private string MissingRequirementsMessage => definition != null ? definition.MissingRequirementsMessage : "퍼즐을 시작할 수 없어.";
-    private string RewardBlockedMessage => definition != null ? definition.RewardBlockedMessage : "보상을 받을 수 없어.";
+    private LocalizedText MissingRequirementsMessage => definition != null
+        ? definition.MissingRequirementsMessage
+        : new LocalizedText("puzzle.requirements.missing", "You do not have the required item.");
+
+    private LocalizedText RewardBlockedMessage => definition != null
+        ? definition.RewardBlockedMessage
+        : new LocalizedText("puzzle.reward.blocked", "You cannot receive the reward.");
 }

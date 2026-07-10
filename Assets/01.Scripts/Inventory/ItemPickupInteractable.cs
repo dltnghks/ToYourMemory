@@ -7,6 +7,7 @@ public sealed class ItemPickupInteractable : MonoBehaviour, IPlayerCharacterInte
     [Min(1)]
     [SerializeField] private int quantity = 1;
     [SerializeField] private string interactionPrompt = "Pick up";
+    [SerializeField] private LocalizedText pickupBlockedMessage = new LocalizedText("inventory.pickup.blocked", "You cannot pick up this item.");
     [SerializeField] private bool disableAfterPickup = true;
     [SerializeField] private bool destroyAfterPickup;
     [SerializeField] private GameObject activateOnPickup;
@@ -52,7 +53,7 @@ public sealed class ItemPickupInteractable : MonoBehaviour, IPlayerCharacterInte
         InventoryManager inventory = GameServices.Inventory;
         if (inventory == null || !inventory.AddItem(item, quantity))
         {
-            EventBus.Publish(new InteractionBlockedEvent("아이템을 획득할 수 없어."));
+            EventBus.Publish(new InteractionBlockedEvent(pickupBlockedMessage));
             return;
         }
 
@@ -80,5 +81,4 @@ public sealed class ItemPickupInteractable : MonoBehaviour, IPlayerCharacterInte
             gameObject.SetActive(false);
         }
     }
-
 }
