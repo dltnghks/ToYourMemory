@@ -42,7 +42,7 @@ public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteract
             return;
         }
 
-        InventoryManager inventory = ResolveInventory();
+        InventoryManager inventory = GameServices.Inventory;
         if (inventory != null && !inventory.HasRequirements(requiredItems))
         {
             EventBus.Publish(new InteractionBlockedEvent(missingItemMessage));
@@ -75,17 +75,7 @@ public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteract
 
     private bool HasRequiredItems()
     {
-        InventoryManager inventory = ResolveInventory();
+        InventoryManager inventory = GameServices.Inventory;
         return inventory == null || inventory.HasRequirements(requiredItems);
-    }
-
-    private InventoryManager ResolveInventory()
-    {
-        if (GameManager.Instance != null && GameManager.Instance.Inventory != null)
-        {
-            return GameManager.Instance.Inventory;
-        }
-
-        return FindAnyObjectByType<InventoryManager>();
     }
 }

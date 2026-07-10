@@ -55,7 +55,7 @@ public class PuzzleController : MonoBehaviour
             EventBus.Publish(new PuzzleStartedEvent(this, PuzzleId));
         }
 
-        UIManager uiManager = ResolveUIManager();
+        UIManager uiManager = GameServices.UI;
         if (uiManager == null || uiManager.PopupRoot == null)
         {
             Debug.LogError("UIManager or popup root is missing.", this);
@@ -65,20 +65,7 @@ public class PuzzleController : MonoBehaviour
 
         EnterPuzzleState();
 
-        if (activePopup == null)
-        {
-            PuzzlePopupBase prefab = ResolvePopupPrefab();
-            if (prefab != null)
-            {
-                activePopup = Instantiate(prefab, uiManager.PopupRoot);
-                activePopup.name = prefab.name;
-            }
-            else
-            {
-                activePopup = SimplePuzzlePopup.Create(uiManager.PopupRoot);
-            }
-        }
-
+        activePopup = EnsurePopup(uiManager.PopupRoot);
         activePopup.InitializePuzzle(this);
         uiManager.OpenPopup(activePopup);
         return true;
@@ -179,7 +166,7 @@ public class PuzzleController : MonoBehaviour
             return true;
         }
 
-        InventoryManager inventory = ResolveInventory();
+        InventoryManager inventory = GameServices.Inventory;
         return inventory != null && inventory.HasRequirements(requirements);
     }
 
@@ -190,7 +177,7 @@ public class PuzzleController : MonoBehaviour
             return true;
         }
 
-        InventoryManager inventory = ResolveInventory();
+        InventoryManager inventory = GameServices.Inventory;
         return inventory != null && inventory.TryConsumeRequirements(definition.StartRequirements);
     }
 
@@ -202,7 +189,7 @@ public class PuzzleController : MonoBehaviour
             return true;
         }
 
-        InventoryManager inventory = ResolveInventory();
+        InventoryManager inventory = GameServices.Inventory;
         if (inventory == null)
         {
             return false;
@@ -240,7 +227,7 @@ public class PuzzleController : MonoBehaviour
             return;
         }
 
-        InventoryManager inventory = ResolveInventory();
+        InventoryManager inventory = GameServices.Inventory;
         if (inventory == null)
         {
             return;
@@ -258,18 +245,19 @@ public class PuzzleController : MonoBehaviour
 
     private void EnterPuzzleState()
     {
-        if (GameManager.Instance == null)
+        GameManager gameManager = GameServices.Manager;
+        if (gameManager == null)
         {
             return;
         }
 
         if (!hasStateBeforePuzzle)
         {
-            stateBeforePuzzle = GameManager.Instance.CurrentState;
+            stateBeforePuzzle = gameManager.CurrentState;
             hasStateBeforePuzzle = true;
         }
 
-        GameManager.Instance.SetState(GameState.Puzzle);
+        gameManager.SetState(GameState.Puzzle);
     }
 
     private void RestoreGameStateIfNeeded()
@@ -279,9 +267,10 @@ public class PuzzleController : MonoBehaviour
             return;
         }
 
-        if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Puzzle)
+        GameManager gameManager = GameServices.Manager;
+        if (gameManager != null && gameManager.CurrentState == GameState.Puzzle)
         {
-            GameManager.Instance.SetState(stateBeforePuzzle == GameState.Puzzle ? GameState.Playing : stateBeforePuzzle);
+            gameManager.SetState(stateBeforePuzzle == GameState.Puzzle ? GameState.Playing : stateBeforePuzzle);
         }
 
         hasStateBeforePuzzle = false;
@@ -298,24 +287,22 @@ public class PuzzleController : MonoBehaviour
         return definition != null ? definition.PopupPrefab : null;
     }
 
-    private InventoryManager ResolveInventory()
+    private PuzzlePopupBase EnsurePopup(RectTransform parent)
     {
-        if (GameManager.Instance != null && GameManager.Instance.Inventory != null)
+        if (activePopup != null)
         {
-            return GameManager.Instance.Inventory;
+            return activePopup;
         }
 
-        return FindAnyObjectByType<InventoryManager>();
-    }
-
-    private UIManager ResolveUIManager()
-    {
-        if (GameManager.Instance != null && GameManager.Instance.UI != null)
+        PuzzlePopupBase prefab = ResolvePopupPrefab();
+        if (prefab == null)
         {
-            return GameManager.Instance.UI;
+            return SimplePuzzlePopup.Create(parent);
         }
 
-        return UIManager.Instance != null ? UIManager.Instance : FindAnyObjectByType<UIManager>();
+        PuzzlePopupBase popup = Instantiate(prefab, parent);
+        popup.name = prefab.name;
+        return popup;
     }
 
     private void PublishBlocked(string message)

@@ -57,7 +57,7 @@ public sealed class QuarterViewCameraController : MonoBehaviour
 
         if (thirdPersonFollow == null)
         {
-            thirdPersonFollow = FindFirstObjectByType<CinemachineThirdPersonFollow>();
+            thirdPersonFollow = FindAnyObjectByType<CinemachineThirdPersonFollow>();
         }
 
         if (targetRoot == null)

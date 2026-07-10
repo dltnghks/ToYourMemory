@@ -17,7 +17,7 @@ public sealed class InventoryUIController : MonoBehaviour
 
     private void Awake()
     {
-        ResolveInventory();
+        GetInventory();
     }
 
     private void Start()
@@ -47,13 +47,13 @@ public sealed class InventoryUIController : MonoBehaviour
             return;
         }
 
-        UIManager uiManager = ResolveUIManager();
+        UIManager uiManager = GameServices.UI;
         if (uiManager == null)
         {
             return;
         }
 
-        popup.SetInventory(ResolveInventory());
+        popup.SetInventory(GetInventory());
         uiManager.OpenPopup(popup);
     }
 
@@ -78,29 +78,16 @@ public sealed class InventoryUIController : MonoBehaviour
         OpenInventory();
     }
 
-    private InventoryManager ResolveInventory()
+    private InventoryManager GetInventory()
     {
         if (inventory != null)
         {
             return inventory;
         }
 
-        if (GameManager.Instance != null)
-        {
-            inventory = GameManager.Instance.Inventory;
-        }
-
-        if (inventory == null)
-        {
-            inventory = FindAnyObjectByType<InventoryManager>();
-        }
+        inventory = GameServices.Inventory;
 
         return inventory;
-    }
-
-    private UIManager ResolveUIManager()
-    {
-        return GameManager.Instance != null ? GameManager.Instance.UI : UIManager.Instance;
     }
 
     private void EnsurePopup()
@@ -110,7 +97,7 @@ public sealed class InventoryUIController : MonoBehaviour
             return;
         }
 
-        UIManager uiManager = ResolveUIManager();
+        UIManager uiManager = GameServices.UI;
         RectTransform parent = uiManager != null ? uiManager.PopupRoot : null;
         if (parent == null)
         {
@@ -132,7 +119,7 @@ public sealed class InventoryUIController : MonoBehaviour
         popupRect.offsetMin = Vector2.zero;
         popupRect.offsetMax = Vector2.zero;
 
-        popup.SetInventory(ResolveInventory());
+        popup.SetInventory(GetInventory());
         popup.Hide();
     }
 

@@ -8,11 +8,12 @@ public abstract class UISceneBase : UIBase
 
     private void AttachToSceneRoot()
     {
-        if (GameManager.Instance == null || GameManager.Instance.UI == null)
+        UIManager uiManager = GameServices.UI;
+        if (uiManager == null)
         {
             return;
         }
 
-        GameManager.Instance.UI.AttachSceneUI(this);
+        uiManager.AttachSceneUI(this);
     }
 }

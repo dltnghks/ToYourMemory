@@ -134,7 +134,7 @@ public sealed class GameManager : MonoBehaviour
             return localService;
         }
 
-        T sceneService = FindFirstObjectByType<T>();
+        T sceneService = FindAnyObjectByType<T>();
         if (sceneService != null)
         {
             return sceneService;

@@ -49,7 +49,7 @@ public sealed class ItemPickupInteractable : MonoBehaviour, IPlayerCharacterInte
             return;
         }
 
-        InventoryManager inventory = ResolveInventory();
+        InventoryManager inventory = GameServices.Inventory;
         if (inventory == null || !inventory.AddItem(item, quantity))
         {
             EventBus.Publish(new InteractionBlockedEvent("아이템을 획득할 수 없어."));
@@ -81,13 +81,4 @@ public sealed class ItemPickupInteractable : MonoBehaviour, IPlayerCharacterInte
         }
     }
 
-    private InventoryManager ResolveInventory()
-    {
-        if (GameManager.Instance != null && GameManager.Instance.Inventory != null)
-        {
-            return GameManager.Instance.Inventory;
-        }
-
-        return FindAnyObjectByType<InventoryManager>();
-    }
 }
