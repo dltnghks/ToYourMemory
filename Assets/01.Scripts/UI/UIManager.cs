@@ -8,6 +8,8 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class UIManager : MonoBehaviour
 {
+    private const string DefaultInteractionMessagePresenterResourcePath = "UI/System/InteractionMessagePresenter";
+
     public static UIManager Instance { get; private set; }
 
     [Header("Root")]
@@ -21,6 +23,8 @@ public sealed class UIManager : MonoBehaviour
     [SerializeField] private string popupResourcesRootPath = "UI/Popup";
     [Header("Feedback")]
     [SerializeField] private InteractionMessagePresenter interactionMessagePresenter;
+    [SerializeField] private InteractionMessagePresenter interactionMessagePresenterPrefab;
+    [SerializeField] private string interactionMessagePresenterResourcePath = DefaultInteractionMessagePresenterResourcePath;
 
     private readonly List<UIPopupBase> cachedPopups = new List<UIPopupBase>();
     private readonly List<UIPopupBase> popupStack = new List<UIPopupBase>();
@@ -51,6 +55,10 @@ public sealed class UIManager : MonoBehaviour
 
         EnsureCanvas();
         EnsureEventSystem();
+    }
+
+    private void Start()
+    {
         EnsureInteractionMessagePresenter();
     }
 
@@ -114,7 +122,15 @@ public sealed class UIManager : MonoBehaviour
                 continue;
             }
 
-            Destroy(child.gameObject);
+            ResourceManager resourceManager = GameServices.Resources;
+            if (resourceManager != null)
+            {
+                resourceManager.Release(child);
+            }
+            else
+            {
+                Destroy(child.gameObject);
+            }
         }
     }
 
@@ -250,8 +266,19 @@ public sealed class UIManager : MonoBehaviour
             }
         }
 
-        T instance = Instantiate(prefab, parent);
-        instance.name = prefab.name;
+        ResourceManager resourceManager = GameServices.Resources;
+        if (resourceManager == null)
+        {
+            Debug.LogError("ResourceManager is missing.", this);
+            return null;
+        }
+
+        T instance = resourceManager.InstantiatePrefab(prefab, parent);
+        if (instance == null)
+        {
+            return null;
+        }
+
         instance.transform.SetParent(parent, false);
         RegisterPopup(instance);
         return instance;
@@ -268,7 +295,14 @@ public sealed class UIManager : MonoBehaviour
             path = $"{popupResourcesRootPath}/{path}";
         }
 
-        T prefab = Resources.Load<T>(path);
+        ResourceManager resourceManager = GameServices.Resources;
+        if (resourceManager == null)
+        {
+            Debug.LogError("ResourceManager is missing.", this);
+            return null;
+        }
+
+        T prefab = resourceManager.LoadPrefab<T>(path);
         if (prefab == null)
         {
             Debug.LogError($"Popup prefab not found in Resources: {path}");
@@ -343,10 +377,50 @@ public sealed class UIManager : MonoBehaviour
 
         if (interactionMessagePresenter == null)
         {
-            interactionMessagePresenter = gameObject.AddComponent<InteractionMessagePresenter>();
+            InteractionMessagePresenter prefab = ResolveInteractionMessagePresenterPrefab();
+            if (prefab == null)
+            {
+                Debug.LogError($"Interaction message presenter prefab not found in Resources: {interactionMessagePresenterResourcePath}", this);
+                return;
+            }
+
+            ResourceManager resourceManager = GameServices.Resources;
+            if (resourceManager == null)
+            {
+                Debug.LogError("ResourceManager is missing.", this);
+                return;
+            }
+
+            interactionMessagePresenter = resourceManager.InstantiatePrefab(prefab, transform);
+            if (interactionMessagePresenter == null)
+            {
+                return;
+            }
         }
 
         interactionMessagePresenter.Initialize(overlayRoot);
+    }
+
+    private InteractionMessagePresenter ResolveInteractionMessagePresenterPrefab()
+    {
+        if (interactionMessagePresenterPrefab != null)
+        {
+            return interactionMessagePresenterPrefab;
+        }
+
+        string path = string.IsNullOrWhiteSpace(interactionMessagePresenterResourcePath)
+            ? DefaultInteractionMessagePresenterResourcePath
+            : interactionMessagePresenterResourcePath;
+
+        ResourceManager resourceManager = GameServices.Resources;
+        if (resourceManager == null)
+        {
+            Debug.LogError("ResourceManager is missing.", this);
+            return null;
+        }
+
+        interactionMessagePresenterPrefab = resourceManager.LoadPrefab<InteractionMessagePresenter>(path);
+        return interactionMessagePresenterPrefab;
     }
 
     private void ApplyPauseState()

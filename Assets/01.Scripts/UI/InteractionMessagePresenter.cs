@@ -1,18 +1,19 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 public sealed class InteractionMessagePresenter : MonoBehaviour
 {
+    private const string DefaultMessageViewResourcePath = "UI/System/InteractionMessage";
+
     [SerializeField] private RectTransform overlayRoot;
+    [SerializeField] private InteractionMessageView messageViewPrefab;
+    [SerializeField] private string messageViewResourcePath = DefaultMessageViewResourcePath;
     [SerializeField] private float messageDuration = 1.6f;
     [SerializeField] private float bottomOffset = 180f;
     [SerializeField] private Color backgroundColor = new Color(0f, 0f, 0f, 0.72f);
     [SerializeField] private Color textColor = Color.white;
 
-    private CanvasGroup messageGroup;
-    private TMP_Text messageText;
+    private InteractionMessageView messageView;
     private float messageTimer;
 
     public void Initialize(RectTransform root)
@@ -63,23 +64,18 @@ public sealed class InteractionMessagePresenter : MonoBehaviour
         }
 
         EnsureView();
-        if (messageText == null || messageGroup == null)
+        if (messageView == null)
         {
             return;
         }
 
-        messageText.text = message;
         messageTimer = Mathf.Max(0.1f, messageDuration);
-        messageGroup.alpha = 1f;
-        messageGroup.blocksRaycasts = false;
-        messageGroup.interactable = false;
-        messageGroup.gameObject.SetActive(true);
-        messageGroup.transform.SetAsLastSibling();
+        messageView.Show(message);
     }
 
     private void UpdateMessage()
     {
-        if (messageGroup == null || messageTimer <= 0f)
+        if (messageView == null || messageTimer <= 0f)
         {
             return;
         }
@@ -90,8 +86,7 @@ public sealed class InteractionMessagePresenter : MonoBehaviour
             return;
         }
 
-        messageGroup.alpha = 0f;
-        messageGroup.gameObject.SetActive(false);
+        messageView.Hide();
     }
 
     private void EnsureView()
@@ -102,43 +97,64 @@ public sealed class InteractionMessagePresenter : MonoBehaviour
             return;
         }
 
-        if (messageGroup != null && messageText != null)
+        if (messageView != null)
         {
             return;
         }
 
-        GameObject root = new GameObject("InteractionMessage", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
-        RectTransform rootRect = root.GetComponent<RectTransform>();
-        rootRect.SetParent(overlayRoot, false);
-        rootRect.anchorMin = new Vector2(0.5f, 0f);
-        rootRect.anchorMax = new Vector2(0.5f, 0f);
-        rootRect.pivot = new Vector2(0.5f, 0f);
-        rootRect.anchoredPosition = new Vector2(0f, bottomOffset);
-        rootRect.sizeDelta = new Vector2(680f, 72f);
+        InteractionMessageView prefab = ResolveMessageViewPrefab();
+        if (prefab == null)
+        {
+            Debug.LogError($"Interaction message prefab not found in Resources: {messageViewResourcePath}", this);
+            return;
+        }
 
-        Image background = root.GetComponent<Image>();
-        background.color = backgroundColor;
-        background.raycastTarget = false;
+        ResourceManager resourceManager = GameServices.Resources;
+        if (resourceManager == null)
+        {
+            Debug.LogError("ResourceManager is missing.", this);
+            return;
+        }
 
-        messageGroup = root.GetComponent<CanvasGroup>();
-        messageGroup.alpha = 0f;
-        messageGroup.blocksRaycasts = false;
-        messageGroup.interactable = false;
+        messageView = resourceManager.InstantiatePrefab(prefab, overlayRoot);
+        if (messageView == null)
+        {
+            return;
+        }
 
-        GameObject textObject = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-        RectTransform textRect = textObject.GetComponent<RectTransform>();
-        textRect.SetParent(rootRect, false);
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(24f, 8f);
-        textRect.offsetMax = new Vector2(-24f, -8f);
+        RectTransform viewRect = messageView.GetComponent<RectTransform>();
+        if (viewRect != null)
+        {
+            viewRect.anchorMin = new Vector2(0.5f, 0f);
+            viewRect.anchorMax = new Vector2(0.5f, 0f);
+            viewRect.pivot = new Vector2(0.5f, 0f);
+            viewRect.anchoredPosition = new Vector2(0f, bottomOffset);
+            viewRect.sizeDelta = new Vector2(680f, 72f);
+        }
 
-        messageText = textObject.GetComponent<TextMeshProUGUI>();
-        messageText.alignment = TextAlignmentOptions.Center;
-        messageText.color = textColor;
-        messageText.fontSize = 28f;
-        messageText.textWrappingMode = TextWrappingModes.Normal;
-        messageText.raycastTarget = false;
-        root.SetActive(false);
+        messageView.Configure(backgroundColor, textColor);
+        messageView.Hide();
+    }
+
+    private InteractionMessageView ResolveMessageViewPrefab()
+    {
+        if (messageViewPrefab != null)
+        {
+            return messageViewPrefab;
+        }
+
+        string path = string.IsNullOrWhiteSpace(messageViewResourcePath)
+            ? DefaultMessageViewResourcePath
+            : messageViewResourcePath;
+
+        ResourceManager resourceManager = GameServices.Resources;
+        if (resourceManager == null)
+        {
+            Debug.LogError("ResourceManager is missing.", this);
+            return null;
+        }
+
+        messageViewPrefab = resourceManager.LoadPrefab<InteractionMessageView>(path);
+        return messageViewPrefab;
     }
 }

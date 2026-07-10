@@ -42,4 +42,17 @@ public static class GameServices
             return Object.FindAnyObjectByType<AudioManager>();
         }
     }
+
+    public static ResourceManager Resources
+    {
+        get
+        {
+            if (Manager != null && Manager.Resources != null)
+            {
+                return Manager.Resources;
+            }
+
+            return Object.FindAnyObjectByType<ResourceManager>();
+        }
+    }
 }

@@ -11,6 +11,7 @@ public sealed class GameManager : MonoBehaviour
     [SerializeField] private GameState initialState = GameState.Boot;
     [SerializeField] private SceneFlowManager sceneFlowManager;
     [SerializeField] private DataRegistry dataRegistry;
+    [SerializeField] private ResourceManager resourceManager;
     [SerializeField] private UIManager uiManager;
     [SerializeField] private CursorManager cursorManager;
     [SerializeField] private AudioManager audioManager;
@@ -26,6 +27,7 @@ public sealed class GameManager : MonoBehaviour
     public CursorManager Cursor => cursorManager;
     public AudioManager Audio => audioManager;
     public InventoryManager Inventory => inventoryManager;
+    public ResourceManager Resources => resourceManager;
 
     public bool IsPaused => CurrentState == GameState.Paused;
 
@@ -115,6 +117,7 @@ public sealed class GameManager : MonoBehaviour
     {
         sceneFlowManager = ResolveService(sceneFlowManager);
         dataRegistry = ResolveService(dataRegistry);
+        resourceManager = ResolveService(resourceManager);
         uiManager = ResolveService(uiManager);
         cursorManager = ResolveService(cursorManager);
         audioManager = ResolveService(audioManager);
