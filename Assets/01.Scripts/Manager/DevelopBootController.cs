@@ -9,7 +9,7 @@ public sealed class DevelopBootController : MonoBehaviour
 
     private void Start()
     {
-        if (GameManager.Instance == null)
+        if (GameServices.Manager == null)
         {
             Debug.LogError("DevelopBootController requires GameManager in the scene.");
             return;
@@ -20,7 +20,7 @@ public sealed class DevelopBootController : MonoBehaviour
 
     private void StartDevelopmentFlow()
     {
-        SceneFlowManager sceneFlow = GameManager.Instance.SceneFlow;
+        SceneFlowManager sceneFlow = GameServices.SceneFlow;
         switch (startMode)
         {
             case BootStartMode.Title:

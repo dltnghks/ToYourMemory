@@ -118,7 +118,8 @@ public sealed class MouseInteractionController : MonoBehaviour
             return true;
         }
 
-        return GameManager.Instance == null || GameManager.Instance.CurrentState == GameState.Playing;
+        GameManager gameManager = GameServices.Manager;
+        return gameManager == null || gameManager.CurrentState == GameState.Playing;
     }
 
     private void SetCurrentTarget(IMouseInteractable target, float raycastDistance)
@@ -174,7 +175,7 @@ public sealed class MouseInteractionController : MonoBehaviour
 
     private void SetCursorInteractable(bool interactable)
     {
-        CursorManager cursorManager = GameManager.Instance != null ? GameManager.Instance.Cursor : null;
+        CursorManager cursorManager = GameServices.Cursor;
         if (cursorManager != null)
         {
             cursorManager.SetInteractionAvailable(this, interactable);

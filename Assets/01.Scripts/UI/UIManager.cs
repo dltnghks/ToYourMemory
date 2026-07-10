@@ -425,7 +425,8 @@ public sealed class UIManager : MonoBehaviour
 
     private void ApplyPauseState()
     {
-        if (GameManager.Instance == null)
+        GameManager gameManager = GameServices.Manager;
+        if (gameManager == null)
         {
             return;
         }
@@ -447,7 +448,7 @@ public sealed class UIManager : MonoBehaviour
                 return;
             }
 
-            GameState currentState = GameManager.Instance.CurrentState;
+            GameState currentState = gameManager.CurrentState;
             if (currentState != GameState.Playing && currentState != GameState.Puzzle)
             {
                 return;
@@ -455,7 +456,7 @@ public sealed class UIManager : MonoBehaviour
 
             stateBeforePopupPause = currentState;
             pausedByPopup = true;
-            GameManager.Instance.Pause();
+            gameManager.Pause();
             return;
         }
 
@@ -465,7 +466,7 @@ public sealed class UIManager : MonoBehaviour
         }
 
         pausedByPopup = false;
-        GameManager.Instance.SetState(stateBeforePopupPause);
+        gameManager.SetState(stateBeforePopupPause);
     }
 
 }

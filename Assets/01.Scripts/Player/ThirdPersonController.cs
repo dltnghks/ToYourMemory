@@ -494,7 +494,8 @@ public bool IsRespawning { get; set; } = false;
 
         private bool IsMovementInputBlocked()
         {
-            if (GameManager.Instance != null && GameManager.Instance.IsPaused)
+            GameManager gameManager = GameServices.Manager;
+            if (gameManager != null && gameManager.IsPaused)
             {
                 return true;
             }
@@ -534,13 +535,14 @@ public bool IsRespawning { get; set; } = false;
 
         private void PlayPlayerSfx(SoundId soundId)
         {
-            if (soundId == SoundId.None || GameManager.Instance == null || GameManager.Instance.Audio == null)
+            AudioManager audioManager = GameServices.Audio;
+            if (soundId == SoundId.None || audioManager == null)
             {
                 return;
             }
 
             Vector3 position = transform.TransformPoint(_controller.center);
-            GameManager.Instance.Audio.PlayAt(soundId, position, FootstepAudioVolume);
+            audioManager.PlayAt(soundId, position, FootstepAudioVolume);
         }
 
         public void ResetCameraRotation(float targetYaw)

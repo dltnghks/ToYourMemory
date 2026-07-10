@@ -2,70 +2,76 @@ using UnityEngine;
 
 public static class GameServices
 {
+    private const string ManagersName = "@Managers";
+
+    private static SceneFlowManager sceneFlow;
+    private static DataRegistry data;
+    private static UIManager ui;
+    private static CursorManager cursor;
+    private static AudioManager audio;
+    private static InventoryManager inventory;
+    private static ResourceManager resources;
+    private static LocalizationManager localization;
+
     public static GameManager Manager => GameManager.Instance;
 
-    public static UIManager UI
-    {
-        get
-        {
-            if (Manager != null && Manager.UI != null)
-            {
-                return Manager.UI;
-            }
+    public static SceneFlowManager SceneFlow => Resolve(ref sceneFlow);
+    public static DataRegistry Data => Resolve(ref data);
+    public static UIManager UI => Resolve(ref ui);
+    public static CursorManager Cursor => Resolve(ref cursor);
+    public static AudioManager Audio => Resolve(ref audio);
+    public static InventoryManager Inventory => Resolve(ref inventory);
+    public static ResourceManager Resources => Resolve(ref resources);
+    public static LocalizationManager Localization => Resolve(ref localization);
 
-            return UIManager.Instance != null ? UIManager.Instance : Object.FindAnyObjectByType<UIManager>();
-        }
+    public static void EnsureCoreServices()
+    {
+        _ = SceneFlow;
+        _ = Data;
+        _ = Resources;
+        _ = Localization;
+        _ = UI;
+        _ = Cursor;
+        _ = Audio;
+        _ = Inventory;
     }
 
-    public static InventoryManager Inventory
+    private static T Resolve<T>(ref T cache) where T : Component
     {
-        get
+        if (cache != null)
         {
-            if (Manager != null && Manager.Inventory != null)
-            {
-                return Manager.Inventory;
-            }
-
-            return Object.FindAnyObjectByType<InventoryManager>();
+            return cache;
         }
+
+        GameObject host = GetServiceHost();
+        if (host != null && host.TryGetComponent(out T localService))
+        {
+            cache = localService;
+            return cache;
+        }
+
+        cache = Object.FindAnyObjectByType<T>();
+        if (cache != null)
+        {
+            return cache;
+        }
+
+        return host != null ? host.AddComponent<T>() : null;
     }
 
-    public static AudioManager Audio
+    private static GameObject GetServiceHost()
     {
-        get
+        if (Manager != null)
         {
-            if (Manager != null && Manager.Audio != null)
-            {
-                return Manager.Audio;
-            }
-
-            return Object.FindAnyObjectByType<AudioManager>();
+            return Manager.gameObject;
         }
-    }
 
-    public static ResourceManager Resources
-    {
-        get
+        GameObject managers = GameObject.Find(ManagersName);
+        if (managers != null)
         {
-            if (Manager != null && Manager.Resources != null)
-            {
-                return Manager.Resources;
-            }
-
-            return Object.FindAnyObjectByType<ResourceManager>();
+            return managers;
         }
-    }
 
-    public static LocalizationManager Localization
-    {
-        get
-        {
-            if (Manager != null && Manager.Localization != null)
-            {
-                return Manager.Localization;
-            }
-
-            return Object.FindAnyObjectByType<LocalizationManager>();
-        }
+        return new GameObject(ManagersName);
     }
 }

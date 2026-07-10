@@ -55,7 +55,7 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     public void LoadChapter(ChapterId chapterId)
     {
-        ChapterDefinition chapter = GameManager.Instance.Data.GetChapter(chapterId);
+        ChapterDefinition chapter = GameServices.Data.GetChapter(chapterId);
         if (chapter == null)
         {
             Debug.LogError($"Chapter not found: {chapterId}");
@@ -63,7 +63,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         }
 
         CurrentChapterId = chapter.ChapterId;
-        string sceneName = GameManager.Instance.Data.GetSceneLoadName(chapter.SceneId);
+        string sceneName = GameServices.Data.GetSceneLoadName(chapter.SceneId);
         EventBus.Publish(new ChapterLoadRequestedEvent(chapter.ChapterId, chapter.SceneId, sceneName));
         LoadScene(chapter.SceneId, GameState.Playing);
     }
@@ -76,12 +76,13 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     public void ReloadActiveScene()
     {
-        LoadScene(SceneManager.GetActiveScene().name, GameManager.Instance.CurrentState);
+        GameManager gameManager = GameServices.Manager;
+        LoadScene(SceneManager.GetActiveScene().name, gameManager != null ? gameManager.CurrentState : GameState.Playing);
     }
 
     private void LoadScene(SceneId sceneId, GameState stateAfterLoad)
     {
-        string sceneName = GameManager.Instance.Data.GetSceneLoadName(sceneId);
+        string sceneName = GameServices.Data.GetSceneLoadName(sceneId);
         if (string.IsNullOrWhiteSpace(sceneName))
         {
             Debug.LogError($"Scene definition not found or empty: {sceneId}");
@@ -110,8 +111,8 @@ public sealed class SceneFlowManager : MonoBehaviour
     private IEnumerator StartNewGameRoutine()
     {
         isStartingNewGame = true;
-        UIManager uiManager = GameManager.Instance.UI;
-        GameManager.Instance.SetState(GameState.Cutscene);
+        UIManager uiManager = GameServices.UI;
+        GameServices.Manager.SetState(GameState.Cutscene);
         StopTitleAudio();
         yield return FadeTo(1f);
 
@@ -187,7 +188,7 @@ public sealed class SceneFlowManager : MonoBehaviour
     private IEnumerator LoadSceneRoutine(string sceneName, GameState stateAfterLoad)
     {
         IsLoading = true;
-        GameManager.Instance.SetState(GameState.Cutscene);
+        GameServices.Manager.SetState(GameState.Cutscene);
         yield return FadeTo(1f);
 
         AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
@@ -195,7 +196,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         {
             Debug.LogError($"Failed to load scene: {sceneName}");
             IsLoading = false;
-            GameManager.Instance.SetState(GameState.Playing);
+            GameServices.Manager.SetState(GameState.Playing);
             yield break;
         }
 
@@ -205,7 +206,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         }
 
         IsLoading = false;
-        GameManager.Instance.SetState(stateAfterLoad);
+        GameServices.Manager.SetState(stateAfterLoad);
         ApplySceneAudio(stateAfterLoad);
         yield return FadeTo(0f);
     }
@@ -277,18 +278,20 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     private void StopTitleAudio()
     {
-        if (GameManager.Instance == null || GameManager.Instance.Audio == null)
+        AudioManager audioManager = GameServices.Audio;
+        if (audioManager == null)
         {
             return;
         }
 
-        GameManager.Instance.Audio.StopBgm();
-        GameManager.Instance.Audio.StopAmbience();
+        audioManager.StopBgm();
+        audioManager.StopAmbience();
     }
 
     private void ApplySceneAudio(GameState stateAfterLoad)
     {
-        if (GameManager.Instance == null || GameManager.Instance.Audio == null)
+        AudioManager audioManager = GameServices.Audio;
+        if (audioManager == null)
         {
             return;
         }
@@ -297,17 +300,17 @@ public sealed class SceneFlowManager : MonoBehaviour
         {
             if (chapterBgmSoundId != SoundId.None)
             {
-                GameManager.Instance.Audio.PlayBgm(chapterBgmSoundId);
+                audioManager.PlayBgm(chapterBgmSoundId);
             }
 
             if (chapterAmbienceSoundId != SoundId.None)
             {
-                GameManager.Instance.Audio.PlayAmbience(chapterAmbienceSoundId);
+                audioManager.PlayAmbience(chapterAmbienceSoundId);
             }
         }
         else if (stateAfterLoad == GameState.Title)
         {
-            GameManager.Instance.Audio.StopAmbience();
+            audioManager.StopAmbience();
         }
     }
 }

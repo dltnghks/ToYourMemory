@@ -122,9 +122,10 @@ public sealed class SettingTabButton : MonoBehaviour
 
     private void HandleClick()
     {
-        if (GameManager.Instance != null && GameManager.Instance.Audio != null && clickSoundId != SoundId.None)
+        AudioManager audioManager = GameServices.Audio;
+        if (audioManager != null && clickSoundId != SoundId.None)
         {
-            GameManager.Instance.Audio.Play(clickSoundId);
+            audioManager.Play(clickSoundId);
         }
 
         onClick?.Invoke(category);

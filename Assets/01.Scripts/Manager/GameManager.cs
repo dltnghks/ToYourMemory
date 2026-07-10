@@ -9,27 +9,11 @@ public sealed class GameManager : MonoBehaviour
 
     [Header("Core")]
     [SerializeField] private GameState initialState = GameState.Boot;
-    [SerializeField] private SceneFlowManager sceneFlowManager;
-    [SerializeField] private DataRegistry dataRegistry;
-    [SerializeField] private ResourceManager resourceManager;
-    [SerializeField] private LocalizationManager localizationManager;
-    [SerializeField] private UIManager uiManager;
-    [SerializeField] private CursorManager cursorManager;
-    [SerializeField] private AudioManager audioManager;
-    [SerializeField] private InventoryManager inventoryManager;
 
     [Header("Boot Flow")]
     [SerializeField] private bool loadTitleOnStart = true;
 
     public GameState CurrentState { get; private set; }
-    public SceneFlowManager SceneFlow => sceneFlowManager;
-    public DataRegistry Data => dataRegistry;
-    public LocalizationManager Localization => localizationManager;
-    public UIManager UI => uiManager;
-    public CursorManager Cursor => cursorManager;
-    public AudioManager Audio => audioManager;
-    public InventoryManager Inventory => inventoryManager;
-    public ResourceManager Resources => resourceManager;
 
     public bool IsPaused => CurrentState == GameState.Paused;
 
@@ -43,7 +27,8 @@ public sealed class GameManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
-        BindServices();
+        GameServices.EnsureCoreServices();
+        GameServices.Data.Initialize();
         SetState(initialState);
     }
 
@@ -57,7 +42,9 @@ public sealed class GameManager : MonoBehaviour
         }
 
         Scene activeScene = SceneManager.GetActiveScene();
-        SceneId activeSceneId = dataRegistry.GetSceneIdByPath(activeScene.path);
+        DataRegistry data = GameServices.Data;
+        SceneFlowManager sceneFlow = GameServices.SceneFlow;
+        SceneId activeSceneId = data.GetSceneIdByPath(activeScene.path);
 
         if (activeSceneId == SceneId.DevelopBoot)
         {
@@ -68,7 +55,7 @@ public sealed class GameManager : MonoBehaviour
         {
             if (loadTitleOnStart)
             {
-                sceneFlowManager.LoadTitle();
+                sceneFlow.LoadTitle();
             }
 
             yield break;
@@ -82,7 +69,7 @@ public sealed class GameManager : MonoBehaviour
 
         if (loadTitleOnStart)
         {
-            sceneFlowManager.LoadTitle();
+            sceneFlow.LoadTitle();
         }
     }
 
@@ -115,40 +102,6 @@ public sealed class GameManager : MonoBehaviour
         }
     }
 
-    private void BindServices()
-    {
-        sceneFlowManager = ResolveService(sceneFlowManager);
-        dataRegistry = ResolveService(dataRegistry);
-        resourceManager = ResolveService(resourceManager);
-        localizationManager = ResolveService(localizationManager);
-        uiManager = ResolveService(uiManager);
-        cursorManager = ResolveService(cursorManager);
-        audioManager = ResolveService(audioManager);
-        inventoryManager = ResolveService(inventoryManager);
-        dataRegistry.Initialize();
-    }
-
-    private T ResolveService<T>(T service) where T : Component
-    {
-        if (service != null)
-        {
-            return service;
-        }
-
-        if (TryGetComponent(out T localService))
-        {
-            return localService;
-        }
-
-        T sceneService = FindAnyObjectByType<T>();
-        if (sceneService != null)
-        {
-            return sceneService;
-        }
-
-        return gameObject.AddComponent<T>();
-    }
-
     private GameState GetStateForScene(SceneId sceneId)
     {
         switch (sceneId)
@@ -162,7 +115,7 @@ public sealed class GameManager : MonoBehaviour
             case SceneId.TestScene:
                 return GameState.Playing;
             default:
-                return dataRegistry.GetChapterByScene(sceneId) != null ? GameState.Playing : GameState.Boot;
+                return GameServices.Data.GetChapterByScene(sceneId) != null ? GameState.Playing : GameState.Boot;
         }
     }
 }

@@ -76,9 +76,10 @@ namespace StarterAssets
         _thirdPersonController.ResetCameraRotation(90f);
     }
 
-    if (respawnSoundId != SoundId.None && GameManager.Instance != null && GameManager.Instance.Audio != null)
+    AudioManager audioManager = GameServices.Audio;
+    if (respawnSoundId != SoundId.None && audioManager != null)
     {
-        GameManager.Instance.Audio.PlayAt(respawnSoundId, transform.position);
+        audioManager.PlayAt(respawnSoundId, transform.position);
     }
 
 }

@@ -108,7 +108,8 @@ public sealed class PlayerCharacterInteractionController : MonoBehaviour
             return true;
         }
 
-        return GameManager.Instance == null || GameManager.Instance.CurrentState == GameState.Playing;
+        GameManager gameManager = GameServices.Manager;
+        return gameManager == null || gameManager.CurrentState == GameState.Playing;
     }
 
     private Vector3 GetDetectionOrigin()

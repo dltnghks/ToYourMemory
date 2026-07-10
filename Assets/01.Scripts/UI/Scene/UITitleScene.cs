@@ -172,7 +172,7 @@ public sealed class UITitleScene : UISceneBase
 
     private bool IsPopupOpen()
     {
-        UIManager uiManager = GameManager.Instance != null ? GameManager.Instance.UI : UIManager.Instance;
+        UIManager uiManager = GameServices.UI;
         return uiManager != null && uiManager.HasOpenPopup;
     }
 
@@ -216,13 +216,13 @@ public sealed class UITitleScene : UISceneBase
     {
         PlayUiSound(confirmSoundId);
 
-        if (GameManager.Instance == null)
+        if (GameServices.Manager == null)
         {
             Debug.LogError("UITitleScene requires GameManager in the scene.");
             return;
         }
 
-        GameManager.Instance.SceneFlow.StartNewGame();
+        GameServices.SceneFlow.StartNewGame();
     }
 
     private void OnClickLoad()
@@ -235,16 +235,16 @@ public sealed class UITitleScene : UISceneBase
     {
         PlayUiSound(confirmSoundId);
 
-        if (GameManager.Instance == null)
+        if (GameServices.Manager == null)
         {
             Debug.LogError("UITitleScene requires GameManager in the scene.");
             return;
         }
 
-        UIManager uiManager = GameManager.Instance.UI;
+        UIManager uiManager = GameServices.UI;
         if (uiManager == null)
         {
-            Debug.LogError("UITitleScene requires UIManager in GameManager.");
+            Debug.LogError("UITitleScene requires UIManager.");
             return;
         }
 
@@ -272,22 +272,24 @@ public sealed class UITitleScene : UISceneBase
 
     private void PlayTitleBgm()
     {
-        if (GameManager.Instance == null || GameManager.Instance.Audio == null || titleBgmSoundId == SoundId.None)
+        AudioManager audioManager = GameServices.Audio;
+        if (audioManager == null || titleBgmSoundId == SoundId.None)
         {
             return;
         }
 
-        GameManager.Instance.Audio.PlayBgm(titleBgmSoundId);
+        audioManager.PlayBgm(titleBgmSoundId);
     }
 
     private void PlayUiSound(SoundId soundId)
     {
-        if (GameManager.Instance == null || GameManager.Instance.Audio == null || soundId == SoundId.None)
+        AudioManager audioManager = GameServices.Audio;
+        if (audioManager == null || soundId == SoundId.None)
         {
             return;
         }
 
-        GameManager.Instance.Audio.Play(soundId);
+        audioManager.Play(soundId);
     }
 
     private sealed class ButtonSelection

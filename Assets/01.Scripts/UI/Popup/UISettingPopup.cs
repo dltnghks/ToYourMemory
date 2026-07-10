@@ -527,12 +527,13 @@ public sealed class UISettingPopup : UIPopupBase
 
     private void PlayUiSound(SoundId soundId)
     {
-        if (GameManager.Instance == null || GameManager.Instance.Audio == null || soundId == SoundId.None)
+        AudioManager audioManager = GameServices.Audio;
+        if (audioManager == null || soundId == SoundId.None)
         {
             return;
         }
 
-        GameManager.Instance.Audio.Play(soundId);
+        audioManager.Play(soundId);
     }
 
     private string GetTitle(SettingCategory category)

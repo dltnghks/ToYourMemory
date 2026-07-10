@@ -32,11 +32,12 @@ public class MailoAnimationController : MonoBehaviour
             return;
         }
 
-        if (footstepSoundId == SoundId.None || GameManager.Instance == null || GameManager.Instance.Audio == null)
+        AudioManager audioManager = GameServices.Audio;
+        if (footstepSoundId == SoundId.None || audioManager == null)
         {
             return;
         }
 
-        GameManager.Instance.Audio.PlayAt(footstepSoundId, transform.position, footstepVolume);
+        audioManager.PlayAt(footstepSoundId, transform.position, footstepVolume);
     }
 }
