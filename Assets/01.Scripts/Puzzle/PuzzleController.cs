@@ -1,0 +1,285 @@
+using UnityEngine;
+
+[DisallowMultipleComponent]
+public class PuzzleController : MonoBehaviour
+{
+    [SerializeField] private PuzzleDefinition definition;
+    [SerializeField] private MonoBehaviour puzzleRunner;
+    [SerializeField] private PuzzlePopupBase popupPrefabOverride;
+    [SerializeField] private PuzzleState state = PuzzleState.Available;
+
+    private IPuzzleRunner runner;
+    private IPuzzleRunner activeRunner;
+    private GameObject activeActor;
+    private GameState stateBeforePuzzle = GameState.Playing;
+    private bool hasStateBeforePuzzle;
+
+    public PuzzleDefinition Definition => definition;
+    public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
+    public PuzzleState State => state;
+    public string PuzzleId => definition != null ? definition.PuzzleId : name;
+    public string DisplayName => definition != null ? definition.DisplayName : name;
+
+    protected virtual void Awake()
+    {
+        if (definition != null)
+        {
+            state = definition.InitialState;
+        }
+
+        ResolveRunner();
+    }
+
+    public bool CanOpenPuzzle(GameObject actor)
+    {
+        if (!isActiveAndEnabled || state == PuzzleState.Locked || state == PuzzleState.Rewarded)
+        {
+            return false;
+        }
+
+        if (state == PuzzleState.Available && !HasStartRequirements())
+        {
+            return false;
+        }
+
+        PuzzleContext context = CreateContext(actor);
+        IPuzzleRunner resolvedRunner = ResolveRunner();
+        return resolvedRunner != null && resolvedRunner.CanOpen(context);
+    }
+
+    public bool OpenPuzzle(GameObject actor)
+    {
+        if (!CanOpenPuzzle(actor))
+        {
+            PublishBlocked(MissingRequirementsMessage);
+            return false;
+        }
+
+        PuzzleContext context = CreateContext(actor);
+        IPuzzleRunner resolvedRunner = ResolveRunner();
+        if (resolvedRunner == null)
+        {
+            Debug.LogError("Puzzle runner is missing.", this);
+            return false;
+        }
+
+        if (state == PuzzleState.Available)
+        {
+            if (!ConsumeStartRequirements())
+            {
+                PublishBlocked(MissingRequirementsMessage);
+                return false;
+            }
+
+            SetPuzzleState(PuzzleState.InProgress);
+            EventBus.Publish(new PuzzleStartedEvent(this, PuzzleId));
+        }
+
+        EnterPuzzleState();
+
+        if (resolvedRunner.Open(context))
+        {
+            activeRunner = resolvedRunner;
+            activeActor = actor;
+            return true;
+        }
+
+        if (state == PuzzleState.InProgress)
+        {
+            SetPuzzleState(PuzzleState.Available);
+        }
+
+        RestoreGameStateIfNeeded();
+        return false;
+    }
+
+    public bool CompletePuzzle()
+    {
+        if (state == PuzzleState.Rewarded)
+        {
+            return false;
+        }
+
+        if (state != PuzzleState.Completed)
+        {
+            SetPuzzleState(PuzzleState.Completed);
+            EventBus.Publish(new PuzzleCompletedEvent(this, PuzzleId));
+        }
+
+        return true;
+    }
+
+    public bool ClaimReward()
+    {
+        if (state != PuzzleState.Completed)
+        {
+            return false;
+        }
+
+        if (!CanGrantRewards())
+        {
+            PublishBlocked(RewardBlockedMessage);
+            return false;
+        }
+
+        GrantRewards();
+        SetPuzzleState(PuzzleState.Rewarded);
+        EventBus.Publish(new PuzzleRewardedEvent(this, PuzzleId));
+
+        if (definition != null && definition.DisableControllerAfterReward)
+        {
+            enabled = false;
+        }
+
+        if (activeRunner != null)
+        {
+            activeRunner.Close(CreateContext(activeActor));
+        }
+        else
+        {
+            RestoreGameStateIfNeeded();
+        }
+
+        return true;
+    }
+
+    public void SetAvailable()
+    {
+        if (state == PuzzleState.Locked)
+        {
+            SetPuzzleState(PuzzleState.Available);
+        }
+    }
+
+    public void SetLocked()
+    {
+        if (state != PuzzleState.Rewarded)
+        {
+            SetPuzzleState(PuzzleState.Locked);
+        }
+    }
+
+    public void NotifyRunnerClosed(IPuzzleRunner closedRunner)
+    {
+        if (activeRunner != closedRunner)
+        {
+            return;
+        }
+
+        activeRunner = null;
+        activeActor = null;
+        if (state == PuzzleState.InProgress)
+        {
+            SetPuzzleState(PuzzleState.Available);
+        }
+
+        RestoreGameStateIfNeeded();
+    }
+
+    protected virtual void SetPuzzleState(PuzzleState nextState)
+    {
+        state = nextState;
+    }
+
+    private bool HasStartRequirements()
+    {
+        return PuzzleRequirementEvaluator.HasStartRequirements(definition, GameServices.Inventory);
+    }
+
+    private bool ConsumeStartRequirements()
+    {
+        return PuzzleRequirementEvaluator.ConsumeStartRequirements(definition, GameServices.Inventory);
+    }
+
+    private bool CanGrantRewards()
+    {
+        return PuzzleRewardGrantor.CanGrantRewards(definition, GameServices.Inventory);
+    }
+
+    private void GrantRewards()
+    {
+        PuzzleRewardGrantor.GrantRewards(definition, GameServices.Inventory);
+    }
+
+    private void EnterPuzzleState()
+    {
+        GameManager gameManager = GameServices.Manager;
+        if (gameManager == null)
+        {
+            return;
+        }
+
+        if (!hasStateBeforePuzzle)
+        {
+            stateBeforePuzzle = gameManager.CurrentState;
+            hasStateBeforePuzzle = true;
+        }
+
+        gameManager.SetState(GameState.Puzzle);
+    }
+
+    private void RestoreGameStateIfNeeded()
+    {
+        if (!hasStateBeforePuzzle)
+        {
+            return;
+        }
+
+        GameManager gameManager = GameServices.Manager;
+        if (gameManager != null && gameManager.CurrentState == GameState.Puzzle)
+        {
+            gameManager.SetState(stateBeforePuzzle == GameState.Puzzle ? GameState.Playing : stateBeforePuzzle);
+        }
+
+        hasStateBeforePuzzle = false;
+        stateBeforePuzzle = GameState.Playing;
+    }
+
+    private void PublishBlocked(LocalizedText message)
+    {
+        EventBus.Publish(new InteractionBlockedEvent(message));
+    }
+
+    private PuzzleContext CreateContext(GameObject actor)
+    {
+        return new PuzzleContext(this, actor);
+    }
+
+    private IPuzzleRunner ResolveRunner()
+    {
+        if (runner != null)
+        {
+            return runner;
+        }
+
+        if (puzzleRunner is IPuzzleRunner configuredRunner)
+        {
+            runner = configuredRunner;
+            return runner;
+        }
+
+        MonoBehaviour[] behaviours = GetComponents<MonoBehaviour>();
+        for (int i = 0; i < behaviours.Length; i++)
+        {
+            if (behaviours[i] != this && behaviours[i] is IPuzzleRunner foundRunner)
+            {
+                runner = foundRunner;
+                puzzleRunner = behaviours[i];
+                return runner;
+            }
+        }
+
+        PopupPuzzleRunner fallbackRunner = gameObject.AddComponent<PopupPuzzleRunner>();
+        runner = fallbackRunner;
+        puzzleRunner = fallbackRunner;
+        return runner;
+    }
+
+    private LocalizedText MissingRequirementsMessage => definition != null
+        ? definition.MissingRequirementsMessage
+        : new LocalizedText("puzzle.requirements.missing", "You do not have the required item.");
+
+    private LocalizedText RewardBlockedMessage => definition != null
+        ? definition.RewardBlockedMessage
+        : new LocalizedText("puzzle.reward.blocked", "You cannot receive the reward.");
+}

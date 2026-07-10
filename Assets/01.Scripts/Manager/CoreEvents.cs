@@ -1,0 +1,129 @@
+﻿public readonly struct GameStateChangedEvent
+{
+    public GameStateChangedEvent(GameState previousState, GameState currentState)
+    {
+        PreviousState = previousState;
+        CurrentState = currentState;
+    }
+
+    public GameState PreviousState { get; }
+    public GameState CurrentState { get; }
+}
+
+public readonly struct ChapterLoadRequestedEvent
+{
+    public ChapterLoadRequestedEvent(ChapterId chapterId, SceneId sceneId, string sceneName)
+    {
+        ChapterId = chapterId;
+        SceneId = sceneId;
+        SceneName = sceneName;
+    }
+
+    public ChapterId ChapterId { get; }
+    public SceneId SceneId { get; }
+    public string SceneName { get; }
+}
+
+public readonly struct EndingRequestedEvent
+{
+    public EndingRequestedEvent(string endingId)
+    {
+        EndingId = endingId;
+    }
+
+    public string EndingId { get; }
+}
+
+public readonly struct InteractionTargetChangedEvent
+{
+    public InteractionTargetChangedEvent(IInteractionTarget target, string prompt, float distance)
+    {
+        Target = target;
+        Prompt = prompt;
+        Distance = distance;
+    }
+
+    public IInteractionTarget Target { get; }
+    public string Prompt { get; }
+    public float Distance { get; }
+}
+
+public readonly struct InteractionBlockedEvent
+{
+    public InteractionBlockedEvent(LocalizedText message)
+    {
+        Message = message;
+    }
+
+    public LocalizedText Message { get; }
+}
+
+public readonly struct InventoryChangedEvent
+{
+    public InventoryChangedEvent(InventoryManager inventory)
+    {
+        Inventory = inventory;
+    }
+
+    public InventoryManager Inventory { get; }
+}
+
+public readonly struct ItemQuantityChangedEvent
+{
+    public ItemQuantityChangedEvent(ItemDefinition item, int quantity)
+    {
+        Item = item;
+        Quantity = quantity;
+    }
+
+    public ItemDefinition Item { get; }
+    public int Quantity { get; }
+}
+
+public readonly struct ItemAcquiredEvent
+{
+    public ItemAcquiredEvent(ItemDefinition item, int quantity)
+    {
+        Item = item;
+        Quantity = quantity;
+    }
+
+    public ItemDefinition Item { get; }
+    public int Quantity { get; }
+}
+
+public readonly struct PuzzleStartedEvent
+{
+    public PuzzleStartedEvent(PuzzleController puzzle, string puzzleId)
+    {
+        Puzzle = puzzle;
+        PuzzleId = puzzleId;
+    }
+
+    public PuzzleController Puzzle { get; }
+    public string PuzzleId { get; }
+}
+
+public readonly struct PuzzleCompletedEvent
+{
+    public PuzzleCompletedEvent(PuzzleController puzzle, string puzzleId)
+    {
+        Puzzle = puzzle;
+        PuzzleId = puzzleId;
+    }
+
+    public PuzzleController Puzzle { get; }
+    public string PuzzleId { get; }
+}
+
+public readonly struct PuzzleRewardedEvent
+{
+    public PuzzleRewardedEvent(PuzzleController puzzle, string puzzleId)
+    {
+        Puzzle = puzzle;
+        PuzzleId = puzzleId;
+    }
+
+    public PuzzleController Puzzle { get; }
+    public string PuzzleId { get; }
+}

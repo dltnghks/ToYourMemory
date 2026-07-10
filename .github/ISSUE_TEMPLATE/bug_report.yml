@@ -1,0 +1,63 @@
+﻿name: Bug Report
+description: 진행 불가, 조작 오류, UI 깨짐 등 버그를 보고합니다.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: 버그의 영향도를 선택하세요.
+      options:
+        - Critical - 진행 불가 또는 크래시
+        - High - 핵심 기능 오작동
+        - Medium - 우회 가능한 기능 문제
+        - Low - 시각/문구/경미한 문제
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: 요약
+      description: 어떤 문제가 발생했는지 짧게 설명하세요.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 절차
+      description: 같은 문제를 다시 볼 수 있는 절차를 적으세요.
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작
+      description: 정상이라면 어떤 동작이어야 하나요?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실제 동작
+      description: 실제로 어떤 동작이 발생했나요?
+    validations:
+      required: true
+  - type: input
+    id: scene
+    attributes:
+      label: 발생 씬/위치
+      placeholder: 예) Chapter_Attic / 추억 상자 앞
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 로그/스크린샷/영상
+      description: 콘솔 로그, 스크린샷, 영상 링크가 있으면 첨부하세요.
+    validations:
+      required: false

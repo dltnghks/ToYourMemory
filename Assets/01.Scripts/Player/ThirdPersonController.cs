@@ -1,4 +1,4 @@
-﻿ using UnityEngine;
+ using UnityEngine;
 #if ENABLE_INPUT_SYSTEM 
 using UnityEngine.InputSystem;
 #endif
@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 namespace StarterAssets
 {
     [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(PlayerStateController))]
 #if ENABLE_INPUT_SYSTEM 
     [RequireComponent(typeof(PlayerInput))]
 #endif
@@ -16,10 +17,10 @@ namespace StarterAssets
     {
         [Header("Player")]
         [Tooltip("Move speed of the character in m/s")]
-        public float MoveSpeed = 2.0f;
+        public float MoveSpeed = 5.0f;
 
         [Tooltip("Sprint speed of the character in m/s")]
-        public float SprintSpeed = 5.335f;
+        public float SprintSpeed = 5.0f;
 
         [Tooltip("How fast the character turns to face movement direction")]
         [Range(0.0f, 0.3f)]
@@ -28,13 +29,13 @@ namespace StarterAssets
         [Tooltip("Acceleration and deceleration")]
         public float SpeedChangeRate = 10.0f;
 
-        public AudioClip LandingAudioClip;
-        public AudioClip[] FootstepAudioClips;
-        [Range(0, 1)] public float FootstepAudioVolume = 0.5f;
+        [SerializeField] private SoundId landingSoundId = SoundId.PlayerLand;
+        [SerializeField] private SoundId footstepSoundId = SoundId.PlayerFootstep;
+        [Range(0, 1)] public float FootstepAudioVolume = 1f;
 
         [Space(10)]
         [Tooltip("The height the player can jump")]
-        public float JumpHeight = 1.2f;
+        public float JumpHeight = 2.5f;
 
         [Tooltip("The character uses its own gravity value. The engine default is -9.81f")]
         public float Gravity = -15.0f;
@@ -77,6 +78,17 @@ namespace StarterAssets
 
         public Vector2  LookSensitivity = new Vector2(7.5f, 5.0f);
 
+        [Header("ToYourMemory Movement")]
+        [Tooltip("External multiplier applied to the resolved movement speed. Used by push and chapter effects.")]
+        public float SpeedMultiplier = 1.0f;
+        public bool LockMoveRotation { get; set; }
+
+        private bool hasMoveAxisConstraint;
+        private Vector3 moveAxisConstraint;
+        private float moveAxisInputThreshold;
+
+        public PlayerMoveState CurrentMoveState => stateController != null ? stateController.CurrentState : PlayerMoveState.Idle;
+
         // cinemachine
         private float _cinemachineTargetYaw;
         private float _cinemachineTargetPitch;
@@ -114,6 +126,7 @@ public bool IsRespawning { get; set; } = false;
         private Animator _animator;
         private CharacterController _controller;
         private StarterAssetsInputs _input;
+        private PlayerStateController stateController;
         private GameObject _mainCamera;
 
         private const float _threshold = 0.01f;
@@ -149,6 +162,7 @@ public bool IsRespawning { get; set; } = false;
     _hasAnimator = TryGetComponent(out _animator);
     _controller = GetComponent<CharacterController>();
     _input = GetComponent<StarterAssetsInputs>();
+    stateController = GetComponent<PlayerStateController>();
 #if ENABLE_INPUT_SYSTEM 
     _playerInput = GetComponent<PlayerInput>();
 #else
@@ -241,23 +255,82 @@ public bool IsRespawning { get; set; } = false;
 
         private void Move()
         {
-            // set target speed based on move speed, sprint speed and if sprint is pressed
-            float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
+            // SHIFT is reserved for grab-move interactions in ToYourMemory, so base locomotion uses MoveSpeed.
+            float targetSpeed = MoveSpeed * Mathf.Max(0.0f, SpeedMultiplier);
+            bool movementInputBlocked = IsMovementInputBlocked();
+            Vector2 moveInput = movementInputBlocked ? Vector2.zero : _input.move;
+            Vector3 inputDirection = new Vector3(moveInput.x, 0.0f, moveInput.y).normalized;
+            bool hasMoveInput = moveInput != Vector2.zero;
+            float inputMagnitude = _input.analogMovement ? moveInput.magnitude : 1f;
+            float targetRotation = _targetRotation;
 
-            // a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
+            if (movementInputBlocked)
+            {
+                _speed = 0.0f;
+                _animationBlend = 0.0f;
 
-            // note: Vector2's == operator uses approximation so is not floating point error prone, and is cheaper than magnitude
-            // if there is no input, set the target speed to 0
-            if (_input.move == Vector2.zero) targetSpeed = 0.0f;
+                if (stateController != null)
+                {
+                    stateController.SetBaseState(Grounded, false);
+                }
+
+                if (_hasAnimator)
+                {
+                    _animator.SetFloat(_animIDSpeed, 0.0f);
+                    _animator.SetFloat(_animIDMotionSpeed, 0.0f);
+                }
+
+                return;
+            }
+
+            // note: Vector2's != operator uses approximation so is not floating point error prone, and is cheaper than magnitude
+            // if there is a move input rotate player when the player is moving
+            if (hasMoveInput)
+            {
+                targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
+                                 _mainCamera.transform.eulerAngles.y;
+
+                if (!LockMoveRotation)
+                {
+                    _targetRotation = targetRotation;
+                    float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
+                        RotationSmoothTime);
+
+                    // rotate to face input direction relative to camera position
+                    transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
+                }
+            }
+
+            Vector3 targetDirection = Quaternion.Euler(0.0f, targetRotation, 0.0f) * Vector3.forward;
+            if (!hasMoveInput)
+            {
+                targetSpeed = 0.0f;
+            }
+            else if (hasMoveAxisConstraint)
+            {
+                targetDirection = ConstrainDirectionToGrabAxis(targetDirection, out float axisInputAmount);
+                if (axisInputAmount <= moveAxisInputThreshold)
+                {
+                    targetSpeed = 0.0f;
+                    inputMagnitude = 0.0f;
+                }
+                else
+                {
+                    inputMagnitude *= axisInputAmount;
+                }
+            }
 
             // a reference to the players current horizontal velocity
             float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
 
             float speedOffset = 0.1f;
-            float inputMagnitude = _input.analogMovement ? _input.move.magnitude : 1f;
 
             // accelerate or decelerate to target speed
-            if (currentHorizontalSpeed < targetSpeed - speedOffset ||
+            if (targetSpeed <= 0.0001f)
+            {
+                _speed = 0.0f;
+            }
+            else if (currentHorizontalSpeed < targetSpeed - speedOffset ||
                 currentHorizontalSpeed > targetSpeed + speedOffset)
             {
                 // creates curved result rather than a linear one giving a more organic speed change
@@ -276,28 +349,14 @@ public bool IsRespawning { get; set; } = false;
             _animationBlend = Mathf.Lerp(_animationBlend, targetSpeed, Time.deltaTime * SpeedChangeRate);
             if (_animationBlend < 0.01f) _animationBlend = 0f;
 
-            // normalise input direction
-            Vector3 inputDirection = new Vector3(_input.move.x, 0.0f, _input.move.y).normalized;
-
-            // note: Vector2's != operator uses approximation so is not floating point error prone, and is cheaper than magnitude
-            // if there is a move input rotate player when the player is moving
-            if (_input.move != Vector2.zero)
-            {
-                _targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
-                                  _mainCamera.transform.eulerAngles.y;
-                float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
-                    RotationSmoothTime);
-
-                // rotate to face input direction relative to camera position
-                transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
-            }
-
-
-            Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
-
             // move the player
             _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
                              new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+
+            if (stateController != null)
+            {
+                stateController.SetBaseState(Grounded, hasMoveInput);
+            }
 
             // update animator if using character
             if (_hasAnimator)
@@ -307,8 +366,58 @@ public bool IsRespawning { get; set; } = false;
             }
         }
 
+        public void SetMoveAxisConstraint(Vector3 axis, float inputThreshold)
+        {
+            axis.y = 0.0f;
+            if (axis.sqrMagnitude <= 0.0001f)
+            {
+                ClearMoveAxisConstraint();
+                return;
+            }
+
+            moveAxisConstraint = axis.normalized;
+            moveAxisInputThreshold = Mathf.Clamp01(inputThreshold);
+            hasMoveAxisConstraint = true;
+        }
+
+        public void ClearMoveAxisConstraint()
+        {
+            moveAxisConstraint = Vector3.zero;
+            moveAxisInputThreshold = 0.0f;
+            hasMoveAxisConstraint = false;
+        }
+
+        public void FaceDirectionImmediate(Vector3 direction)
+        {
+            direction.y = 0.0f;
+            if (direction.sqrMagnitude <= 0.0001f)
+            {
+                return;
+            }
+
+            _targetRotation = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+            _rotationVelocity = 0.0f;
+            transform.rotation = Quaternion.Euler(0.0f, _targetRotation, 0.0f);
+        }
+
+        private Vector3 ConstrainDirectionToGrabAxis(Vector3 direction, out float axisInputAmount)
+        {
+            direction.y = 0.0f;
+            if (direction.sqrMagnitude <= 0.0001f)
+            {
+                axisInputAmount = 0.0f;
+                return Vector3.zero;
+            }
+
+            Vector3 normalizedDirection = direction.normalized;
+            float alignment = Vector3.Dot(normalizedDirection, moveAxisConstraint);
+            axisInputAmount = Mathf.Abs(alignment);
+            return alignment < 0.0f ? -moveAxisConstraint : moveAxisConstraint;
+        }
+
         private void JumpAndGravity()
         {
+            bool movementInputBlocked = IsMovementInputBlocked();
             if (Grounded)
             {
                 // reset the fall timeout timer
@@ -328,7 +437,7 @@ public bool IsRespawning { get; set; } = false;
                 }
 
                 // Jump
-                if (_input.jump && _jumpTimeoutDelta <= 0.0f)
+                if (!movementInputBlocked && _input.jump && _jumpTimeoutDelta <= 0.0f)
                 {
                     // the square root of H * -2 * G = how much velocity needed to reach desired height
                     _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
@@ -383,6 +492,17 @@ public bool IsRespawning { get; set; } = false;
             return Mathf.Clamp(lfAngle, lfMin, lfMax);
         }
 
+        private bool IsMovementInputBlocked()
+        {
+            GameManager gameManager = GameServices.Manager;
+            if (gameManager != null && gameManager.IsPaused)
+            {
+                return true;
+            }
+
+            return UIManager.Instance != null && UIManager.Instance.HasOpenPopup;
+        }
+
         private void OnDrawGizmosSelected()
         {
             Color transparentGreen = new Color(0.0f, 1.0f, 0.0f, 0.35f);
@@ -397,27 +517,41 @@ public bool IsRespawning { get; set; } = false;
                 GroundedRadius);
         }
 
-        private void OnFootstep(AnimationEvent animationEvent)
+        public void OnFootstep(AnimationEvent animationEvent)
         {
             if (animationEvent.animatorClipInfo.weight > 0.5f)
             {
-                if (FootstepAudioClips.Length > 0)
-                {
-                    var index = Random.Range(0, FootstepAudioClips.Length);
-                    AudioSource.PlayClipAtPoint(FootstepAudioClips[index], transform.TransformPoint(_controller.center), FootstepAudioVolume);
-                }
+                PlayPlayerSfx(footstepSoundId);
             }
         }
 
-        private void OnLand(AnimationEvent animationEvent)
+        public void OnLand(AnimationEvent animationEvent)
         {
             if (animationEvent.animatorClipInfo.weight > 0.5f)
             {
-                AudioSource.PlayClipAtPoint(LandingAudioClip, transform.TransformPoint(_controller.center), FootstepAudioVolume);
+                PlayPlayerSfx(landingSoundId);
             }
         }
+
+        private void PlayPlayerSfx(SoundId soundId)
+        {
+            AudioManager audioManager = GameServices.Audio;
+            if (soundId == SoundId.None || audioManager == null)
+            {
+                return;
+            }
+
+            Vector3 position = transform.TransformPoint(_controller.center);
+            audioManager.PlayAt(soundId, position, FootstepAudioVolume);
+        }
+
         public void ResetCameraRotation(float targetYaw)
 {
+    if (LockCameraPosition)
+    {
+        return;
+    }
+
     // Reset the yaw and pitch to default values (targetYaw for Y rotation, and 0 for pitch)
     _cinemachineTargetYaw = targetYaw;
     _cinemachineTargetPitch = 0f;

@@ -1,0 +1,47 @@
+﻿name: QA / Polish
+description: 테스트, 밸런싱, UX 피드백, 폴리싱 작업을 등록합니다.
+title: "[QA] "
+labels: ["type:qa"]
+body:
+  - type: dropdown
+    id: target
+    attributes:
+      label: 대상
+      options:
+        - 다락방 챕터
+        - 거실 챕터
+        - 주인의 방 챕터
+        - 공통 시스템
+        - UI/UX
+        - 저장/로드
+        - 엔딩
+        - 빌드
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: 점검 항목
+      value: |
+        - [ ] 
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 기준
+      value: |
+        - [ ] 테스트 결과가 코멘트로 정리되었다.
+        - [ ] 발견된 주요 버그가 별도 이슈로 분리되었다.
+        - [ ] MVP 진행에 치명적인 문제가 없다.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 참고 사항
+      description: 테스트 환경, 빌드 버전, 관련 이슈를 적으세요.
+    validations:
+      required: false
