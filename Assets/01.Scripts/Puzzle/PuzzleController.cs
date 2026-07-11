@@ -3,6 +3,8 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class PuzzleController : MonoBehaviour
 {
+    private static PuzzleController activePuzzle;
+
     [SerializeField] private PuzzleDefinition definition;
     [SerializeField] private MonoBehaviour puzzleRunner;
     [SerializeField] private PuzzlePopupBase popupPrefabOverride;
@@ -32,7 +34,7 @@ public class PuzzleController : MonoBehaviour
 
     public bool CanOpenPuzzle(GameObject actor)
     {
-        if (!isActiveAndEnabled || state == PuzzleState.Locked || state == PuzzleState.Rewarded)
+        if (!isActiveAndEnabled || state == PuzzleState.Locked || state == PuzzleState.Rewarded || activeRunner != null || (activePuzzle != null && activePuzzle != this))
         {
             return false;
         }
@@ -49,6 +51,11 @@ public class PuzzleController : MonoBehaviour
 
     public bool OpenPuzzle(GameObject actor)
     {
+        if (activeRunner != null || (activePuzzle != null && activePuzzle != this))
+        {
+            return false;
+        }
+
         if (!CanOpenPuzzle(actor))
         {
             PublishBlocked(MissingRequirementsMessage);
@@ -76,12 +83,18 @@ public class PuzzleController : MonoBehaviour
         }
 
         EnterPuzzleState();
+        activePuzzle = this;
 
         if (resolvedRunner.Open(context))
         {
             activeRunner = resolvedRunner;
             activeActor = actor;
             return true;
+        }
+
+        if (activePuzzle == this)
+        {
+            activePuzzle = null;
         }
 
         if (state == PuzzleState.InProgress)
@@ -168,6 +181,10 @@ public class PuzzleController : MonoBehaviour
 
         activeRunner = null;
         activeActor = null;
+        if (activePuzzle == this)
+        {
+            activePuzzle = null;
+        }
         if (state == PuzzleState.InProgress)
         {
             SetPuzzleState(PuzzleState.Available);

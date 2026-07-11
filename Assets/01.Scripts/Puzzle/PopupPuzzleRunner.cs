@@ -22,13 +22,29 @@ public sealed class PopupPuzzleRunner : MonoBehaviour, IPuzzleRunner
             return false;
         }
 
+        if (activePopup != null && activePopup.IsOpen)
+        {
+            return false;
+        }
+
+        if (HasOpenPuzzlePopup())
+        {
+            return false;
+        }
+
         UIManager uiManager = GameServices.UI;
         activeContext = context;
-        activePopup = EnsurePopup(uiManager.PopupRoot, context);
+        activePopup = EnsurePopup(uiManager, context);
+        if (activePopup == null)
+        {
+            activeContext = null;
+            return false;
+        }
+
         activePopup.Hidden -= HandlePopupHidden;
         activePopup.Hidden += HandlePopupHidden;
         activePopup.InitializePuzzle(context.Controller);
-        uiManager.OpenPopup(activePopup);
+        uiManager.OpenPopup((UIPopupBase)activePopup);
         return true;
     }
 
@@ -59,7 +75,29 @@ public sealed class PopupPuzzleRunner : MonoBehaviour, IPuzzleRunner
         closedContext?.Controller.NotifyRunnerClosed(this);
     }
 
-    private PuzzlePopupBase EnsurePopup(RectTransform parent, PuzzleContext context)
+
+    private bool HasOpenPuzzlePopup()
+    {
+        UIManager uiManager = GameServices.UI;
+        RectTransform popupRoot = uiManager != null ? uiManager.PopupRoot : null;
+        if (popupRoot == null)
+        {
+            return false;
+        }
+
+        PuzzlePopupBase[] popups = popupRoot.GetComponentsInChildren<PuzzlePopupBase>(false);
+        for (int i = 0; i < popups.Length; i++)
+        {
+            if (popups[i] != activePopup && popups[i].IsOpen)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private PuzzlePopupBase EnsurePopup(UIManager uiManager, PuzzleContext context)
     {
         if (activePopup != null)
         {
@@ -69,12 +107,10 @@ public sealed class PopupPuzzleRunner : MonoBehaviour, IPuzzleRunner
         PuzzlePopupBase prefab = ResolvePopupPrefab(context);
         if (prefab == null)
         {
-            return SimplePuzzlePopup.Create(parent);
+            return SimplePuzzlePopup.Create(uiManager.PopupRoot);
         }
 
-        PuzzlePopupBase popup = Instantiate(prefab, parent);
-        popup.name = prefab.name;
-        return popup;
+        return uiManager.GetPopup(prefab);
     }
 
     private PuzzlePopupBase ResolvePopupPrefab(PuzzleContext context)

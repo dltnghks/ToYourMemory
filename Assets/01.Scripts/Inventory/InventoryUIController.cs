@@ -20,11 +20,6 @@ public sealed class InventoryUIController : MonoBehaviour
         GetInventory();
     }
 
-    private void Start()
-    {
-        EnsurePopup();
-    }
-
     private void Update()
     {
         if (!allowKeyboardToggle || Keyboard.current == null)
@@ -41,20 +36,33 @@ public sealed class InventoryUIController : MonoBehaviour
 
     public void OpenInventory()
     {
-        EnsurePopup();
-        if (popup == null)
-        {
-            return;
-        }
-
         UIManager uiManager = GameServices.UI;
         if (uiManager == null)
         {
             return;
         }
 
+        if (popup == null)
+        {
+            InventoryPopup prefab = ResolvePopupPrefab();
+            if (prefab == null)
+            {
+                return;
+            }
+
+            popup = uiManager.OpenPopup(prefab);
+        }
+        else
+        {
+            uiManager.OpenPopup((UIPopupBase)popup);
+        }
+
+        if (popup == null)
+        {
+            return;
+        }
+
         popup.SetInventory(GetInventory());
-        uiManager.OpenPopup(popup);
     }
 
     public void CloseInventory()
@@ -88,39 +96,6 @@ public sealed class InventoryUIController : MonoBehaviour
         inventory = GameServices.Inventory;
 
         return inventory;
-    }
-
-    private void EnsurePopup()
-    {
-        if (popup != null)
-        {
-            return;
-        }
-
-        UIManager uiManager = GameServices.UI;
-        RectTransform parent = uiManager != null ? uiManager.PopupRoot : null;
-        if (parent == null)
-        {
-            return;
-        }
-
-        InventoryPopup prefab = ResolvePopupPrefab();
-        if (prefab == null)
-        {
-            return;
-        }
-
-        popup = Instantiate(prefab, parent);
-        popup.name = prefab.name;
-
-        RectTransform popupRect = popup.GetComponent<RectTransform>();
-        popupRect.anchorMin = Vector2.zero;
-        popupRect.anchorMax = Vector2.one;
-        popupRect.offsetMin = Vector2.zero;
-        popupRect.offsetMax = Vector2.zero;
-
-        popup.SetInventory(GetInventory());
-        popup.Hide();
     }
 
     private InventoryPopup ResolvePopupPrefab()

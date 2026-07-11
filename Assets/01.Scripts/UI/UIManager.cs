@@ -27,6 +27,7 @@ public sealed class UIManager : MonoBehaviour
     [SerializeField] private string interactionMessagePresenterResourcePath = DefaultInteractionMessagePresenterResourcePath;
 
     private readonly List<UIPopupBase> cachedPopups = new List<UIPopupBase>();
+    private readonly Dictionary<UIPopupBase, UIPopupBase> popupInstancesByPrefab = new Dictionary<UIPopupBase, UIPopupBase>();
     private readonly List<UIPopupBase> popupStack = new List<UIPopupBase>();
 
     private GameState stateBeforePopupPause;
@@ -72,15 +73,31 @@ public sealed class UIManager : MonoBehaviour
 
     public T OpenPopup<T>(T prefab) where T : UIPopupBase
     {
+        if (prefab != null && prefab.Manager == this)
+        {
+            OpenPopup((UIPopupBase)prefab);
+            return prefab;
+        }
+
+        T popup = GetPopup(prefab);
+        if (popup == null)
+        {
+            return null;
+        }
+
+        OpenPopup((UIPopupBase)popup);
+        return popup;
+    }
+
+    public T GetPopup<T>(T prefab) where T : UIPopupBase
+    {
         if (prefab == null)
         {
             Debug.LogError("Popup prefab is null.");
             return null;
         }
 
-        T popup = GetOrCreate(prefab, popupRoot);
-        OpenPopup((UIPopupBase)popup);
-        return popup;
+        return GetOrCreate(prefab, popupRoot);
     }
 
     public T OpenPopup<T>(string resourcesPath) where T : UIPopupBase
@@ -150,7 +167,6 @@ public sealed class UIManager : MonoBehaviour
         {
             popupStack.Add(popup);
         }
-
         popup.Show();
         ApplyPauseState();
     }
@@ -258,12 +274,14 @@ public sealed class UIManager : MonoBehaviour
             return null;
         }
 
-        for (int i = 0; i < cachedPopups.Count; i++)
+        if (popupInstancesByPrefab.TryGetValue(prefab, out UIPopupBase cachedPopup))
         {
-            if (cachedPopups[i] is T cached)
+            if (cachedPopup != null)
             {
-                return cached;
+                return (T)cachedPopup;
             }
+
+            popupInstancesByPrefab.Remove(prefab);
         }
 
         ResourceManager resourceManager = GameServices.Resources;
@@ -281,6 +299,7 @@ public sealed class UIManager : MonoBehaviour
 
         instance.transform.SetParent(parent, false);
         RegisterPopup(instance);
+        popupInstancesByPrefab[prefab] = instance;
         return instance;
     }
 
