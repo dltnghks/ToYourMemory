@@ -9,7 +9,12 @@ public abstract class PuzzlePopupBase : UIPopupBase
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private Button closeButton;
 
+    [Header("Puzzle Inventory")]
+    [SerializeField] private bool showInventory;
+    [SerializeField] private Transform inventoryRoot;
+
     protected PuzzleController Controller { get; private set; }
+    public bool IsPuzzleCompleted => Controller != null && Controller.State == PuzzleState.Completed;
     public event Action<PuzzlePopupBase> Hidden;
 
     protected override void Awake()
@@ -17,6 +22,7 @@ public abstract class PuzzlePopupBase : UIPopupBase
         base.Awake();
         RebuildCommonReferences();
         BindCommonButtons();
+        ApplyInventoryVisibility();
     }
 
     public void InitializePuzzle(PuzzleController controller)
@@ -59,6 +65,8 @@ public abstract class PuzzlePopupBase : UIPopupBase
             titleText.text = Controller != null ? Controller.DisplayName : string.Empty;
         }
 
+        ApplyInventoryVisibility();
+
     }
 
     private void BindCommonButtons()
@@ -74,6 +82,15 @@ public abstract class PuzzlePopupBase : UIPopupBase
     {
         titleText = titleText != null ? titleText : FindChildComponent<TMP_Text>("TitleText");
         closeButton = closeButton != null ? closeButton : FindChildComponent<Button>("CloseButton");
+        inventoryRoot = inventoryRoot != null ? inventoryRoot : FindChildTransform("InventoryRoot");
+    }
+
+    private void ApplyInventoryVisibility()
+    {
+        if (inventoryRoot != null)
+        {
+            inventoryRoot.gameObject.SetActive(showInventory);
+        }
     }
 
     private T FindChildComponent<T>(string childName) where T : Component
@@ -85,6 +102,20 @@ public abstract class PuzzlePopupBase : UIPopupBase
             if (child.name == childName && child.TryGetComponent(out T component))
             {
                 return component;
+            }
+        }
+
+        return null;
+    }
+
+    private Transform FindChildTransform(string childName)
+    {
+        Transform[] children = GetComponentsInChildren<Transform>(true);
+        for (int i = 0; i < children.Length; i++)
+        {
+            if (children[i].name == childName)
+            {
+                return children[i];
             }
         }
 

@@ -11,7 +11,6 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
     [SerializeField] private RectTransform leftCurtain;
     [SerializeField] private Image curtainImage;
     [SerializeField] private Texture2D[] curtainTextures;
-    [SerializeField] private TMP_Text progressText;
 
     [Header("Tuning")]
     [Min(1f)]
@@ -174,13 +173,18 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
     private void UpdateVisuals()
     {
         UpdateCurtainImage();
+        UpdateCurtainRaycastTarget();
+        RefreshCommonState();
+    }
 
-        if (progressText != null)
+    private void UpdateCurtainRaycastTarget()
+    {
+        if (curtainImage == null)
         {
-            progressText.text = $"{Mathf.RoundToInt(openProgress * 100f)}%";
+            return;
         }
 
-        RefreshCommonState();
+        curtainImage.raycastTarget = Controller == null || Controller.State == PuzzleState.InProgress;
     }
 
     private void UpdateCurtainImage()
@@ -210,6 +214,7 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
 
         SetOpenProgress(1f);
         CompletePuzzle();
+        UpdateCurtainRaycastTarget();
     }
 
     private void OnDestroy()
@@ -242,4 +247,5 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
 
         return null;
     }
+
 }
