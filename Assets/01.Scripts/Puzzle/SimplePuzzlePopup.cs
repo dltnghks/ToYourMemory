@@ -41,7 +41,6 @@ public sealed class SimplePuzzlePopup : PuzzlePopupBase
         CreateText("TitleText", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(440f, 48f), new Vector2(0f, -42f), "Puzzle", 28f);
         CreateText("BodyText", panel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(420f, 80f), new Vector2(0f, 30f), "Prototype puzzle popup", 20f);
         CreateButton("CompleteButton", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(180f, 44f), new Vector2(-100f, 70f), "Complete");
-        CreateButton("RewardButton", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(180f, 44f), new Vector2(100f, 70f), "Claim Reward");
         CreateButton("CloseButton", panel.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(40f, 40f), new Vector2(-28f, -28f), "X");
 
         return root.AddComponent<SimplePuzzlePopup>();

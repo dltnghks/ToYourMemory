@@ -7,7 +7,6 @@ public abstract class PuzzlePopupBase : UIPopupBase
 {
     [Header("Puzzle Common UI")]
     [SerializeField] private TMP_Text titleText;
-    [SerializeField] private Button rewardButton;
     [SerializeField] private Button closeButton;
 
     protected PuzzleController Controller { get; private set; }
@@ -51,15 +50,6 @@ public abstract class PuzzlePopupBase : UIPopupBase
         }
     }
 
-    protected void ClaimReward()
-    {
-        if (Controller != null)
-        {
-            Controller.ClaimReward();
-            RefreshCommonState();
-        }
-    }
-
     protected void RefreshCommonState()
     {
         RebuildCommonReferences();
@@ -69,21 +59,10 @@ public abstract class PuzzlePopupBase : UIPopupBase
             titleText.text = Controller != null ? Controller.DisplayName : string.Empty;
         }
 
-        if (rewardButton != null)
-        {
-            rewardButton.gameObject.SetActive(Controller != null && Controller.State == PuzzleState.Completed);
-            rewardButton.interactable = Controller != null && Controller.State == PuzzleState.Completed;
-        }
     }
 
     private void BindCommonButtons()
     {
-        if (rewardButton != null)
-        {
-            rewardButton.onClick.RemoveListener(ClaimReward);
-            rewardButton.onClick.AddListener(ClaimReward);
-        }
-
         if (closeButton != null)
         {
             closeButton.onClick.RemoveListener(Close);
@@ -94,7 +73,6 @@ public abstract class PuzzlePopupBase : UIPopupBase
     private void RebuildCommonReferences()
     {
         titleText = titleText != null ? titleText : FindChildComponent<TMP_Text>("TitleText");
-        rewardButton = rewardButton != null ? rewardButton : FindChildComponent<Button>("RewardButton");
         closeButton = closeButton != null ? closeButton : FindChildComponent<Button>("CloseButton");
     }
 
