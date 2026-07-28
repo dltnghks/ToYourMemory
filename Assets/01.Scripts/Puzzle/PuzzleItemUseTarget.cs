@@ -1,0 +1,41 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+[DisallowMultipleComponent]
+public sealed class PuzzleItemUseTarget : MonoBehaviour, IPointerClickHandler, IPuzzleItemUseTarget
+{
+    [SerializeField] private ItemDefinition acceptedItem;
+    [SerializeField] private bool consumeItem = true;
+    [SerializeField] private bool hideAfterUse = true;
+
+    public bool ConsumeItem => consumeItem;
+    public event Action<PuzzleItemUseTarget> Used;
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        PuzzleItemUseController controller = GetComponentInParent<PuzzleItemUseController>();
+        controller?.TryUseOnTarget(this);
+    }
+
+    public bool CanUseItem(ItemDefinition item)
+    {
+        return item != null && item == acceptedItem && gameObject.activeSelf;
+    }
+
+    public bool UseItem(ItemDefinition item)
+    {
+        if (!CanUseItem(item))
+        {
+            return false;
+        }
+
+        if (hideAfterUse)
+        {
+            gameObject.SetActive(false);
+        }
+
+        Used?.Invoke(this);
+        return true;
+    }
+}

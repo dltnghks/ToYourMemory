@@ -1824,63 +1824,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7736108665850884707, guid: 332df604d1fc7fd46ae4013ce9b4a5d6, type: 3}
   m_PrefabInstance: {fileID: 586717404}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &761633481
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 9100000000000000001, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
-      propertyPath: m_Name
-      value: TestPlacementPuzzle
-      objectReference: {fileID: 0}
-    - target: {fileID: 9100000000000000002, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.93
-      objectReference: {fileID: 0}
-    - target: {fileID: 9100000000000000002, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.71
-      objectReference: {fileID: 0}
-    - target: {fileID: 9100000000000000002, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9100000000000000002, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 9100000000000000002, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9100000000000000002, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9100000000000000002, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9100000000000000002, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9100000000000000002, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9100000000000000002, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c5b2e3f4a5d64789b0c1d2e3f4051627, type: 3}
 --- !u!4 &823790981 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3447742079981357586, guid: f1b085654cd98e94785f6819fc687a27, type: 3}
@@ -5820,7 +5763,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6d8a00bd6a940a9bdd85e6550893893, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleController
-  definition: {fileID: 11400000, guid: 8c2a39395bdf4b44b0fb1fc752038dbd, type: 2}
+  definition: {fileID: 11400000, guid: e9134fbd69c4f354f8335929b7e28a2a, type: 2}
   puzzleRunner: {fileID: 0}
   popupPrefabOverride: {fileID: 0}
   state: 1
@@ -6392,7 +6335,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 655685b15df649b2bea3d73f27a85487, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemPickupInteractable
-  item: {fileID: 11400000, guid: b307bbdc29584e2083888ccbdb875481, type: 2}
+  item: {fileID: 11400000, guid: ceeeb2953168a8a409363caf03429112, type: 2}
   quantity: 1
   interactionPrompt: Pick up
   pickupBlockedMessage:
@@ -6731,4 +6674,3 @@ SceneRoots:
   - {fileID: 145749125}
   - {fileID: 1605041868}
   - {fileID: 1637096673}
-  - {fileID: 761633481}

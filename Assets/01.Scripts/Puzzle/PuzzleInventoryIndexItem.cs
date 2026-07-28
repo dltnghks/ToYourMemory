@@ -1,11 +1,14 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
-public sealed class PuzzleInventoryIndexItem : MonoBehaviour
+public sealed class PuzzleInventoryIndexItem : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField] private Image iconImage;
+    [SerializeField] private Image backgroundImage;
+    [SerializeField] private Sprite selectedBackground;
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private TMP_Text quantityText;
     [SerializeField] private Color emptyIconColor = new Color(0.72f, 0.78f, 0.86f, 1f);
@@ -13,6 +16,22 @@ public sealed class PuzzleInventoryIndexItem : MonoBehaviour
     private void Awake()
     {
         RebuildReferences();
+    }
+
+    private InventoryItemStack currentStack;
+    private Sprite normalBackground;
+
+    public InventoryItemStack CurrentStack => currentStack;
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (currentStack.Item == null)
+        {
+            return;
+        }
+
+        PuzzleItemUseController controller = GetComponentInParent<PuzzleItemUseController>();
+        controller?.ToggleUse(currentStack, this);
     }
 
     public void Set(InventoryItemStack stack, bool showQuantity)
@@ -24,8 +43,11 @@ public sealed class PuzzleInventoryIndexItem : MonoBehaviour
             return;
         }
 
+        currentStack = stack;
+
         if (iconImage != null)
         {
+            iconImage.gameObject.SetActive(true);
             iconImage.sprite = item.Icon;
             iconImage.color = item.Icon != null ? Color.white : emptyIconColor;
             iconImage.preserveAspect = true;
@@ -43,11 +65,60 @@ public sealed class PuzzleInventoryIndexItem : MonoBehaviour
         }
     }
 
+    public void Clear()
+    {
+        RebuildReferences();
+        currentStack = default;
+        SetSelected(false);
+
+        if (iconImage != null)
+        {
+            iconImage.sprite = null;
+            iconImage.gameObject.SetActive(false);
+        }
+
+        if (nameText != null)
+        {
+            nameText.text = string.Empty;
+            nameText.gameObject.SetActive(false);
+        }
+
+        if (quantityText != null)
+        {
+            quantityText.text = string.Empty;
+            quantityText.gameObject.SetActive(false);
+        }
+    }
+
     private void RebuildReferences()
     {
+        backgroundImage = backgroundImage != null ? backgroundImage : GetComponent<Image>();
+        if (backgroundImage != null && normalBackground == null)
+        {
+            normalBackground = backgroundImage.sprite;
+        }
+
         iconImage = iconImage != null ? iconImage : FindChildComponent<Image>("Icon");
+        iconImage = iconImage != null ? iconImage : CreateIconImage();
         nameText = nameText != null ? nameText : FindChildComponent<TMP_Text>("NameText");
         quantityText = quantityText != null ? quantityText : FindChildComponent<TMP_Text>("QuantityText");
+    }
+
+    private Image CreateIconImage()
+    {
+        GameObject iconObject = new GameObject("Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        RectTransform iconRect = iconObject.GetComponent<RectTransform>();
+        iconRect.SetParent(transform, false);
+        iconRect.anchorMin = new Vector2(0.5f, 0.5f);
+        iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+        iconRect.pivot = new Vector2(0.5f, 0.5f);
+        iconRect.anchoredPosition = Vector2.zero;
+        iconRect.sizeDelta = new Vector2(64f, 64f);
+
+        Image icon = iconObject.GetComponent<Image>();
+        icon.raycastTarget = false;
+        icon.preserveAspect = true;
+        return icon;
     }
 
     private T FindChildComponent<T>(string childName) where T : Component
@@ -63,5 +134,16 @@ public sealed class PuzzleInventoryIndexItem : MonoBehaviour
         }
 
         return null;
+    }
+
+    public void SetSelected(bool selected)
+    {
+        RebuildReferences();
+        if (backgroundImage != null)
+        {
+            backgroundImage.sprite = selected && selectedBackground != null
+                ? selectedBackground
+                : normalBackground;
+        }
     }
 }

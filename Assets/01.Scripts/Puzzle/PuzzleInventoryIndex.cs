@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,11 +11,13 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
 
     [Header("Index Layout")]
     [SerializeField] private RectTransform contentRoot;
+    [SerializeField] private Transform slotRoot;
     [SerializeField] private PuzzleInventoryIndexItem itemPrefab;
     [SerializeField] private Vector2 itemSize = new Vector2(220f, 72f);
     [SerializeField] private float itemSpacing = 80f;
     [SerializeField] private bool hideWhenEmpty = false;
     [SerializeField] private bool showQuantity = true;
+    [SerializeField] private int maxItemCount = 6;
 
     private void Awake()
     {
@@ -46,6 +49,7 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
         InventoryManager source = inventory != null ? inventory : GameServices.Inventory;
         if (source == null)
         {
+            SetFixedSlotsEmpty();
             SetVisible(!hideWhenEmpty);
             return;
         }
@@ -53,6 +57,12 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
         var items = source.Items;
         bool hasItems = items != null && items.Count > 0;
         SetVisible(hasItems || !hideWhenEmpty);
+        if (UseFixedSlots())
+        {
+            RefreshFixedSlots(items, hasItems);
+            return;
+        }
+
         if (!hasItems)
         {
             return;
@@ -163,7 +173,11 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
 
     private void SetVisible(bool visible)
     {
-        if (contentRoot != null)
+        if (UseFixedSlots() && slotRoot != null)
+        {
+            slotRoot.gameObject.SetActive(visible);
+        }
+        else if (contentRoot != null)
         {
             contentRoot.gameObject.SetActive(visible);
         }
@@ -172,12 +186,68 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
     private void RebuildReferences()
     {
         contentRoot = contentRoot != null ? contentRoot : FindChildComponent<RectTransform>("InventoryIndexContent");
-        if (contentRoot == null)
+        slotRoot = slotRoot != null ? slotRoot : FindChildTransform("SlotGroup");
+        if (contentRoot == null && slotRoot == null)
         {
             contentRoot = CreateContentRoot();
         }
 
         inventory = inventory != null ? inventory : GameServices.Inventory;
+    }
+
+    private bool UseFixedSlots()
+    {
+        return slotRoot != null;
+    }
+
+    private void RefreshFixedSlots(IReadOnlyList<InventoryItemStack> items, bool hasItems)
+    {
+        PuzzleInventoryIndexItem[] slots = slotRoot.GetComponentsInChildren<PuzzleInventoryIndexItem>(true);
+        int slotLimit = Mathf.Min(Mathf.Max(0, maxItemCount), slots.Length);
+        int itemIndex = 0;
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            PuzzleInventoryIndexItem slot = slots[i];
+            if (slot == null)
+            {
+                continue;
+            }
+
+            slot.gameObject.SetActive(i < slotLimit);
+            slot.Clear();
+        }
+
+        if (!hasItems)
+        {
+            return;
+        }
+
+        for (int i = 0; i < items.Count && itemIndex < slotLimit; i++)
+        {
+            InventoryItemStack stack = items[i];
+            if (stack.Item == null)
+            {
+                continue;
+            }
+
+            slots[itemIndex].Set(stack, showQuantity);
+            itemIndex++;
+        }
+    }
+
+    private void SetFixedSlotsEmpty()
+    {
+        if (slotRoot == null)
+        {
+            return;
+        }
+
+        PuzzleInventoryIndexItem[] slots = slotRoot.GetComponentsInChildren<PuzzleInventoryIndexItem>(true);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i]?.Clear();
+        }
     }
 
     private RectTransform CreateContentRoot()
@@ -208,6 +278,20 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
             if (child.name == childName && child.TryGetComponent(out T component))
             {
                 return component;
+            }
+        }
+
+        return null;
+    }
+
+    private Transform FindChildTransform(string childName)
+    {
+        Transform[] children = GetComponentsInChildren<Transform>(true);
+        for (int i = 0; i < children.Length; i++)
+        {
+            if (children[i].name == childName)
+            {
+                return children[i];
             }
         }
 
