@@ -59,4 +59,12 @@ public sealed class PlacementPuzzleSlot : MonoBehaviour, IDropHandler, IPointerE
             feedbackImage.color = occupied ? occupiedColor : hovered ? hoverColor : normalColor;
         }
     }
+
+    internal void SetRaycastTarget(bool enabled)
+    {
+        if (feedbackImage != null)
+        {
+            feedbackImage.raycastTarget = enabled;
+        }
+    }
 }

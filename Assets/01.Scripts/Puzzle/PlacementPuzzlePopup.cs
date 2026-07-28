@@ -3,14 +3,20 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 [DisallowMultipleComponent]
-public sealed class PlacementPuzzlePopup : PuzzlePopupBase
+public class PlacementPuzzlePopup : PuzzlePopupBase
 {
     [Header("Placement Puzzle")]
-    [SerializeField] private RectTransform dragRoot;
-    [SerializeField] private PlacementPuzzlePiece[] pieces;
-    [SerializeField] private PlacementPuzzleSlot[] slots;
-    [SerializeField] private bool restoreOnWrongDrop = true;
+    [SerializeField] protected RectTransform dragRoot;
+    [SerializeField] protected PlacementPuzzlePiece[] pieces;
+    [SerializeField] protected PlacementPuzzleSlot[] slots;
+    [SerializeField] protected bool restoreOnWrongDrop = true;
     [SerializeField] private bool allowReplacement = false;
+
+    protected bool RestoreOnWrongDrop
+    {
+        get => restoreOnWrongDrop;
+        set => restoreOnWrongDrop = value;
+    }
 
     private readonly Dictionary<PlacementPuzzlePiece, PlacementPuzzleSlot> pieceSlots = new Dictionary<PlacementPuzzlePiece, PlacementPuzzleSlot>();
     private PlacementPuzzlePiece activePiece;
@@ -53,12 +59,19 @@ public sealed class PlacementPuzzlePopup : PuzzlePopupBase
 
         activePiece = piece;
         activeOriginSlot = piece.CurrentSlot;
+        SetSlotRaycasts(true);
         ClearPieceSlot(piece);
         piece.CacheDragOrigin();
         if (dragRoot != null)
         {
             piece.RectTransform.SetParent(dragRoot, true);
             piece.RectTransform.SetAsLastSibling();
+        }
+
+        PlacementPuzzleSlot targetSlot = FindSlot(piece.PlacementId);
+        if (targetSlot != null && targetSlot.SnapTarget != null)
+        {
+            piece.RectTransform.rotation = targetSlot.SnapTarget.rotation;
         }
 
         Drag(piece, eventData);
@@ -86,6 +99,11 @@ public sealed class PlacementPuzzlePopup : PuzzlePopupBase
             return;
         }
 
+        if (piece.CurrentSlot == null)
+        {
+            TryHandleOverlappingDrop(piece, eventData);
+        }
+
         if (piece.CurrentSlot == null && restoreOnWrongDrop)
         {
             piece.RestoreDragOrigin();
@@ -94,7 +112,34 @@ public sealed class PlacementPuzzlePopup : PuzzlePopupBase
 
         activePiece = null;
         activeOriginSlot = null;
+        SetSlotRaycasts(false);
         TryComplete();
+    }
+
+    private void TryHandleOverlappingDrop(PlacementPuzzlePiece piece, PointerEventData eventData)
+    {
+        if (piece == null || eventData == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            PlacementPuzzleSlot slot = slots[i];
+            if (slot == null || !string.Equals(slot.AcceptedPlacementId, piece.PlacementId, System.StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            RectTransform dropArea = slot.transform as RectTransform;
+            if (dropArea == null || !RectTransformUtility.RectangleContainsScreenPoint(dropArea, eventData.position, eventData.pressEventCamera))
+            {
+                continue;
+            }
+
+            HandleDrop(slot, piece);
+            return;
+        }
     }
 
     internal void HandleDrop(PlacementPuzzleSlot slot, PlacementPuzzlePiece piece)
@@ -135,6 +180,7 @@ public sealed class PlacementPuzzlePopup : PuzzlePopupBase
     {
         RebuildReferences();
         CancelActiveDrag();
+        SetSlotRaycasts(false);
         pieceSlots.Clear();
 
         for (int i = 0; i < slots.Length; i++)
@@ -183,6 +229,18 @@ public sealed class PlacementPuzzlePopup : PuzzlePopupBase
             activePiece.SetRaycastsBlocked(false);
             activePiece = null;
             activeOriginSlot = null;
+            SetSlotRaycasts(false);
+        }
+    }
+
+    private void SetSlotRaycasts(bool enabled)
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i] != null)
+            {
+                slots[i].SetRaycastTarget(enabled);
+            }
         }
     }
 
@@ -225,15 +283,25 @@ public sealed class PlacementPuzzlePopup : PuzzlePopupBase
             return;
         }
 
+        bool hasRequiredPiece = false;
         for (int i = 0; i < pieces.Length; i++)
         {
-            if (pieces[i] == null || !pieceSlots.ContainsKey(pieces[i]))
+            if (pieces[i] == null || !pieces[i].RequiredForCompletion)
+            {
+                continue;
+            }
+
+            hasRequiredPiece = true;
+            if (!pieceSlots.ContainsKey(pieces[i]))
             {
                 return;
             }
         }
 
-        CompletePuzzle();
+        if (hasRequiredPiece)
+        {
+            CompletePuzzle();
+        }
     }
 
     private PlacementPuzzleSlot FindSlot(string placementId)
@@ -271,7 +339,7 @@ public sealed class PlacementPuzzlePopup : PuzzlePopupBase
             {
                 Debug.LogWarning("Placement puzzle contains a piece without a placement id.", this);
             }
-            else if (FindSlot(pieces[i].PlacementId) == null)
+            else if (pieces[i].RequiredForCompletion && FindSlot(pieces[i].PlacementId) == null)
             {
                 Debug.LogWarning($"No slot accepts placement id '{pieces[i].PlacementId}'.", this);
             }

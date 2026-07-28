@@ -5,6 +5,8 @@ using UnityEngine.EventSystems;
 public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     [SerializeField] private string placementId;
+    [Tooltip("Optional pieces can be moved without being required to complete the puzzle.")]
+    [SerializeField] private bool requiredForCompletion = true;
 
     private RectTransform rectTransform;
     private CanvasGroup canvasGroup;
@@ -16,6 +18,7 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
     private PlacementPuzzlePopup popup;
 
     public string PlacementId => placementId;
+    public bool RequiredForCompletion => requiredForCompletion;
     public RectTransform RectTransform => rectTransform != null ? rectTransform : (rectTransform = GetComponent<RectTransform>());
     public PlacementPuzzleSlot CurrentSlot => currentSlot;
 
