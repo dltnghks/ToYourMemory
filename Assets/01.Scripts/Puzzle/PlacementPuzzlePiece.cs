@@ -12,6 +12,7 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
     private CanvasGroup canvasGroup;
     private Transform dragOriginParent;
     private Vector2 dragOriginPosition;
+    private Quaternion dragOriginWorldRotation;
     private int dragOriginSiblingIndex;
     private bool hasDragOrigin;
     private PlacementPuzzleSlot currentSlot;
@@ -68,8 +69,17 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
     {
         dragOriginParent = RectTransform.parent;
         dragOriginPosition = RectTransform.anchoredPosition;
+        dragOriginWorldRotation = RectTransform.rotation;
         dragOriginSiblingIndex = RectTransform.GetSiblingIndex();
         hasDragOrigin = true;
+    }
+
+    internal void RestoreDragRotation()
+    {
+        if (hasDragOrigin)
+        {
+            RectTransform.rotation = dragOriginWorldRotation;
+        }
     }
 
     internal void RestoreDragOrigin()
@@ -82,6 +92,7 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
         RectTransform.SetParent(dragOriginParent, false);
         RectTransform.SetSiblingIndex(Mathf.Clamp(dragOriginSiblingIndex, 0, dragOriginParent.childCount - 1));
         RectTransform.anchoredPosition = dragOriginPosition;
+        RectTransform.rotation = dragOriginWorldRotation;
     }
 
     internal void SnapTo(PlacementPuzzleSlot slot)

@@ -1,7 +1,6 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-[RequireComponent(typeof(PuzzleController))]
 public sealed class PuzzleInteractable : MonoBehaviour, IPlayerCharacterInteractable, IMouseInteractable
 {
     [SerializeField] private PuzzleController puzzleController;
@@ -9,10 +8,16 @@ public sealed class PuzzleInteractable : MonoBehaviour, IPlayerCharacterInteract
 
     public string InteractionPrompt => interactionPrompt;
     public Transform InteractionTransform => transform;
+    public PuzzleController PuzzleController => puzzleController;
 
     private void Awake()
     {
         puzzleController = puzzleController != null ? puzzleController : GetComponent<PuzzleController>();
+    }
+
+    public void SetPuzzleController(PuzzleController controller)
+    {
+        puzzleController = controller;
     }
 
     public bool CanPlayerInteract(GameObject actor)

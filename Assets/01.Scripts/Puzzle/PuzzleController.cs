@@ -19,6 +19,7 @@ public class PuzzleController : MonoBehaviour
     public PuzzleDefinition Definition => definition;
     public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
     public PuzzleState State => state;
+    public bool IsPuzzleOpen => activeRunner != null;
     public string PuzzleId => definition != null ? definition.PuzzleId : name;
     public string DisplayName => definition != null ? definition.DisplayName : name;
 
@@ -120,6 +121,17 @@ public class PuzzleController : MonoBehaviour
         }
 
         return true;
+    }
+
+    public void ClosePuzzle()
+    {
+        if (activeRunner != null)
+        {
+            activeRunner.Close(CreateContext(activeActor));
+            return;
+        }
+
+        RestoreGameStateIfNeeded();
     }
 
     public bool ClaimReward()

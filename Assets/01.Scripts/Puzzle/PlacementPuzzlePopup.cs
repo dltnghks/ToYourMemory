@@ -11,6 +11,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     [SerializeField] protected PlacementPuzzleSlot[] slots;
     [SerializeField] protected bool restoreOnWrongDrop = true;
     [SerializeField] private bool allowReplacement = false;
+    [SerializeField] protected RectTransform boardRect;
 
     protected bool RestoreOnWrongDrop
     {
@@ -104,16 +105,43 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             TryHandleOverlappingDrop(piece, eventData);
         }
 
-        if (piece.CurrentSlot == null && restoreOnWrongDrop)
+        if (piece.CurrentSlot == null)
         {
-            piece.RestoreDragOrigin();
-            RestoreOriginSlot(piece);
+            HandleUnacceptedDrop(piece, eventData);
         }
 
         activePiece = null;
         activeOriginSlot = null;
         SetSlotRaycasts(false);
         TryComplete();
+    }
+
+    protected virtual void HandleUnacceptedDrop(PlacementPuzzlePiece piece, PointerEventData eventData)
+    {
+        if (IsOutsideBoard(eventData))
+        {
+            piece.RestoreDragOrigin();
+            RestoreOriginSlot(piece);
+            return;
+        }
+
+        if (restoreOnWrongDrop)
+        {
+            piece.RestoreDragOrigin();
+            RestoreOriginSlot(piece);
+            return;
+        }
+
+        piece.RestoreDragRotation();
+    }
+
+    protected virtual bool IsOutsideBoard(PointerEventData eventData)
+    {
+        RectTransform targetBoard = boardRect != null ? boardRect : dragRoot;
+        return targetBoard != null && (eventData == null || !RectTransformUtility.RectangleContainsScreenPoint(
+            targetBoard,
+            eventData.position,
+            eventData.pressEventCamera));
     }
 
     private void TryHandleOverlappingDrop(PlacementPuzzlePiece piece, PointerEventData eventData)
