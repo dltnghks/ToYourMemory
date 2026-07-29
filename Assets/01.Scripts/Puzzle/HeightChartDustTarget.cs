@@ -3,14 +3,14 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 [DisallowMultipleComponent]
-public sealed class PuzzleItemUseTarget : MonoBehaviour, IPointerClickHandler, IPuzzleItemUseTarget
+public sealed class HeightChartDustTarget : MonoBehaviour, IPointerClickHandler, IPuzzleItemUseTarget
 {
     [SerializeField] private ItemDefinition acceptedItem;
     [SerializeField] private bool consumeItem = true;
     [SerializeField] private bool hideAfterUse = true;
 
     public bool ConsumeItem => consumeItem;
-    public event Action<PuzzleItemUseTarget> Used;
+    public event Action<HeightChartDustTarget> Used;
 
     public void OnPointerClick(PointerEventData eventData)
     {

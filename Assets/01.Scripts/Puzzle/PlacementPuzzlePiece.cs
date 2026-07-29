@@ -5,6 +5,7 @@ using UnityEngine.EventSystems;
 public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     [SerializeField] private string placementId;
+    [SerializeField] private string placementGroupId;
     [Tooltip("Optional pieces can be moved without being required to complete the puzzle.")]
     [SerializeField] private bool requiredForCompletion = true;
 
@@ -15,10 +16,16 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
     private Quaternion dragOriginWorldRotation;
     private int dragOriginSiblingIndex;
     private bool hasDragOrigin;
+    private Transform initialParent;
+    private Vector2 initialPosition;
+    private Quaternion initialWorldRotation;
+    private Vector3 initialLocalScale;
+    private int initialSiblingIndex;
     private PlacementPuzzleSlot currentSlot;
     private PlacementPuzzlePopup popup;
 
     public string PlacementId => placementId;
+    public string PlacementGroupId => placementGroupId;
     public bool RequiredForCompletion => requiredForCompletion;
     public RectTransform RectTransform => rectTransform != null ? rectTransform : (rectTransform = GetComponent<RectTransform>());
     public PlacementPuzzleSlot CurrentSlot => currentSlot;
@@ -28,6 +35,11 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
         rectTransform = GetComponent<RectTransform>();
         canvasGroup = GetComponent<CanvasGroup>();
         popup = GetComponentInParent<PlacementPuzzlePopup>();
+        initialParent = rectTransform.parent;
+        initialPosition = rectTransform.anchoredPosition;
+        initialWorldRotation = rectTransform.rotation;
+        initialLocalScale = rectTransform.localScale;
+        initialSiblingIndex = rectTransform.GetSiblingIndex();
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -95,6 +107,20 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
         RectTransform.rotation = dragOriginWorldRotation;
     }
 
+    internal void RestoreInitialLayout()
+    {
+        if (initialParent == null)
+        {
+            return;
+        }
+
+        RectTransform.SetParent(initialParent, false);
+        RectTransform.SetSiblingIndex(Mathf.Clamp(initialSiblingIndex, 0, initialParent.childCount - 1));
+        RectTransform.anchoredPosition = initialPosition;
+        RectTransform.rotation = initialWorldRotation;
+        RectTransform.localScale = initialLocalScale;
+    }
+
     internal void SnapTo(PlacementPuzzleSlot slot)
     {
         RectTransform snapTarget = slot.SnapTarget;
@@ -103,9 +129,11 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
             return;
         }
 
-        RectTransform.SetParent(snapTarget.parent, false);
-        RectTransform.SetSiblingIndex(Mathf.Max(0, snapTarget.GetSiblingIndex() + 1));
-        RectTransform.anchoredPosition = snapTarget.anchoredPosition;
+        RectTransform.SetParent(slot.transform, false);
+        RectTransform.SetAsLastSibling();
+        RectTransform.anchoredPosition = slot.transform == snapTarget
+            ? Vector2.zero
+            : snapTarget.anchoredPosition;
         RectTransform.localRotation = snapTarget.localRotation;
         RectTransform.localScale = snapTarget.localScale;
     }

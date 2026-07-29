@@ -8,7 +8,7 @@ public sealed class ClutterPuzzlePopup : PlacementPuzzlePopup
 
     protected override void Awake()
     {
-        dragRoot = transform as RectTransform;
+        dragRoot = dragRoot != null ? dragRoot : transform as RectTransform;
         pieces = GetComponentsInChildren<PlacementPuzzlePiece>(true);
         slots = GetComponentsInChildren<PlacementPuzzleSlot>(true);
         RestoreOnWrongDrop = !allowFreeDropOutsidePlace;

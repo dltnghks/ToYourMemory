@@ -36,7 +36,7 @@ public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
         base.Awake();
         RebuildReferences();
 
-        PuzzleItemUseTarget[] targets = GetComponentsInChildren<PuzzleItemUseTarget>(true);
+        HeightChartDustTarget[] targets = GetComponentsInChildren<HeightChartDustTarget>(true);
         for (int i = 0; i < targets.Length; i++)
         {
             targets[i].Used += HandleDustCleaned;
@@ -94,7 +94,7 @@ public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
         }
     }
 
-    private void HandleDustCleaned(PuzzleItemUseTarget target)
+    private void HandleDustCleaned(HeightChartDustTarget target)
     {
         if (!HasDustRemaining)
         {

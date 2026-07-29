@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public sealed class PlacementPuzzleSlot : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private string acceptedPlacementId;
+    [SerializeField] private string acceptedGroupId;
     [SerializeField] private RectTransform snapTarget;
     [SerializeField] private Image feedbackImage;
     [SerializeField] private Color normalColor = Color.white;
@@ -16,6 +17,7 @@ public sealed class PlacementPuzzleSlot : MonoBehaviour, IDropHandler, IPointerE
     private PlacementPuzzlePopup popup;
 
     public string AcceptedPlacementId => acceptedPlacementId;
+    public string AcceptedGroupId => acceptedGroupId;
     public RectTransform SnapTarget => snapTarget != null ? snapTarget : transform as RectTransform;
     public PlacementPuzzlePiece CurrentPiece => currentPiece;
 

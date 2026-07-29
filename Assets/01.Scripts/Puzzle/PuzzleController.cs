@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -15,6 +16,7 @@ public class PuzzleController : MonoBehaviour
     private GameObject activeActor;
     private GameState stateBeforePuzzle = GameState.Playing;
     private bool hasStateBeforePuzzle;
+    private readonly Dictionary<string, string> placementProgress = new Dictionary<string, string>();
 
     public PuzzleDefinition Definition => definition;
     public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
@@ -22,6 +24,7 @@ public class PuzzleController : MonoBehaviour
     public bool IsPuzzleOpen => activeRunner != null;
     public string PuzzleId => definition != null ? definition.PuzzleId : name;
     public string DisplayName => definition != null ? definition.DisplayName : name;
+    public bool HasPlacementProgress => placementProgress.Count > 0;
 
     protected virtual void Awake()
     {
@@ -182,6 +185,34 @@ public class PuzzleController : MonoBehaviour
         {
             SetPuzzleState(PuzzleState.Locked);
         }
+    }
+
+    internal void SavePlacementProgress(string pieceId, string slotId)
+    {
+        if (string.IsNullOrWhiteSpace(pieceId) || string.IsNullOrWhiteSpace(slotId))
+        {
+            return;
+        }
+
+        placementProgress[pieceId] = slotId;
+    }
+
+    internal bool TryGetPlacementProgress(string pieceId, out string slotId)
+    {
+        return placementProgress.TryGetValue(pieceId, out slotId);
+    }
+
+    internal void RemovePlacementProgress(string pieceId)
+    {
+        if (!string.IsNullOrWhiteSpace(pieceId))
+        {
+            placementProgress.Remove(pieceId);
+        }
+    }
+
+    internal void ClearPlacementProgress()
+    {
+        placementProgress.Clear();
     }
 
     public void NotifyRunnerClosed(IPuzzleRunner closedRunner)

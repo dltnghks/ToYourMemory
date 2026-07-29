@@ -33,7 +33,9 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     protected override void OnPuzzleInitialized(PuzzleController controller)
     {
         base.OnPuzzleInitialized(controller);
-        ResetLayout(controller != null && controller.State != PuzzleState.InProgress);
+        bool showCompletedLayout = controller != null &&
+            (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded);
+        ResetLayout(showCompletedLayout);
     }
 
     protected override void OnShow()
@@ -48,6 +50,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     public void ResetPuzzle()
     {
+        Controller?.ClearPlacementProgress();
         ResetLayout(false);
     }
 
@@ -62,17 +65,12 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         activeOriginSlot = piece.CurrentSlot;
         SetSlotRaycasts(true);
         ClearPieceSlot(piece);
+        Controller?.RemovePlacementProgress(piece.PlacementId);
         piece.CacheDragOrigin();
         if (dragRoot != null)
         {
             piece.RectTransform.SetParent(dragRoot, true);
             piece.RectTransform.SetAsLastSibling();
-        }
-
-        PlacementPuzzleSlot targetSlot = FindSlot(piece.PlacementId);
-        if (targetSlot != null && targetSlot.SnapTarget != null)
-        {
-            piece.RectTransform.rotation = targetSlot.SnapTarget.rotation;
         }
 
         Drag(piece, eventData);
@@ -90,6 +88,12 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(dragRoot, eventData.position, eventCamera, out Vector2 localPoint))
         {
             piece.RectTransform.anchoredPosition = localPoint;
+        }
+
+        PlacementPuzzleSlot hoveredSlot = FindSlotAtPosition(eventData);
+        if (IsCompatible(piece, hoveredSlot) && hoveredSlot.SnapTarget != null)
+        {
+            piece.RectTransform.rotation = hoveredSlot.SnapTarget.rotation;
         }
     }
 
@@ -154,7 +158,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         for (int i = 0; i < slots.Length; i++)
         {
             PlacementPuzzleSlot slot = slots[i];
-            if (slot == null || !string.Equals(slot.AcceptedPlacementId, piece.PlacementId, System.StringComparison.Ordinal))
+            if (!IsCompatible(piece, slot))
             {
                 continue;
             }
@@ -177,7 +181,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             return;
         }
 
-        bool isCorrectSlot = string.Equals(slot.AcceptedPlacementId, piece.PlacementId, System.StringComparison.Ordinal);
+        bool isCorrectSlot = IsCompatible(piece, slot);
         bool canUseSlot = slot.CurrentPiece == null || slot.CurrentPiece == piece || allowReplacement;
         if (!isCorrectSlot || !canUseSlot)
         {
@@ -194,6 +198,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         piece.SetCurrentSlot(slot);
         slot.SetCurrentPiece(piece);
         piece.SnapTo(slot);
+        Controller?.SavePlacementProgress(piece.PlacementId, slot.AcceptedPlacementId);
     }
 
     internal void SetSlotHover(PlacementPuzzleSlot slot, bool hovered)
@@ -227,8 +232,25 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
                 continue;
             }
 
+            if (!showCompletedLayout)
+            {
+                piece.RestoreInitialLayout();
+            }
+
             piece.SetCurrentSlot(null);
             piece.SetRaycastsBlocked(false);
+        }
+
+        if (!showCompletedLayout)
+        {
+            if (Controller != null && Controller.HasPlacementProgress)
+            {
+                RestoreSavedPlacements();
+            }
+            else
+            {
+                RegisterInitialPlacements();
+            }
         }
 
         if (showCompletedLayout)
@@ -282,6 +304,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         pieceSlots[piece] = activeOriginSlot;
         piece.SetCurrentSlot(activeOriginSlot);
         activeOriginSlot.SetCurrentPiece(piece);
+        Controller?.SavePlacementProgress(piece.PlacementId, activeOriginSlot.AcceptedPlacementId);
     }
 
     private void ClearPieceSlot(PlacementPuzzlePiece piece)
@@ -328,8 +351,13 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
         if (hasRequiredPiece)
         {
-            CompletePuzzle();
+            OnPlacementCompleted();
         }
+    }
+
+    protected virtual void OnPlacementCompleted()
+    {
+        CompletePuzzle();
     }
 
     private PlacementPuzzleSlot FindSlot(string placementId)
@@ -339,6 +367,74 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             if (slots[i] != null && string.Equals(slots[i].AcceptedPlacementId, placementId, System.StringComparison.Ordinal))
             {
                 return slots[i];
+            }
+        }
+
+        return null;
+    }
+
+    private void RegisterInitialPlacements()
+    {
+        for (int i = 0; i < pieces.Length; i++)
+        {
+            PlacementPuzzlePiece piece = pieces[i];
+            if (piece == null)
+            {
+                continue;
+            }
+
+            PlacementPuzzleSlot initialSlot = FindInitialSlot(piece);
+            if (initialSlot == null)
+            {
+                continue;
+            }
+
+            pieceSlots[piece] = initialSlot;
+            piece.SetCurrentSlot(initialSlot);
+            initialSlot.SetCurrentPiece(piece);
+            piece.SnapTo(initialSlot);
+            Controller?.SavePlacementProgress(piece.PlacementId, initialSlot.AcceptedPlacementId);
+        }
+    }
+
+    private void RestoreSavedPlacements()
+    {
+        for (int i = 0; i < pieces.Length; i++)
+        {
+            PlacementPuzzlePiece piece = pieces[i];
+            if (piece == null || !Controller.TryGetPlacementProgress(piece.PlacementId, out string savedSlotId))
+            {
+                continue;
+            }
+
+            PlacementPuzzleSlot savedSlot = FindSlot(savedSlotId);
+            if (!IsCompatible(piece, savedSlot) || savedSlot.CurrentPiece != null)
+            {
+                continue;
+            }
+
+            pieceSlots[piece] = savedSlot;
+            piece.SetCurrentSlot(savedSlot);
+            savedSlot.SetCurrentPiece(piece);
+            piece.SnapTo(savedSlot);
+        }
+    }
+
+    private PlacementPuzzleSlot FindInitialSlot(PlacementPuzzlePiece piece)
+    {
+        Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(null, piece.RectTransform.position);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            PlacementPuzzleSlot slot = slots[i];
+            RectTransform dropArea = slot != null ? slot.transform as RectTransform : null;
+            if (!IsCompatible(piece, slot) || slot.CurrentPiece != null || dropArea == null)
+            {
+                continue;
+            }
+
+            if (RectTransformUtility.RectangleContainsScreenPoint(dropArea, screenPoint, null))
+            {
+                return slot;
             }
         }
 
@@ -363,14 +459,65 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     {
         for (int i = 0; i < pieces.Length; i++)
         {
-            if (pieces[i] == null || string.IsNullOrWhiteSpace(pieces[i].PlacementId))
+            if (pieces[i] == null || (string.IsNullOrWhiteSpace(pieces[i].PlacementId) && string.IsNullOrWhiteSpace(pieces[i].PlacementGroupId)))
             {
-                Debug.LogWarning("Placement puzzle contains a piece without a placement id.", this);
+                Debug.LogWarning("Placement puzzle contains a piece without a placement id or group id.", this);
             }
-            else if (pieces[i].RequiredForCompletion && FindSlot(pieces[i].PlacementId) == null)
+            else if (pieces[i].RequiredForCompletion && !HasCompatibleSlot(pieces[i]))
             {
-                Debug.LogWarning($"No slot accepts placement id '{pieces[i].PlacementId}'.", this);
+                Debug.LogWarning($"No slot accepts piece '{pieces[i].name}'.", this);
             }
         }
+    }
+
+    private bool IsCompatible(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
+        if (piece == null || slot == null)
+        {
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(piece.PlacementGroupId) && !string.IsNullOrWhiteSpace(slot.AcceptedGroupId))
+        {
+            return string.Equals(piece.PlacementGroupId, slot.AcceptedGroupId, System.StringComparison.Ordinal);
+        }
+
+        return string.Equals(slot.AcceptedPlacementId, piece.PlacementId, System.StringComparison.Ordinal);
+    }
+
+    private bool HasCompatibleSlot(PlacementPuzzlePiece piece)
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (IsCompatible(piece, slots[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private PlacementPuzzleSlot FindSlotAtPosition(PointerEventData eventData)
+    {
+        if (eventData == null)
+        {
+            return null;
+        }
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            PlacementPuzzleSlot slot = slots[i];
+            RectTransform dropArea = slot != null ? slot.transform as RectTransform : null;
+            if (dropArea != null && RectTransformUtility.RectangleContainsScreenPoint(
+                dropArea,
+                eventData.position,
+                eventData.pressEventCamera))
+            {
+                return slot;
+            }
+        }
+
+        return null;
     }
 }
