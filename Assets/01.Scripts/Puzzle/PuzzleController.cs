@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -16,7 +15,6 @@ public class PuzzleController : MonoBehaviour
     private GameObject activeActor;
     private GameState stateBeforePuzzle = GameState.Playing;
     private bool hasStateBeforePuzzle;
-    private readonly Dictionary<string, string> placementProgress = new Dictionary<string, string>();
 
     public PuzzleDefinition Definition => definition;
     public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
@@ -24,13 +22,19 @@ public class PuzzleController : MonoBehaviour
     public bool IsPuzzleOpen => activeRunner != null;
     public string PuzzleId => definition != null ? definition.PuzzleId : name;
     public string DisplayName => definition != null ? definition.DisplayName : name;
-    public bool HasPlacementProgress => placementProgress.Count > 0;
+    public bool HasPlacementProgress => GameServices.PuzzleProgress != null &&
+        GameServices.PuzzleProgress.HasPlacementProgress(PuzzleId);
 
     protected virtual void Awake()
     {
         if (definition != null)
         {
             state = definition.InitialState;
+        }
+
+        if (GameServices.PuzzleProgress != null)
+        {
+            state = GameServices.PuzzleProgress.GetState(definition, PuzzleId, state);
         }
 
         ResolveRunner();
@@ -189,30 +193,25 @@ public class PuzzleController : MonoBehaviour
 
     internal void SavePlacementProgress(string pieceId, string slotId)
     {
-        if (string.IsNullOrWhiteSpace(pieceId) || string.IsNullOrWhiteSpace(slotId))
-        {
-            return;
-        }
-
-        placementProgress[pieceId] = slotId;
+        GameServices.PuzzleProgress?.SavePlacement(PuzzleId, pieceId, slotId);
     }
 
     internal bool TryGetPlacementProgress(string pieceId, out string slotId)
     {
-        return placementProgress.TryGetValue(pieceId, out slotId);
+        slotId = null;
+        PuzzleProgressService progressService = GameServices.PuzzleProgress;
+        return progressService != null &&
+            progressService.TryGetPlacement(PuzzleId, pieceId, out slotId);
     }
 
     internal void RemovePlacementProgress(string pieceId)
     {
-        if (!string.IsNullOrWhiteSpace(pieceId))
-        {
-            placementProgress.Remove(pieceId);
-        }
+        GameServices.PuzzleProgress?.RemovePlacement(PuzzleId, pieceId);
     }
 
     internal void ClearPlacementProgress()
     {
-        placementProgress.Clear();
+        GameServices.PuzzleProgress?.ClearPlacementProgress(PuzzleId);
     }
 
     public void NotifyRunnerClosed(IPuzzleRunner closedRunner)
@@ -239,6 +238,7 @@ public class PuzzleController : MonoBehaviour
     protected virtual void SetPuzzleState(PuzzleState nextState)
     {
         state = nextState;
+        GameServices.PuzzleProgress?.SetState(PuzzleId, nextState);
     }
 
     private bool HasStartRequirements()
