@@ -1,0 +1,462 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+[DisallowMultipleComponent]
+public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
+{
+    private static readonly Color SuccessFeedbackColor = new Color(0.35f, 1f, 0.45f, 1f);
+
+    [Header("Music Box Rhythm")]
+    [SerializeField] private RectTransform nodeLine;
+    [SerializeField] private RectTransform nodeStartPoint;
+    [SerializeField] private RectTransform nodeEndPoint;
+    [SerializeField] private RectTransform checkPoint;
+    [SerializeField] private MusicBoxRhythmNode node;
+    [SerializeField] private MusicBoxRhythmChart rhythmChart;
+    [SerializeField] private AudioSource musicSource;
+    [SerializeField] private AudioClip musicClip;
+    [SerializeField] private RectTransform frequencyGroup;
+    [SerializeField] private float frequencyMaxHeight = 120f;
+    [SerializeField] private int spectrumSampleCount = 512;
+    [SerializeField] private float frequencyGain = 35f;
+    [SerializeField, Min(1f)] private float highFrequencyGain = 3f;
+    [SerializeField, Min(0.1f)] private float highFrequencyCurve = 1.5f;
+    [SerializeField, Range(0f, 0.1f)] private float frequencyNoiseGate = 0.012f;
+    [SerializeField] private float frequencyRiseSpeed = 24f;
+    [SerializeField] private float frequencyFallSpeed = 9f;
+    [SerializeField] private float travelDuration = 1.5f;
+    [SerializeField] private float hitWindow = 0.16f;
+    [SerializeField] private int maxMistakes = 3;
+
+    private readonly List<ActiveNote> activeNotes = new List<ActiveNote>();
+    private Vector3 spawnPosition;
+    private Vector3 checkPointPosition;
+    private Vector3 exitPosition;
+    private float checkPointProgress;
+    private float totalTravelDuration;
+    private float elapsedTime;
+    private int nextNoteIndex;
+    private int mistakeCount;
+    private bool isPlaying;
+    private Coroutine playRoutine;
+    private readonly List<RectTransform> frequencyBlocks = new List<RectTransform>();
+    [SerializeField] private float[] spectrumData;
+
+    private sealed class ActiveNote
+    {
+        public float HitTime;
+        public MusicBoxRhythmNode Node;
+        public bool IsRuntimeClone;
+    }
+
+    protected override void Awake()
+    {
+        base.Awake();
+        RebuildReferences();
+        CacheLinePositions();
+        node?.Hide();
+        RebuildFrequencyBlocks();
+        spectrumSampleCount = Mathf.ClosestPowerOfTwo(Mathf.Clamp(spectrumSampleCount, 64, 8192));
+        spectrumData = new float[spectrumSampleCount];
+    }
+
+    protected override void OnPuzzleInitialized(PuzzleController controller)
+    {
+        base.OnPuzzleInitialized(controller);
+        StopPlayback();
+
+        if (controller != null && controller.State == PuzzleState.Completed)
+        {
+            return;
+        }
+
+    }
+
+    protected override void OnShow()
+    {
+        base.OnShow();
+        if (Controller != null && Controller.State == PuzzleState.InProgress && !isPlaying)
+        {
+            StartPlayback();
+        }
+    }
+
+    protected override void OnHide()
+    {
+        StopPlayback();
+        base.OnHide();
+    }
+
+    private void Update()
+    {
+        if (!isPlaying || Controller == null || Controller.State != PuzzleState.InProgress)
+        {
+            return;
+        }
+
+        if (UnityEngine.InputSystem.Mouse.current != null &&
+            UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            TryHitNote();
+        }
+    }
+
+    public void StartPlayback()
+    {
+        if (isPlaying || rhythmChart == null || rhythmChart.NoteTimes == null || rhythmChart.NoteTimes.Count == 0)
+        {
+            return;
+        }
+
+        CacheLinePositions();
+        elapsedTime = 0f;
+        nextNoteIndex = 0;
+        mistakeCount = 0;
+        ResetFrequency();
+        isPlaying = true;
+        musicSource?.Play();
+        playRoutine = StartCoroutine(PlaybackRoutine());
+    }
+
+    private IEnumerator PlaybackRoutine()
+    {
+        while (isPlaying)
+        {
+            elapsedTime += Time.unscaledDeltaTime;
+            SpawnDueNotes();
+            UpdateActiveNotes();
+            UpdateFrequency();
+
+            if (!isPlaying)
+            {
+                yield break;
+            }
+
+            if (nextNoteIndex >= rhythmChart.NoteTimes.Count && activeNotes.Count == 0)
+            {
+                CompleteSequence();
+                yield break;
+            }
+
+            yield return null;
+        }
+    }
+
+    private void SpawnDueNotes()
+    {
+        IReadOnlyList<float> noteTimes = rhythmChart.NoteTimes;
+        while (nextNoteIndex < noteTimes.Count &&
+               elapsedTime >= noteTimes[nextNoteIndex] - travelDuration)
+        {
+            if (node == null)
+            {
+                FailPuzzle();
+                return;
+            }
+
+            MusicBoxRhythmNode spawnedNode = node;
+            bool isRuntimeClone = node.IsActive;
+            if (isRuntimeClone)
+            {
+                spawnedNode = Instantiate(node, nodeLine);
+            }
+
+            ActiveNote activeNote = new ActiveNote
+            {
+                HitTime = noteTimes[nextNoteIndex],
+                Node = spawnedNode,
+                IsRuntimeClone = isRuntimeClone
+            };
+            spawnedNode.Show();
+            spawnedNode.SetWorldPosition(spawnPosition);
+            activeNotes.Add(activeNote);
+            nextNoteIndex++;
+        }
+    }
+
+    private void UpdateActiveNotes()
+    {
+        for (int i = activeNotes.Count - 1; i >= 0; i--)
+        {
+            ActiveNote activeNote = activeNotes[i];
+            float progress = (elapsedTime - (activeNote.HitTime - travelDuration)) / totalTravelDuration;
+            Vector3 position = Vector3.LerpUnclamped(spawnPosition, exitPosition, progress);
+            activeNote.Node.SetWorldPosition(position);
+            activeNote.Node.SetPassedCheckPoint(progress >= checkPointProgress);
+
+            if (progress >= 1f)
+            {
+                RemoveNoteAt(i);
+                RegisterMistake();
+            }
+        }
+    }
+
+    private void TryHitNote()
+    {
+        ActiveNote bestNote = null;
+        float bestOffset = float.MaxValue;
+
+        for (int i = 0; i < activeNotes.Count; i++)
+        {
+            float offset = Mathf.Abs(elapsedTime - activeNotes[i].HitTime);
+            if (offset <= hitWindow && offset < bestOffset)
+            {
+                bestNote = activeNotes[i];
+                bestOffset = offset;
+            }
+        }
+
+        if (bestNote == null)
+        {
+            RegisterMistake();
+            return;
+        }
+
+        int noteIndex = activeNotes.IndexOf(bestNote);
+        if (noteIndex >= 0)
+        {
+            RemoveNoteAt(noteIndex, true, SuccessFeedbackColor, true);
+        }
+    }
+
+    private void RegisterMistake()
+    {
+        mistakeCount++;
+        if (mistakeCount >= Mathf.Max(1, maxMistakes))
+        {
+            FailPuzzle();
+        }
+    }
+
+    private void UpdateFrequency()
+    {
+        // 데이터가 없거나 음악이 재생 중이 아니면 종료
+        if (frequencyBlocks.Count == 0 || musicSource == null ||
+            spectrumData == null || !musicSource.isPlaying)
+        {
+            return;
+        }
+
+        // Spectrum 데이터 추출
+        musicSource.GetSpectrumData(spectrumData, 0, FFTWindow.BlackmanHarris);
+
+        for (int i = 0; i < frequencyBlocks.Count; i++)
+        {
+            int bandIndex = i;
+
+            // 로그 스케일 대역 계산
+            float bandStart = Mathf.Pow((float)bandIndex / frequencyBlocks.Count, 2f);
+            float bandEnd = Mathf.Pow((float)(bandIndex + 1) / frequencyBlocks.Count, 2f);
+            int startIndex = Mathf.Clamp(Mathf.FloorToInt(bandStart * spectrumData.Length), 1, spectrumData.Length - 1);
+            int endIndex = Mathf.Clamp(Mathf.CeilToInt(bandEnd * spectrumData.Length), startIndex + 1, spectrumData.Length);
+
+            // 해당 대역의 평균 에너지 계산
+            float energy = GetSpectrumEnergy(startIndex, endIndex);
+
+            // 목표 높이 계산
+            float normalizedEnergy = energy < frequencyNoiseGate
+                ? 0f
+                : Mathf.Clamp01(Mathf.Sqrt(Mathf.Max(0f, energy)) * frequencyGain);
+
+            float bandPosition = (float)bandIndex / Mathf.Max(1, frequencyBlocks.Count - 1);
+            float highFrequencyBoost = Mathf.Lerp(
+                1f,
+                highFrequencyGain,
+                Mathf.Pow(bandPosition, highFrequencyCurve));
+            float targetHeight = Mathf.Clamp01(normalizedEnergy * highFrequencyBoost) * frequencyMaxHeight;
+            Vector2 size = frequencyBlocks[i].sizeDelta;
+            float speed = targetHeight > size.y ? frequencyRiseSpeed : frequencyFallSpeed;
+            size.y = Mathf.MoveTowards(size.y, targetHeight, speed * Time.unscaledDeltaTime);
+            frequencyBlocks[i].sizeDelta = size;
+        }
+    }
+
+    private float GetSpectrumEnergy(int startIndex, int endIndex)
+    {
+        int safeStart = Mathf.Clamp(startIndex, 0, spectrumData.Length - 1);
+        int safeEnd = Mathf.Clamp(endIndex, safeStart + 1, spectrumData.Length);
+        float energy = 0f;
+
+        for (int i = safeStart; i < safeEnd; i++)
+        {
+            energy += spectrumData[i];
+        }
+
+        return energy / (safeEnd - safeStart);
+    }
+
+    private void ResetFrequency()
+    {
+        for (int i = 0; i < frequencyBlocks.Count; i++)
+        {
+            Vector2 size = frequencyBlocks[i].sizeDelta;
+            size.y = 0f;
+            frequencyBlocks[i].sizeDelta = size;
+        }
+    }
+
+    private void RebuildFrequencyBlocks()
+    {
+        frequencyBlocks.Clear();
+        if (frequencyGroup == null)
+        {
+            return;
+        }
+
+        RectTransform[] children = frequencyGroup.GetComponentsInChildren<RectTransform>(true);
+        for (int i = 0; i < children.Length; i++)
+        {
+            RectTransform child = children[i];
+            if (child != frequencyGroup && child.name.StartsWith("FrequencyBlock"))
+            {
+                frequencyBlocks.Add(child);
+            }
+        }
+
+        for (int i = 0; i < frequencyBlocks.Count; i++)
+        {
+            RectTransform block = frequencyBlocks[i];
+            block.anchorMin = new Vector2(block.anchorMin.x, 0.5f);
+            block.anchorMax = new Vector2(block.anchorMax.x, 0.5f);
+            block.pivot = new Vector2(block.pivot.x, 0.5f);
+            block.anchoredPosition = new Vector2(block.anchoredPosition.x, 0f);
+            block.gameObject.SetActive(true);
+        }
+
+    }
+
+    private void FailPuzzle()
+    {
+        StopPlayback();
+        Close();
+    }
+
+    private void CompleteSequence()
+    {
+        StopPlayback();
+        CompletePuzzle();
+    }
+
+    private void RemoveNoteAt(int index, bool showFeedback = false, Color feedbackColor = default, bool success = false)
+    {
+        if (index < 0 || index >= activeNotes.Count)
+        {
+            return;
+        }
+
+        ActiveNote activeNote = activeNotes[index];
+        activeNotes.RemoveAt(index);
+
+        if (showFeedback)
+        {
+            if (success)
+            {
+                activeNote.Node.PlaySuccessFeedback(() => ReleaseNode(activeNote));
+            }
+            else
+            {
+                activeNote.Node.PlayFeedback(feedbackColor, () => ReleaseNode(activeNote));
+            }
+            return;
+        }
+
+        ReleaseNode(activeNote);
+    }
+
+    private void ReleaseNode(ActiveNote activeNote)
+    {
+        activeNote.Node.Hide();
+        if (activeNote.IsRuntimeClone)
+        {
+            Destroy(activeNote.Node.gameObject);
+        }
+    }
+
+    private void StopPlayback()
+    {
+        isPlaying = false;
+        if (playRoutine != null)
+        {
+            StopCoroutine(playRoutine);
+            playRoutine = null;
+        }
+
+        if (musicSource != null)
+        {
+            musicSource.Stop();
+        }
+
+        for (int i = 0; i < activeNotes.Count; i++)
+        {
+            ActiveNote activeNote = activeNotes[i];
+            activeNote.Node.Hide();
+            if (activeNote.IsRuntimeClone)
+            {
+                Destroy(activeNote.Node.gameObject);
+            }
+        }
+
+        activeNotes.Clear();
+    }
+
+    private void CacheLinePositions()
+    {
+        if (nodeStartPoint == null || nodeEndPoint == null || checkPoint == null)
+        {
+            return;
+        }
+
+        spawnPosition = nodeStartPoint.position;
+        exitPosition = nodeEndPoint.position;
+        checkPointPosition = checkPoint.position;
+
+        Vector3 path = exitPosition - spawnPosition;
+        float pathLengthSquared = path.sqrMagnitude;
+        checkPointProgress = pathLengthSquared > 0.001f
+            ? Mathf.Clamp01(Vector3.Dot(checkPointPosition - spawnPosition, path) / pathLengthSquared)
+            : 0.5f;
+        totalTravelDuration = travelDuration / Mathf.Max(0.01f, checkPointProgress);
+    }
+
+    private void RebuildReferences()
+    {
+        nodeLine = nodeLine != null ? nodeLine : FindChild<RectTransform>("NodeLine");
+        nodeStartPoint = nodeStartPoint != null ? nodeStartPoint : FindChild<RectTransform>("NodeStartPoint");
+        nodeEndPoint = nodeEndPoint != null ? nodeEndPoint : FindChild<RectTransform>("NodeEndPoint");
+        checkPoint = checkPoint != null ? checkPoint : FindChild<RectTransform>("CheckPoint");
+        node = node != null ? node : FindChild<MusicBoxRhythmNode>("Node");
+        musicSource = musicSource != null ? musicSource : GetComponent<AudioSource>();
+        if (musicSource == null)
+        {
+            musicSource = gameObject.AddComponent<AudioSource>();
+        }
+
+        if (musicSource != null)
+        {
+            musicSource.clip = musicClip != null
+                ? musicClip
+                : rhythmChart != null ? rhythmChart.MusicClip : null;
+            musicSource.playOnAwake = false;
+            musicSource.loop = false;
+            musicSource.ignoreListenerPause = true;
+        }
+
+        frequencyGroup = frequencyGroup != null ? frequencyGroup : FindChild<RectTransform>("FrequencyGroup");
+    }
+
+    private T FindChild<T>(string childName) where T : Component
+    {
+        Transform[] children = GetComponentsInChildren<Transform>(true);
+        for (int i = 0; i < children.Length; i++)
+        {
+            if (children[i].name == childName && children[i].TryGetComponent(out T component))
+            {
+                return component;
+            }
+        }
+
+        return null;
+    }
+}

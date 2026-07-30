@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c649b0eeadf4d8c8c03ad6e89eb78d2, type: 3}
+  m_Name: Attic_MusicBox
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleDefinition
+  puzzleId: attic_musicbox
+  displayName: "\uC624\uB974\uACE8"
+  localizedDisplayName:
+    key: 
+    fallback: 
+  initialState: 1
+  popupPrefab: {fileID: 100003, guid: 433188122fc794c41be0cf0a0b2f530c, type: 3}
+  consumeRequirementsOnStart: 0
+  disableControllerAfterReward: 0
+  startRequirements: []
+  missingRequirementsMessage: You do not have the required item.
+  localizedMissingRequirementsMessage:
+    key: puzzle.requirements.missing
+    fallback: You do not have the required item.
+  rewards: []
+  rewardBlockedMessage: You cannot receive the reward.
+  localizedRewardBlockedMessage:
+    key: puzzle.reward.blocked
+    fallback: You cannot receive the reward.
