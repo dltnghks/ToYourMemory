@@ -198,7 +198,12 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         piece.SetCurrentSlot(slot);
         slot.SetCurrentPiece(piece);
         piece.SnapTo(slot);
+        OnPieceSnapped(piece, slot);
         Controller?.SavePlacementProgress(piece.PlacementId, slot.AcceptedPlacementId);
+    }
+
+    protected virtual void OnPieceSnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
     }
 
     internal void SetSlotHover(PlacementPuzzleSlot slot, bool hovered)

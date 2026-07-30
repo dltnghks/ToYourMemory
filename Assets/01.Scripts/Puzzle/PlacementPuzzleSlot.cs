@@ -9,6 +9,7 @@ public sealed class PlacementPuzzleSlot : MonoBehaviour, IDropHandler, IPointerE
     [SerializeField] private string acceptedGroupId;
     [SerializeField] private RectTransform snapTarget;
     [SerializeField] private Image feedbackImage;
+    [SerializeField] private bool useFeedbackImage = true;
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color hoverColor = new Color(0.45f, 0.85f, 1f, 1f);
     [SerializeField] private Color occupiedColor = new Color(0.45f, 1f, 0.55f, 1f);
@@ -25,7 +26,14 @@ public sealed class PlacementPuzzleSlot : MonoBehaviour, IDropHandler, IPointerE
     {
         popup = GetComponentInParent<PlacementPuzzlePopup>();
         snapTarget = snapTarget != null ? snapTarget : transform as RectTransform;
-        feedbackImage = feedbackImage != null ? feedbackImage : GetComponent<Image>();
+        if (useFeedbackImage)
+        {
+            feedbackImage = feedbackImage != null ? feedbackImage : GetComponent<Image>();
+        }
+        else
+        {
+            feedbackImage = null;
+        }
         SetFeedback(false, false);
     }
 
