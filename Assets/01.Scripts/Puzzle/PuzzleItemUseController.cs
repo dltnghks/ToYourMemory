@@ -8,9 +8,6 @@ public sealed class PuzzleItemUseController : MonoBehaviour
     [Header("Item Preview")]
     [SerializeField] private RectTransform previewRoot;
     [SerializeField] private Image previewImage;
-    [SerializeField] private Vector2 previewSize = new Vector2(96f, 96f);
-    [Range(0.1f, 1f)]
-    [SerializeField] private float previewAlpha = 0.86f;
 
     private Canvas previewCanvas;
     private RectTransform previewCanvasRect;
@@ -137,11 +134,17 @@ public sealed class PuzzleItemUseController : MonoBehaviour
             return;
         }
 
-        previewImage.sprite = item.Icon;
-        previewImage.color = new Color(1f, 1f, 1f, previewAlpha);
+        Sprite preview = item.Preview != null ? item.Preview : item.Icon;
+        ItemPreviewTransform settings = item.PreviewTransform;
+        previewImage.sprite = preview;
+        previewImage.color = new Color(1f, 1f, 1f, settings.alpha);
         previewImage.preserveAspect = true;
         previewImage.raycastTarget = false;
         previewImage.gameObject.SetActive(true);
+        previewImage.rectTransform.sizeDelta = settings.sizeDelta;
+        previewImage.rectTransform.pivot = settings.pivot;
+        previewImage.rectTransform.localScale = settings.localScale;
+        previewImage.rectTransform.localRotation = Quaternion.Euler(0f, 0f, settings.rotationZ);
     }
 
     private void HidePreview()
@@ -169,8 +172,13 @@ public sealed class PuzzleItemUseController : MonoBehaviour
                 eventCamera,
                 out Vector2 localPoint))
         {
-            previewImage.rectTransform.anchoredPosition = localPoint;
+            previewImage.rectTransform.anchoredPosition = localPoint + GetPointerOffset();
         }
+    }
+
+    private Vector2 GetPointerOffset()
+    {
+        return selectedItem != null ? selectedItem.PreviewTransform.pointerOffset : Vector2.zero;
     }
 
     private Vector2 GetPointerPosition()
@@ -190,7 +198,6 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
         previewCanvas = previewRoot.GetComponentInParent<Canvas>();
         previewCanvasRect = previewRoot;
-        previewImage.rectTransform.sizeDelta = previewSize;
     }
 
     private T FindChildComponent<T>(string childName) where T : Component

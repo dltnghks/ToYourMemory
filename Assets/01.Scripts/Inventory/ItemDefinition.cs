@@ -1,5 +1,29 @@
 using UnityEngine;
 
+[System.Serializable]
+public struct ItemPreviewTransform
+{
+    public Vector2 sizeDelta;
+    public Vector2 pivot;
+    public Vector3 localScale;
+    public float rotationZ;
+    public Vector2 pointerOffset;
+    [Range(0.1f, 1f)]
+    public float alpha;
+
+    public static ItemPreviewTransform Default => new ItemPreviewTransform
+    {
+        sizeDelta = new Vector2(96f, 96f),
+        pivot = new Vector2(0.5f, 0.5f),
+        localScale = Vector3.one,
+        rotationZ = 0f,
+        pointerOffset = Vector2.zero,
+        alpha = 0.86f
+    };
+
+    public bool IsValid => sizeDelta.x > 0f && sizeDelta.y > 0f && localScale != Vector3.zero;
+}
+
 [CreateAssetMenu(menuName = "ToYourMemory/Inventory/Item Definition", fileName = "ItemDefinition")]
 public sealed class ItemDefinition : ScriptableObject
 {
@@ -15,6 +39,18 @@ public sealed class ItemDefinition : ScriptableObject
     [SerializeField] private LocalizedText localizedDescription;
     [Tooltip("Optional icon shown by inventory UI.")]
     [SerializeField] private Sprite icon;
+    [Tooltip("Optional larger sprite shown while using the item in a puzzle.")]
+    [SerializeField] private Sprite preview;
+    [Header("Puzzle Preview")]
+    [SerializeField] private ItemPreviewTransform previewTransform = new ItemPreviewTransform
+    {
+        sizeDelta = new Vector2(96f, 96f),
+        pivot = new Vector2(0.5f, 0.5f),
+        localScale = Vector3.one,
+        rotationZ = 0f,
+        pointerOffset = Vector2.zero,
+        alpha = 0.86f
+    };
 
     [Header("Inventory")]
     [Tooltip("When enabled, multiple copies can occupy one inventory slot.")]
@@ -33,6 +69,10 @@ public sealed class ItemDefinition : ScriptableObject
         ? new LocalizedText(GetDefaultKey("description"), description)
         : localizedDescription;
     public Sprite Icon => icon;
+    public Sprite Preview => preview;
+    public ItemPreviewTransform PreviewTransform => previewTransform.IsValid
+        ? previewTransform
+        : ItemPreviewTransform.Default;
     public bool Stackable => stackable;
     public int MaxStack => stackable ? Mathf.Max(1, maxStack) : 1;
 
