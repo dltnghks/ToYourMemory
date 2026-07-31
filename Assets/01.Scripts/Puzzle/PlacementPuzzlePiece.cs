@@ -121,6 +121,21 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
         RectTransform.localScale = initialLocalScale;
     }
 
+    internal void RestoreToInitialPoint(PlacementPuzzleInitialPoint initialPoint)
+    {
+        if (initialPoint == null || initialPoint.RectTransform == null)
+        {
+            RestoreInitialLayout();
+            return;
+        }
+
+        RectTransform.SetParent(initialParent, true);
+        RectTransform.position = initialPoint.RectTransform.position;
+        RectTransform.rotation = initialPoint.RectTransform.rotation;
+        RectTransform.localScale = initialLocalScale;
+    }
+
+
     internal void SnapTo(PlacementPuzzleSlot slot)
     {
         RectTransform snapTarget = slot.SnapTarget;

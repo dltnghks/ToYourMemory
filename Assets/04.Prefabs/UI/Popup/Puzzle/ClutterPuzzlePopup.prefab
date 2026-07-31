@@ -141,6 +141,42 @@ MonoBehaviour:
   - {fileID: 9700414}
   - {fileID: 9700424}
   - {fileID: 9700434}
+  initialPoints:
+  - {fileID: 0}
+  - {fileID: 8810013}
+  - {fileID: 8810023}
+  - {fileID: 8810033}
+  - {fileID: 8810043}
+  - {fileID: 8810053}
+  - {fileID: 8810063}
+  - {fileID: 8810073}
+  - {fileID: 8810083}
+  - {fileID: 8810093}
+  - {fileID: 8810103}
+  - {fileID: 8810113}
+  - {fileID: 8810123}
+  - {fileID: 8810133}
+  - {fileID: 8810143}
+  - {fileID: 8810153}
+  - {fileID: 8810163}
+  - {fileID: 8810173}
+  - {fileID: 8810183}
+  - {fileID: 8810193}
+  - {fileID: 8810203}
+  - {fileID: 8810213}
+  - {fileID: 8810223}
+  - {fileID: 8810233}
+  - {fileID: 8810243}
+  - {fileID: 8810253}
+  - {fileID: 8810263}
+  - {fileID: 8810273}
+  - {fileID: 8810283}
+  - {fileID: 8810293}
+  - {fileID: 8810303}
+  - {fileID: 8810313}
+  - {fileID: 8810323}
+  - {fileID: 8810333}
+  - {fileID: 8810343}
   restoreOnWrongDrop: 0
   allowReplacement: 0
   boardRect: {fileID: 936950317583493044}
@@ -220,6 +256,1775 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 300000}
   m_CullTransparentMesh: 1
+--- !u!1 &8800001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8800002}
+  m_Layer: 5
+  m_Name: InitGroup
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8800002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8800001}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8810012}
+  - {fileID: 8810022}
+  - {fileID: 8810032}
+  - {fileID: 8810042}
+  - {fileID: 8810052}
+  - {fileID: 8810062}
+  - {fileID: 8810072}
+  - {fileID: 8810082}
+  - {fileID: 8810092}
+  - {fileID: 8810102}
+  - {fileID: 8810112}
+  - {fileID: 8810122}
+  - {fileID: 8810132}
+  - {fileID: 8810142}
+  - {fileID: 8810152}
+  - {fileID: 8810162}
+  - {fileID: 8810172}
+  - {fileID: 8810182}
+  - {fileID: 8810192}
+  - {fileID: 8810202}
+  - {fileID: 8810212}
+  - {fileID: 8810222}
+  - {fileID: 8810232}
+  - {fileID: 8810242}
+  - {fileID: 8810252}
+  - {fileID: 8810262}
+  - {fileID: 8810272}
+  - {fileID: 8810282}
+  - {fileID: 8810292}
+  - {fileID: 8810302}
+  - {fileID: 8810312}
+  - {fileID: 8810322}
+  - {fileID: 8810332}
+  - {fileID: 8810342}
+  m_Father: {fileID: 7780312584747270551}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 1050, y: 730}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &8810011
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810012}
+  - component: {fileID: 8810013}
+  m_Layer: 5
+  m_Name: ClipsInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810012
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810011}
+  m_LocalRotation: {x: 0, y: 0, z: -0.193378, w: 0.981124}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -22.3}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -500.187, y: -63.545}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips
+  placementGroupId: 
+--- !u!1 &8810021
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810022}
+  - component: {fileID: 8810023}
+  m_Layer: 5
+  m_Name: CompassInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810022
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810021}
+  m_LocalRotation: {x: 0, y: 0, z: -0.976766, w: 0.214309}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -155.25}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 5.491, y: 10.668}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Compass
+  placementGroupId: 
+--- !u!1 &8810031
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810032}
+  - component: {fileID: 8810033}
+  m_Layer: 5
+  m_Name: DriverBit01InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810032
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810031}
+  m_LocalRotation: {x: 0, y: 0, z: -0.23972, w: 0.970842}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -27.74}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -215.363, y: 317.881}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: DriverBit01
+  placementGroupId: 
+--- !u!1 &8810041
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810042}
+  - component: {fileID: 8810043}
+  m_Layer: 5
+  m_Name: DriverBit02InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810042
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810041}
+  m_LocalRotation: {x: 0, y: 0, z: 0.702464, w: 0.71172}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 89.25}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -471.282, y: -110.126}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: DriverBit02
+  placementGroupId: 
+--- !u!1 &8810051
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810052}
+  - component: {fileID: 8810053}
+  m_Layer: 5
+  m_Name: DriverBit03InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810052
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810051}
+  m_LocalRotation: {x: 0, y: 0, z: 0.553464, w: 0.832873}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 67.21}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -480.474, y: 296.421}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: DriverBit03
+  placementGroupId: 
+--- !u!1 &8810061
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810062}
+  - component: {fileID: 8810063}
+  m_Layer: 5
+  m_Name: DriverBit04InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810062
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810061}
+  m_LocalRotation: {x: 0, y: 0, z: 0.165994, w: 0.986127}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 19.11}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 92.243, y: -319.453}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: DriverBit04
+  placementGroupId: 
+--- !u!1 &8810071
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810072}
+  - component: {fileID: 8810073}
+  m_Layer: 5
+  m_Name: DriverInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810072
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810071}
+  m_LocalRotation: {x: 0, y: 0, z: 0.065577, w: 0.997847}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 7.52}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -217.292, y: -319.002}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Driver
+  placementGroupId: 
+--- !u!1 &8810081
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810082}
+  - component: {fileID: 8810083}
+  m_Layer: 5
+  m_Name: Eraser01InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810082
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810081}
+  m_LocalRotation: {x: 0, y: 0, z: 0.267743, w: 0.96349}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 31.06}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 459.874, y: -294.364}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Eraser01
+  placementGroupId: 
+--- !u!1 &8810091
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810092}
+  - component: {fileID: 8810093}
+  m_Layer: 5
+  m_Name: Eraser02InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810092
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810091}
+  m_LocalRotation: {x: 0, y: 0, z: 0.184895, w: 0.982758}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 21.31}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 427.621, y: 291.368}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810093
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Eraser02
+  placementGroupId: 
+--- !u!1 &8810101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810102}
+  - component: {fileID: 8810103}
+  m_Layer: 5
+  m_Name: Eraser03InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810101}
+  m_LocalRotation: {x: 0, y: 0, z: -0.632232, w: 0.774779}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -78.43}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 469.125, y: 11.324}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Eraser03
+  placementGroupId: 
+--- !u!1 &8810111
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810112}
+  - component: {fileID: 8810113}
+  m_Layer: 5
+  m_Name: FountainPenInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810112
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810111}
+  m_LocalRotation: {x: 0, y: 0, z: 0.109127, w: 0.994028}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 12.53}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 187.538, y: 320.538}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: FountainPen
+  placementGroupId: 
+--- !u!1 &8810121
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810122}
+  - component: {fileID: 8810123}
+  m_Layer: 5
+  m_Name: GreenPencilInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810122
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810121}
+  m_LocalRotation: {x: 0, y: 0, z: -0.091328, w: 0.995821}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -10.48}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -445.837, y: 263.91}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: GreenPencil
+  placementGroupId: 
+--- !u!1 &8810131
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810132}
+  - component: {fileID: 8810133}
+  m_Layer: 5
+  m_Name: MagnifierInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810132
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810131}
+  m_LocalRotation: {x: 0, y: 0, z: -0.248014, w: 0.968757}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -28.72}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 408.483, y: -214.789}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810131}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Magnifier
+  placementGroupId: 
+--- !u!1 &8810141
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810142}
+  - component: {fileID: 8810143}
+  m_Layer: 5
+  m_Name: NipperInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810142
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810141}
+  m_LocalRotation: {x: 0, y: 0, z: 0.339969, w: 0.940437}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 39.75}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 214.745, y: 145.929}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Nipper
+  placementGroupId: 
+--- !u!1 &8810151
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810152}
+  - component: {fileID: 8810153}
+  m_Layer: 5
+  m_Name: PencilInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810152
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810151}
+  m_LocalRotation: {x: 0, y: 0, z: -0.20629, w: 0.978491}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -23.81}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 408.516, y: 86.82}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Pencil
+  placementGroupId: 
+--- !u!1 &8810161
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810162}
+  - component: {fileID: 8810163}
+  m_Layer: 5
+  m_Name: PenInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810162
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810161}
+  m_LocalRotation: {x: 0, y: 0, z: 0.155055, w: 0.987906}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 17.84}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 208.501, y: -319.404}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Pen
+  placementGroupId: 
+--- !u!1 &8810171
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810172}
+  - component: {fileID: 8810173}
+  m_Layer: 5
+  m_Name: RedPencilInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810172
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810171}
+  m_LocalRotation: {x: 0, y: 0, z: -0.125506, w: 0.992093}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -14.42}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -424.603, y: -101.481}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: RedPencil
+  placementGroupId: 
+--- !u!1 &8810181
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810182}
+  - component: {fileID: 8810183}
+  m_Layer: 5
+  m_Name: Spring01InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810182
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810181}
+  m_LocalRotation: {x: 0, y: 0, z: -0.585665, w: 0.810553}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -71.7}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 414.641, y: -40.053}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810181}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Spring01
+  placementGroupId: 
+--- !u!1 &8810191
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810192}
+  - component: {fileID: 8810193}
+  m_Layer: 5
+  m_Name: Spring02InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810192
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810191}
+  m_LocalRotation: {x: 0, y: 0, z: -0.282844, w: 0.959166}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -32.86}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -378.242, y: -105.177}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810193
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Spring02
+  placementGroupId: 
+--- !u!1 &8810201
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810202}
+  - component: {fileID: 8810203}
+  m_Layer: 5
+  m_Name: TapeMeasureInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810202
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810201}
+  m_LocalRotation: {x: 0, y: 0, z: -0.999686, w: 0.025043}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -177.13}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -433.419, y: 87.419}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: TapeMeasure
+  placementGroupId: 
+--- !u!1 &8810211
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810212}
+  - component: {fileID: 8810213}
+  m_Layer: 5
+  m_Name: YellowPencilInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810212
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810211}
+  m_LocalRotation: {x: 0, y: 0, z: -0.084374, w: 0.996434}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -9.68}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -412.116, y: -263.158}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: YellowPencil
+  placementGroupId: 
+--- !u!1 &8810221
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810222}
+  - component: {fileID: 8810223}
+  m_Layer: 5
+  m_Name: BluePencilInitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810222
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810221}
+  m_LocalRotation: {x: 0, y: 0, z: -0.707107, w: 0.707107}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -321.5, y: 302}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: BluePencil
+  placementGroupId: 
+--- !u!1 &8810231
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810232}
+  - component: {fileID: 8810233}
+  m_Layer: 5
+  m_Name: Clips02InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810232
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810231}
+  m_LocalRotation: {x: 0, y: 0, z: 0.358286, w: 0.933612}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 41.99}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -121.586, y: 79.397}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips02
+  placementGroupId: 
+--- !u!1 &8810241
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810242}
+  - component: {fileID: 8810243}
+  m_Layer: 5
+  m_Name: Clips03InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810242
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810241}
+  m_LocalRotation: {x: 0, y: 0, z: -0.140124, w: 0.990134}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -16.11}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -375.416, y: -38.515}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips03
+  placementGroupId: 
+--- !u!1 &8810251
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810252}
+  - component: {fileID: 8810253}
+  m_Layer: 5
+  m_Name: Clips04InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810252
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810251}
+  m_LocalRotation: {x: 0, y: 0, z: -0.411117, w: 0.911583}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -48.55}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 43.696, y: 317.704}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips04
+  placementGroupId: 
+--- !u!1 &8810261
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810262}
+  - component: {fileID: 8810263}
+  m_Layer: 5
+  m_Name: Clips05InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810262
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810261}
+  m_LocalRotation: {x: 0, y: 0, z: 0.192436, w: 0.981309}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 22.19}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -99.226, y: 324.452}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810263
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810261}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips05
+  placementGroupId: 
+--- !u!1 &8810271
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810272}
+  - component: {fileID: 8810273}
+  m_Layer: 5
+  m_Name: Clips06InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810272
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810271}
+  m_LocalRotation: {x: 0, y: 0, z: -0.330185, w: 0.943916}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -38.56}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 461.001, y: 121.001}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips06
+  placementGroupId: 
+--- !u!1 &8810281
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810282}
+  - component: {fileID: 8810283}
+  m_Layer: 5
+  m_Name: Clips07InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810282
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810281}
+  m_LocalRotation: {x: 0, y: 0, z: 0.277482, w: 0.960731}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 32.22}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -383.057, y: -161.948}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips07
+  placementGroupId: 
+--- !u!1 &8810291
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810292}
+  - component: {fileID: 8810293}
+  m_Layer: 5
+  m_Name: Clips08InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810292
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810291}
+  m_LocalRotation: {x: 0, y: 0, z: 0.601188, w: 0.799108}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 73.91}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -391.485, y: 265.425}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810291}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips08
+  placementGroupId: 
+--- !u!1 &8810301
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810302}
+  - component: {fileID: 8810303}
+  m_Layer: 5
+  m_Name: Clips09InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810302
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810301}
+  m_LocalRotation: {x: 0, y: 0, z: 0.167543, w: 0.985865}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 19.29}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 419.755, y: 14.431}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips09
+  placementGroupId: 
+--- !u!1 &8810311
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810312}
+  - component: {fileID: 8810313}
+  m_Layer: 5
+  m_Name: Clips10InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810312
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810311}
+  m_LocalRotation: {x: 0, y: 0, z: -0.125073, w: 0.992147}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -14.37}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 372.002, y: -61.001}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips10
+  placementGroupId: 
+--- !u!1 &8810321
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810322}
+  - component: {fileID: 8810323}
+  m_Layer: 5
+  m_Name: Clips11InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810322
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810321}
+  m_LocalRotation: {x: 0, y: 0, z: 0.13217, w: 0.991227}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 15.19}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 507.237, y: 120.515}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips11
+  placementGroupId: 
+--- !u!1 &8810331
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810332}
+  - component: {fileID: 8810333}
+  m_Layer: 5
+  m_Name: Clips12InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810332
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810331}
+  m_LocalRotation: {x: 0, y: 0, z: -0.485344, w: 0.874323}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -58.07}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -383.023, y: 339.14}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810333
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips12
+  placementGroupId: 
+--- !u!1 &8810341
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8810342}
+  - component: {fileID: 8810343}
+  m_Layer: 5
+  m_Name: Clips13InitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8810342
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810341}
+  m_LocalRotation: {x: 0, y: 0, z: 0.256374, w: 0.966578}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8800002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 29.71}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 493.207, y: 91.825}
+  m_SizeDelta: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8810343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
+  placementId: Clips13
+  placementGroupId: 
 --- !u!1 &9100001
 GameObject:
   m_ObjectHideFlags: 0
@@ -253,10 +2058,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 14.78}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -477.9995, y: -245.5005}
+  m_AnchoredPosition: {x: -478, y: -245.5}
   m_SizeDelta: {x: 24, y: 191}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100003
@@ -322,6 +2127,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: CharcoalPencil
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100011
 GameObject:
@@ -356,10 +2162,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -22.3}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -500.187, y: -63.515}
+  m_AnchoredPosition: {x: -500.187, y: -63.545}
   m_SizeDelta: {x: 18, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100013
@@ -425,6 +2231,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100021
 GameObject:
@@ -459,10 +2266,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -155.25}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 5.491, y: 10.669}
+  m_AnchoredPosition: {x: 5.491, y: 10.668}
   m_SizeDelta: {x: 190, y: 173}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100023
@@ -528,6 +2335,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Compass
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100031
 GameObject:
@@ -562,11 +2370,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -27.74}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -215.363, y: 317.8805}
-  m_SizeDelta: {x: 110, y: 17}
+  m_AnchoredPosition: {x: -215.363, y: 317.881}
+  m_SizeDelta: {x: 110, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100033
 CanvasRenderer:
@@ -631,6 +2439,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: DriverBit01
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100041
 GameObject:
@@ -665,7 +2474,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 89.25}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -471.282, y: -110.126}
@@ -734,6 +2543,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: DriverBit02
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100051
 GameObject:
@@ -768,10 +2578,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 67.21}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -480.4745, y: 296.4205}
+  m_AnchoredPosition: {x: -480.474, y: 296.421}
   m_SizeDelta: {x: 110, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100053
@@ -837,6 +2647,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: DriverBit03
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100061
 GameObject:
@@ -871,10 +2682,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 19.11}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 92.243, y: -319.4535}
+  m_AnchoredPosition: {x: 92.243, y: -319.453}
   m_SizeDelta: {x: 110, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100063
@@ -940,6 +2751,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: DriverBit04
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100071
 GameObject:
@@ -975,10 +2787,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 7.52}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -217.2915, y: -304.9465}
+  m_AnchoredPosition: {x: -217.292, y: -319.002}
   m_SizeDelta: {x: 217, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100073
@@ -1044,6 +2856,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Driver
+  placementGroupId: 
   requiredForCompletion: 0
 --- !u!114 &9900003
 MonoBehaviour:
@@ -1095,10 +2908,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 31.06}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 460.8745, y: -294.5}
+  m_AnchoredPosition: {x: 459.874, y: -294.364}
   m_SizeDelta: {x: 84, y: 81}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100083
@@ -1164,6 +2977,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Eraser01
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100091
 GameObject:
@@ -1198,10 +3012,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 21.31}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 427.621, y: 291.3675}
+  m_AnchoredPosition: {x: 427.621, y: 291.368}
   m_SizeDelta: {x: 145, y: 138}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100093
@@ -1267,6 +3081,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Eraser02
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100101
 GameObject:
@@ -1301,10 +3116,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -78.43}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 469.125, y: 11.325}
+  m_AnchoredPosition: {x: 469.125, y: 11.324}
   m_SizeDelta: {x: 142, y: 61}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100103
@@ -1370,6 +3185,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Eraser03
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100111
 GameObject:
@@ -1398,17 +3214,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9100111}
-  m_LocalRotation: {x: 0, y: 0, z: 0.547563, w: 0.836764}
+  m_LocalRotation: {x: 0, y: 0, z: 0.109127, w: 0.994028}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 12.53}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 188.396, y: 321.2455}
-  m_SizeDelta: {x: 167, y: 216}
+  m_AnchoredPosition: {x: 187.538, y: 320.538}
+  m_SizeDelta: {x: 261, y: 29}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100113
 CanvasRenderer:
@@ -1473,6 +3289,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: FountainPen
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100121
 GameObject:
@@ -1507,7 +3324,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -10.48}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -445.837, y: 263.91}
@@ -1576,6 +3393,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: GreenPencil
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100131
 GameObject:
@@ -1604,17 +3422,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9100131}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: -0.248014, w: 0.968757}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -28.72}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 424.5, y: -214.5}
-  m_SizeDelta: {x: 207, y: 301}
+  m_AnchoredPosition: {x: 408.483, y: -214.789}
+  m_SizeDelta: {x: 164, y: 327}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100133
 CanvasRenderer:
@@ -1679,6 +3497,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Magnifier
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100141
 GameObject:
@@ -1713,10 +3532,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 39.75}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 214.3, y: 147.52}
+  m_AnchoredPosition: {x: 214.745, y: 145.929}
   m_SizeDelta: {x: 238, y: 104}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100143
@@ -1782,6 +3601,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Nipper
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100151
 GameObject:
@@ -1816,7 +3636,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -23.81}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 408.516, y: 86.82}
@@ -1885,6 +3705,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Pencil
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100161
 GameObject:
@@ -1913,17 +3734,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9100161}
-  m_LocalRotation: {x: 0, y: 0, z: 0.589196, w: 0.80799}
+  m_LocalRotation: {x: 0, y: 0, z: 0.155055, w: 0.987906}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 17.84}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 208.6245, y: -319.575}
-  m_SizeDelta: {x: 107, y: 135}
+  m_AnchoredPosition: {x: 208.501, y: -319.404}
+  m_SizeDelta: {x: 169, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100163
 CanvasRenderer:
@@ -1988,6 +3809,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Pen
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100171
 GameObject:
@@ -2022,10 +3844,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -14.42}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -424.603, y: -101.581}
+  m_AnchoredPosition: {x: -424.603, y: -101.481}
   m_SizeDelta: {x: 24, y: 191}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100173
@@ -2091,6 +3913,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: RedPencil
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100181
 GameObject:
@@ -2125,10 +3948,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -71.7}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 414.6415, y: -40.0525}
+  m_AnchoredPosition: {x: 414.641, y: -40.053}
   m_SizeDelta: {x: 40, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100183
@@ -2194,6 +4017,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Spring01
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100191
 GameObject:
@@ -2228,10 +4052,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -32.86}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -378.2425, y: -105.177}
+  m_AnchoredPosition: {x: -378.242, y: -105.177}
   m_SizeDelta: {x: 21, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100193
@@ -2297,6 +4121,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Spring02
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100201
 GameObject:
@@ -2331,10 +4156,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -177.13}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -432.28, y: 80.485}
+  m_AnchoredPosition: {x: -433.419, y: 87.419}
   m_SizeDelta: {x: 188, y: 188}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9100203
@@ -2400,6 +4225,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: TapeMeasure
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9100211
 GameObject:
@@ -2434,7 +4260,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -9.68}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -412.116, y: -263.158}
@@ -2503,6 +4329,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: YellowPencil
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200001
 GameObject:
@@ -2537,10 +4364,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 41.99}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -121.586, y: 79.396}
+  m_AnchoredPosition: {x: -121.586, y: 79.397}
   m_SizeDelta: {x: 18, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200003
@@ -2606,6 +4433,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips02
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200011
 GameObject:
@@ -2640,7 +4468,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -16.11}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -375.416, y: -38.515}
@@ -2709,6 +4537,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips03
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200021
 GameObject:
@@ -2743,10 +4572,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -48.55}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 43.696, y: 318}
+  m_AnchoredPosition: {x: 43.696, y: 317.704}
   m_SizeDelta: {x: 18, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200023
@@ -2812,6 +4641,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips04
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200031
 GameObject:
@@ -2846,10 +4676,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 22.19}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -99.226, y: 324.454}
+  m_AnchoredPosition: {x: -99.226, y: 324.452}
   m_SizeDelta: {x: 18, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200033
@@ -2915,6 +4745,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips05
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200041
 GameObject:
@@ -2949,10 +4780,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -38.56}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 461.001, y: 121.16}
+  m_AnchoredPosition: {x: 461.001, y: 121.001}
   m_SizeDelta: {x: 18, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200043
@@ -3018,6 +4849,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips06
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200051
 GameObject:
@@ -3052,10 +4884,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 32.22}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -383.057, y: -161.949}
+  m_AnchoredPosition: {x: -383.057, y: -161.948}
   m_SizeDelta: {x: 18, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200053
@@ -3121,6 +4953,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips07
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200061
 GameObject:
@@ -3155,7 +4988,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 73.91}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -391.485, y: 265.425}
@@ -3224,6 +5057,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips08
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200071
 GameObject:
@@ -3258,10 +5092,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 19.29}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 419.755, y: 14.455}
+  m_AnchoredPosition: {x: 419.755, y: 14.431}
   m_SizeDelta: {x: 18, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200073
@@ -3327,6 +5161,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips09
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200081
 GameObject:
@@ -3361,10 +5196,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -14.37}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 372.002, y: -60.87}
+  m_AnchoredPosition: {x: 372.002, y: -61.001}
   m_SizeDelta: {x: 18, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200083
@@ -3430,6 +5265,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips10
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200091
 GameObject:
@@ -3464,7 +5300,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 15.19}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 507.237, y: 120.515}
@@ -3533,6 +5369,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips11
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200101
 GameObject:
@@ -3567,10 +5404,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -58.07}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -383.022, y: 339.14}
+  m_AnchoredPosition: {x: -383.023, y: 339.14}
   m_SizeDelta: {x: 18, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200103
@@ -3636,6 +5473,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips12
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9200111
 GameObject:
@@ -3670,10 +5508,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 29.71}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 493.286, y: 91.826}
+  m_AnchoredPosition: {x: 493.207, y: 91.825}
   m_SizeDelta: {x: 18, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9200113
@@ -3739,6 +5577,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips13
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &9700001
 GameObject:
@@ -3869,8 +5708,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Nipper
+  acceptedGroupId: 
   snapTarget: {fileID: 9910102}
   feedbackImage: {fileID: 9800005}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -3964,8 +5805,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Pencil
+  acceptedGroupId: 
   snapTarget: {fileID: 9910112}
   feedbackImage: {fileID: 9800015}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -4035,8 +5878,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 220, y: 155.5}
-  m_SizeDelta: {x: 201, y: 239}
+  m_AnchoredPosition: {x: 221.5, y: 156.5}
+  m_SizeDelta: {x: 199, y: 239}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700123
 CanvasRenderer:
@@ -4059,8 +5902,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: GreenPencil
+  acceptedGroupId: 
   snapTarget: {fileID: 9910122}
   feedbackImage: {fileID: 9800025}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -4130,8 +5975,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 220, y: 155.5}
-  m_SizeDelta: {x: 201, y: 239}
+  m_AnchoredPosition: {x: 221.5, y: 156.5}
+  m_SizeDelta: {x: 199, y: 239}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700133
 CanvasRenderer:
@@ -4154,8 +5999,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: BluePencil
+  acceptedGroupId: 
   snapTarget: {fileID: 9910132}
   feedbackImage: {fileID: 9800035}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -4225,8 +6072,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 220, y: 155.5}
-  m_SizeDelta: {x: 201, y: 239}
+  m_AnchoredPosition: {x: 221.5, y: 156.5}
+  m_SizeDelta: {x: 199, y: 239}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700143
 CanvasRenderer:
@@ -4249,8 +6096,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: CharcoalPencil
+  acceptedGroupId: 
   snapTarget: {fileID: 9910142}
   feedbackImage: {fileID: 9800045}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -4320,8 +6169,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 220, y: 155.5}
-  m_SizeDelta: {x: 201, y: 239}
+  m_AnchoredPosition: {x: 221.5, y: 156.5}
+  m_SizeDelta: {x: 199, y: 239}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700153
 CanvasRenderer:
@@ -4344,8 +6193,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: YellowPencil
+  acceptedGroupId: 
   snapTarget: {fileID: 9910152}
   feedbackImage: {fileID: 9800055}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -4415,8 +6266,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 220, y: 155.5}
-  m_SizeDelta: {x: 201, y: 239}
+  m_AnchoredPosition: {x: 221.5, y: 156.5}
+  m_SizeDelta: {x: 199, y: 239}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700163
 CanvasRenderer:
@@ -4439,8 +6290,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: RedPencil
+  acceptedGroupId: 
   snapTarget: {fileID: 9910162}
   feedbackImage: {fileID: 9800065}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -4534,8 +6387,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: TapeMeasure
+  acceptedGroupId: 
   snapTarget: {fileID: 9910172}
   feedbackImage: {fileID: 9800075}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -4629,8 +6484,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Compass
+  acceptedGroupId: 
   snapTarget: {fileID: 9910182}
   feedbackImage: {fileID: 9800085}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -4724,8 +6581,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Spring01
+  acceptedGroupId: 
   snapTarget: {fileID: 9910192}
   feedbackImage: {fileID: 9800095}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -4819,8 +6678,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Spring02
+  acceptedGroupId: 
   snapTarget: {fileID: 9910202}
   feedbackImage: {fileID: 9800105}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -4890,8 +6751,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -7.5, y: -47.5}
-  m_SizeDelta: {x: 207, y: 301}
+  m_AnchoredPosition: {x: -24.092, y: -47.818}
+  m_SizeDelta: {x: 303.157, y: 365.416}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700213
 CanvasRenderer:
@@ -4914,8 +6775,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Magnifier
+  acceptedGroupId: 
   snapTarget: {fileID: 9910212}
   feedbackImage: {fileID: 9800115}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -4985,8 +6848,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -228.5, y: -140}
-  m_SizeDelta: {x: 167, y: 216}
+  m_AnchoredPosition: {x: -228.275, y: -138.906}
+  m_SizeDelta: {x: 177.449, y: 227.812}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700223
 CanvasRenderer:
@@ -5009,8 +6872,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: FountainPen
+  acceptedGroupId: 
   snapTarget: {fileID: 9910222}
   feedbackImage: {fileID: 9800125}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -5104,8 +6969,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Eraser02
+  acceptedGroupId: 
   snapTarget: {fileID: 9910232}
   feedbackImage: {fileID: 9800135}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -5199,8 +7066,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Eraser01
+  acceptedGroupId: 
   snapTarget: {fileID: 9910242}
   feedbackImage: {fileID: 9800145}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -5294,8 +7163,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Eraser03
+  acceptedGroupId: 
   snapTarget: {fileID: 9910252}
   feedbackImage: {fileID: 9800155}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -5365,7 +7236,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 181, y: 1}
+  m_AnchoredPosition: {x: 181, y: 0.5}
   m_SizeDelta: {x: 110, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700263
@@ -5389,8 +7260,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: DriverBit03
+  acceptedGroupId: 
   snapTarget: {fileID: 9910262}
   feedbackImage: {fileID: 9800165}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -5460,7 +7333,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 181, y: 1}
+  m_AnchoredPosition: {x: 181, y: 0.5}
   m_SizeDelta: {x: 110, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700273
@@ -5484,8 +7357,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: DriverBit04
+  acceptedGroupId: 
   snapTarget: {fileID: 9910272}
   feedbackImage: {fileID: 9800175}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -5555,7 +7430,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 181, y: 1}
+  m_AnchoredPosition: {x: 181, y: 0.5}
   m_SizeDelta: {x: 110, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700283
@@ -5579,8 +7454,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: DriverBit01
+  acceptedGroupId: 
   snapTarget: {fileID: 9910282}
   feedbackImage: {fileID: 9800185}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -5650,7 +7527,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 180.5, y: 1}
+  m_AnchoredPosition: {x: 181, y: 0.5}
   m_SizeDelta: {x: 110, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700293
@@ -5674,8 +7551,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: DriverBit02
+  acceptedGroupId: 
   snapTarget: {fileID: 9910292}
   feedbackImage: {fileID: 9800195}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -5769,8 +7648,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips
+  acceptedGroupId: 
   snapTarget: {fileID: 9910302}
   feedbackImage: {fileID: 9800205}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -5864,8 +7745,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips02
+  acceptedGroupId: 
   snapTarget: {fileID: 9910312}
   feedbackImage: {fileID: 9800215}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -5959,8 +7842,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips03
+  acceptedGroupId: 
   snapTarget: {fileID: 9910322}
   feedbackImage: {fileID: 9800225}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -6054,8 +7939,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips04
+  acceptedGroupId: 
   snapTarget: {fileID: 9910332}
   feedbackImage: {fileID: 9800235}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -6149,8 +8036,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips05
+  acceptedGroupId: 
   snapTarget: {fileID: 9910342}
   feedbackImage: {fileID: 9800245}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -6244,8 +8133,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips06
+  acceptedGroupId: 
   snapTarget: {fileID: 9910352}
   feedbackImage: {fileID: 9800255}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -6339,8 +8230,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips07
+  acceptedGroupId: 
   snapTarget: {fileID: 9910362}
   feedbackImage: {fileID: 9800265}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -6434,8 +8327,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips08
+  acceptedGroupId: 
   snapTarget: {fileID: 9910372}
   feedbackImage: {fileID: 9800275}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -6529,8 +8424,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips09
+  acceptedGroupId: 
   snapTarget: {fileID: 9910382}
   feedbackImage: {fileID: 9800285}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -6624,8 +8521,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips10
+  acceptedGroupId: 
   snapTarget: {fileID: 9910392}
   feedbackImage: {fileID: 9800295}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -6719,8 +8618,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips11
+  acceptedGroupId: 
   snapTarget: {fileID: 9910402}
   feedbackImage: {fileID: 9800305}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -6814,8 +8715,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips12
+  acceptedGroupId: 
   snapTarget: {fileID: 9910412}
   feedbackImage: {fileID: 9800315}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -6909,8 +8812,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips13
+  acceptedGroupId: 
   snapTarget: {fileID: 9910422}
   feedbackImage: {fileID: 9800325}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -6980,8 +8885,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -184.5, y: -119.5}
-  m_SizeDelta: {x: 107, y: 135}
+  m_AnchoredPosition: {x: -182.763, y: -121.923}
+  m_SizeDelta: {x: 114.534, y: 149.126}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9700433
 CanvasRenderer:
@@ -7004,8 +8909,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Pen
+  acceptedGroupId: 
   snapTarget: {fileID: 9910432}
   feedbackImage: {fileID: 9800335}
+  useFeedbackImage: 1
   normalColor: {r: 1, g: 1, b: 1, a: 0}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 0}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 0}
@@ -7141,7 +9048,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: 0}
+  m_AnchoredPosition: {x: 48.5, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &9910131
@@ -7176,7 +9083,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -86, y: 0}
+  m_AnchoredPosition: {x: -87.5, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &9910141
@@ -7211,7 +9118,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 16, y: 0}
+  m_AnchoredPosition: {x: 14.5, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &9910151
@@ -7246,7 +9153,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -52, y: 0}
+  m_AnchoredPosition: {x: -53.5, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &9910161
@@ -7281,7 +9188,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -18, y: 0}
+  m_AnchoredPosition: {x: -19.5, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &9910171
@@ -7447,13 +9354,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9910211}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: -0.253167, w: 0.967423}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 9700212}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -29.33}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
@@ -7482,13 +9389,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9910221}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: -0.452668, w: 0.891679}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 9700222}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -53.83}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
@@ -7631,7 +9538,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -25}
+  m_AnchoredPosition: {x: 0, y: -25.5}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &9910271
@@ -7666,7 +9573,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -7}
+  m_AnchoredPosition: {x: 0, y: -7.5}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &9910281
@@ -7736,7 +9643,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.5, y: 25}
+  m_AnchoredPosition: {x: 0, y: 25.5}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &9910301
@@ -8217,13 +10124,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9910431}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: -0.457486, w: 0.889217}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 9700432}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -54.45}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
@@ -8255,13 +10162,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3032115835032967461}
-  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+  m_LocalRotation: {x: 0, y: 0, z: -0.707107, w: 0.707107}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 936950317583493044}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -321.5, y: 302}
@@ -8318,6 +10225,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: BluePencil
+  placementGroupId: 
   requiredForCompletion: 1
 --- !u!1 &4848513693654790548
 GameObject:
@@ -8614,6 +10522,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 310001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
       insertIndex: -1
       addedObject: {fileID: 936950317583493044}
+    - targetCorrespondingSourceObject: {fileID: 310001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8800002}
     - targetCorrespondingSourceObject: {fileID: 310001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
       insertIndex: -1
       addedObject: {fileID: 9700002}

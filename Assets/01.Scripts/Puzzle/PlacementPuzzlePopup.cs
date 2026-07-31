@@ -9,6 +9,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     [SerializeField] protected RectTransform dragRoot;
     [SerializeField] protected PlacementPuzzlePiece[] pieces;
     [SerializeField] protected PlacementPuzzleSlot[] slots;
+    [SerializeField] protected PlacementPuzzleInitialPoint[] initialPoints;
     [SerializeField] protected bool restoreOnWrongDrop = true;
     [SerializeField] private bool allowReplacement = false;
     [SerializeField] protected RectTransform boardRect;
@@ -73,6 +74,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             piece.RectTransform.SetAsLastSibling();
         }
 
+        ApplyPlacementPointRotation(piece);
         Drag(piece, eventData);
         return true;
     }
@@ -254,7 +256,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             }
             else
             {
-                RegisterInitialPlacements();
+                ApplyInitialLayout();
             }
         }
 
@@ -378,7 +380,33 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         return null;
     }
 
-    private void RegisterInitialPlacements()
+    private void ApplyPlacementPointRotation(PlacementPuzzlePiece piece)
+    {
+        if (piece == null)
+        {
+            return;
+        }
+
+        PlacementPuzzleSlot targetSlot = FindSlot(piece.PlacementId);
+        if (targetSlot == null)
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (IsCompatible(piece, slots[i]))
+                {
+                    targetSlot = slots[i];
+                    break;
+                }
+            }
+        }
+
+        if (targetSlot != null && targetSlot.SnapTarget != null)
+        {
+            piece.RectTransform.rotation = targetSlot.SnapTarget.rotation;
+        }
+    }
+
+    private void ApplyInitialLayout()
     {
         for (int i = 0; i < pieces.Length; i++)
         {
@@ -388,18 +416,21 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
                 continue;
             }
 
-            PlacementPuzzleSlot initialSlot = FindInitialSlot(piece);
-            if (initialSlot == null)
-            {
-                continue;
-            }
-
-            pieceSlots[piece] = initialSlot;
-            piece.SetCurrentSlot(initialSlot);
-            initialSlot.SetCurrentPiece(piece);
-            piece.SnapTo(initialSlot);
-            Controller?.SavePlacementProgress(piece.PlacementId, initialSlot.AcceptedPlacementId);
+            piece.RestoreToInitialPoint(FindInitialPoint(piece));
         }
+    }
+
+    private PlacementPuzzleInitialPoint FindInitialPoint(PlacementPuzzlePiece piece)
+    {
+        for (int i = 0; i < initialPoints.Length; i++)
+        {
+            if (initialPoints[i] != null && initialPoints[i].Matches(piece))
+            {
+                return initialPoints[i];
+            }
+        }
+
+        return null;
     }
 
     private void RestoreSavedPlacements()
@@ -425,27 +456,6 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         }
     }
 
-    private PlacementPuzzleSlot FindInitialSlot(PlacementPuzzlePiece piece)
-    {
-        Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(null, piece.RectTransform.position);
-        for (int i = 0; i < slots.Length; i++)
-        {
-            PlacementPuzzleSlot slot = slots[i];
-            RectTransform dropArea = slot != null ? slot.transform as RectTransform : null;
-            if (!IsCompatible(piece, slot) || slot.CurrentPiece != null || dropArea == null)
-            {
-                continue;
-            }
-
-            if (RectTransformUtility.RectangleContainsScreenPoint(dropArea, screenPoint, null))
-            {
-                return slot;
-            }
-        }
-
-        return null;
-    }
-
     private void RebuildReferences()
     {
         dragRoot = dragRoot != null ? dragRoot : transform as RectTransform;
@@ -458,6 +468,12 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         {
             slots = GetComponentsInChildren<PlacementPuzzleSlot>(true);
         }
+
+        if (initialPoints == null || initialPoints.Length == 0)
+        {
+            initialPoints = GetComponentsInChildren<PlacementPuzzleInitialPoint>(true);
+        }
+
     }
 
     private void ValidateConfiguration()
