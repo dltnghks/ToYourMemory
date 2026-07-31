@@ -1,0 +1,293 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public sealed class DialogueSheetImporter : EditorWindow
+{
+    private const string DefaultUrl = "https://script.google.com/macros/s/AKfycbxVctR2jGfemDJGrhametKpo-pzaf2Xv4LZCmCkws-QJThQMIEtN8j08g1sf_o9Qnvrwg/exec";
+    private const string DefaultAssetPath = "Assets/04.Data/Dialogue/DialogueDatabase.asset";
+
+    private string apiUrl = DefaultUrl;
+    private string assetPath = DefaultAssetPath;
+    private UnityWebRequest request;
+
+    [MenuItem("Tools/Dialogue/Import Google Sheet")]
+    private static void Open()
+    {
+        GetWindow<DialogueSheetImporter>("Dialogue Importer");
+    }
+
+    private void OnGUI()
+    {
+        EditorGUILayout.LabelField("Google Sheet Dialogue Import", EditorStyles.boldLabel);
+        apiUrl = EditorGUILayout.TextField("API URL", apiUrl);
+        assetPath = EditorGUILayout.TextField("Asset Path", assetPath);
+
+        using (new EditorGUI.DisabledScope(request != null))
+        {
+            if (GUILayout.Button("Import"))
+            {
+                StartImport();
+            }
+        }
+
+        if (request != null)
+        {
+            EditorGUILayout.HelpBox("Importing...", MessageType.Info);
+        }
+    }
+
+    private void StartImport()
+    {
+        if (string.IsNullOrWhiteSpace(apiUrl))
+        {
+            EditorUtility.DisplayDialog("Dialogue Import", "API URL is required.", "OK");
+            return;
+        }
+
+        string requestUrl = apiUrl.Contains("?") ? apiUrl + "&mode=dialogue" : apiUrl + "?mode=dialogue";
+        request = UnityWebRequest.Get(requestUrl);
+        request.timeout = 30;
+        request.SendWebRequest();
+        EditorApplication.update += PollRequest;
+        Repaint();
+    }
+
+    private void PollRequest()
+    {
+        if (request == null || !request.isDone)
+        {
+            return;
+        }
+
+        EditorApplication.update -= PollRequest;
+        UnityWebRequest completedRequest = request;
+        request = null;
+        Repaint();
+
+        try
+        {
+            if (completedRequest.result != UnityWebRequest.Result.Success)
+            {
+                EditorUtility.DisplayDialog("Dialogue Import Failed", completedRequest.error, "OK");
+                return;
+            }
+
+            ImportJson(completedRequest.downloadHandler.text);
+        }
+        finally
+        {
+            completedRequest.Dispose();
+        }
+    }
+
+    private void ImportJson(string json)
+    {
+        DialogueApiResponse response = JsonUtility.FromJson<DialogueApiResponse>(json);
+        if (response == null)
+        {
+            throw new InvalidOperationException("The API returned invalid JSON.");
+        }
+
+        if (!response.success)
+        {
+            string message = response.errors == null || response.errors.Length == 0
+                ? "The API reported a validation failure."
+                : string.Join("\n", response.errors.Select(error => error.message));
+            EditorUtility.DisplayDialog("Dialogue Import Failed", message, "OK");
+            return;
+        }
+
+        DialogueDatabase database = LoadOrCreateDatabase();
+        database.ReplaceData(
+            ConvertGroups(response.groups, response.lines),
+            ConvertAnchors(response.anchors),
+            ConvertEvents(response.events));
+
+        EditorUtility.SetDirty(database);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Selection.activeObject = database;
+        EditorGUIUtility.PingObject(database);
+        EditorUtility.DisplayDialog("Dialogue Import", "Dialogue data imported successfully.", "OK");
+    }
+
+    private DialogueDatabase LoadOrCreateDatabase()
+    {
+        string normalizedPath = assetPath.Replace('\\', '/');
+        string directory = Path.GetDirectoryName(normalizedPath);
+        if (!string.IsNullOrWhiteSpace(directory) && !Directory.Exists(directory))
+        {
+            Directory.CreateDirectory(directory);
+            AssetDatabase.Refresh();
+        }
+
+        DialogueDatabase database = AssetDatabase.LoadAssetAtPath<DialogueDatabase>(normalizedPath);
+        if (database != null)
+        {
+            return database;
+        }
+
+        database = CreateInstance<DialogueDatabase>();
+        AssetDatabase.CreateAsset(database, normalizedPath);
+        return database;
+    }
+
+    private List<DialogueGroupAsset> ConvertGroups(DialogueApiGroup[] source, DialogueApiLine[] lineSource)
+    {
+        string groupDirectory = "Assets/04.Data/Dialogue/Groups";
+        if (!Directory.Exists(groupDirectory))
+        {
+            Directory.CreateDirectory(groupDirectory);
+            AssetDatabase.Refresh();
+        }
+
+        DialogueApiLine[] sourceLines = lineSource ?? new DialogueApiLine[0];
+        return (source ?? new DialogueApiGroup[0])
+            .Select(group =>
+            {
+                string path = groupDirectory + "/" + SanitizeFileName(group.GroupId) + ".asset";
+                DialogueGroupAsset asset = AssetDatabase.LoadAssetAtPath<DialogueGroupAsset>(path);
+                if (asset == null)
+                {
+                    asset = CreateInstance<DialogueGroupAsset>();
+                    AssetDatabase.CreateAsset(asset, path);
+                }
+
+                List<DialogueLineDefinition> lines = ConvertLines(
+                    sourceLines.Where(line => line.GroupId == group.GroupId).ToArray());
+                asset.ReplaceData(
+                    group.GroupId,
+                    ParseEnum(group.DefaultPresentationType, DialoguePresentationType.FixedPanel),
+                    group.PauseGame,
+                    group.Note,
+                    lines);
+                EditorUtility.SetDirty(asset);
+                return asset;
+            }).ToList();
+    }
+
+    private static List<DialogueLineDefinition> ConvertLines(DialogueApiLine[] source)
+    {
+        return (source ?? new DialogueApiLine[0])
+            .OrderBy(line => line.GroupId)
+            .ThenBy(line => line.Order)
+            .Select(line => new DialogueLineDefinition
+            {
+                DialogueId = line.DialogueId,
+                GroupId = line.GroupId,
+                Order = line.Order,
+                SpeakerId = line.SpeakerId,
+                Text = new LocalizedText("dialogue." + line.DialogueId, line.Text),
+                Emotion = string.IsNullOrWhiteSpace(line.Emotion) ? "normal" : line.Emotion,
+                AnchorId = line.AnchorId,
+                EventId = line.EventId,
+                EventTiming = ParseEnum(line.EventTiming, DialogueEventTiming.After),
+                Note = line.Note
+            }).ToList();
+    }
+
+    private static List<DialogueAnchorDefinition> ConvertAnchors(DialogueApiAnchor[] source)
+    {
+        return (source ?? new DialogueApiAnchor[0]).Select(anchor => new DialogueAnchorDefinition
+        {
+            AnchorId = anchor.AnchorId,
+            OwnerType = ParseEnum(anchor.OwnerType, DialogueAnchorOwnerType.Scene),
+            OwnerId = anchor.OwnerId,
+            Description = anchor.Description,
+            Note = anchor.Note
+        }).ToList();
+    }
+
+    private static List<DialogueEventDefinition> ConvertEvents(DialogueApiEvent[] source)
+    {
+        return (source ?? new DialogueApiEvent[0]).Select(gameEvent => new DialogueEventDefinition
+        {
+            EventId = gameEvent.EventId,
+            EventType = ParseEnum(gameEvent.EventType, DialogueEventType.StartDialogue),
+            Parameter = gameEvent.Parameter,
+            Description = gameEvent.Description,
+            Note = gameEvent.Note
+        }).ToList();
+    }
+
+    private static T ParseEnum<T>(string value, T defaultValue) where T : struct
+    {
+        return Enum.TryParse(value, true, out T parsed) ? parsed : defaultValue;
+    }
+
+    private static string SanitizeFileName(string value)
+    {
+        string fileName = string.IsNullOrWhiteSpace(value) ? "UnnamedGroup" : value;
+        foreach (char invalidCharacter in Path.GetInvalidFileNameChars())
+        {
+            fileName = fileName.Replace(invalidCharacter, '_');
+        }
+
+        return fileName;
+    }
+
+    [Serializable] private sealed class DialogueApiResponse
+    {
+        public bool success;
+        public DialogueApiGroup[] groups;
+        public DialogueApiLine[] lines;
+        public DialogueApiAnchor[] anchors;
+        public DialogueApiEvent[] events;
+        public DialogueApiError[] errors;
+    }
+
+    [Serializable] private sealed class DialogueApiGroup
+    {
+        public string GroupId;
+        public string DefaultPresentationType;
+        public bool PauseGame;
+        public string Note;
+    }
+
+    [Serializable] private sealed class DialogueApiLine
+    {
+        public string DialogueId;
+        public string GroupId;
+        public int Order;
+        public string SpeakerId;
+        public string Text;
+        public string Emotion;
+        public string AnchorId;
+        public string EventId;
+        public string EventTiming;
+        public string Note;
+    }
+
+    [Serializable] private sealed class DialogueApiAnchor
+    {
+        public string AnchorId;
+        public string OwnerType;
+        public string OwnerId;
+        public string Description;
+        public string Note;
+    }
+
+    [Serializable] private sealed class DialogueApiEvent
+    {
+        public string EventId;
+        public string EventType;
+        public string Parameter;
+        public string Description;
+        public string Note;
+    }
+
+    [Serializable] private sealed class DialogueApiError
+    {
+        public string code;
+        public string sheet;
+        public int row;
+        public string message;
+    }
+}
+#endif
