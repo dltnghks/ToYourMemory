@@ -272,6 +272,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
                     piece.SetCurrentSlot(matchingSlot);
                     matchingSlot.SetCurrentPiece(piece);
                     piece.SnapTo(matchingSlot);
+                    OnPieceSnapped(piece, matchingSlot);
                 }
             }
         }
@@ -418,6 +419,47 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
             piece.RestoreToInitialPoint(FindInitialPoint(piece));
         }
+
+        if (initialPoints == null || initialPoints.Length == 0)
+        {
+            RegisterInitialPlacements();
+        }
+    }
+
+    private void RegisterInitialPlacements()
+    {
+        for (int i = 0; i < pieces.Length; i++)
+        {
+            PlacementPuzzlePiece piece = pieces[i];
+            if (piece == null)
+            {
+                continue;
+            }
+
+            Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(null, piece.RectTransform.position);
+            for (int j = 0; j < slots.Length; j++)
+            {
+                PlacementPuzzleSlot slot = slots[j];
+                RectTransform dropArea = slot != null ? slot.transform as RectTransform : null;
+                if (!IsCompatible(piece, slot) || slot.CurrentPiece != null || dropArea == null)
+                {
+                    continue;
+                }
+
+                if (!RectTransformUtility.RectangleContainsScreenPoint(dropArea, screenPoint, null))
+                {
+                    continue;
+                }
+
+                pieceSlots[piece] = slot;
+                piece.SetCurrentSlot(slot);
+                slot.SetCurrentPiece(piece);
+                piece.SnapTo(slot);
+                OnPieceSnapped(piece, slot);
+                Controller?.SavePlacementProgress(piece.PlacementId, slot.AcceptedPlacementId);
+                break;
+            }
+        }
     }
 
     private PlacementPuzzleInitialPoint FindInitialPoint(PlacementPuzzlePiece piece)
@@ -453,6 +495,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             piece.SetCurrentSlot(savedSlot);
             savedSlot.SetCurrentPiece(piece);
             piece.SnapTo(savedSlot);
+            OnPieceSnapped(piece, savedSlot);
         }
     }
 

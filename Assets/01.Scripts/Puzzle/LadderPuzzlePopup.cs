@@ -26,6 +26,15 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
         screwPhaseActive = true;
     }
 
+    protected override void OnPieceSnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
+        base.OnPieceSnapped(piece, slot);
+        if (piece != null && piece.TryGetComponent(out LadderScrewTarget screwTarget))
+        {
+            screwTarget.ApplyLoosePlacement(slot != null ? slot.SnapTarget : null);
+        }
+    }
+
     internal bool CanTightenScrew(LadderScrewTarget target)
     {
         return screwPhaseActive &&

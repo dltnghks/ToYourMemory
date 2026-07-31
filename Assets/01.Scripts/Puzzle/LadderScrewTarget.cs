@@ -9,6 +9,7 @@ public sealed class LadderScrewTarget : MonoBehaviour, IPointerClickHandler, IPu
     [SerializeField] private ItemDefinition acceptedItem;
     [SerializeField] private float tightenDuration = 0.25f;
     [SerializeField] private float tightenScale = 1.15f;
+    [SerializeField] private Vector2 loosePlacementOffset = new Vector2(4f, 6f);
 
     private LadderPuzzlePopup popup;
     private RectTransform rectTransform;
@@ -16,6 +17,9 @@ public sealed class LadderScrewTarget : MonoBehaviour, IPointerClickHandler, IPu
     private bool isTightened;
     private bool isTightening;
     private Vector3 initialScale;
+    private Vector2 placementPointPosition;
+    private Quaternion placementPointRotation;
+    private bool hasPlacementPoint;
 
     public bool ConsumeItem => false;
     public bool IsTightened => isTightened;
@@ -67,9 +71,25 @@ public sealed class LadderScrewTarget : MonoBehaviour, IPointerClickHandler, IPu
         }
     }
 
+    internal void ApplyLoosePlacement(RectTransform snapTarget)
+    {
+        if (snapTarget == null)
+        {
+            return;
+        }
+
+        placementPointPosition = snapTarget.anchoredPosition;
+        placementPointRotation = snapTarget.localRotation;
+        hasPlacementPoint = true;
+        rectTransform.anchoredPosition = placementPointPosition + loosePlacementOffset;
+        rectTransform.localRotation = placementPointRotation;
+    }
+
     private IEnumerator TightenRoutine()
     {
         isTightening = true;
+        Vector2 startPosition = rectTransform.anchoredPosition;
+        Quaternion targetRotation = hasPlacementPoint ? placementPointRotation : rectTransform.localRotation;
         float elapsed = 0f;
 
         while (elapsed < tightenDuration)
@@ -78,11 +98,20 @@ public sealed class LadderScrewTarget : MonoBehaviour, IPointerClickHandler, IPu
             float normalizedTime = Mathf.Clamp01(elapsed / tightenDuration);
             float scaleOffset = Mathf.Sin(normalizedTime * Mathf.PI) * (tightenScale - 1f);
             rectTransform.localScale = initialScale * (1f + scaleOffset);
-            rectTransform.Rotate(0f, 0f, 720f * Time.deltaTime / tightenDuration);
+            if (hasPlacementPoint)
+            {
+                rectTransform.anchoredPosition = Vector2.Lerp(startPosition, placementPointPosition, normalizedTime);
+                rectTransform.localRotation = Quaternion.Euler(0f, 0f, 720f * normalizedTime) * targetRotation;
+            }
             yield return null;
         }
 
         rectTransform.localScale = initialScale;
+        if (hasPlacementPoint)
+        {
+            rectTransform.anchoredPosition = placementPointPosition;
+            rectTransform.localRotation = placementPointRotation;
+        }
         isTightening = false;
         isTightened = true;
         if (image != null)
