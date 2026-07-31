@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c649b0eeadf4d8c8c03ad6e89eb78d2, type: 3}
+  m_Name: Attic_Polaroid
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleDefinition
+  puzzleId: attic_polaroid
+  displayName: "\uD3F4\uB77C\uB85C\uC774\uB4DC"
+  localizedDisplayName:
+    key: 
+    fallback: 
+  initialState: 3
+  popupPrefab: {fileID: 5880068838815595175, guid: b16c48d4b468048469313489e140d59f, type: 3}
+  consumeRequirementsOnStart: 0
+  disableControllerAfterReward: 0
+  startRequirements: []
+  missingRequirementsMessage: You do not have the required item.
+  localizedMissingRequirementsMessage:
+    key: puzzle.requirements.missing
+    fallback: You do not have the required item.
+  rewards: []
+  rewardBlockedMessage: You cannot receive the reward.
+  localizedRewardBlockedMessage:
+    key: puzzle.reward.blocked
+    fallback: You cannot receive the reward.
