@@ -63,6 +63,11 @@ public sealed class DialogueDatabase : ScriptableObject
     {
         return groups.Find(group => group != null && group.GroupId == groupId);
     }
+
+    public DialogueEventDefinition FindEvent(string eventId)
+    {
+        return events.Find(gameEvent => gameEvent != null && gameEvent.EventId == eventId);
+    }
 }
 
 [CreateAssetMenu(menuName = "ToYourMeomory/Dialogue Group", fileName = "DialogueGroup")]
