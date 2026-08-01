@@ -15,15 +15,25 @@ public sealed class FixedDialoguePresenter : MonoBehaviour
 
     public bool IsVisible => canvasGroup != null && canvasGroup.alpha > 0f && panelObject != null && panelObject.activeSelf;
 
+    private void Awake()
+    {
+        EnsureView();
+        Hide();
+    }
+
     public void ShowLine(DialogueLineDefinition line, string text)
     {
         EnsureView();
-        if (line == null || dialogueText == null)
+        if (line == null || dialogueText == null || canvasGroup == null || panelObject == null)
         {
             return;
         }
 
-        speakerText.text = line.SpeakerId;
+        if (speakerText != null)
+        {
+            speakerText.text = line.SpeakerId;
+        }
+
         dialogueText.text = text;
         canvasGroup.alpha = 1f;
         canvasGroup.blocksRaycasts = true;
@@ -52,52 +62,85 @@ public sealed class FixedDialoguePresenter : MonoBehaviour
             return;
         }
 
-        RectTransform parent = root != null ? root : GameServices.UI != null ? GameServices.UI.OverlayRoot : null;
-        if (parent == null)
+        root = root != null ? root : GetComponent<RectTransform>();
+        if (root == null)
         {
             Debug.LogError("Dialogue UI root is missing.", this);
             return;
         }
 
-        panelObject = new GameObject("FixedDialoguePanel", typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(Button));
-        panelObject.transform.SetParent(parent, false);
-        RectTransform panelRect = panelObject.GetComponent<RectTransform>();
-        panelRect.anchorMin = new Vector2(0.1f, 0.04f);
-        panelRect.anchorMax = new Vector2(0.9f, 0.24f);
-        panelRect.offsetMin = Vector2.zero;
-        panelRect.offsetMax = Vector2.zero;
+        panelObject = root.gameObject;
+        canvasGroup = canvasGroup != null ? canvasGroup : root.GetComponent<CanvasGroup>();
+        if (canvasGroup == null)
+        {
+            canvasGroup = root.gameObject.AddComponent<CanvasGroup>();
+        }
 
-        Image background = panelObject.GetComponent<Image>();
-        background.color = new Color(0.03f, 0.03f, 0.05f, 0.94f);
-        background.raycastTarget = true;
+        speakerText = speakerText != null ? speakerText : FindText("SpeakerNameText", "SpeakerNameText ");
+        dialogueText = dialogueText != null ? dialogueText : FindText("DialogueText");
 
-        canvasGroup = panelObject.GetComponent<CanvasGroup>();
-        advanceButton = panelObject.GetComponent<Button>();
-        advanceButton.targetGraphic = background;
-        advanceButton.onClick.AddListener(HandleAdvanceClicked);
+        if (advanceButton == null)
+        {
+            Transform panel = root.Find("Panel");
+            if (panel != null)
+            {
+                advanceButton = panel.GetComponent<Button>();
+                if (advanceButton == null)
+                {
+                    advanceButton = panel.gameObject.AddComponent<Button>();
+                }
 
-        speakerText = CreateText("Speaker", panelRect, new Vector2(0.05f, 0.62f), new Vector2(0.95f, 0.9f), 28f);
-        dialogueText = CreateText("Dialogue", panelRect, new Vector2(0.05f, 0.12f), new Vector2(0.95f, 0.62f), 30f);
-        Hide();
+                Image background = panel.GetComponent<Image>();
+                if (background != null)
+                {
+                    advanceButton.targetGraphic = background;
+                }
+            }
+        }
+
+        if (advanceButton != null)
+        {
+            advanceButton.onClick.RemoveListener(HandleAdvanceClicked);
+            advanceButton.onClick.AddListener(HandleAdvanceClicked);
+        }
     }
 
-    private static TMP_Text CreateText(string objectName, RectTransform parent, Vector2 anchorMin, Vector2 anchorMax, float fontSize)
+    private TMP_Text FindText(params string[] objectNames)
     {
-        GameObject textObject = new GameObject(objectName, typeof(RectTransform));
-        textObject.transform.SetParent(parent, false);
-        RectTransform rect = textObject.GetComponent<RectTransform>();
-        rect.anchorMin = anchorMin;
-        rect.anchorMax = anchorMax;
-        rect.offsetMin = new Vector2(0f, 0f);
-        rect.offsetMax = new Vector2(0f, 0f);
+        for (int i = 0; i < objectNames.Length; i++)
+        {
+            Transform child = FindChildByName(root, objectNames[i]);
+            if (child != null && child.TryGetComponent(out TMP_Text text))
+            {
+                return text;
+            }
+        }
 
-        TMP_Text text = textObject.AddComponent<TextMeshProUGUI>();
-        text.fontSize = fontSize;
-        text.color = Color.white;
-        text.alignment = TextAlignmentOptions.TopLeft;
-        text.textWrappingMode = TextWrappingModes.Normal;
-        text.raycastTarget = false;
-        return text;
+        return null;
+    }
+
+    private static Transform FindChildByName(Transform parent, string objectName)
+    {
+        if (parent == null)
+        {
+            return null;
+        }
+
+        if (parent.name == objectName)
+        {
+            return parent;
+        }
+
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            Transform child = FindChildByName(parent.GetChild(i), objectName);
+            if (child != null)
+            {
+                return child;
+            }
+        }
+
+        return null;
     }
 
     private void HandleAdvanceClicked()

@@ -1,4 +1,4 @@
-﻿public readonly struct GameStateChangedEvent
+public readonly struct GameStateChangedEvent
 {
     public GameStateChangedEvent(GameState previousState, GameState currentState)
     {
@@ -126,4 +126,45 @@ public readonly struct PuzzleRewardedEvent
 
     public PuzzleController Puzzle { get; }
     public string PuzzleId { get; }
+}
+public readonly struct DialogueStartRequestedEvent
+{
+    public DialogueStartRequestedEvent(DialogueGroupAsset group)
+    {
+        Group = group;
+    }
+
+    public DialogueGroupAsset Group { get; }
+}
+
+public readonly struct PuzzleCompletionSequenceRequestedEvent
+{
+    public PuzzleCompletionSequenceRequestedEvent(PuzzleController puzzle, EventSequenceAsset sequence)
+    {
+        Puzzle = puzzle;
+        Sequence = sequence;
+    }
+
+    public PuzzleController Puzzle { get; }
+    public EventSequenceAsset Sequence { get; }
+}
+
+public readonly struct DialogueFinishedEvent
+{
+    public DialogueFinishedEvent(DialogueGroupAsset group)
+    {
+        Group = group;
+    }
+
+    public DialogueGroupAsset Group { get; }
+}
+
+public readonly struct EventSequenceFinishedEvent
+{
+    public EventSequenceFinishedEvent(EventSequenceAsset sequence)
+    {
+        Sequence = sequence;
+    }
+
+    public EventSequenceAsset Sequence { get; }
 }

@@ -32,6 +32,20 @@ public sealed class DialogueManager : MonoBehaviour
         Instance = this;
     }
 
+    private void OnEnable()
+    {
+        EventBus.Subscribe<DialogueStartRequestedEvent>(HandleDialogueStartRequested);
+    }
+
+    private void OnDisable()
+    {
+        EventBus.Unsubscribe<DialogueStartRequestedEvent>(HandleDialogueStartRequested);
+    }
+
+    private void HandleDialogueStartRequested(DialogueStartRequestedEvent eventData)
+    {
+        Play(eventData.Group);
+    }
     private void Update()
     {
         if (!IsPlaying || fixedPresenter == null || !fixedPresenter.IsVisible || Keyboard.current == null)
@@ -74,7 +88,7 @@ public sealed class DialogueManager : MonoBehaviour
             return false;
         }
 
-        StopCurrentDialogue();
+        StopCurrentDialogue(false);
         EnsurePresenter();
         currentGroup = group;
         currentLineIndex = -1;
@@ -83,6 +97,31 @@ public sealed class DialogueManager : MonoBehaviour
         return true;
     }
 
+    public bool Play(DialogueGroupAsset group)
+    {
+        if (group == null || group.Lines == null || group.Lines.Count == 0)
+        {
+            Debug.LogWarning("Cannot play a null or empty dialogue group.", this);
+            return false;
+        }
+
+        StopCurrentDialogue(false);
+        EnsurePresenter();
+        currentGroup = group;
+        currentLineIndex = -1;
+        ApplyPauseState(true);
+        Advance();
+        return true;
+    }
+    public void SetDatabase(DialogueDatabase dialogueDatabase)
+    {
+        database = dialogueDatabase;
+    }
+
+    public void SetPresenter(FixedDialoguePresenter presenter)
+    {
+        fixedPresenter = presenter;
+    }
     public void Advance()
     {
         if (!IsPlaying)
@@ -99,7 +138,7 @@ public sealed class DialogueManager : MonoBehaviour
         currentLineIndex++;
         if (currentLineIndex >= currentGroup.Lines.Count)
         {
-            StopCurrentDialogue();
+            StopCurrentDialogue(false);
             return;
         }
 
@@ -109,7 +148,7 @@ public sealed class DialogueManager : MonoBehaviour
         if (fixedPresenter == null)
         {
             Debug.LogError("FixedDialoguePresenter is not assigned.", this);
-            StopCurrentDialogue();
+            StopCurrentDialogue(false);
             return;
         }
 
@@ -118,10 +157,10 @@ public sealed class DialogueManager : MonoBehaviour
 
     public void Stop()
     {
-        StopCurrentDialogue();
+        StopCurrentDialogue(false);
     }
 
-    private void StopCurrentDialogue()
+    private void StopCurrentDialogue(bool completed)
     {
         if (currentGroup == null)
         {
