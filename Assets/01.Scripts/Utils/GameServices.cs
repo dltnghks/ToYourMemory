@@ -14,6 +14,7 @@ public static class GameServices
     private static LocalizationManager localization;
     private static PuzzleProgressService puzzleProgress;
     private static DialogueManager dialogue;
+    private static SequenceRunner sequence;
 
     public static GameManager Manager => GameManager.Instance;
 
@@ -27,6 +28,7 @@ public static class GameServices
     public static LocalizationManager Localization => Resolve(ref localization);
     public static PuzzleProgressService PuzzleProgress => Resolve(ref puzzleProgress);
     public static DialogueManager Dialogue => Resolve(ref dialogue);
+    public static SequenceRunner Sequence => Resolve(ref sequence);
 
     public static void EnsureCoreServices()
     {
@@ -40,6 +42,7 @@ public static class GameServices
         _ = Inventory;
         _ = PuzzleProgress;
         _ = Dialogue;
+        _ = Sequence;
     }
 
     private static T Resolve<T>(ref T cache) where T : Component

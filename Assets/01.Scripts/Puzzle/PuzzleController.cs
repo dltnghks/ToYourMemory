@@ -15,6 +15,7 @@ public class PuzzleController : MonoBehaviour
     private GameObject activeActor;
     private GameState stateBeforePuzzle = GameState.Playing;
     private bool hasStateBeforePuzzle;
+    private bool hasPublishedCompletionSequence;
 
     public PuzzleDefinition Definition => definition;
     public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
@@ -233,6 +234,12 @@ public class PuzzleController : MonoBehaviour
         }
 
         RestoreGameStateIfNeeded();
+
+        if (state == PuzzleState.Completed && !hasPublishedCompletionSequence && definition != null && definition.CompletionSequence != null)
+        {
+            hasPublishedCompletionSequence = true;
+            EventBus.Publish(new PuzzleCompletionSequenceRequestedEvent(this, definition.CompletionSequence));
+        }
     }
 
     protected virtual void SetPuzzleState(PuzzleState nextState)
