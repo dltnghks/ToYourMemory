@@ -38,7 +38,7 @@ public enum DialogueEventType
     StartDialogue
 }
 
-[CreateAssetMenu(menuName = "ToYourMeomory/Dialogue Database", fileName = "DialogueDatabase")]
+[CreateAssetMenu(menuName = "ToYourMemory/Dialogue Database", fileName = "DialogueDatabase")]
 public sealed class DialogueDatabase : ScriptableObject
 {
     [SerializeField] private List<DialogueGroupAsset> groups = new List<DialogueGroupAsset>();
@@ -67,31 +67,6 @@ public sealed class DialogueDatabase : ScriptableObject
     public DialogueEventDefinition FindEvent(string eventId)
     {
         return events.Find(gameEvent => gameEvent != null && gameEvent.EventId == eventId);
-    }
-}
-
-[CreateAssetMenu(menuName = "ToYourMeomory/Dialogue Group", fileName = "DialogueGroup")]
-public sealed class DialogueGroupAsset : ScriptableObject
-{
-    [SerializeField] private string groupId;
-    [SerializeField] private DialoguePresentationType presentationType;
-    [SerializeField] private bool pauseGame;
-    [TextArea, SerializeField] private string note;
-    [SerializeField] private List<DialogueLineDefinition> lines = new List<DialogueLineDefinition>();
-
-    public string GroupId => groupId;
-    public DialoguePresentationType PresentationType => presentationType;
-    public bool PauseGame => pauseGame;
-    public string Note => note;
-    public IReadOnlyList<DialogueLineDefinition> Lines => lines;
-
-    public void ReplaceData(string id, DialoguePresentationType type, bool shouldPause, string groupNote, List<DialogueLineDefinition> groupLines)
-    {
-        groupId = id;
-        presentationType = type;
-        pauseGame = shouldPause;
-        note = groupNote;
-        lines = groupLines ?? new List<DialogueLineDefinition>();
     }
 }
 
@@ -129,3 +104,4 @@ public sealed class DialogueEventDefinition
     [TextArea] public string Description;
     [TextArea] public string Note;
 }
+
