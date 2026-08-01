@@ -25,12 +25,12 @@ public sealed class SequenceRunner : MonoBehaviour
 
     private void OnEnable()
     {
-        EventBus.Subscribe<PuzzleCompletionSequenceRequestedEvent>(HandlePuzzleCompletionSequenceRequested);
+        EventBus.Subscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
     }
 
     private void OnDisable()
     {
-        EventBus.Unsubscribe<PuzzleCompletionSequenceRequestedEvent>(HandlePuzzleCompletionSequenceRequested);
+        EventBus.Unsubscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
     }
 
     private void OnDestroy()
@@ -41,9 +41,20 @@ public sealed class SequenceRunner : MonoBehaviour
         }
     }
 
-    private void HandlePuzzleCompletionSequenceRequested(PuzzleCompletionSequenceRequestedEvent eventData)
+    private void HandlePuzzleStateChanged(PuzzleStateChangedEvent eventData)
     {
-        Play(eventData.Sequence);
+        if (eventData.Puzzle == null || eventData.Puzzle.Definition == null)
+        {
+            return;
+        }
+
+        EventSequenceAsset sequence = eventData.Puzzle.Definition.FindTransitionSequence(eventData.PreviousState, eventData.CurrentState);
+        if (sequence == null && eventData.CurrentState == PuzzleState.Completed)
+        {
+            sequence = eventData.Puzzle.Definition.CompletionSequence;
+        }
+
+        Play(sequence);
     }
 
     public bool Play(EventSequenceAsset sequence)
@@ -112,3 +123,4 @@ public sealed class SequenceRunner : MonoBehaviour
         EventBus.Publish(new EventSequenceFinishedEvent(completedSequence));
     }
 }
+

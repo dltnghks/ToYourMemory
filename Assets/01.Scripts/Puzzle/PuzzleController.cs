@@ -15,7 +15,6 @@ public class PuzzleController : MonoBehaviour
     private GameObject activeActor;
     private GameState stateBeforePuzzle = GameState.Playing;
     private bool hasStateBeforePuzzle;
-    private bool hasPublishedCompletionSequence;
 
     public PuzzleDefinition Definition => definition;
     public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
@@ -235,17 +234,19 @@ public class PuzzleController : MonoBehaviour
 
         RestoreGameStateIfNeeded();
 
-        if (state == PuzzleState.Completed && !hasPublishedCompletionSequence && definition != null && definition.CompletionSequence != null)
-        {
-            hasPublishedCompletionSequence = true;
-            EventBus.Publish(new PuzzleCompletionSequenceRequestedEvent(this, definition.CompletionSequence));
-        }
     }
 
     protected virtual void SetPuzzleState(PuzzleState nextState)
     {
+        if (state == nextState)
+        {
+            return;
+        }
+
+        PuzzleState previousState = state;
         state = nextState;
         GameServices.PuzzleProgress?.SetState(PuzzleId, nextState);
+        EventBus.Publish(new PuzzleStateChangedEvent(this, previousState, nextState));
     }
 
     private bool HasStartRequirements()
@@ -350,3 +351,4 @@ public class PuzzleController : MonoBehaviour
         ? definition.RewardBlockedMessage
         : new LocalizedText("puzzle.reward.blocked", "You cannot receive the reward.");
 }
+

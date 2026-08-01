@@ -15,6 +15,7 @@ public sealed class PuzzleDefinition : ScriptableObject
     [SerializeField] private bool consumeRequirementsOnStart;
     [SerializeField] private bool disableControllerAfterReward = true;
     [SerializeField] private EventSequenceAsset completionSequence;
+    [SerializeField] private List<PuzzleStateTransitionDefinition> stateTransitions = new List<PuzzleStateTransitionDefinition>();
 
     [Header("Requirements")]
     [SerializeField] private List<InventoryRequirement> startRequirements = new List<InventoryRequirement>();
@@ -36,6 +37,13 @@ public sealed class PuzzleDefinition : ScriptableObject
     public bool ConsumeRequirementsOnStart => consumeRequirementsOnStart;
     public bool DisableControllerAfterReward => disableControllerAfterReward;
     public EventSequenceAsset CompletionSequence => completionSequence;
+    public IReadOnlyList<PuzzleStateTransitionDefinition> StateTransitions => stateTransitions;
+
+    public EventSequenceAsset FindTransitionSequence(PuzzleState fromState, PuzzleState toState)
+    {
+        PuzzleStateTransitionDefinition transition = stateTransitions.Find(item => item != null && item.FromState == fromState && item.ToState == toState);
+        return transition != null ? transition.Sequence : null;
+    }
     public IReadOnlyList<InventoryRequirement> StartRequirements => startRequirements;
     public LocalizedText MissingRequirementsMessage => localizedMissingRequirementsMessage.IsEmpty
         ? new LocalizedText("puzzle.requirements.missing", missingRequirementsMessage)
@@ -50,3 +58,5 @@ public sealed class PuzzleDefinition : ScriptableObject
         return $"puzzle.{PuzzleId}.{suffix}";
     }
 }
+
+

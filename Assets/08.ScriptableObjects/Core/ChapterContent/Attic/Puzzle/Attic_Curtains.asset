@@ -21,6 +21,11 @@ MonoBehaviour:
   popupPrefab: {fileID: 100003, guid: a6d2c8f1457b4e00a9f3d6b2c7148e91, type: 3}
   consumeRequirementsOnStart: 0
   disableControllerAfterReward: 0
+  completionSequence: {fileID: 0}
+  stateTransitions:
+  - FromState: 1
+    ToState: 2
+    Sequence: {fileID: 11400000, guid: 5b2c720453c34bd58e699411bf480bba, type: 2}
   startRequirements: []
   missingRequirementsMessage: You do not have the required item.
   localizedMissingRequirementsMessage:
@@ -31,3 +36,4 @@ MonoBehaviour:
   localizedRewardBlockedMessage:
     key: puzzle.reward.blocked
     fallback: You cannot receive the reward.
+

@@ -127,6 +127,20 @@ public readonly struct PuzzleRewardedEvent
     public PuzzleController Puzzle { get; }
     public string PuzzleId { get; }
 }
+public readonly struct PuzzleStateChangedEvent
+{
+    public PuzzleStateChangedEvent(PuzzleController puzzle, PuzzleState previousState, PuzzleState currentState)
+    {
+        Puzzle = puzzle;
+        PreviousState = previousState;
+        CurrentState = currentState;
+    }
+
+    public PuzzleController Puzzle { get; }
+    public PuzzleState PreviousState { get; }
+    public PuzzleState CurrentState { get; }
+}
+
 public readonly struct DialogueStartRequestedEvent
 {
     public DialogueStartRequestedEvent(DialogueGroupAsset group)
@@ -135,18 +149,6 @@ public readonly struct DialogueStartRequestedEvent
     }
 
     public DialogueGroupAsset Group { get; }
-}
-
-public readonly struct PuzzleCompletionSequenceRequestedEvent
-{
-    public PuzzleCompletionSequenceRequestedEvent(PuzzleController puzzle, EventSequenceAsset sequence)
-    {
-        Puzzle = puzzle;
-        Sequence = sequence;
-    }
-
-    public PuzzleController Puzzle { get; }
-    public EventSequenceAsset Sequence { get; }
 }
 
 public readonly struct DialogueFinishedEvent
@@ -168,3 +170,4 @@ public readonly struct EventSequenceFinishedEvent
 
     public EventSequenceAsset Sequence { get; }
 }
+
