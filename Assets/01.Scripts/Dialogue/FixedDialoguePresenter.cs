@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
-public sealed class FixedDialoguePresenter : MonoBehaviour
+public sealed class FixedDialoguePresenter : DialoguePresenterBase
 {
     [SerializeField] private RectTransform root;
     [SerializeField] private CanvasGroup canvasGroup;
@@ -13,7 +13,7 @@ public sealed class FixedDialoguePresenter : MonoBehaviour
 
     private GameObject panelObject;
 
-    public bool IsVisible => canvasGroup != null && canvasGroup.alpha > 0f && panelObject != null && panelObject.activeSelf;
+    public override bool IsVisible => canvasGroup != null && canvasGroup.alpha > 0f && panelObject != null && panelObject.activeSelf;
 
     private void Awake()
     {
@@ -21,7 +21,7 @@ public sealed class FixedDialoguePresenter : MonoBehaviour
         Hide();
     }
 
-    public void ShowLine(DialogueLineDefinition line, string text)
+    public override void ShowLine(DialogueLineDefinition line, string text)
     {
         EnsureView();
         if (line == null || dialogueText == null || canvasGroup == null || panelObject == null)
@@ -42,7 +42,7 @@ public sealed class FixedDialoguePresenter : MonoBehaviour
         panelObject.transform.SetAsLastSibling();
     }
 
-    public void Hide()
+    public override void Hide()
     {
         if (canvasGroup == null || panelObject == null)
         {
@@ -151,3 +151,4 @@ public sealed class FixedDialoguePresenter : MonoBehaviour
         }
     }
 }
+

@@ -9,7 +9,9 @@ public sealed class DialogueManager : MonoBehaviour
 
     [SerializeField] private DialogueDatabase database;
     [SerializeField] private FixedDialoguePresenter fixedPresenter;
+    [SerializeField] private BubbleDialoguePresenter bubblePresenter;
 
+    private DialoguePresenterBase activePresenter;
     private DialogueGroupAsset currentGroup;
     private int currentLineIndex = -1;
     private GameState stateBeforePause;
@@ -46,9 +48,10 @@ public sealed class DialogueManager : MonoBehaviour
     {
         Play(eventData.Group);
     }
+
     private void Update()
     {
-        if (!IsPlaying || fixedPresenter == null || !fixedPresenter.IsVisible || Keyboard.current == null)
+        if (!IsPlaying || activePresenter == null || !activePresenter.IsVisible || Keyboard.current == null)
         {
             return;
         }
@@ -82,19 +85,7 @@ public sealed class DialogueManager : MonoBehaviour
         }
 
         DialogueGroupAsset group = database.FindGroup(groupId);
-        if (group == null || group.Lines == null || group.Lines.Count == 0)
-        {
-            Debug.LogWarning($"Dialogue group not found or empty: {groupId}", this);
-            return false;
-        }
-
-        StopCurrentDialogue(false);
-        EnsurePresenter();
-        currentGroup = group;
-        currentLineIndex = -1;
-        ApplyPauseState(true);
-        Advance();
-        return true;
+        return Play(group);
     }
 
     public bool Play(DialogueGroupAsset group)
@@ -106,13 +97,14 @@ public sealed class DialogueManager : MonoBehaviour
         }
 
         StopCurrentDialogue(false);
-        EnsurePresenter();
         currentGroup = group;
         currentLineIndex = -1;
+        EnsurePresenter();
         ApplyPauseState(true);
         Advance();
         return true;
     }
+
     public void SetDatabase(DialogueDatabase dialogueDatabase)
     {
         database = dialogueDatabase;
@@ -122,6 +114,12 @@ public sealed class DialogueManager : MonoBehaviour
     {
         fixedPresenter = presenter;
     }
+
+    public void SetPresenter(BubbleDialoguePresenter presenter)
+    {
+        bubblePresenter = presenter;
+    }
+
     public void Advance()
     {
         if (!IsPlaying)
@@ -138,21 +136,21 @@ public sealed class DialogueManager : MonoBehaviour
         currentLineIndex++;
         if (currentLineIndex >= currentGroup.Lines.Count)
         {
-            StopCurrentDialogue(false);
+            StopCurrentDialogue(true);
             return;
         }
 
         DialogueLineDefinition line = CurrentLine;
         PublishEvent(line, DialogueEventTiming.Before);
 
-        if (fixedPresenter == null)
+        if (activePresenter == null)
         {
-            Debug.LogError("FixedDialoguePresenter is not assigned.", this);
+            Debug.LogError("Dialogue presenter is not assigned.", this);
             StopCurrentDialogue(false);
             return;
         }
 
-        fixedPresenter.ShowLine(line, LocalizationManager.ResolveText(line.Text));
+        activePresenter.ShowLine(line, LocalizationManager.ResolveText(line.Text));
     }
 
     public void Stop()
@@ -167,14 +165,21 @@ public sealed class DialogueManager : MonoBehaviour
             return;
         }
 
-        if (fixedPresenter != null)
+        DialogueGroupAsset finishedGroup = currentGroup;
+        if (activePresenter != null)
         {
-            fixedPresenter.Hide();
+            activePresenter.Hide();
         }
 
+        activePresenter = null;
         currentGroup = null;
         currentLineIndex = -1;
         ApplyPauseState(false);
+
+        if (completed)
+        {
+            EventBus.Publish(new DialogueFinishedEvent(finishedGroup));
+        }
     }
 
     private void PublishEvent(DialogueLineDefinition line, DialogueEventTiming timing)
@@ -196,7 +201,16 @@ public sealed class DialogueManager : MonoBehaviour
 
     private void EnsurePresenter()
     {
-        if (fixedPresenter != null)
+        if (currentGroup != null && currentGroup.PresentationType == DialoguePresentationType.SpeechBubble)
+        {
+            activePresenter = bubblePresenter;
+        }
+        else
+        {
+            activePresenter = fixedPresenter;
+        }
+
+        if (activePresenter != null)
         {
             return;
         }
@@ -207,11 +221,25 @@ public sealed class DialogueManager : MonoBehaviour
             return;
         }
 
-        fixedPresenter = uiManager.OverlayRoot.GetComponent<FixedDialoguePresenter>();
+        if (currentGroup != null && currentGroup.PresentationType == DialoguePresentationType.SpeechBubble)
+        {
+            bubblePresenter = uiManager.OverlayRoot.GetComponentInChildren<BubbleDialoguePresenter>(true);
+            if (bubblePresenter == null)
+            {
+                bubblePresenter = uiManager.OverlayRoot.gameObject.AddComponent<BubbleDialoguePresenter>();
+            }
+
+            activePresenter = bubblePresenter;
+            return;
+        }
+
+        fixedPresenter = uiManager.OverlayRoot.GetComponentInChildren<FixedDialoguePresenter>(true);
         if (fixedPresenter == null)
         {
             fixedPresenter = uiManager.OverlayRoot.gameObject.AddComponent<FixedDialoguePresenter>();
         }
+
+        activePresenter = fixedPresenter;
     }
 
     private void ApplyPauseState(bool shouldPause)
