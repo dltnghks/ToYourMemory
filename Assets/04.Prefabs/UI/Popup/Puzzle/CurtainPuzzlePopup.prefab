@@ -303,6 +303,14 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!222 &9130888707579833207
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000000}
+  m_CullTransparentMesh: 1
 --- !u!114 &1000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -318,14 +326,6 @@ MonoBehaviour:
   ownerId: Attic_Curtain
   ownerType: 1
   target: {fileID: 0}
---- !u!222 &9130888707579833207
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000000}
-  m_CullTransparentMesh: 1
 --- !u!1001 &2099209876763020047
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -645,8 +645,36 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 310001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
       insertIndex: -1
       addedObject: {fileID: 800001}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3733570054118082043, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4342545358650338005}
   m_SourcePrefab: {fileID: 100100000, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
+--- !u!4 &6177800352624431671 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4486374277035993425, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
+  m_PrefabInstance: {fileID: 7780312584746990438}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &6352739849986309789 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3733570054118082043, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
+  m_PrefabInstance: {fileID: 7780312584746990438}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4342545358650338005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6352739849986309789}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef5748203c3a7f845be9506c585141e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueAnchor
+  ownerId: Attic_Curtain
+  ownerType: 1
+  target: {fileID: 6177800352624431671}
 --- !u!224 &7780312584747089351 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 100001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
@@ -673,5 +701,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::Button
-
-

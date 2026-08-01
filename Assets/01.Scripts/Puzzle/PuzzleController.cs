@@ -86,8 +86,6 @@ public class PuzzleController : MonoBehaviour
                 return false;
             }
 
-            SetPuzzleState(PuzzleState.InProgress);
-            EventBus.Publish(new PuzzleStartedEvent(this, PuzzleId));
         }
 
         EnterPuzzleState();
@@ -97,6 +95,13 @@ public class PuzzleController : MonoBehaviour
         {
             activeRunner = resolvedRunner;
             activeActor = actor;
+
+            if (state == PuzzleState.Available)
+            {
+                SetPuzzleState(PuzzleState.InProgress);
+                EventBus.Publish(new PuzzleStartedEvent(this, PuzzleId));
+            }
+
             return true;
         }
 
@@ -351,4 +356,5 @@ public class PuzzleController : MonoBehaviour
         ? definition.RewardBlockedMessage
         : new LocalizedText("puzzle.reward.blocked", "You cannot receive the reward.");
 }
+
 
