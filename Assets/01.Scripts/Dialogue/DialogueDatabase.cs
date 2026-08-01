@@ -64,6 +64,11 @@ public sealed class DialogueDatabase : ScriptableObject
         return groups.Find(group => group != null && group.GroupId == groupId);
     }
 
+    public DialogueAnchorDefinition FindAnchor(string anchorId)
+    {
+        return anchors.Find(anchor => anchor != null && anchor.AnchorId == anchorId);
+    }
+
     public DialogueEventDefinition FindEvent(string eventId)
     {
         return events.Find(gameEvent => gameEvent != null && gameEvent.EventId == eventId);
@@ -104,4 +109,5 @@ public sealed class DialogueEventDefinition
     [TextArea] public string Description;
     [TextArea] public string Note;
 }
+
 

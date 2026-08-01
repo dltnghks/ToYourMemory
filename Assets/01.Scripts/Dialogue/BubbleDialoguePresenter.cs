@@ -13,8 +13,17 @@ public sealed class BubbleDialoguePresenter : DialoguePresenterBase
     [SerializeField] private Vector2 defaultAnchoredPosition = new Vector2(0f, -100f);
 
     private GameObject bubbleObject;
+    private DialogueAnchor anchor;
 
     public override bool IsVisible => canvasGroup != null && canvasGroup.alpha > 0f && bubbleObject != null && bubbleObject.activeSelf;
+
+    private void Update()
+    {
+        if (IsVisible)
+        {
+            UpdateAnchorPosition();
+        }
+    }
 
     private void Awake()
     {
@@ -36,12 +45,17 @@ public sealed class BubbleDialoguePresenter : DialoguePresenterBase
         }
 
         dialogueText.text = text;
-        root.anchoredPosition = defaultAnchoredPosition;
+        UpdateAnchorPosition();
         canvasGroup.alpha = 1f;
         canvasGroup.blocksRaycasts = true;
         canvasGroup.interactable = true;
         bubbleObject.SetActive(true);
         bubbleObject.transform.SetAsLastSibling();
+    }
+
+    public void SetAnchor(DialogueAnchor dialogueAnchor)
+    {
+        anchor = dialogueAnchor;
     }
 
     public override void Hide()
@@ -55,6 +69,40 @@ public sealed class BubbleDialoguePresenter : DialoguePresenterBase
         canvasGroup.blocksRaycasts = false;
         canvasGroup.interactable = false;
         bubbleObject.SetActive(false);
+    }
+
+    private void UpdateAnchorPosition()
+    {
+        if (root == null)
+        {
+            return;
+        }
+
+        if (anchor == null || anchor.Target == null)
+        {
+            root.anchoredPosition = defaultAnchoredPosition;
+            return;
+        }
+
+        Transform target = anchor.Target;
+        if (anchor.OwnerType == DialogueAnchorOwnerType.PuzzleUI)
+        {
+            root.position = target.position;
+            return;
+        }
+
+        Canvas canvas = root.GetComponentInParent<Canvas>();
+        Camera worldCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? canvas.worldCamera
+            : Camera.main;
+        Vector3 screenPosition = worldCamera != null
+            ? worldCamera.WorldToScreenPoint(target.position)
+            : target.position;
+        RectTransform parent = root.parent as RectTransform;
+        if (parent != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenPosition, worldCamera, out Vector2 localPosition))
+        {
+            root.anchoredPosition = localPosition;
+        }
     }
 
     private void EnsureView()

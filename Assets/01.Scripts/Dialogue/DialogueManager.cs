@@ -150,6 +150,13 @@ public sealed class DialogueManager : MonoBehaviour
             return;
         }
 
+        if (activePresenter is BubbleDialoguePresenter bubblePresenter)
+        {
+            DialogueAnchorDefinition anchorDefinition = database != null ? database.FindAnchor(line.AnchorId) : null;
+            DialogueAnchor anchor = DialogueAnchorResolver.Resolve(anchorDefinition);
+            bubblePresenter.SetAnchor(anchor);
+        }
+
         activePresenter.ShowLine(line, LocalizationManager.ResolveText(line.Text));
     }
 
@@ -287,3 +294,4 @@ public readonly struct DialogueEventTriggeredEvent
     public DialogueEventDefinition Event { get; }
     public string DialogueId { get; }
 }
+
