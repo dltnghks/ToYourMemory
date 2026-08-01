@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 [DisallowMultipleComponent]
 public sealed class DialogueManager : MonoBehaviour
 {
+    private const string DefaultDatabaseResourcesPath = "Data/Dialogue/DialogueDatabase";
+
     public static DialogueManager Instance { get; private set; }
 
     [SerializeField] private DialogueDatabase database;
@@ -32,6 +34,7 @@ public sealed class DialogueManager : MonoBehaviour
         }
 
         Instance = this;
+        EnsureDatabase();
     }
 
     private void OnEnable()
@@ -70,6 +73,19 @@ public sealed class DialogueManager : MonoBehaviour
         }
     }
 
+    private void EnsureDatabase()
+    {
+        if (database != null)
+        {
+            return;
+        }
+
+        database = Resources.Load<DialogueDatabase>(DefaultDatabaseResourcesPath);
+        if (database == null)
+        {
+            Debug.LogError($"DialogueDatabase could not be loaded from Resources: {DefaultDatabaseResourcesPath}", this);
+        }
+    }
     public bool Play(string groupId)
     {
         if (string.IsNullOrWhiteSpace(groupId))
@@ -286,6 +302,9 @@ public readonly struct DialogueEventTriggeredEvent
     public DialogueEventDefinition Event { get; }
     public string DialogueId { get; }
 }
+
+
+
 
 
 
