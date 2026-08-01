@@ -223,29 +223,21 @@ public sealed class DialogueManager : MonoBehaviour
         }
 
         UIManager uiManager = GameServices.UI;
-        if (uiManager == null || uiManager.OverlayRoot == null)
+        ResourceManager resourceManager = GameServices.Resources;
+        if (uiManager == null || uiManager.OverlayRoot == null || resourceManager == null)
         {
+            Debug.LogError("Dialogue presenter dependencies are missing.", this);
             return;
         }
 
         if (currentGroup != null && currentGroup.PresentationType == DialoguePresentationType.SpeechBubble)
         {
-            bubblePresenter = uiManager.OverlayRoot.GetComponentInChildren<BubbleDialoguePresenter>(true);
-            if (bubblePresenter == null)
-            {
-                bubblePresenter = uiManager.OverlayRoot.gameObject.AddComponent<BubbleDialoguePresenter>();
-            }
-
+            bubblePresenter = resourceManager.InstantiatePrefab<BubbleDialoguePresenter>("UI/Dialogue/BubbleDialoguePresenter", uiManager.OverlayRoot);
             activePresenter = bubblePresenter;
             return;
         }
 
-        fixedPresenter = uiManager.OverlayRoot.GetComponentInChildren<FixedDialoguePresenter>(true);
-        if (fixedPresenter == null)
-        {
-            fixedPresenter = uiManager.OverlayRoot.gameObject.AddComponent<FixedDialoguePresenter>();
-        }
-
+        fixedPresenter = resourceManager.InstantiatePrefab<FixedDialoguePresenter>("UI/Dialogue/FixedDialoguePresenter", uiManager.OverlayRoot);
         activePresenter = fixedPresenter;
     }
 
@@ -294,4 +286,6 @@ public readonly struct DialogueEventTriggeredEvent
     public DialogueEventDefinition Event { get; }
     public string DialogueId { get; }
 }
+
+
 
