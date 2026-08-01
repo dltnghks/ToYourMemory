@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 114fcafa0f3895c468be699295f3cd21, type: 3}
+  m_Name: ch01.room.guide_after
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueGroupAsset
+  groupId: ch01.room.guide_after
+  presentationType: 0
+  pauseGame: 0
+  note: 
+  lines:
+  - DialogueId: dialogue.ch01.room.guide_after.line001
+    GroupId: ch01.room.guide_after
+    Order: 10
+    SpeakerId: Sebastian
+    Text:
+      key: dialogue.dialogue.ch01.room.guide_after.line001
+      fallback: "\uC88B\uC2B5\uB2C8\uB2E4. \n\uC774\uC81C \uB3C4\uB828\uB2D8\uAED8
+        \uCC3E\uC544\uAC08 \uC900\uBE44\uAC00 \uB41C \uAC83 \uAC19\uAD70\uC694."
+    Emotion: normal
+    AnchorId: 
+    EventId: 
+    EventTiming: 1
+    Note: "\uAC00\uC774\uB4DC \uD31D\uC5C5 \uC885\uB8CC \uD6C4 \uCD9C\uB825"
+  - DialogueId: dialogue.ch01.room.guide_after.line002
+    GroupId: ch01.room.guide_after
+    Order: 20
+    SpeakerId: Sebastian
+    Text:
+      key: dialogue.dialogue.ch01.room.guide_after.line002
+      fallback: "\uB3C4\uB828\uB2D8\uC740 \uC544\uB798\uCE35, \uADF8\uB9AC\uC6B4
+        \uAE30\uC5B5\uB4E4\uC774 \uC313\uC778 \uADF8\uBD84\uC758 \uBC29\uC5D0 \uACC4\uC2E4
+        \uAC81\uB2C8\uB2E4."
+    Emotion: normal
+    AnchorId: 
+    EventId: 
+    EventTiming: 1
+    Note: 
+  - DialogueId: dialogue.ch01.room.guide_after.line003
+    GroupId: ch01.room.guide_after
+    Order: 30
+    SpeakerId: Sebastian
+    Text:
+      key: dialogue.dialogue.ch01.room.guide_after.line003
+      fallback: "\uB2E4\uB77D\uBC29 \uBB38\uC744 \uC5F4 \uC218 \uC788\uB294 \uC18C\uC911\uD55C
+        \uBB3C\uAC74\uB4E4\uC744 \uCC28\uADFC\uCC28\uADFC \uCC3E\uC544\uBCF4\uC2DC\uC9C0\uC694.
+        \n\uADF8\uB9AC\uACE0, \uC774 \uC190\uC218\uAC74\uC744 \uBC1B\uC544\uC8FC\uC2ED\uC2DC\uC624.
+        \uBD84\uBA85 \uC5B4\uB518\uAC00\uC5D0\uC11C \uC4F8\uBAA8\uAC00 \uC788\uC744
+        \uAC81\uB2C8\uB2E4."
+    Emotion: normal
+    AnchorId: 
+    EventId: get_handkerchief
+    EventTiming: 1
+    Note: "\uC190\uC218\uAC74 \uC544\uC774\uD15C \uD68D\uB4DD"
+  - DialogueId: dialogue.ch01.room.guide_after.line004
+    GroupId: ch01.room.guide_after
+    Order: 40
+    SpeakerId: Sebastian
+    Text:
+      key: dialogue.dialogue.ch01.room.guide_after.line004
+      fallback: "\uC800\uB294 \uC5B8\uC81C\uB098 \uC774 \uC790\uB9AC\uC5D0\uC11C
+        \uAE30\uB2E4\uB9AC\uACE0 \uC788\uACA0\uC2B5\uB2C8\uB2E4. \n\uB3C4\uC6C0\uC774
+        \uD544\uC694\uD558\uC2DC\uBA74 \uC5B8\uC81C\uB4E0 \uC81C\uAC8C \uCC3E\uC544\uC624\uC2ED\uC2DC\uC624."
+    Emotion: normal
+    AnchorId: 
+    EventId: enable_player_move
+    EventTiming: 1
+    Note: "\uB300\uD654 \uC885\uB8CC \uD6C4 \uC774\uB3D9 \uD5C8\uC6A9"

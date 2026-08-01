@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f368f42632541229e31789847c83a45, type: 3}
+  m_Name: DialogueDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueDatabase
+  groups:
+  - {fileID: 11400000, guid: 0a148bbd309b2d943a9a579cce9bf8fc, type: 2}
+  - {fileID: 11400000, guid: c98fd82814d948c41bc8e9ee1d5889ca, type: 2}
+  - {fileID: 11400000, guid: 80957c9ff8f40d6438f3167dd3da09a5, type: 2}
+  - {fileID: 11400000, guid: 122402b399d2abf41a6ffd40516e9ddd, type: 2}
+  - {fileID: 11400000, guid: efdbf61378e1efb4fac0ce3506a72380, type: 2}
+  - {fileID: 11400000, guid: c1c1cf69613ee8241a38d9f99420d1b4, type: 2}
+  - {fileID: 11400000, guid: a6848b90c83123b42b6dc672fe2f3466, type: 2}
+  - {fileID: 11400000, guid: 0b35a77ca7e3bab468154374b447803a, type: 2}
+  - {fileID: 11400000, guid: 8f407ba9ff475e0489a11d5828557d34, type: 2}
+  - {fileID: 11400000, guid: 64883b8e1e594044c872bbec84d6740e, type: 2}
+  - {fileID: 11400000, guid: d3b64f903388710478f0364809424584, type: 2}
+  - {fileID: 11400000, guid: 5ec497d07ea47eb4bad4f8313f7f5837, type: 2}
+  - {fileID: 11400000, guid: 43c734f2bdef54a4cb4a5c2296c6f1de, type: 2}
+  - {fileID: 11400000, guid: 7cd0c1a5d1f602240bcd0b17dabba527, type: 2}
+  anchors:
+  - AnchorId: CH01_Curtain_World
+    OwnerType: 0
+    OwnerId: CH01_Curtain
+    Description: "\uCC3D\uAC00 \uCEE4\uD2BC \uC55E"
+    Note: 
+  - AnchorId: CH01_Curtain_UI_Target
+    OwnerType: 1
+    OwnerId: Attic_Curtain
+    Description: "\uCEE4\uD2BC \uD37C\uC990 \uB0B4\uBD80 \uB300\uC0C1"
+    Note: 
+  - AnchorId: CH01_Sebastian
+    OwnerType: 2
+    OwnerId: CH01_Sebastian
+    Description: "\uC138\uBC14\uC2A4\uCC2C \uC704\uCE58"
+    Note: 
+  - AnchorId: CH01_Repair_UI_Target
+    OwnerType: 1
+    OwnerId: Attic_Repair
+    Description: "\uC218\uC120 \uD37C\uC990 \uB300\uC0C1"
+    Note: 
+  events:
+  - EventId: show_tutorial_move
+    EventType: 0
+    Parameter: 
+    Description: "\uC774\uB3D9 \uD29C\uD1A0\uB9AC\uC5BC \uD45C\uC2DC"
+    Note: 
+  - EventId: show_tutorial_action
+    EventType: 0
+    Parameter: 
+    Description: "\uC0C1\uD638\uC791\uC6A9 \uD29C\uD1A0\uB9AC\uC5BC \uD45C\uC2DC"
+    Note: 
+  - EventId: show_tutorial_inventory
+    EventType: 0
+    Parameter: 
+    Description: "\uC778\uBCA4\uD1A0\uB9AC \uD29C\uD1A0\uB9AC\uC5BC \uD45C\uC2DC"
+    Note: 
+  - EventId: get_handkerchief
+    EventType: 1
+    Parameter: item.handkerchief
+    Description: "\uC190\uC218\uAC74 \uD68D\uB4DD"
+    Note: 
+  - EventId: enable_player_move
+    EventType: 3
+    Parameter: Enable
+    Description: "\uD50C\uB808\uC774\uC5B4 \uC870\uC791 \uD5C8\uC6A9"
+    Note: 
+  - EventId: play_mouse_animation
+    EventType: 6
+    Parameter: Mouse_Idle
+    Description: "\uD2B9\uC815 \uC560\uB2C8\uBA54\uC774\uC158 \uC7AC\uC0DD"
+    Note: 
+  - EventId: open_chapter_door
+    EventType: 10
+    Parameter: CH01_AtticDoor
+    Description: "\uCC55\uD130 \uBB38 \uC5F4\uAE30"
+    Note: 
+  - EventId: get_doorknob_part
+    EventType: 1
+    Parameter: 
+    Description: "\uBB38\uACE0\uB9AC \uD68D\uB4DD"
+    Note: 

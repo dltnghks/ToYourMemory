@@ -10,7 +10,7 @@ using UnityEngine.Networking;
 public sealed class DialogueSheetImporter : EditorWindow
 {
     private const string DefaultUrl = "https://script.google.com/macros/s/AKfycbxVctR2jGfemDJGrhametKpo-pzaf2Xv4LZCmCkws-QJThQMIEtN8j08g1sf_o9Qnvrwg/exec";
-    private const string DefaultAssetPath = "Assets/04.Data/Dialogue/DialogueDatabase.asset";
+    private const string DefaultAssetPath = "Assets/08.ScriptableObjects/Core/Dialogue/DialogueDatabase.asset";
 
     private string apiUrl = DefaultUrl;
     private string assetPath = DefaultAssetPath;
@@ -140,7 +140,7 @@ public sealed class DialogueSheetImporter : EditorWindow
 
     private List<DialogueGroupAsset> ConvertGroups(DialogueApiGroup[] source, DialogueApiLine[] lineSource)
     {
-        string groupDirectory = "Assets/04.Data/Dialogue/Groups";
+        string groupDirectory = "Assets/08.ScriptableObjects/Core/Dialogue/Groups";
         if (!Directory.Exists(groupDirectory))
         {
             Directory.CreateDirectory(groupDirectory);
