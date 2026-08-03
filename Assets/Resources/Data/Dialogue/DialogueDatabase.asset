@@ -28,26 +28,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 43c734f2bdef54a4cb4a5c2296c6f1de, type: 2}
   - {fileID: 11400000, guid: 7cd0c1a5d1f602240bcd0b17dabba527, type: 2}
   anchors:
-  - AnchorId: CH01_Curtain_World
-    OwnerType: 0
-    OwnerId: CH01_Curtain
-    Description: "\uCC3D\uAC00 \uCEE4\uD2BC \uC55E"
-    Note: 
-  - AnchorId: CH01_Curtain_UI_Target
-    OwnerType: 1
-    OwnerId: Attic_Curtain
-    Description: "\uCEE4\uD2BC \uD37C\uC990 \uB0B4\uBD80 \uB300\uC0C1"
-    Note: 
-  - AnchorId: CH01_Sebastian
-    OwnerType: 2
-    OwnerId: CH01_Sebastian
-    Description: "\uC138\uBC14\uC2A4\uCC2C \uC704\uCE58"
-    Note: 
-  - AnchorId: CH01_Repair_UI_Target
-    OwnerType: 1
-    OwnerId: Attic_Repair
-    Description: "\uC218\uC120 \uD37C\uC990 \uB300\uC0C1"
-    Note: 
+  - {fileID: 11400000, guid: d12233445566778899aabbccddeeff00, type: 2}
+  - {fileID: 11400000, guid: d0112233445566778899aabbccddeeff, type: 2}
+  - {fileID: 11400000, guid: d233445566778899aabbccddeeff0011, type: 2}
+  - {fileID: 11400000, guid: d3445566778899aabbccddeeff001122, type: 2}
   events:
   - EventId: show_tutorial_move
     EventType: 0

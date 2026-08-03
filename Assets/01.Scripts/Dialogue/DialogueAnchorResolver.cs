@@ -19,7 +19,7 @@ public static class DialogueAnchorResolver
 
     public static DialogueAnchor Resolve(DialogueAnchorDefinition definition)
     {
-        if (definition == null || string.IsNullOrWhiteSpace(definition.OwnerId))
+        if (definition == null)
         {
             return null;
         }
@@ -33,7 +33,7 @@ public static class DialogueAnchorResolver
                 continue;
             }
 
-            if (anchor.IsAvailable && anchor.OwnerId == definition.OwnerId && anchor.OwnerType == definition.OwnerType)
+            if (anchor.IsAvailable && anchor.Definition == definition)
             {
                 return anchor;
             }

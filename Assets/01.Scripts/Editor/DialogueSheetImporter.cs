@@ -104,9 +104,10 @@ public sealed class DialogueSheetImporter : EditorWindow
         }
 
         DialogueDatabase database = LoadOrCreateDatabase();
+        List<DialogueAnchorDefinition> anchors = ConvertAnchors(response.anchors);
         database.ReplaceData(
-            ConvertGroups(response.groups, response.lines),
-            ConvertAnchors(response.anchors),
+            ConvertGroups(response.groups, response.lines, anchors),
+            anchors,
             ConvertEvents(response.events));
 
         EditorUtility.SetDirty(database);
@@ -138,7 +139,7 @@ public sealed class DialogueSheetImporter : EditorWindow
         return database;
     }
 
-    private List<DialogueGroupAsset> ConvertGroups(DialogueApiGroup[] source, DialogueApiLine[] lineSource)
+    private List<DialogueGroupAsset> ConvertGroups(DialogueApiGroup[] source, DialogueApiLine[] lineSource, List<DialogueAnchorDefinition> anchors)
     {
         string groupDirectory = "Assets/08.ScriptableObjects/Core/Dialogue/Groups";
         if (!Directory.Exists(groupDirectory))
@@ -160,7 +161,7 @@ public sealed class DialogueSheetImporter : EditorWindow
                 }
 
                 List<DialogueLineDefinition> lines = ConvertLines(
-                    sourceLines.Where(line => line.GroupId == group.GroupId).ToArray());
+                    sourceLines.Where(line => line.GroupId == group.GroupId).ToArray(), anchors);
                 asset.ReplaceData(
                     group.GroupId,
                     ParseEnum(group.DefaultPresentationType, DialoguePresentationType.FixedPanel),
@@ -172,7 +173,7 @@ public sealed class DialogueSheetImporter : EditorWindow
             }).ToList();
     }
 
-    private static List<DialogueLineDefinition> ConvertLines(DialogueApiLine[] source)
+    private static List<DialogueLineDefinition> ConvertLines(DialogueApiLine[] source, List<DialogueAnchorDefinition> anchors)
     {
         return (source ?? new DialogueApiLine[0])
             .OrderBy(line => line.GroupId)
@@ -185,7 +186,7 @@ public sealed class DialogueSheetImporter : EditorWindow
                 SpeakerId = line.SpeakerId,
                 Text = new LocalizedText("dialogue." + line.DialogueId, line.Text),
                 Emotion = string.IsNullOrWhiteSpace(line.Emotion) ? "normal" : line.Emotion,
-                AnchorId = line.AnchorId,
+                AnchorDefinition = anchors.Find(anchor => anchor != null && anchor.AnchorId == line.AnchorId),
                 EventId = line.EventId,
                 EventTiming = ParseEnum(line.EventTiming, DialogueEventTiming.After),
                 Note = line.Note
@@ -194,13 +195,31 @@ public sealed class DialogueSheetImporter : EditorWindow
 
     private static List<DialogueAnchorDefinition> ConvertAnchors(DialogueApiAnchor[] source)
     {
-        return (source ?? new DialogueApiAnchor[0]).Select(anchor => new DialogueAnchorDefinition
+        string directory = "Assets/08.ScriptableObjects/Core/Dialogue/Anchors";
+        if (!Directory.Exists(directory))
         {
-            AnchorId = anchor.AnchorId,
-            OwnerType = ParseEnum(anchor.OwnerType, DialogueAnchorOwnerType.Scene),
-            OwnerId = anchor.OwnerId,
-            Description = anchor.Description,
-            Note = anchor.Note
+            Directory.CreateDirectory(directory);
+            AssetDatabase.Refresh();
+        }
+
+        return (source ?? new DialogueApiAnchor[0]).Select(anchor =>
+        {
+            string path = directory + "/" + SanitizeFileName(anchor.AnchorId) + ".asset";
+            DialogueAnchorDefinition definition = AssetDatabase.LoadAssetAtPath<DialogueAnchorDefinition>(path);
+            if (definition == null)
+            {
+                definition = CreateInstance<DialogueAnchorDefinition>();
+                AssetDatabase.CreateAsset(definition, path);
+            }
+
+            definition.SetData(
+                anchor.AnchorId,
+                ParseEnum(anchor.OwnerType, DialogueAnchorOwnerType.Scene),
+                anchor.OwnerId,
+                anchor.Description,
+                anchor.Note);
+            EditorUtility.SetDirty(definition);
+            return definition;
         }).ToList();
     }
 

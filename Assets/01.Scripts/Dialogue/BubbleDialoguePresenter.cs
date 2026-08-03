@@ -85,7 +85,7 @@ public sealed class BubbleDialoguePresenter : DialoguePresenterBase
         }
 
         Transform target = anchor.Target;
-        if (anchor.OwnerType == DialogueAnchorOwnerType.PuzzleUI)
+        if (anchor.Definition.OwnerType == DialogueAnchorOwnerType.PuzzleUI)
         {
             root.position = target.position;
             return;

@@ -84,19 +84,9 @@ public sealed class DialogueLineDefinition
     public string SpeakerId;
     public LocalizedText Text;
     public string Emotion;
-    public string AnchorId;
+    public DialogueAnchorDefinition AnchorDefinition;
     public string EventId;
     public DialogueEventTiming EventTiming;
-    [TextArea] public string Note;
-}
-
-[Serializable]
-public sealed class DialogueAnchorDefinition
-{
-    public string AnchorId;
-    public DialogueAnchorOwnerType OwnerType;
-    public string OwnerId;
-    [TextArea] public string Description;
     [TextArea] public string Note;
 }
 

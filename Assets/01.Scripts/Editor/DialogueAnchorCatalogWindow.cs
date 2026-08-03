@@ -107,7 +107,9 @@ public sealed class DialogueAnchorCatalogWindow : EditorWindow
 
             for (int lineIndex = 0; lineIndex < group.Lines.Count; lineIndex++)
             {
-                if (group.Lines[lineIndex] != null && group.Lines[lineIndex].AnchorId == anchorId)
+                if (group.Lines[lineIndex] != null &&
+                    group.Lines[lineIndex].AnchorDefinition != null &&
+                    group.Lines[lineIndex].AnchorDefinition.AnchorId == anchorId)
                 {
                     count++;
                 }

@@ -168,8 +168,7 @@ public sealed class DialogueManager : MonoBehaviour
 
         if (activePresenter is BubbleDialoguePresenter bubblePresenter)
         {
-            DialogueAnchorDefinition anchorDefinition = database != null ? database.FindAnchor(line.AnchorId) : null;
-            DialogueAnchor anchor = DialogueAnchorResolver.Resolve(anchorDefinition);
+            DialogueAnchor anchor = DialogueAnchorResolver.Resolve(line.AnchorDefinition);
             bubblePresenter.SetAnchor(anchor);
         }
 

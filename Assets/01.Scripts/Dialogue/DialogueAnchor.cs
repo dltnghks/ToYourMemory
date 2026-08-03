@@ -3,12 +3,10 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class DialogueAnchor : MonoBehaviour
 {
-    [SerializeField] private string ownerId;
-    [SerializeField] private DialogueAnchorOwnerType ownerType = DialogueAnchorOwnerType.Scene;
+    [SerializeField] private DialogueAnchorDefinition definition;
     [SerializeField] private Transform target;
 
-    public string OwnerId => ownerId;
-    public DialogueAnchorOwnerType OwnerType => ownerType;
+    public DialogueAnchorDefinition Definition => definition;
     public Transform Target => target != null ? target : transform;
     public bool IsAvailable => gameObject.activeInHierarchy && IsCanvasVisible();
 
