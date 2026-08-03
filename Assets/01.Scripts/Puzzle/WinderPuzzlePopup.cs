@@ -45,13 +45,14 @@ public sealed class WinderPuzzlePopup : PuzzlePopupBase
             isHandleConnected = true;
             SetConnectedHandleVisible(true);
         }
-        SetButtonsInteractable(controller != null && controller.State == PuzzleState.InProgress);
+        GameDebugger.Log(controller.State.ToString());
+        SetButtonsInteractable(controller != null && controller.State == PuzzleState.Available);
     }
 
     protected override void OnShow()
     {
         base.OnShow();
-        SetButtonsInteractable(Controller != null && Controller.State == PuzzleState.InProgress);
+        SetButtonsInteractable(Controller != null && Controller.State == PuzzleState.Available);
     }
 
     private void OnDestroy()
@@ -165,6 +166,7 @@ public sealed class WinderPuzzlePopup : PuzzlePopupBase
 
     private void SetButtonsInteractable(bool interactable)
     {
+        GameDebugger.Log(interactable.ToString());
         if (isRotating)
         {
             interactable = false;

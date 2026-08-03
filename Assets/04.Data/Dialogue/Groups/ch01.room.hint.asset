@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: ch01.room.hint
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueGroupAsset
+  groupId: ch01.room.hint
+  presentationType: 0
+  pauseGame: 0
+  note: 
+  lines:
+  - DialogueId: dialogue.ch01.room.hint.line001
+    GroupId: ch01.room.hint
+    Order: 10
+    SpeakerId: Sebastian
+    Text:
+      key: dialogue.dialogue.ch01.room.hint.line001
+      fallback: "\uAE38\uC774 \uB9C9\uD788\uC168\uC2B5\uB2C8\uAE4C? \n\uBA3C\uC9C0
+        \uC313\uC778 \uAC70\uC6B8\uC774\uB098, \uC18C\uB9AC\uAC00 \uBA48\uCD98 \uC624\uB974\uACE8\uC744
+        \uC720\uC2EC\uD788 \uC0B4\uD3B4\uBCF4\uC2ED\uC2DC\uC624."
+    Emotion: normal
+    AnchorId: 
+    EventId: 
+    EventTiming: 1
+    Note: 
+  - DialogueId: dialogue.ch01.room.hint.line002
+    GroupId: ch01.room.hint
+    Order: 20
+    SpeakerId: Sebastian
+    Text:
+      key: dialogue.dialogue.ch01.room.hint.line002
+      fallback: "\uB3C4\uB828\uB2D8\uC740 \uB298 \uBCF4\uBB3C \uADFC\uCC98\uC5D0
+        \uC911\uC694\uD55C \uAC83\uC744 \uC228\uACA8\uB450\uACE4 \uD558\uC168\uC73C\uB2C8,
+        \n\uADF8 \uC8FC\uC704\uB97C \uC0B4\uD3B4\uBCF4\uB294 \uAC83\uB3C4 \uC88B\uACA0\uC9C0\uC694."
+    Emotion: normal
+    AnchorId: 
+    EventId: enable_player_move
+    EventTiming: 1
+    Note: "\uB300\uD654 \uC885\uB8CC \uD6C4 \uC774\uB3D9 \uD5C8\uC6A9"

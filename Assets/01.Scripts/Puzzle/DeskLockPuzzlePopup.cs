@@ -20,7 +20,7 @@ public sealed class DeskLockPuzzlePopup : PuzzlePopupBase
     {
         base.OnPuzzleInitialized(controller);
 
-        if (controller == null || controller.State == PuzzleState.InProgress)
+        if (controller == null || controller.State == PuzzleState.Available)
         {
             ResetKeypads();
         }

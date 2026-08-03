@@ -44,15 +44,15 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
         ResetRepairPoints();
         SetDoorknobVisible(hasDoorknob);
         installTarget?.SetInteractable(!hasDoorknob);
-        SetRepairPointsInteractable(hasDoorknob && controller != null && controller.State == PuzzleState.InProgress);
+        SetRepairPointsInteractable(hasDoorknob && controller != null && controller.State == PuzzleState.Available);
     }
 
     protected override void OnShow()
     {
         base.OnShow();
         SetDoorknobVisible(hasDoorknob);
-        installTarget?.SetInteractable(!hasDoorknob && Controller != null && Controller.State == PuzzleState.InProgress);
-        SetRepairPointsInteractable(hasDoorknob && Controller != null && Controller.State == PuzzleState.InProgress);
+        installTarget?.SetInteractable(!hasDoorknob && Controller != null && Controller.State == PuzzleState.Available);
+        SetRepairPointsInteractable(hasDoorknob && Controller != null && Controller.State == PuzzleState.Available);
     }
 
     internal bool CanInstallDoorknob(ItemDefinition item)

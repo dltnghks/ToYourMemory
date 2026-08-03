@@ -76,7 +76,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     protected override void OnShow()
     {
         base.OnShow();
-        if (Controller != null && Controller.State == PuzzleState.InProgress && !isPlaying)
+        if (Controller != null && Controller.State == PuzzleState.Available && !isPlaying)
         {
             StartPlayback();
         }
