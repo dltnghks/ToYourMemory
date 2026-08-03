@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public readonly struct GameStateChangedEvent
 {
     public GameStateChangedEvent(GameState previousState, GameState currentState)
@@ -58,6 +60,26 @@ public readonly struct InteractionBlockedEvent
     public LocalizedText Message { get; }
 }
 
+public readonly struct FlowObjectInteractedEvent
+{
+    public FlowObjectInteractedEvent(
+        FlowObjectDefinition objectDefinition,
+        FlowInteractionType interactionType,
+        GameObject source,
+        GameObject actor)
+    {
+        ObjectDefinition = objectDefinition;
+        InteractionType = interactionType;
+        Source = source;
+        Actor = actor;
+    }
+
+    public FlowObjectDefinition ObjectDefinition { get; }
+    public FlowInteractionType InteractionType { get; }
+    public GameObject Source { get; }
+    public GameObject Actor { get; }
+}
+
 public readonly struct InventoryChangedEvent
 {
     public InventoryChangedEvent(InventoryManager inventory)
@@ -94,26 +116,28 @@ public readonly struct ItemAcquiredEvent
 
 public readonly struct PuzzleStartedEvent
 {
-    public PuzzleStartedEvent(PuzzleController puzzle, string puzzleId)
+    public PuzzleStartedEvent(PuzzleController puzzle, PuzzleDefinition definition)
     {
         Puzzle = puzzle;
-        PuzzleId = puzzleId;
+        Definition = definition;
     }
 
     public PuzzleController Puzzle { get; }
-    public string PuzzleId { get; }
+    public PuzzleDefinition Definition { get; }
+    public string PuzzleId => Definition != null ? Definition.PuzzleId : Puzzle != null ? Puzzle.PuzzleId : null;
 }
 
 public readonly struct PuzzleCompletedEvent
 {
-    public PuzzleCompletedEvent(PuzzleController puzzle, string puzzleId)
+    public PuzzleCompletedEvent(PuzzleController puzzle, PuzzleDefinition definition)
     {
         Puzzle = puzzle;
-        PuzzleId = puzzleId;
+        Definition = definition;
     }
 
     public PuzzleController Puzzle { get; }
-    public string PuzzleId { get; }
+    public PuzzleDefinition Definition { get; }
+    public string PuzzleId => Definition != null ? Definition.PuzzleId : Puzzle != null ? Puzzle.PuzzleId : null;
 }
 
 public readonly struct PuzzleRewardedEvent

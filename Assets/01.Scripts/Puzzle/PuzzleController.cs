@@ -99,7 +99,7 @@ public class PuzzleController : MonoBehaviour
             if (state == PuzzleState.Available)
             {
                 SetPuzzleState(PuzzleState.InProgress);
-                EventBus.Publish(new PuzzleStartedEvent(this, PuzzleId));
+                EventBus.Publish(new PuzzleStartedEvent(this, Definition));
             }
 
             return true;
@@ -129,7 +129,7 @@ public class PuzzleController : MonoBehaviour
         if (state != PuzzleState.Completed)
         {
             SetPuzzleState(PuzzleState.Completed);
-            EventBus.Publish(new PuzzleCompletedEvent(this, PuzzleId));
+            EventBus.Publish(new PuzzleCompletedEvent(this, Definition));
         }
 
         return true;

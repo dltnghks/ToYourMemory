@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class PuzzleInteractable : MonoBehaviour, IPlayerCharacterInteractable, IMouseInteractable
+public sealed class PuzzleInteractable : FlowInteractableBase, IPlayerCharacterInteractable, IMouseInteractable
 {
     [SerializeField] private PuzzleController puzzleController;
     [SerializeField] private string interactionPrompt = "퍼즐 풀기";
@@ -9,7 +9,6 @@ public sealed class PuzzleInteractable : MonoBehaviour, IPlayerCharacterInteract
     public string InteractionPrompt => interactionPrompt;
     public Transform InteractionTransform => transform;
     public PuzzleController PuzzleController => puzzleController;
-
     private void Awake()
     {
         puzzleController = puzzleController != null ? puzzleController : GetComponent<PuzzleController>();
@@ -27,9 +26,12 @@ public sealed class PuzzleInteractable : MonoBehaviour, IPlayerCharacterInteract
 
     public void PlayerInteract(GameObject actor)
     {
-        if (puzzleController != null)
+        if (puzzleController != null && PassesFlowCheck(actor, FlowInteractionType.OpenPuzzle))
         {
-            puzzleController.OpenPuzzle(actor);
+            if (puzzleController.OpenPuzzle(actor))
+            {
+                PublishFlowInteraction(actor, FlowInteractionType.OpenPuzzle);
+            }
         }
     }
 
@@ -40,9 +42,12 @@ public sealed class PuzzleInteractable : MonoBehaviour, IPlayerCharacterInteract
 
     public void MouseInteract(GameObject actor)
     {
-        if (puzzleController != null)
+        if (puzzleController != null && PassesFlowCheck(actor, FlowInteractionType.OpenPuzzle))
         {
-            puzzleController.OpenPuzzle(actor);
+            if (puzzleController.OpenPuzzle(actor))
+            {
+                PublishFlowInteraction(actor, FlowInteractionType.OpenPuzzle);
+            }
         }
     }
 }

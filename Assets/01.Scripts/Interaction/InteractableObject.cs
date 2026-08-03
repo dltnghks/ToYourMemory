@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteractable, IMouseInteractable
+public sealed class InteractableObject : FlowInteractableBase, IPlayerCharacterInteractable, IMouseInteractable
 {
     [SerializeField] private string interactionPrompt = "Interact";
     [SerializeField] private bool canInteract = true;
@@ -15,7 +15,6 @@ public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteract
 
     public string InteractionPrompt => interactionPrompt;
     public Transform InteractionTransform => transform;
-
     public bool CanPlayerInteract(GameObject actor)
     {
         return canInteract && isActiveAndEnabled && HasRequiredItems();
@@ -50,6 +49,11 @@ public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteract
             return;
         }
 
+        if (!PassesFlowCheck(actor, FlowInteractionType.Interact))
+        {
+            return;
+        }
+
         if (inventory != null && !inventory.TryConsumeRequirements(requiredItems))
         {
             EventBus.Publish(new InteractionBlockedEvent(MissingItemMessage));
@@ -70,6 +74,8 @@ public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteract
         {
             canInteract = false;
         }
+
+        PublishFlowInteraction(actor, FlowInteractionType.Interact);
 
         GameDebugger.Log($"{source} interact: {name}", this);
     }
