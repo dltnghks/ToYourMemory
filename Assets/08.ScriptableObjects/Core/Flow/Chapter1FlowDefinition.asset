@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d9e1f3a5b7c9d0e2f4a6b8c1d3e5f70, type: 3}
+  m_Name: Chapter1FlowDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::FlowDefinition
+  rules:
+  - ruleId: ch01.curtain.start_dialogue
+    editorPosition: {x: -816.4721, y: 50.93123}
+    trigger:
+      type: 1
+      interactionTiming: 1
+      objectDefinition: {fileID: 0}
+      interactionType: 0
+      puzzleDefinition: {fileID: 11400000, guid: 245dbcaaf32541a41b55968b0f9b630f, type: 2}
+      dialogueGroup: {fileID: 0}
+    conditions:
+    - type: 0
+      puzzleDefinition: {fileID: 11400000, guid: 245dbcaaf32541a41b55968b0f9b630f, type: 2}
+      puzzleState: 2
+      invert: 0
+      flagId: 
+      flagValue: 0
+    successActions:
+    - type: 0
+      dialogueGroup: {fileID: 11400000, guid: c98fd82814d948c41bc8e9ee1d5889ca, type: 2}
+      sequence: {fileID: 11400000, guid: 5b2c720453c34bd58e699411bf480bba, type: 2}
+      flagId: 
+      flagValue: 0
+    failureActions: []
+    executionPolicy: 0
