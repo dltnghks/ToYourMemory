@@ -17,23 +17,47 @@ MonoBehaviour:
     editorPosition: {x: -816.4721, y: 50.93123}
     trigger:
       type: 1
-      interactionTiming: 1
-      objectDefinition: {fileID: 0}
+      objectId: 
       interactionType: 0
-      puzzleDefinition: {fileID: 11400000, guid: 245dbcaaf32541a41b55968b0f9b630f, type: 2}
-      dialogueGroup: {fileID: 0}
+      puzzleId: attic_curtains
+      dialogueGroupId: 
     conditions:
     - type: 0
-      puzzleDefinition: {fileID: 11400000, guid: 245dbcaaf32541a41b55968b0f9b630f, type: 2}
-      puzzleState: 2
-      invert: 0
+      puzzleId: attic_curtains
+      puzzleState: 1
+      invert: 1
       flagId: 
       flagValue: 0
     successActions:
     - type: 0
-      dialogueGroup: {fileID: 11400000, guid: c98fd82814d948c41bc8e9ee1d5889ca, type: 2}
-      sequence: {fileID: 11400000, guid: 5b2c720453c34bd58e699411bf480bba, type: 2}
+      dialogueGroupId: ch01.room.curtain
       flagId: 
       flagValue: 0
     failureActions: []
+    executionPolicy: 0
+  - ruleId: ch01.world.cube_hint
+    editorPosition: {x: 253.49628, y: 52.217392}
+    trigger:
+      type: 0
+      objectId: ch01.attic.height_chart
+      interactionType: 1
+      puzzleId: 
+      dialogueGroupId: 
+    conditions:
+    - type: 0
+      puzzleId: attic_curtains
+      puzzleState: 3
+      invert: 1
+      flagId: 
+      flagValue: 1
+    successActions:
+    - type: 0
+      dialogueGroupId: ch01.room.guide_after
+      flagId: 
+      flagValue: 0
+    failureActions:
+    - type: 0
+      dialogueGroupId: ch01.room.guide_after
+      flagId: 
+      flagValue: 0
     executionPolicy: 0

@@ -63,18 +63,18 @@ public readonly struct InteractionBlockedEvent
 public readonly struct FlowObjectInteractedEvent
 {
     public FlowObjectInteractedEvent(
-        FlowObjectDefinition objectDefinition,
+        string objectId,
         FlowInteractionType interactionType,
         GameObject source,
         GameObject actor)
     {
-        ObjectDefinition = objectDefinition;
+        ObjectId = objectId;
         InteractionType = interactionType;
         Source = source;
         Actor = actor;
     }
 
-    public FlowObjectDefinition ObjectDefinition { get; }
+    public string ObjectId { get; }
     public FlowInteractionType InteractionType { get; }
     public GameObject Source { get; }
     public GameObject Actor { get; }
@@ -116,28 +116,26 @@ public readonly struct ItemAcquiredEvent
 
 public readonly struct PuzzleStartedEvent
 {
-    public PuzzleStartedEvent(PuzzleController puzzle, PuzzleDefinition definition)
+    public PuzzleStartedEvent(PuzzleController puzzle, string puzzleId)
     {
         Puzzle = puzzle;
-        Definition = definition;
+        PuzzleId = puzzleId;
     }
 
     public PuzzleController Puzzle { get; }
-    public PuzzleDefinition Definition { get; }
-    public string PuzzleId => Definition != null ? Definition.PuzzleId : Puzzle != null ? Puzzle.PuzzleId : null;
+    public string PuzzleId { get; }
 }
 
 public readonly struct PuzzleCompletedEvent
 {
-    public PuzzleCompletedEvent(PuzzleController puzzle, PuzzleDefinition definition)
+    public PuzzleCompletedEvent(PuzzleController puzzle, string puzzleId)
     {
         Puzzle = puzzle;
-        Definition = definition;
+        PuzzleId = puzzleId;
     }
 
     public PuzzleController Puzzle { get; }
-    public PuzzleDefinition Definition { get; }
-    public string PuzzleId => Definition != null ? Definition.PuzzleId : Puzzle != null ? Puzzle.PuzzleId : null;
+    public string PuzzleId { get; }
 }
 
 public readonly struct PuzzleRewardedEvent

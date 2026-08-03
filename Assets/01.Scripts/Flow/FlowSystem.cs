@@ -12,58 +12,6 @@ public sealed class FlowSystem : MonoBehaviour
 
     public FlowDefinition Definition => definition;
 
-    public FlowCheckResult TryCheckInteraction(
-        FlowObjectDefinition objectDefinition,
-        FlowInteractionType interactionType,
-        GameObject source,
-        GameObject actor)
-    {
-        if (definition == null || definition.Rules == null)
-        {
-            return FlowCheckResult.Proceed;
-        }
-
-        if (objectDefinition == null)
-        {
-            return FlowCheckResult.Proceed;
-        }
-
-        for (int i = 0; i < definition.Rules.Count; i++)
-        {
-            FlowRule rule = definition.Rules[i];
-            if (!CanEvaluate(rule) || rule.Trigger == null ||
-                rule.Trigger.InteractionTiming != FlowInteractionTiming.BeforeInteraction ||
-                !MatchesTrigger(rule.Trigger, new FlowEventContext(
-                    FlowTriggerType.ObjectInteracted,
-                    objectDefinition,
-                    interactionType,
-                    null,
-                    null)))
-            {
-                continue;
-            }
-
-            bool conditionsMet = EvaluateConditions(rule.Conditions);
-            IReadOnlyList<FlowAction> actions = conditionsMet
-                ? rule.SuccessActions
-                : rule.FailureActions;
-
-            bool blocksInteraction;
-            bool actionsSucceeded = ExecuteActions(actions, out blocksInteraction);
-            if (conditionsMet && actionsSucceeded)
-            {
-                MarkExecuted(rule);
-            }
-
-            if (actionsSucceeded && blocksInteraction)
-            {
-                return FlowCheckResult.Blocked;
-            }
-        }
-
-        return FlowCheckResult.Proceed;
-    }
-
     private void OnEnable()
     {
         EventBus.Subscribe<FlowObjectInteractedEvent>(HandleObjectInteracted);
@@ -84,7 +32,7 @@ public sealed class FlowSystem : MonoBehaviour
     {
         Evaluate(new FlowEventContext(
             FlowTriggerType.ObjectInteracted,
-            eventData.ObjectDefinition,
+            eventData.ObjectId,
             eventData.InteractionType,
             null,
             null));
@@ -96,7 +44,7 @@ public sealed class FlowSystem : MonoBehaviour
             FlowTriggerType.PuzzleStarted,
             null,
             default,
-            eventData.Definition,
+            eventData.PuzzleId,
             null));
     }
 
@@ -106,18 +54,19 @@ public sealed class FlowSystem : MonoBehaviour
             FlowTriggerType.PuzzleCompleted,
             null,
             default,
-            eventData.Definition,
+            eventData.PuzzleId,
             null));
     }
 
     private void HandleDialogueFinished(DialogueFinishedEvent eventData)
     {
+        string groupId = eventData.Group != null ? eventData.Group.GroupId : null;
         Evaluate(new FlowEventContext(
             FlowTriggerType.DialogueFinished,
             null,
             default,
             null,
-            eventData.Group));
+            groupId));
     }
 
     private void Evaluate(FlowEventContext context)
@@ -130,9 +79,7 @@ public sealed class FlowSystem : MonoBehaviour
         for (int i = 0; i < definition.Rules.Count; i++)
         {
             FlowRule rule = definition.Rules[i];
-            if (!CanEvaluate(rule) || !MatchesTrigger(rule.Trigger, context) ||
-                (context.TriggerType == FlowTriggerType.ObjectInteracted &&
-                 rule.Trigger.InteractionTiming != FlowInteractionTiming.AfterInteraction))
+            if (!CanEvaluate(rule) || !MatchesTrigger(rule.Trigger, context))
             {
                 continue;
             }
@@ -142,7 +89,7 @@ public sealed class FlowSystem : MonoBehaviour
                 ? rule.SuccessActions
                 : rule.FailureActions;
 
-            if (ExecuteActions(actions, out _) && conditionsMet)
+            if (ExecuteActions(actions) && conditionsMet)
             {
                 MarkExecuted(rule);
             }
@@ -169,13 +116,13 @@ public sealed class FlowSystem : MonoBehaviour
         switch (context.TriggerType)
         {
             case FlowTriggerType.ObjectInteracted:
-                return trigger.ObjectDefinition == context.ObjectDefinition &&
+                return string.Equals(trigger.ObjectId, context.ObjectId, StringComparison.Ordinal) &&
                        trigger.InteractionType == context.InteractionType;
             case FlowTriggerType.PuzzleStarted:
             case FlowTriggerType.PuzzleCompleted:
-                return trigger.PuzzleDefinition == context.PuzzleDefinition;
+                return string.Equals(trigger.PuzzleId, context.PuzzleId, StringComparison.Ordinal);
             case FlowTriggerType.DialogueFinished:
-                return trigger.DialogueGroup == context.DialogueGroup;
+                return string.Equals(trigger.DialogueGroupId, context.DialogueGroupId, StringComparison.Ordinal);
             default:
                 return false;
         }
@@ -216,9 +163,7 @@ public sealed class FlowSystem : MonoBehaviour
         switch (condition.Type)
         {
             case FlowConditionType.PuzzleState:
-                return condition.PuzzleDefinition != null &&
-                       TryGetPuzzleState(condition.PuzzleDefinition.PuzzleId, out PuzzleState state) &&
-                       state == condition.PuzzleState;
+                return TryGetPuzzleState(condition.PuzzleId, out PuzzleState state) && state == condition.PuzzleState;
             case FlowConditionType.FlagValue:
                 return GetFlagValue(condition.FlagId) == condition.FlagValue;
             default:
@@ -243,9 +188,8 @@ public sealed class FlowSystem : MonoBehaviour
         return false;
     }
 
-    private bool ExecuteActions(IReadOnlyList<FlowAction> actions, out bool blocksInteraction)
+    private bool ExecuteActions(IReadOnlyList<FlowAction> actions)
     {
-        blocksInteraction = false;
         if (actions == null)
         {
             return true;
@@ -264,18 +208,10 @@ public sealed class FlowSystem : MonoBehaviour
             switch (action.Type)
             {
                 case FlowActionType.StartDialogue:
-                {
-                    bool dialogueStarted = StartDialogue(action.DialogueGroup);
-                    succeeded &= dialogueStarted;
-                    blocksInteraction |= dialogueStarted;
+                    succeeded &= StartDialogue(action.DialogueGroupId);
                     break;
-                }
                 case FlowActionType.SetFlag:
                     SetFlag(action.FlagId, action.FlagValue);
-                    break;
-                case FlowActionType.PlaySequence:
-                    succeeded &= GameServices.Sequence != null &&
-                                 GameServices.Sequence.Play(action.Sequence);
                     break;
             }
         }
@@ -283,9 +219,9 @@ public sealed class FlowSystem : MonoBehaviour
         return succeeded;
     }
 
-    private bool StartDialogue(DialogueGroupAsset dialogueGroup)
+    private bool StartDialogue(string dialogueGroupId)
     {
-        if (dialogueGroup == null)
+        if (string.IsNullOrWhiteSpace(dialogueGroupId))
         {
             return false;
         }
@@ -293,7 +229,7 @@ public sealed class FlowSystem : MonoBehaviour
         DialogueManager dialogue = GameServices.Dialogue;
         if (dialogue != null && !dialogue.IsPlaying)
         {
-            return dialogue.Play(dialogueGroup.GroupId);
+            return dialogue.Play(dialogueGroupId);
         }
 
         return false;
@@ -319,22 +255,22 @@ public sealed class FlowSystem : MonoBehaviour
     {
         public FlowEventContext(
             FlowTriggerType triggerType,
-            FlowObjectDefinition objectDefinition,
+            string objectId,
             FlowInteractionType interactionType,
-            PuzzleDefinition puzzleDefinition,
-            DialogueGroupAsset dialogueGroup)
+            string puzzleId,
+            string dialogueGroupId)
         {
             TriggerType = triggerType;
-            ObjectDefinition = objectDefinition;
+            ObjectId = objectId;
             InteractionType = interactionType;
-            PuzzleDefinition = puzzleDefinition;
-            DialogueGroup = dialogueGroup;
+            PuzzleId = puzzleId;
+            DialogueGroupId = dialogueGroupId;
         }
 
         public FlowTriggerType TriggerType { get; }
-        public FlowObjectDefinition ObjectDefinition { get; }
+        public string ObjectId { get; }
         public FlowInteractionType InteractionType { get; }
-        public PuzzleDefinition PuzzleDefinition { get; }
-        public DialogueGroupAsset DialogueGroup { get; }
+        public string PuzzleId { get; }
+        public string DialogueGroupId { get; }
     }
 }

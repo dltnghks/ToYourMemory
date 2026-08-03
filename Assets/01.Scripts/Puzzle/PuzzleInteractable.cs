@@ -1,14 +1,17 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class PuzzleInteractable : FlowInteractableBase, IPlayerCharacterInteractable, IMouseInteractable
+public sealed class PuzzleInteractable : MonoBehaviour, IPlayerCharacterInteractable, IMouseInteractable, IFlowInteractable
 {
     [SerializeField] private PuzzleController puzzleController;
     [SerializeField] private string interactionPrompt = "퍼즐 풀기";
+    [SerializeField] private string flowObjectId;
 
     public string InteractionPrompt => interactionPrompt;
     public Transform InteractionTransform => transform;
     public PuzzleController PuzzleController => puzzleController;
+    public string FlowObjectId => flowObjectId;
+
     private void Awake()
     {
         puzzleController = puzzleController != null ? puzzleController : GetComponent<PuzzleController>();
@@ -19,6 +22,20 @@ public sealed class PuzzleInteractable : FlowInteractableBase, IPlayerCharacterI
         puzzleController = controller;
     }
 
+    public void PublishFlowInteraction(GameObject actor, FlowInteractionType interactionType)
+    {
+        if (string.IsNullOrWhiteSpace(FlowObjectId))
+        {
+            return;
+        }
+
+        EventBus.Publish(new FlowObjectInteractedEvent(
+            FlowObjectId,
+            interactionType,
+            gameObject,
+            actor));
+    }
+
     public bool CanPlayerInteract(GameObject actor)
     {
         return puzzleController != null && puzzleController.CanOpenPuzzle(actor);
@@ -26,7 +43,7 @@ public sealed class PuzzleInteractable : FlowInteractableBase, IPlayerCharacterI
 
     public void PlayerInteract(GameObject actor)
     {
-        if (puzzleController != null && PassesFlowCheck(actor, FlowInteractionType.OpenPuzzle))
+        if (puzzleController != null)
         {
             if (puzzleController.OpenPuzzle(actor))
             {
@@ -42,7 +59,7 @@ public sealed class PuzzleInteractable : FlowInteractableBase, IPlayerCharacterI
 
     public void MouseInteract(GameObject actor)
     {
-        if (puzzleController != null && PassesFlowCheck(actor, FlowInteractionType.OpenPuzzle))
+        if (puzzleController != null)
         {
             if (puzzleController.OpenPuzzle(actor))
             {
