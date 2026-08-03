@@ -470,6 +470,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   puzzleController: {fileID: 1518044326}
   interactionPrompt: "\uD37C\uC990 \uD480\uAE30"
+  flowObjectId: ch01.attic.height_chart
 --- !u!65 &299475012
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1412,6 +1413,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractableObject
   interactionPrompt: "\uC870\uC0AC\uD558\uAE30"
+  flowObjectId: ch01.interaction.cube
   canInteract: 1
   requiredItems: []
   missingItemMessage: "\uD544\uC694\uD55C \uC544\uC774\uD15C\uC774 \uC5C6\uC5B4."
@@ -2358,6 +2360,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   puzzleController: {fileID: 815054254}
+  flowObjectId: ch01.attic.mirror
   interactionPrompt: "\uD37C\uC990 \uD480\uAE30"
 --- !u!65 &741823319
 BoxCollider:
@@ -2882,6 +2885,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   puzzleController: {fileID: 443365381}
+  flowObjectId: ch01.attic.door
   interactionPrompt: "\uD37C\uC990 \uD480\uAE30"
 --- !u!65 &971744096
 BoxCollider:
@@ -3216,6 +3220,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   puzzleController: {fileID: 1911787228}
+  flowObjectId: ch01.attic.ladder
   interactionPrompt: "\uD37C\uC990 \uD480\uAE30"
 --- !u!65 &1031045370
 BoxCollider:
@@ -3589,6 +3594,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   puzzleController: {fileID: 788072772}
+  flowObjectId: ch01.attic.treasure_chest
   interactionPrompt: "\uD37C\uC990 \uD480\uAE30"
 --- !u!65 &1133631261
 BoxCollider:
@@ -4776,6 +4782,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   puzzleController: {fileID: 670837562}
+  flowObjectId: ch01.attic.repair
   interactionPrompt: "\uD37C\uC990 \uD480\uAE30"
 --- !u!65 &1456849011
 BoxCollider:
@@ -6924,6 +6931,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   puzzleController: {fileID: 1331173470}
+  flowObjectId: ch01.attic.polaroid
   interactionPrompt: "\uD37C\uC990 \uD480\uAE30"
 --- !u!65 &1579053668
 BoxCollider:
@@ -7284,6 +7292,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1637096673}
+  - component: {fileID: 2100000001}
   m_Layer: 0
   m_Name: Stage
   m_TagString: Untagged
@@ -7312,6 +7321,19 @@ Transform:
   - {fileID: 1640320656}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2100000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1637096672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b7c9d1e3f204a6b8c0d2e4f6a8b1c3d, type: 3}
+  m_Name: FlowSystem
+  m_EditorClassIdentifier: Assembly-CSharp::FlowSystem
+  definition: {fileID: 11400000, guid: 3f5a7c9d1e2b4a6c8d0f1e3a5b7c9d2e, type: 2}
 --- !u!1 &1640320655
 GameObject:
   m_ObjectHideFlags: 0
@@ -7667,6 +7689,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   puzzleController: {fileID: 827239143}
+  flowObjectId: ch01.attic.desk_lock
   interactionPrompt: "\uD37C\uC990 \uD480\uAE30"
 --- !u!65 &1743795638
 BoxCollider:
@@ -7961,6 +7984,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   puzzleController: {fileID: 414191251}
   interactionPrompt: "\uD37C\uC990 \uD480\uAE30"
+  flowObjectId: ch01.attic.curtain
 --- !u!65 &1845723480
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8903,6 +8927,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   puzzleController: {fileID: 34502999}
+  flowObjectId: ch01.attic.winder
   interactionPrompt: "\uD37C\uC990 \uD480\uAE30"
 --- !u!65 &2064926967
 BoxCollider:
