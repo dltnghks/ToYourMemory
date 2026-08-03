@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public readonly struct GameStateChangedEvent
 {
     public GameStateChangedEvent(GameState previousState, GameState currentState)
@@ -56,6 +58,26 @@ public readonly struct InteractionBlockedEvent
     }
 
     public LocalizedText Message { get; }
+}
+
+public readonly struct FlowObjectInteractedEvent
+{
+    public FlowObjectInteractedEvent(
+        string objectId,
+        FlowInteractionType interactionType,
+        GameObject source,
+        GameObject actor)
+    {
+        ObjectId = objectId;
+        InteractionType = interactionType;
+        Source = source;
+        Actor = actor;
+    }
+
+    public string ObjectId { get; }
+    public FlowInteractionType InteractionType { get; }
+    public GameObject Source { get; }
+    public GameObject Actor { get; }
 }
 
 public readonly struct InventoryChangedEvent

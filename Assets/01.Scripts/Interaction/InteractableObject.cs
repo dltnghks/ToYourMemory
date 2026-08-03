@@ -2,9 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteractable, IMouseInteractable
+public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteractable, IMouseInteractable, IFlowInteractable
 {
     [SerializeField] private string interactionPrompt = "Interact";
+    [SerializeField] private string flowObjectId;
     [SerializeField] private bool canInteract = true;
     [SerializeField] private List<InventoryRequirement> requiredItems = new List<InventoryRequirement>();
     [SerializeField] private string missingItemMessage = "You do not have the required item.";
@@ -15,6 +16,21 @@ public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteract
 
     public string InteractionPrompt => interactionPrompt;
     public Transform InteractionTransform => transform;
+    public string FlowObjectId => flowObjectId;
+
+    public void PublishFlowInteraction(GameObject actor, FlowInteractionType interactionType)
+    {
+        if (string.IsNullOrWhiteSpace(FlowObjectId))
+        {
+            return;
+        }
+
+        EventBus.Publish(new FlowObjectInteractedEvent(
+            FlowObjectId,
+            interactionType,
+            gameObject,
+            actor));
+    }
 
     public bool CanPlayerInteract(GameObject actor)
     {
@@ -70,6 +86,8 @@ public sealed class InteractableObject : MonoBehaviour, IPlayerCharacterInteract
         {
             canInteract = false;
         }
+
+        PublishFlowInteraction(actor, FlowInteractionType.Interact);
 
         GameDebugger.Log($"{source} interact: {name}", this);
     }
