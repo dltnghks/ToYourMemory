@@ -2,7 +2,7 @@ using UnityEngine;
 
 public interface IFlowInteractable
 {
-    string FlowObjectId { get; }
+    FlowObjectDefinition FlowObjectDefinition { get; }
 
     void PublishFlowInteraction(GameObject actor, FlowInteractionType interactionType);
 }

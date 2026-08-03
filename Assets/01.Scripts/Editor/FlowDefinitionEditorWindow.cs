@@ -29,9 +29,6 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
     private float zoom = 1f;
     private readonly HashSet<string> collapsedNodes = new HashSet<string>();
     private readonly HashSet<int> collapsedRules = new HashSet<int>();
-    private string[] puzzleIds = Array.Empty<string>();
-    private string[] dialogueGroupIds = Array.Empty<string>();
-    private string[] objectIds = Array.Empty<string>();
 
     [MenuItem("ToYourMemory/Flow/Flow Editor")]
     private static void OpenWindow()
@@ -393,15 +390,16 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
         switch (triggerType)
         {
             case FlowTriggerType.ObjectInteracted:
-                DrawPopupProperty(trigger.FindPropertyRelative("objectId"), "Object", objectIds);
+                EditorGUILayout.PropertyField(trigger.FindPropertyRelative("objectDefinition"), new GUIContent("Object"));
                 EditorGUILayout.PropertyField(trigger.FindPropertyRelative("interactionType"), new GUIContent("Interaction"));
+                EditorGUILayout.PropertyField(trigger.FindPropertyRelative("interactionTiming"), new GUIContent("Timing"));
                 break;
             case FlowTriggerType.PuzzleStarted:
             case FlowTriggerType.PuzzleCompleted:
-                DrawPopupProperty(trigger.FindPropertyRelative("puzzleId"), "Puzzle", puzzleIds);
+                EditorGUILayout.PropertyField(trigger.FindPropertyRelative("puzzleDefinition"), new GUIContent("Puzzle"));
                 break;
             case FlowTriggerType.DialogueFinished:
-                DrawPopupProperty(trigger.FindPropertyRelative("dialogueGroupId"), "Dialogue", dialogueGroupIds);
+                EditorGUILayout.PropertyField(trigger.FindPropertyRelative("dialogueGroup"), new GUIContent("Dialogue"));
                 break;
         }
 
@@ -430,7 +428,7 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             FlowConditionType type = (FlowConditionType)condition.FindPropertyRelative("type").enumValueIndex;
             if (type == FlowConditionType.PuzzleState)
             {
-                DrawPopupProperty(condition.FindPropertyRelative("puzzleId"), "Puzzle", puzzleIds);
+                EditorGUILayout.PropertyField(condition.FindPropertyRelative("puzzleDefinition"), new GUIContent("Puzzle"));
                 EditorGUILayout.PropertyField(condition.FindPropertyRelative("puzzleState"), new GUIContent("State"));
             }
             else if (type == FlowConditionType.FlagValue)
@@ -470,7 +468,11 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             FlowActionType type = (FlowActionType)action.FindPropertyRelative("type").enumValueIndex;
             if (type == FlowActionType.StartDialogue)
             {
-                DrawPopupProperty(action.FindPropertyRelative("dialogueGroupId"), "Dialogue", dialogueGroupIds);
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("dialogueGroup"), new GUIContent("Dialogue"));
+            }
+            else if (type == FlowActionType.PlaySequence)
+            {
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("sequence"), new GUIContent("Sequence"));
             }
             else if (type == FlowActionType.SetFlag)
             {
@@ -544,25 +546,7 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
 
     private void RefreshIdCatalog()
     {
-        puzzleIds = FindAssetIds<PuzzleDefinition>(asset => asset.PuzzleId);
-        dialogueGroupIds = FindAssetIds<DialogueGroupAsset>(asset => asset.GroupId);
 
-        HashSet<string> objectIdSet = new HashSet<string>(StringComparer.Ordinal);
-        MonoBehaviour[] behaviours = Resources.FindObjectsOfTypeAll<MonoBehaviour>();
-        for (int i = 0; i < behaviours.Length; i++)
-        {
-            if (EditorUtility.IsPersistent(behaviours[i]) || !(behaviours[i] is IFlowInteractable flowInteractable))
-            {
-                continue;
-            }
-
-            if (!string.IsNullOrWhiteSpace(flowInteractable.FlowObjectId))
-            {
-                objectIdSet.Add(flowInteractable.FlowObjectId);
-            }
-        }
-
-        objectIds = objectIdSet.OrderBy(id => id, StringComparer.Ordinal).ToArray();
     }
 
     private static string[] FindAssetIds<T>(Func<T, string> getId) where T : UnityEngine.Object
