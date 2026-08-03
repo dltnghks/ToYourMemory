@@ -23,38 +23,12 @@ public sealed class SequenceRunner : MonoBehaviour
         Instance = this;
     }
 
-    private void OnEnable()
-    {
-        EventBus.Subscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
-    }
-
-    private void OnDisable()
-    {
-        EventBus.Unsubscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
-    }
-
     private void OnDestroy()
     {
         if (Instance == this)
         {
             Instance = null;
         }
-    }
-
-    private void HandlePuzzleStateChanged(PuzzleStateChangedEvent eventData)
-    {
-        if (eventData.Puzzle == null || eventData.Puzzle.Definition == null)
-        {
-            return;
-        }
-
-        EventSequenceAsset sequence = eventData.Puzzle.Definition.FindTransitionSequence(eventData.PreviousState, eventData.CurrentState);
-        if (sequence == null && eventData.CurrentState == PuzzleState.Completed)
-        {
-            sequence = eventData.Puzzle.Definition.CompletionSequence;
-        }
-
-        Play(sequence);
     }
 
     public bool Play(EventSequenceAsset sequence)
