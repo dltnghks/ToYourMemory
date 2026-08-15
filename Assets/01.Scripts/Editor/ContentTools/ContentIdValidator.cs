@@ -49,8 +49,6 @@ public static class ContentIdValidator
             }
 
             ValidateRequiredId("Item", item, item.ItemId, itemById, ref errorCount);
-            ValidateLocalizedText("Item display name", item, item.DisplayNameText, ref warningCount);
-            ValidateLocalizedText("Item description", item, item.DescriptionText, ref warningCount);
         }
     }
 
