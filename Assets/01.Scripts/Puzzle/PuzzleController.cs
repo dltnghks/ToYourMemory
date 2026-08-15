@@ -204,9 +204,9 @@ public class PuzzleController : MonoBehaviour
     internal bool TryGetPlacementProgress(string pieceId, out string slotId)
     {
         slotId = null;
-        PuzzleProgressService progressService = GameServices.PuzzleProgress;
-        return progressService != null &&
-            progressService.TryGetPlacement(PuzzleId, pieceId, out slotId);
+        PuzzleProgressManager progressManager = GameServices.PuzzleProgress;
+        return progressManager != null &&
+            progressManager.TryGetPlacement(PuzzleId, pieceId, out slotId);
     }
 
     internal void RemovePlacementProgress(string pieceId)
@@ -356,5 +356,3 @@ public class PuzzleController : MonoBehaviour
         ? definition.RewardBlockedMessage
         : new LocalizedText("puzzle.reward.blocked", "You cannot receive the reward.");
 }
-
-

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class PuzzleProgressService : MonoBehaviour
+public sealed class PuzzleProgressManager : MonoBehaviour
 {
     private readonly Dictionary<string, PuzzleProgressData> progressByPuzzle = new Dictionary<string, PuzzleProgressData>();
 

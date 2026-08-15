@@ -51,7 +51,7 @@ public sealed class UIManager : MonoBehaviour
 
         if (dontDestroyOnLoad)
         {
-            DontDestroyOnLoad(gameObject);
+            DontDestroyOnLoad(transform.root.gameObject);
         }
 
         EnsureCanvas();
