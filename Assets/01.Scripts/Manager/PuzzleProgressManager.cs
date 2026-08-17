@@ -61,6 +61,23 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         GetOrCreateProgress(puzzleId).PlacementByPiece[pieceId] = slotId;
     }
 
+    public void SaveScrewProgress(string puzzleId, string screwId)
+    {
+        if (string.IsNullOrWhiteSpace(puzzleId) || string.IsNullOrWhiteSpace(screwId))
+        {
+            return;
+        }
+
+        GetOrCreateProgress(puzzleId).TightenedScrewIds.Add(screwId);
+    }
+
+    public bool IsScrewTightened(string puzzleId, string screwId)
+    {
+        return TryGetProgress(puzzleId, out PuzzleProgressData progress) &&
+            !string.IsNullOrWhiteSpace(screwId) &&
+            progress.TightenedScrewIds.Contains(screwId);
+    }
+
     public bool TryGetPlacement(string puzzleId, string pieceId, out string slotId)
     {
         if (TryGetProgress(puzzleId, out PuzzleProgressData progress))
@@ -85,6 +102,14 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         if (TryGetProgress(puzzleId, out PuzzleProgressData progress))
         {
             progress.PlacementByPiece.Clear();
+        }
+    }
+
+    public void ClearScrewProgress(string puzzleId)
+    {
+        if (TryGetProgress(puzzleId, out PuzzleProgressData progress))
+        {
+            progress.TightenedScrewIds.Clear();
         }
     }
 
@@ -114,5 +139,6 @@ public sealed class PuzzleProgressManager : MonoBehaviour
     {
         public PuzzleState State;
         public readonly Dictionary<string, string> PlacementByPiece = new Dictionary<string, string>();
+        public readonly HashSet<string> TightenedScrewIds = new HashSet<string>();
     }
 }

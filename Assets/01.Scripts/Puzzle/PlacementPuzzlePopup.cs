@@ -10,6 +10,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     [SerializeField] protected PlacementPuzzlePiece[] pieces;
     [SerializeField] protected PlacementPuzzleSlot[] slots;
     [SerializeField] protected PlacementPuzzleInitialPoint[] initialPoints;
+    [SerializeField] protected PlacementPuzzleInitialPlacement[] initialPlacements;
     [SerializeField] protected bool restoreOnWrongDrop = true;
     [SerializeField] private bool allowReplacement = false;
     [SerializeField] protected RectTransform boardRect;
@@ -49,7 +50,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         }
     }
 
-    public void ResetPuzzle()
+    public virtual void ResetPuzzle()
     {
         Controller?.ClearPlacementProgress();
         ResetLayout(false);
@@ -208,6 +209,41 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     {
     }
 
+    protected virtual bool ApplyConfiguredInitialPlacements()
+    {
+        if (initialPlacements == null || initialPlacements.Length == 0)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < initialPlacements.Length; i++)
+        {
+            PlacementPuzzleInitialPlacement initialPlacement = initialPlacements[i];
+            if (initialPlacement == null || initialPlacement.Piece == null || initialPlacement.Slot == null)
+            {
+                Debug.LogWarning("Placement puzzle contains an incomplete initial placement.", this);
+                continue;
+            }
+
+            PlacementPuzzlePiece piece = initialPlacement.Piece;
+            PlacementPuzzleSlot slot = initialPlacement.Slot;
+            if (!IsCompatible(piece, slot) || slot.CurrentPiece != null)
+            {
+                Debug.LogWarning($"Initial placement '{piece.name}' does not match slot '{slot.name}'.", this);
+                continue;
+            }
+
+            pieceSlots[piece] = slot;
+            piece.SetCurrentSlot(slot);
+            slot.SetCurrentPiece(piece);
+            piece.SnapTo(slot);
+            OnPieceSnapped(piece, slot);
+            Controller?.SavePlacementProgress(piece.PlacementId, slot.AcceptedPlacementId);
+        }
+
+        return true;
+    }
+
     internal void SetSlotHover(PlacementPuzzleSlot slot, bool hovered)
     {
         if (slot != null)
@@ -254,7 +290,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             {
                 RestoreSavedPlacements();
             }
-            else
+            else if (!ApplyConfiguredInitialPlacements())
             {
                 ApplyInitialLayout();
             }

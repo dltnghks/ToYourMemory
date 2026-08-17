@@ -201,6 +201,17 @@ public class PuzzleController : MonoBehaviour
         GameServices.PuzzleProgress?.SavePlacement(PuzzleId, pieceId, slotId);
     }
 
+    internal void SaveScrewProgress(string screwId)
+    {
+        GameServices.PuzzleProgress?.SaveScrewProgress(PuzzleId, screwId);
+    }
+
+    internal bool IsScrewTightened(string screwId)
+    {
+        return GameServices.PuzzleProgress != null &&
+            GameServices.PuzzleProgress.IsScrewTightened(PuzzleId, screwId);
+    }
+
     internal bool TryGetPlacementProgress(string pieceId, out string slotId)
     {
         slotId = null;
@@ -217,6 +228,11 @@ public class PuzzleController : MonoBehaviour
     internal void ClearPlacementProgress()
     {
         GameServices.PuzzleProgress?.ClearPlacementProgress(PuzzleId);
+    }
+
+    internal void ClearScrewProgress()
+    {
+        GameServices.PuzzleProgress?.ClearScrewProgress(PuzzleId);
     }
 
     public void NotifyRunnerClosed(IPuzzleRunner closedRunner)

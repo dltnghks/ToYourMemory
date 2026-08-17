@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
+[RequireComponent(typeof(PlacementPuzzlePiece))]
 public sealed class LadderScrewTarget : MonoBehaviour, IPointerClickHandler, IPuzzleItemUseTarget
 {
     [SerializeField] private ItemDefinition acceptedItem;
@@ -14,6 +15,7 @@ public sealed class LadderScrewTarget : MonoBehaviour, IPointerClickHandler, IPu
     private LadderPuzzlePopup popup;
     private RectTransform rectTransform;
     private Image image;
+    private PlacementPuzzlePiece placementPiece;
     private bool isTightened;
     private bool isTightening;
     private Vector3 initialScale;
@@ -23,12 +25,15 @@ public sealed class LadderScrewTarget : MonoBehaviour, IPointerClickHandler, IPu
 
     public bool ConsumeItem => false;
     public bool IsTightened => isTightened;
+    public bool IsPlaced => placementPiece != null && placementPiece.CurrentSlot != null;
+    public string ScrewId => placementPiece != null ? placementPiece.PlacementId : string.Empty;
 
     private void Awake()
     {
         popup = GetComponentInParent<LadderPuzzlePopup>();
         rectTransform = GetComponent<RectTransform>();
         image = GetComponent<Image>();
+        placementPiece = GetComponent<PlacementPuzzlePiece>();
         initialScale = rectTransform.localScale;
     }
 
@@ -68,6 +73,24 @@ public sealed class LadderScrewTarget : MonoBehaviour, IPointerClickHandler, IPu
         if (image != null)
         {
             image.raycastTarget = true;
+        }
+    }
+
+    internal void ApplyTightenedState()
+    {
+        StopAllCoroutines();
+        isTightening = false;
+        isTightened = true;
+        rectTransform.localScale = initialScale;
+        if (hasPlacementPoint)
+        {
+            rectTransform.anchoredPosition = placementPointPosition;
+            rectTransform.localRotation = placementPointRotation;
+        }
+
+        if (image != null)
+        {
+            image.raycastTarget = false;
         }
     }
 

@@ -132,9 +132,33 @@ MonoBehaviour:
   - {fileID: 3000275}
   - {fileID: 3000285}
   initialPoints: []
+  initialPlacements:
+  - piece: {fileID: 2000005}
+    slot: {fileID: 3000005}
+  - piece: {fileID: 2000025}
+    slot: {fileID: 3000025}
+  - piece: {fileID: 2000115}
+    slot: {fileID: 3000055}
+  - piece: {fileID: 2000125}
+    slot: {fileID: 3000065}
+  - piece: {fileID: 2000105}
+    slot: {fileID: 3000085}
+  - piece: {fileID: 2000145}
+    slot: {fileID: 3000145}
+  - piece: {fileID: 2000255}
+    slot: {fileID: 3000235}
+  - piece: {fileID: 2000275}
+    slot: {fileID: 3000215}
+  - piece: {fileID: 2000285}
+    slot: {fileID: 3000225}
   restoreOnWrongDrop: 1
   allowReplacement: 0
   boardRect: {fileID: 936950317583493044}
+  initiallyTightenedScrews:
+  - {fileID: 2000146}
+  - {fileID: 2000256}
+  - {fileID: 2000276}
+  - {fileID: 2000286}
 --- !u!114 &8390542048325444691
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -149,8 +173,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleItemUseController
   previewRoot: {fileID: 0}
   previewImage: {fileID: 0}
-  previewSize: {x: 96, y: 96}
-  previewAlpha: 0.86
+  itemUseAnimator: {fileID: 0}
 --- !u!1 &300000
 GameObject:
   m_ObjectHideFlags: 0
