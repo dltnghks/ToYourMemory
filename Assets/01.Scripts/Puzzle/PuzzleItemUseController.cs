@@ -8,11 +8,13 @@ public sealed class PuzzleItemUseController : MonoBehaviour
     [Header("Item Preview")]
     [SerializeField] private RectTransform previewRoot;
     [SerializeField] private Image previewImage;
+    [SerializeField] private PuzzleItemUseAnimator itemUseAnimator;
 
     private Canvas previewCanvas;
     private RectTransform previewCanvasRect;
     private ItemDefinition selectedItem;
     private PuzzleInventoryIndexItem selectedSlot;
+    private bool isUseAnimationPlaying;
 
     private InventoryManager Inventory => GameServices.Inventory;
 
@@ -27,7 +29,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     private void Update()
     {
-        if (!IsUsingItem)
+        if (!IsUsingItem || isUseAnimationPlaying)
         {
             return;
         }
@@ -88,6 +90,8 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     public void CancelUse()
     {
+        isUseAnimationPlaying = false;
+        itemUseAnimator?.Stop();
         ClearSelectedSlot();
         selectedItem = null;
         HidePreview();
@@ -95,27 +99,52 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     public bool TryUseOnTarget(IPuzzleItemUseTarget target)
     {
-        if (!IsUsingItem || target == null || !target.CanUseItem(selectedItem))
+        if (isUseAnimationPlaying || !IsUsingItem || target == null || !target.CanUseItem(selectedItem))
         {
             return false;
         }
 
-        if (!target.UseItem(selectedItem))
+        ItemDefinition item = selectedItem;
+        AnimationClip animationClip = item.ItemUseAnimationClip;
+        if (animationClip == null)
         {
-            return false;
+            CompleteItemUse(target, item);
+            return true;
         }
 
-        if (target.ConsumeItem && (Inventory == null || !Inventory.UseItem(selectedItem)))
+        isUseAnimationPlaying = true;
+        GetItemUseAnimator().Play(previewImage, animationClip, () => CompleteItemUse(target, item));
+        return true;
+    }
+
+    private void CompleteItemUse(IPuzzleItemUseTarget target, ItemDefinition item)
+    {
+        isUseAnimationPlaying = false;
+        if (!IsUsingItem || selectedItem != item || target == null || !target.CanUseItem(item))
         {
-            return false;
+            UpdatePreviewPosition(GetPointerPosition());
+            return;
+        }
+
+        if (!target.UseItem(item))
+        {
+            UpdatePreviewPosition(GetPointerPosition());
+            return;
+        }
+
+        if (target.ConsumeItem && (Inventory == null || !Inventory.UseItem(item)))
+        {
+            CancelUse();
+            return;
         }
 
         if (target.ConsumeItem)
         {
             CancelUse();
+            return;
         }
 
-        return true;
+        UpdatePreviewPosition(GetPointerPosition());
     }
 
     internal void RebindSelectedSlot(PuzzleInventoryIndexItem slot)
@@ -209,7 +238,26 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
         previewCanvas = previewRoot.GetComponentInParent<Canvas>();
         previewCanvasRect = previewRoot;
+        itemUseAnimator = itemUseAnimator != null
+            ? itemUseAnimator
+            : GetComponent<PuzzleItemUseAnimator>();
     }
+
+    private PuzzleItemUseAnimator GetItemUseAnimator()
+    {
+        if (itemUseAnimator == null)
+        {
+            itemUseAnimator = GetComponent<PuzzleItemUseAnimator>();
+        }
+
+        if (itemUseAnimator == null)
+        {
+            itemUseAnimator = gameObject.AddComponent<PuzzleItemUseAnimator>();
+        }
+
+        return itemUseAnimator;
+    }
+
 
     private T FindChildComponent<T>(string childName) where T : Component
     {

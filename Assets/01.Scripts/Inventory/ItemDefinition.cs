@@ -39,6 +39,9 @@ public sealed class ItemDefinition : ScriptableObject
     [SerializeField] private Sprite icon;
     [Tooltip("Optional larger sprite shown while using the item in a puzzle.")]
     [SerializeField] private Sprite preview;
+    [Header("Puzzle Use Animation")]
+    [Tooltip("Optional animation clip played when the item is used on a puzzle target.")]
+    [SerializeField] private AnimationClip itemUseAnimationClip;
     [Header("Puzzle Preview")]
     [SerializeField] private ItemPreviewTransform previewTransform = new ItemPreviewTransform
     {
@@ -62,6 +65,7 @@ public sealed class ItemDefinition : ScriptableObject
     public string Description => description;
     public Sprite Icon => icon;
     public Sprite Preview => preview;
+    public AnimationClip ItemUseAnimationClip => itemUseAnimationClip;
     public ItemPreviewTransform PreviewTransform => previewTransform.IsValid
         ? previewTransform
         : ItemPreviewTransform.Default;
