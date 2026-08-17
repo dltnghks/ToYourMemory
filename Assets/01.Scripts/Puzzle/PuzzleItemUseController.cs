@@ -118,6 +118,17 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         return true;
     }
 
+    internal void RebindSelectedSlot(PuzzleInventoryIndexItem slot)
+    {
+        if (selectedSlot != null && selectedSlot != slot)
+        {
+            selectedSlot.SetSelected(false);
+        }
+
+        selectedSlot = slot;
+        selectedSlot?.SetSelected(true);
+    }
+
     private void ClearSelectedSlot()
     {
         if (selectedSlot != null)

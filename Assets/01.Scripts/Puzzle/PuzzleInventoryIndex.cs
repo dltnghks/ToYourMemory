@@ -51,20 +51,23 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
         {
             SetFixedSlotsEmpty();
             SetVisible(!hideWhenEmpty);
+            RefreshSelection();
             return;
         }
 
-        var items = source.Items;
+        IReadOnlyList<InventoryItemStack> items = source.Items;
         bool hasItems = items != null && items.Count > 0;
         SetVisible(hasItems || !hideWhenEmpty);
         if (UseFixedSlots())
         {
             RefreshFixedSlots(items, hasItems);
+            RefreshSelection();
             return;
         }
 
         if (!hasItems)
         {
+            RefreshSelection();
             return;
         }
 
@@ -81,6 +84,38 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
             itemView.Set(stack, showQuantity);
             itemIndex++;
         }
+
+        RefreshSelection();
+    }
+
+    private void RefreshSelection()
+    {
+        PuzzleItemUseController controller = GetComponentInParent<PuzzleItemUseController>();
+        if (controller == null)
+        {
+            return;
+        }
+
+        ItemDefinition selectedItem = controller.SelectedItem;
+        PuzzleInventoryIndexItem selectedSlot = null;
+        PuzzleInventoryIndexItem[] slots = GetComponentsInChildren<PuzzleInventoryIndexItem>(true);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            PuzzleInventoryIndexItem slot = slots[i];
+            if (slot == null)
+            {
+                continue;
+            }
+
+            bool shouldSelect = selectedSlot == null && selectedItem != null && slot.CurrentStack.Item == selectedItem;
+            slot.SetSelected(shouldSelect);
+            if (shouldSelect)
+            {
+                selectedSlot = slot;
+            }
+        }
+
+        controller.RebindSelectedSlot(selectedSlot);
     }
 
     private void HandleInventoryChanged(InventoryChangedEvent changedEvent)
@@ -119,10 +154,10 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
 
         Image background = itemObject.GetComponent<Image>();
         background.color = new Color(0.08f, 0.1f, 0.14f, 0.9f);
-        background.raycastTarget = false;
+        background.raycastTarget = true;
         CanvasGroup canvasGroup = itemObject.GetComponent<CanvasGroup>();
-        canvasGroup.blocksRaycasts = false;
-        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = true;
+        canvasGroup.interactable = true;
 
         GameObject iconObject = CreateChild(itemObject.transform, "Icon", new Vector2(56f, 56f), new Vector2(12f, -8f));
         Image icon = iconObject.AddComponent<Image>();
