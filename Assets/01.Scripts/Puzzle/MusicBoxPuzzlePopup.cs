@@ -160,6 +160,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             if (isRuntimeClone)
             {
                 spawnedNode = Instantiate(node, nodeLine);
+                spawnedNode.InitializeFromTemplate(node);
             }
 
             ActiveNote activeNote = new ActiveNote
@@ -388,17 +389,33 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             musicSource.Stop();
         }
 
-        for (int i = 0; i < activeNotes.Count; i++)
+        ResetAllNodes();
+        activeNotes.Clear();
+    }
+
+    private void ResetAllNodes()
+    {
+        if (nodeLine == null)
         {
-            ActiveNote activeNote = activeNotes[i];
-            activeNote.Node.Hide();
-            if (activeNote.IsRuntimeClone)
-            {
-                Destroy(activeNote.Node.gameObject);
-            }
+            node?.Hide();
+            return;
         }
 
-        activeNotes.Clear();
+        MusicBoxRhythmNode[] nodes = nodeLine.GetComponentsInChildren<MusicBoxRhythmNode>(true);
+        for (int i = 0; i < nodes.Length; i++)
+        {
+            MusicBoxRhythmNode currentNode = nodes[i];
+            if (currentNode == null)
+            {
+                continue;
+            }
+
+            currentNode.Hide();
+            if (currentNode != node)
+            {
+                Destroy(currentNode.gameObject);
+            }
+        }
     }
 
     private void CacheLinePositions()

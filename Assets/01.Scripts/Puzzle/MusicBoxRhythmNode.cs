@@ -14,7 +14,9 @@ public sealed class MusicBoxRhythmNode : MonoBehaviour
     private RectTransform rectTransform;
     private Vector3 initialScale;
     private Color initialColor;
+    private Color initialGlowColor;
     private bool passedCheckPoint;
+    private bool hasInitializedState;
     private Coroutine feedbackRoutine;
 
     public RectTransform RectTransform => rectTransform != null
@@ -25,12 +27,23 @@ public sealed class MusicBoxRhythmNode : MonoBehaviour
 
     private void Awake()
     {
+        CacheInitialState();
+        ResetState();
+    }
+
+    private void CacheInitialState()
+    {
+        if (hasInitializedState)
+        {
+            return;
+        }
+
         image = image != null ? image : GetComponent<Image>();
         glowImage = glowImage != null ? glowImage : FindGlowImage();
         initialScale = transform.localScale;
         initialColor = image != null ? image.color : Color.white;
-        SetPassedCheckPoint(false);
-        glowImage?.gameObject.SetActive(false);
+        initialGlowColor = glowImage != null ? glowImage.color : Color.white;
+        hasInitializedState = true;
     }
 
     public void SetWorldPosition(Vector3 position)
@@ -40,12 +53,55 @@ public sealed class MusicBoxRhythmNode : MonoBehaviour
 
     public void Show()
     {
+        CacheInitialState();
+        ResetState();
         gameObject.SetActive(true);
     }
 
     public void Hide()
     {
+        CacheInitialState();
+        ResetState();
         gameObject.SetActive(false);
+    }
+
+    public void InitializeFromTemplate(MusicBoxRhythmNode template)
+    {
+        if (template == null)
+        {
+            return;
+        }
+
+        CacheInitialState();
+        template.CacheInitialState();
+        initialScale = template.initialScale;
+        initialColor = template.initialColor;
+        initialGlowColor = template.initialGlowColor;
+        ResetState();
+    }
+
+    private void ResetState()
+    {
+        if (feedbackRoutine != null)
+        {
+            StopCoroutine(feedbackRoutine);
+            feedbackRoutine = null;
+        }
+
+        passedCheckPoint = false;
+        transform.localScale = initialScale;
+
+        if (image != null)
+        {
+            image.color = initialColor;
+        }
+
+        if (glowImage != null)
+        {
+            glowImage.color = initialGlowColor;
+            glowImage.rectTransform.localScale = Vector3.one;
+            glowImage.gameObject.SetActive(false);
+        }
     }
 
     public void SetPassedCheckPoint(bool passed)
