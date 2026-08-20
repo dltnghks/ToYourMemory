@@ -11,6 +11,8 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     [SerializeField] private ItemDefinition acceptedTool;
     [SerializeField] private Sprite cutGuideSprite;
     [SerializeField] private Sprite finalSprite;
+    [Tooltip("Order: Striped, Dot, Check.")]
+    [SerializeField] private Sprite[] completedSprites;
     [SerializeField] private Vector2[] requiredPath;
     [SerializeField] private float segmentTolerance = 0.06f;
     [SerializeField] private Color cutLineColor = new Color(0.2f, 0.55f, 1f, 1f);
@@ -30,6 +32,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     private Sprite initialSprite;
 
     public bool IsComplete => isComplete;
+    public bool HasPlacedFabric => FindPlacedFabric() != null;
     public event Action<RepairCutTarget> CutCompleted;
 
     private void OnDrawGizmos()
@@ -113,7 +116,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
 
     internal bool CanStartCut(ItemDefinition selectedItem)
     {
-        return !isComplete && requiredPath != null && requiredPath.Length > 1 &&
+        return HasPlacedFabric && !isComplete && requiredPath != null && requiredPath.Length > 1 &&
             (acceptedTool == null || selectedItem == acceptedTool);
     }
 
@@ -145,12 +148,13 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         isDragging = false;
         isComplete = true;
         HideCutVisuals();
-        if (garmentImage != null && finalSprite != null)
+        Sprite completedSprite = GetCompletedSprite();
+        if (garmentImage != null && completedSprite != null)
         {
-            garmentImage.sprite = finalSprite;
+            garmentImage.sprite = completedSprite;
         }
 
-        PlacementPuzzlePiece placedFabric = GetComponentInChildren<PlacementPuzzlePiece>(true);
+        PlacementPuzzlePiece placedFabric = FindPlacedFabric();
         if (placedFabric != null)
         {
             placedFabric.gameObject.SetActive(false);
@@ -164,12 +168,13 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         isDragging = false;
         isComplete = true;
         HideCutVisuals();
-        if (garmentImage != null && finalSprite != null)
+        Sprite completedSprite = GetCompletedSprite();
+        if (garmentImage != null && completedSprite != null)
         {
-            garmentImage.sprite = finalSprite;
+            garmentImage.sprite = completedSprite;
         }
 
-        PlacementPuzzlePiece placedFabric = GetComponentInChildren<PlacementPuzzlePiece>(true);
+        PlacementPuzzlePiece placedFabric = FindPlacedFabric();
         if (placedFabric != null)
         {
             placedFabric.gameObject.SetActive(false);
@@ -183,6 +188,14 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         activeSegmentIndex = -1;
         activeSegmentProgress = 0f;
         activeSegmentReversed = false;
+        if (completedSegments != null)
+        {
+            for (int i = 0; i < completedSegments.Length; i++)
+            {
+                completedSegments[i] = false;
+            }
+        }
+
         if (garmentImage != null)
         {
             garmentImage.sprite = initialSprite;
@@ -211,6 +224,45 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         }
 
         UpdateSegmentVisuals(visible && !isComplete);
+    }
+
+    private Sprite GetCompletedSprite()
+    {
+        PlacementPuzzlePiece placedFabric = FindPlacedFabric();
+        if (placedFabric == null || completedSprites == null)
+        {
+            return finalSprite;
+        }
+
+        int fabricTypeIndex = GetFabricTypeIndex(placedFabric.FabricType);
+        if (fabricTypeIndex >= 0 && fabricTypeIndex < completedSprites.Length &&
+            completedSprites[fabricTypeIndex] != null)
+        {
+            return completedSprites[fabricTypeIndex];
+        }
+
+        return finalSprite;
+    }
+
+    private static int GetFabricTypeIndex(FabricType fabricType)
+    {
+        switch (fabricType)
+        {
+            case FabricType.Striped:
+                return 0;
+            case FabricType.Dot:
+                return 1;
+            case FabricType.Check:
+                return 2;
+            default:
+                return -1;
+        }
+    }
+
+    private PlacementPuzzlePiece FindPlacedFabric()
+    {
+        PlacementPuzzlePiece placedFabric = GetComponentInChildren<PlacementPuzzlePiece>(true);
+        return placedFabric != null && placedFabric.CurrentSlot != null ? placedFabric : null;
     }
 
     private void AddPoint(PointerEventData eventData)

@@ -67,6 +67,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         activeOriginSlot = piece.CurrentSlot;
         SetSlotRaycasts(true);
         ClearPieceSlot(piece);
+        OnPieceUnsnapped(piece, activeOriginSlot);
         Controller?.RemovePlacementProgress(piece.PlacementId);
         piece.CacheDragOrigin();
         if (dragRoot != null)
@@ -193,7 +194,9 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
         if (slot.CurrentPiece != null && slot.CurrentPiece != piece)
         {
-            ClearPieceSlot(slot.CurrentPiece);
+            PlacementPuzzlePiece replacedPiece = slot.CurrentPiece;
+            ClearPieceSlot(replacedPiece);
+            OnPieceUnsnapped(replacedPiece, slot);
         }
 
         ClearPieceSlot(piece);
@@ -206,6 +209,10 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     }
 
     protected virtual void OnPieceSnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
+    }
+
+    protected virtual void OnPieceUnsnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
     {
     }
 
@@ -570,7 +577,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         }
     }
 
-    private bool IsCompatible(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    protected virtual bool IsCompatible(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
     {
         if (piece == null || slot == null)
         {

@@ -7,6 +7,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
 {
     [Header("Repair Puzzle")]
     [SerializeField] private RepairCutTarget[] cutTargets;
+    [SerializeField] private Button resetButton;
 
     private bool isCutting;
 
@@ -15,13 +16,22 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
     protected override void Awake()
     {
         base.Awake();
+        EventBus.Subscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
         RebuildCutTargets();
+        EnsureResetButton();
+        BindResetButton();
+    }
+
+    private void OnDestroy()
+    {
+        EventBus.Unsubscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
     }
 
     protected override void OnPuzzleInitialized(PuzzleController controller)
     {
         base.OnPuzzleInitialized(controller);
         RebuildCutTargets();
+        RefreshResetButtonState();
         if (controller != null && (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded))
         {
             isCutting = false;
@@ -32,37 +42,74 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
             return;
         }
 
-        isCutting = AreAllFabricsPlaced();
         ResetCutTargets();
-        if (isCutting)
-        {
-            DisableFabricRaycasts();
-            for (int i = 0; i < cutTargets.Length; i++)
-            {
-                cutTargets[i]?.SetCuttingVisuals(true);
-            }
-        }
+        RefreshCuttingTargets();
+    }
+
+    protected override void OnShow()
+    {
+        base.OnShow();
+        EnsureResetButton();
+        BindResetButton();
+        RefreshResetButtonState();
+        RefreshCuttingTargets();
     }
 
     protected override void OnPlacementCompleted()
     {
         isCutting = true;
-        DisableFabricRaycasts();
-        RebuildCutTargets();
-        for (int i = 0; i < cutTargets.Length; i++)
-        {
-            cutTargets[i]?.SetCuttingVisuals(true);
-        }
+        RefreshCuttingTargets();
+    }
+
+    protected override bool IsCompatible(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
+        return piece != null && slot != null;
     }
 
     protected override void OnPieceSnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
     {
-        slot?.GetComponent<RepairCutTarget>()?.StretchPlacedFabric();
+        RepairCutTarget target = slot?.GetComponent<RepairCutTarget>();
+        if (target == null)
+        {
+            return;
+        }
+
+        target.StretchPlacedFabric();
+        if (!target.IsComplete)
+        {
+            target.SetCuttingVisuals(true);
+        }
+
+        SetFabricRaycasts(piece, false);
+        isCutting = true;
+    }
+
+    protected override void OnPieceUnsnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
+        RepairCutTarget target = slot?.GetComponent<RepairCutTarget>();
+        if (target != null)
+        {
+            target.ResetCut();
+        }
+
+        SetFabricRaycasts(piece, true);
+        RefreshCuttingTargets();
+    }
+
+    public override void ResetPuzzle()
+    {
+        GameDebugger.Log("[RepairPuzzlePopup] ResetPuzzle");
+        isCutting = false;
+        base.ResetPuzzle();
+        ResetCutTargets();
+        RefreshCuttingTargets();
+        RefreshResetButtonState();
     }
 
     internal bool TryBeginCut(RepairCutTarget target, PointerEventData eventData)
     {
-        if (!isCutting || target == null || Controller == null || Controller.State != PuzzleState.InProgress)
+        if (!isCutting || target == null || !target.HasPlacedFabric ||
+            Controller == null || Controller.State != PuzzleState.InProgress)
         {
             return false;
         }
@@ -79,6 +126,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         }
 
         target.CompleteCut();
+        RefreshCuttingTargets();
         for (int i = 0; i < cutTargets.Length; i++)
         {
             if (cutTargets[i] == null || !cutTargets[i].IsComplete)
@@ -89,6 +137,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
 
         isCutting = false;
         CompletePuzzle();
+        RefreshResetButtonState();
     }
 
     private void RebuildCutTargets()
@@ -107,40 +156,108 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         }
     }
 
-    private bool AreAllFabricsPlaced()
+    private void RefreshCuttingTargets()
     {
-        if (pieces == null || pieces.Length == 0)
+        bool hasCuttingTarget = false;
+        if (cutTargets != null)
         {
-            return false;
-        }
-
-        for (int i = 0; i < pieces.Length; i++)
-        {
-            if (pieces[i] != null && pieces[i].RequiredForCompletion && pieces[i].CurrentSlot == null)
+            for (int i = 0; i < cutTargets.Length; i++)
             {
-                return false;
+                RepairCutTarget target = cutTargets[i];
+                if (target == null)
+                {
+                    continue;
+                }
+
+                bool canCut = target.HasPlacedFabric && !target.IsComplete;
+                target.SetCuttingVisuals(canCut);
+                if (canCut)
+                {
+                    hasCuttingTarget = true;
+                    PlacementPuzzlePiece placedFabric = target.GetComponentInChildren<PlacementPuzzlePiece>(true);
+                    SetFabricRaycasts(placedFabric, false);
+                }
             }
         }
 
-        return true;
+        if (pieces != null)
+        {
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                PlacementPuzzlePiece piece = pieces[i];
+                if (piece != null)
+                {
+                    SetFabricRaycasts(piece, piece.CurrentSlot == null);
+                }
+            }
+        }
+
+        isCutting = hasCuttingTarget;
     }
 
-    private void DisableFabricRaycasts()
+    private void EnsureResetButton()
     {
-        PlacementPuzzlePiece[] fabrics = GetComponentsInChildren<PlacementPuzzlePiece>(true);
-        for (int i = 0; i < fabrics.Length; i++)
+        if (resetButton != null)
         {
-            Image image = fabrics[i].GetComponent<Image>();
-            if (image != null)
-            {
-                image.raycastTarget = false;
-            }
+            return;
+        }
 
-            CanvasGroup canvasGroup = fabrics[i].GetComponent<CanvasGroup>();
-            if (canvasGroup != null)
+        Button[] buttons = GetComponentsInChildren<Button>(true);
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            if (buttons[i].name == "ResetButton")
             {
-                canvasGroup.blocksRaycasts = false;
+                resetButton = buttons[i];
+                return;
             }
+        }
+    }
+
+    private void BindResetButton()
+    {
+        if (resetButton == null)
+        {
+            return;
+        }
+
+        resetButton.onClick.RemoveListener(ResetPuzzle);
+        resetButton.onClick.AddListener(ResetPuzzle);
+    }
+
+    private void HandlePuzzleStateChanged(PuzzleStateChangedEvent eventData)
+    {
+        if (Controller == eventData.Puzzle)
+        {
+            RefreshResetButtonState();
+        }
+    }
+
+    private void RefreshResetButtonState()
+    {
+        if (resetButton != null)
+        {
+            resetButton.interactable = Controller != null && Controller.State == PuzzleState.InProgress;
+        }
+    }
+
+    private static void SetFabricRaycasts(PlacementPuzzlePiece piece, bool enabled)
+    {
+        if (piece == null)
+        {
+            return;
+        }
+
+        Image image = piece.GetComponent<Image>();
+        if (image != null)
+        {
+            image.raycastTarget = enabled;
+        }
+
+        CanvasGroup canvasGroup = piece.GetComponent<CanvasGroup>();
+        if (canvasGroup != null)
+        {
+            canvasGroup.blocksRaycasts = enabled;
+            canvasGroup.interactable = enabled;
         }
     }
 }
