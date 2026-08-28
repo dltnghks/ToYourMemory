@@ -57,7 +57,6 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
 
     protected override void OnPlacementCompleted()
     {
-        isCutting = true;
         RefreshCuttingTargets();
     }
 
@@ -74,14 +73,15 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
             return;
         }
 
-        target.StretchPlacedFabric();
+        target.ShowPlacedFabric(piece);
+        SetFabricVisible(piece, false);
         if (!target.IsComplete)
         {
             target.SetCuttingVisuals(true);
         }
 
         SetFabricRaycasts(piece, false);
-        isCutting = true;
+        RefreshCuttingTargets();
     }
 
     protected override void OnPieceUnsnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
@@ -89,10 +89,12 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         RepairCutTarget target = slot?.GetComponent<RepairCutTarget>();
         if (target != null)
         {
+            target.HidePlacedFabric();
             target.ResetCut();
         }
 
         SetFabricRaycasts(piece, true);
+        SetFabricVisible(piece, true);
         RefreshCuttingTargets();
     }
 
@@ -108,20 +110,60 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
 
     internal bool TryBeginCut(RepairCutTarget target, PointerEventData eventData)
     {
-        if (!isCutting || target == null || !target.HasPlacedFabric ||
-            Controller == null || Controller.State != PuzzleState.InProgress)
+        if (!isCutting)
         {
+            GameDebugger.LogWarning(
+                "[RepairPuzzlePopup] Cut start rejected. reason=no active cutting target.",
+                this);
+            return false;
+        }
+
+        if (target == null)
+        {
+            GameDebugger.LogWarning(
+                "[RepairPuzzlePopup] Cut start rejected. reason=target is null.",
+                this);
+            return false;
+        }
+
+        if (Controller == null)
+        {
+            GameDebugger.LogWarning(
+                "[RepairPuzzlePopup] Cut start rejected. reason=PuzzleController is null.",
+                this);
+            return false;
+        }
+
+        if (Controller.State != PuzzleState.InProgress)
+        {
+            GameDebugger.LogWarning(
+                $"[RepairPuzzlePopup] Cut start rejected. reason=invalid puzzle state, state={Controller.State}.",
+                this);
             return false;
         }
 
         PuzzleItemUseController itemController = GetComponent<PuzzleItemUseController>();
-        return itemController != null && target.CanStartCut(itemController.SelectedItem);
+        if (itemController == null)
+        {
+            GameDebugger.LogWarning(
+                "[RepairPuzzlePopup] Cut start rejected. reason=PuzzleItemUseController is null.",
+                this);
+            return false;
+        }
+
+        return target.CanStartCut(itemController.SelectedItem);
     }
 
     internal void EndCut(RepairCutTarget target)
     {
-        if (target == null || !target.TryCompletePath())
+        if (target == null)
         {
+            return;
+        }
+
+        if (!target.TryCompletePath())
+        {
+            FailCut(target, "pointer released before the required path was complete");
             return;
         }
 
@@ -140,6 +182,20 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         RefreshResetButtonState();
     }
 
+    internal void FailCut(RepairCutTarget target, string reason)
+    {
+        if (target == null || target.IsComplete)
+        {
+            return;
+        }
+
+        GameDebugger.LogWarning(
+            $"[RepairPuzzlePopup] Cut failed. target={target.name}, reason={reason}, {target.GetCutProgressDebugInfo()}.",
+            this);
+        target.ResetCut();
+        RefreshCuttingTargets();
+    }
+
     private void RebuildCutTargets()
     {
         if (cutTargets == null || cutTargets.Length == 0)
@@ -152,7 +208,17 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
     {
         for (int i = 0; i < cutTargets.Length; i++)
         {
-            cutTargets[i]?.ResetCut();
+            RepairCutTarget target = cutTargets[i];
+            if (target == null)
+            {
+                continue;
+            }
+
+            target.ResetCut();
+            if (!target.HasPlacedFabric)
+            {
+                target.HidePlacedFabric();
+            }
         }
     }
 
@@ -170,6 +236,11 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
                 }
 
                 bool canCut = target.HasPlacedFabric && !target.IsComplete;
+                if (!canCut)
+                {
+                    target.HidePlacedFabric();
+                }
+
                 target.SetCuttingVisuals(canCut);
                 if (canCut)
                 {
@@ -187,7 +258,9 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
                 PlacementPuzzlePiece piece = pieces[i];
                 if (piece != null)
                 {
-                    SetFabricRaycasts(piece, piece.CurrentSlot == null);
+                    bool isUnplaced = piece.CurrentSlot == null;
+                    SetFabricRaycasts(piece, isUnplaced);
+                    SetFabricVisible(piece, isUnplaced);
                 }
             }
         }
@@ -258,6 +331,20 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         {
             canvasGroup.blocksRaycasts = enabled;
             canvasGroup.interactable = enabled;
+        }
+    }
+
+    private static void SetFabricVisible(PlacementPuzzlePiece piece, bool visible)
+    {
+        if (piece == null)
+        {
+            return;
+        }
+
+        CanvasGroup canvasGroup = piece.GetComponent<CanvasGroup>();
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = visible ? 1f : 0f;
         }
     }
 }

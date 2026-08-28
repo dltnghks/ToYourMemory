@@ -66,6 +66,9 @@ MonoBehaviour:
   previewRoot: {fileID: 0}
   previewImage: {fileID: 0}
   itemUseAnimator: {fileID: 0}
+  pointerIndicatorColor: {r: 1, g: 1, b: 1, a: 0.5}
+  pointerIndicatorSize: 36
+  pointerIndicatorLineWidth: 3
 --- !u!114 &8390542048325444692
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -454,6 +457,7 @@ RectTransform:
   - {fileID: 310002}
   - {fileID: 310012}
   - {fileID: 984327184088607971}
+  - {fileID: 8313103057412864150}
   m_Father: {fileID: 9700002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -533,40 +537,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RepairCutTarget
   acceptedTool: {fileID: 11400000, guid: ab8ca5e2bf9c82242b2d85c77501ef15, type: 2}
   cutGuideSprite: {fileID: 21300000, guid: 56b1c8410af0d8c4e9964f48ea3fc38e, type: 3}
+  sewingSprite: {fileID: 21300000, guid: ff889b2f2c5a7f94ca4492684e51cf15, type: 3}
   finalSprite: {fileID: 21300000, guid: b38fd1a5c987e5e43aeb902ba3e3ae71, type: 3}
   completedSprites:
   - {fileID: 21300000, guid: b38fd1a5c987e5e43aeb902ba3e3ae71, type: 3}
   - {fileID: 21300000, guid: 31cb6e7bafbf2e5479873357c2c1424e, type: 3}
   - {fileID: 21300000, guid: b55c7762e558c7b4b9838b8f632baba8, type: 3}
+  fabricImage: {fileID: 248320304832816368}
   requiredPath:
-  - {x: 0.09239391, y: 0.079999775}
-  - {x: 0.2424546, y: 0.079999775}
-  - {x: 0.3925153, y: 0.079999775}
-  - {x: 0.52306575, y: 0.07159568}
-  - {x: 0.6536162, y: 0.063191585}
-  - {x: 0.7711619, y: 0.0736206}
-  - {x: 0.88870764, y: 0.08404963}
-  - {x: 0.91287935, y: 0.18006015}
-  - {x: 0.937051, y: 0.27607065}
-  - {x: 0.9452731, y: 0.43042445}
-  - {x: 0.9534952, y: 0.58477825}
-  - {x: 0.9284042, y: 0.7453288}
-  - {x: 0.9033132, y: 0.9058794}
-  - {x: 0.786505, y: 0.9088285}
-  - {x: 0.6696968, y: 0.91177756}
-  - {x: 0.5946665, y: 0.7511056}
-  - {x: 0.5196362, y: 0.59043366}
-  - {x: 0.44576782, y: 0.74478734}
-  - {x: 0.37189943, y: 0.8991411}
-  - {x: 0.23220737, y: 0.9033735}
-  - {x: 0.08667702, y: 0.90274084}
-  - {x: 0.08208596, y: 0.7690759}
-  - {x: 0.07165661, y: 0.6305458}
-  - {x: 0.07576761, y: 0.47833854}
-  - {x: 0.06636564, y: 0.302431}
-  segmentTolerance: 0.1
-  cutLineColor: {r: 0.2, g: 0.55, b: 1, a: 1}
-  cutLineWidth: 5
+  - {x: 0.1014502, y: 0.101644844}
+  - {x: 0.24000022, y: 0.09684193}
+  - {x: 0.38326326, y: 0.09684193}
+  - {x: 0.50652677, y: 0.09434215}
+  - {x: 0.64739835, y: 0.096128374}
+  - {x: 0.77183795, y: 0.09709784}
+  - {x: 0.90453744, y: 0.10550759}
+  - {x: 0.90952545, y: 0.17789839}
+  - {x: 0.9071655, y: 0.28378597}
+  - {x: 0.9044174, y: 0.43336582}
+  - {x: 0.9051216, y: 0.5791653}
+  - {x: 0.90192384, y: 0.7443876}
+  - {x: 0.89437187, y: 0.8867369}
+  - {x: 0.7800921, y: 0.90122557}
+  - {x: 0.6822987, y: 0.89683884}
+  - {x: 0.6509639, y: 0.8465705}
+  - {x: 0.5126831, y: 0.8463572}
+  - {x: 0.39823952, y: 0.84547144}
+  - {x: 0.34828725, y: 0.9012012}
+  - {x: 0.22831587, y: 0.8987351}
+  - {x: 0.1075091, y: 0.8808527}
+  - {x: 0.10191783, y: 0.7632628}
+  - {x: 0.09863104, y: 0.6350524}
+  - {x: 0.10053356, y: 0.48046166}
+  - {x: 0.098631255, y: 0.30168435}
+  segmentTolerance: 0.05
+  sewingLineWidth: 16
+  mousePathColor: {r: 1, g: 0, b: 0, a: 1}
+  mousePathLineWidth: 10
+  mousePathDashSize: 12
+  mousePathDashGap: 8
+  mousePathMinPointDistance: 0.005
+  mousePathSmoothingIterations: 2
 --- !u!1 &220001
 GameObject:
   m_ObjectHideFlags: 0
@@ -602,6 +613,7 @@ RectTransform:
   - {fileID: 8780291013130929034}
   - {fileID: 320012}
   - {fileID: 4016229989944472934}
+  - {fileID: 1241124381159086134}
   m_Father: {fileID: 9700002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -681,27 +693,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RepairCutTarget
   acceptedTool: {fileID: 11400000, guid: ab8ca5e2bf9c82242b2d85c77501ef15, type: 2}
   cutGuideSprite: {fileID: 21300000, guid: 779df52e989af444d8fecff159c07f2b, type: 3}
+  sewingSprite: {fileID: 21300000, guid: 6eae27207c30cd3468a8935471b5d657, type: 3}
   finalSprite: {fileID: 21300000, guid: 36fabe9fdb9bc6a458746956f4aef053, type: 3}
   completedSprites:
   - {fileID: 21300000, guid: 0cabcfd05ce4c8a44bd260b51a7ef4bd, type: 3}
   - {fileID: 21300000, guid: 36fabe9fdb9bc6a458746956f4aef053, type: 3}
   - {fileID: 21300000, guid: 6e36707609b9c774d9e83c0508f72521, type: 3}
+  fabricImage: {fileID: 3171473003222759866}
   requiredPath:
-  - {x: 0.30005655, y: 0.23101257}
-  - {x: 0.3362138, y: 0.3898474}
-  - {x: 0.37347168, y: 0.56831646}
-  - {x: 0.39943197, y: 0.7280898}
-  - {x: 0.3643219, y: 0.95147806}
-  - {x: 0.5007945, y: 0.9543574}
-  - {x: 0.6379976, y: 0.9567183}
-  - {x: 0.6031132, y: 0.7491655}
-  - {x: 0.62675536, y: 0.57469237}
-  - {x: 0.6749357, y: 0.3840564}
-  - {x: 0.7094645, y: 0.23162252}
-  - {x: 0.5000004, y: 0.041211445}
-  segmentTolerance: 0.1
-  cutLineColor: {r: 0.2, g: 0.55, b: 1, a: 1}
-  cutLineWidth: 5
+  - {x: 0.39103118, y: 0.9755751}
+  - {x: 0.49921787, y: 0.9758982}
+  - {x: 0.61199576, y: 0.97469085}
+  - {x: 0.59436035, y: 0.87889427}
+  - {x: 0.5731907, y: 0.77613217}
+  - {x: 0.63484865, y: 0.47021064}
+  - {x: 0.6898553, y: 0.21306263}
+  - {x: 0.5980083, y: 0.10985662}
+  - {x: 0.50172764, y: 0.019952504}
+  - {x: 0.40251663, y: 0.10608509}
+  - {x: 0.31217352, y: 0.21438698}
+  - {x: 0.36411244, y: 0.48201415}
+  - {x: 0.42270154, y: 0.758509}
+  segmentTolerance: 0.05
+  sewingLineWidth: 16
+  mousePathColor: {r: 1, g: 0, b: 0, a: 1}
+  mousePathLineWidth: 10
+  mousePathDashSize: 12
+  mousePathDashGap: 8
+  mousePathMinPointDistance: 0.005
+  mousePathSmoothingIterations: 2
 --- !u!1 &230001
 GameObject:
   m_ObjectHideFlags: 0
@@ -737,6 +757,7 @@ RectTransform:
   - {fileID: 330002}
   - {fileID: 330012}
   - {fileID: 758817947903859559}
+  - {fileID: 1588898338430904055}
   m_Father: {fileID: 9700002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -816,42 +837,49 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RepairCutTarget
   acceptedTool: {fileID: 11400000, guid: ab8ca5e2bf9c82242b2d85c77501ef15, type: 2}
   cutGuideSprite: {fileID: 21300000, guid: 55540cd278db85941ac0b7228e170271, type: 3}
+  sewingSprite: {fileID: 21300000, guid: 3e3d676f4a9680048a73fa4d8c84e1fa, type: 3}
   finalSprite: {fileID: 21300000, guid: 7c127b48b2462114a8295e8c3674920f, type: 3}
   completedSprites:
   - {fileID: 21300000, guid: 213aec48db1752b46b2da0b1116d7818, type: 3}
   - {fileID: 21300000, guid: 767d5d236f2913e478842d1b47142b28, type: 3}
   - {fileID: 21300000, guid: 7c127b48b2462114a8295e8c3674920f, type: 3}
+  fabricImage: {fileID: 6689227068994747303}
   requiredPath:
-  - {x: 0.052304465, y: 0.9732231}
-  - {x: 0.26952237, y: 0.97010064}
-  - {x: 0.48674026, y: 0.9669782}
-  - {x: 0.70395815, y: 0.96385574}
-  - {x: 0.9211761, y: 0.9607333}
-  - {x: 0.9248879, y: 0.7548607}
-  - {x: 0.9202894, y: 0.55452925}
-  - {x: 0.9240017, y: 0.351427}
-  - {x: 0.9221724, y: 0.1954227}
-  - {x: 0.9382009, y: 0.025621004}
-  - {x: 0.78414375, y: 0.027988948}
-  - {x: 0.5968408, y: 0.035898104}
-  - {x: 0.5930017, y: 0.20453745}
-  - {x: 0.5891626, y: 0.3731768}
-  - {x: 0.58532345, y: 0.5418162}
-  - {x: 0.5814844, y: 0.71045554}
-  - {x: 0.46600407, y: 0.7157839}
-  - {x: 0.4478154, y: 0.5911971}
-  - {x: 0.44566673, y: 0.38424838}
-  - {x: 0.4537955, y: 0.22894187}
-  - {x: 0.44701216, y: 0.03883922}
-  - {x: 0.25133523, y: 0.037629616}
-  - {x: 0.040746182, y: 0.03642112}
-  - {x: 0.043198463, y: 0.2633071}
-  - {x: 0.03819469, y: 0.45788318}
-  - {x: 0.035676047, y: 0.6574305}
-  - {x: 0.04807018, y: 0.82715243}
-  segmentTolerance: 0.1
-  cutLineColor: {r: 0.2, g: 0.55, b: 1, a: 1}
-  cutLineWidth: 5
+  - {x: 0.09281028, y: 0.95676893}
+  - {x: 0.2695226, y: 0.9589604}
+  - {x: 0.4848835, y: 0.95583797}
+  - {x: 0.7002448, y: 0.95828545}
+  - {x: 0.9190918, y: 0.95704824}
+  - {x: 0.92645997, y: 0.7512042}
+  - {x: 0.9217478, y: 0.5692122}
+  - {x: 0.92188877, y: 0.3495703}
+  - {x: 0.9237442, y: 0.1972796}
+  - {x: 0.925204, y: 0.04233132}
+  - {x: 0.7476356, y: 0.044756304}
+  - {x: 0.5383083, y: 0.0527508}
+  - {x: 0.5343266, y: 0.23558927}
+  - {x: 0.53403074, y: 0.3841746}
+  - {x: 0.53564787, y: 0.5473294}
+  - {x: 0.5298668, y: 0.7218517}
+  - {x: 0.4767465, y: 0.7180387}
+  - {x: 0.4713268, y: 0.5472905}
+  - {x: 0.4710913, y: 0.3824485}
+  - {x: 0.47007924, y: 0.23808317}
+  - {x: 0.46323907, y: 0.046493698}
+  - {x: 0.2791007, y: 0.047225896}
+  - {x: 0.084880374, y: 0.0493042}
+  - {x: 0.08187633, y: 0.2633072}
+  - {x: 0.082357064, y: 0.45788318}
+  - {x: 0.08903653, y: 0.6482893}
+  - {x: 0.08680487, y: 0.81803954}
+  segmentTolerance: 0.05
+  sewingLineWidth: 16
+  mousePathColor: {r: 1, g: 0, b: 0, a: 1}
+  mousePathLineWidth: 10
+  mousePathDashSize: 12
+  mousePathDashGap: 8
+  mousePathMinPointDistance: 0.005
+  mousePathSmoothingIterations: 2
 --- !u!1 &300000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1220,6 +1248,81 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &489251231191436434
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1241124381159086134}
+  - component: {fileID: 5969181421544259124}
+  - component: {fileID: 3171473003222759866}
+  m_Layer: 5
+  m_Name: FabricImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &1241124381159086134
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489251231191436434}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 220002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 355, y: 355}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &5969181421544259124
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489251231191436434}
+  m_CullTransparentMesh: 1
+--- !u!114 &3171473003222759866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489251231191436434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 1d6596ceadb38144c97dcb4b62649b31, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &829008114244323535
 GameObject:
   m_ObjectHideFlags: 0
@@ -1341,6 +1444,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 829008114244323535}
   m_CullTransparentMesh: 1
+--- !u!1 &857488978911728299
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8313103057412864150}
+  - component: {fileID: 2764394230502038082}
+  - component: {fileID: 248320304832816368}
+  m_Layer: 5
+  m_Name: FabricImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &8313103057412864150
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857488978911728299}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 210002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 355, y: 355}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2764394230502038082
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857488978911728299}
+  m_CullTransparentMesh: 1
+--- !u!114 &248320304832816368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857488978911728299}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 1d6596ceadb38144c97dcb4b62649b31, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &2742461696680018018
 GameObject:
   m_ObjectHideFlags: 0
@@ -1358,7 +1536,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &984327184088607971
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1433,7 +1611,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4016229989944472934
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1482,6 +1660,81 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: 779df52e989af444d8fecff159c07f2b, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!1 &3826984401327668846
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1588898338430904055}
+  - component: {fileID: 205466101572555695}
+  - component: {fileID: 6689227068994747303}
+  m_Layer: 5
+  m_Name: FabricImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &1588898338430904055
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3826984401327668846}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 230002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 355, y: 355}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &205466101572555695
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3826984401327668846}
+  m_CullTransparentMesh: 1
+--- !u!114 &6689227068994747303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3826984401327668846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 1d6596ceadb38144c97dcb4b62649b31, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1621,7 +1874,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &758817947903859559
 RectTransform:
   m_ObjectHideFlags: 0
