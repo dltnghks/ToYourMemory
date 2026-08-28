@@ -132,6 +132,11 @@ public class PuzzleController : MonoBehaviour
             EventBus.Publish(new PuzzleCompletedEvent(this, Definition));
         }
 
+        if (PuzzleRewardGrantor.HasRewards(definition))
+        {
+            ClaimReward();
+        }
+
         return true;
     }
 
@@ -149,6 +154,11 @@ public class PuzzleController : MonoBehaviour
     public bool ClaimReward()
     {
         if (state != PuzzleState.Completed)
+        {
+            return false;
+        }
+
+        if (!PuzzleRewardGrantor.HasRewards(definition))
         {
             return false;
         }

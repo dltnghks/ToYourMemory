@@ -2,6 +2,26 @@ using System.Collections.Generic;
 
 public static class PuzzleRewardGrantor
 {
+    public static bool HasRewards(PuzzleDefinition definition)
+    {
+        IReadOnlyList<PuzzleReward> rewards = definition != null ? definition.Rewards : null;
+        if (rewards == null)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < rewards.Count; i++)
+        {
+            PuzzleReward reward = rewards[i];
+            if (reward != null && reward.Item != null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static bool CanGrantRewards(PuzzleDefinition definition, InventoryManager inventory)
     {
         IReadOnlyList<PuzzleReward> rewards = definition != null ? definition.Rewards : null;
