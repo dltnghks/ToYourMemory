@@ -69,10 +69,6 @@ public sealed class PuzzleSequenceController : MonoBehaviour
 
         nextPuzzle.SetAvailable();
         puzzleInteractable?.SetPuzzleController(nextPuzzle);
-        if (!nextPuzzle.OpenPuzzle(null))
-        {
-            Debug.LogError($"Failed to open the next puzzle '{nextPuzzle.PuzzleId}'.", this);
-        }
 
         transitionCoroutine = null;
     }
