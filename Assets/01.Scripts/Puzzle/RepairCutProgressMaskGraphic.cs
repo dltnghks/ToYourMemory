@@ -20,6 +20,8 @@ public sealed class RepairCutProgressMaskGraphic : MaskableGraphic
     [SerializeField] private float lineWidth = 16f;
 
     private readonly List<PathSegment> segments = new List<PathSegment>();
+    private readonly List<Vector2> linePoints = new List<Vector2>();
+    private bool lineClosed;
 
     public void SetLineWidth(float width)
     {
@@ -27,7 +29,7 @@ public sealed class RepairCutProgressMaskGraphic : MaskableGraphic
         SetAllDirty();
     }
 
-    public void SetProgress(
+    public void SetRemaining(
         IReadOnlyList<Vector2> requiredPath,
         bool[] completedSegments,
         int activeSegmentIndex,
@@ -45,28 +47,29 @@ public sealed class RepairCutProgressMaskGraphic : MaskableGraphic
         for (int i = 0; i < segmentCount; i++)
         {
             GetSegmentPoints(requiredPath, i, out Vector2 start, out Vector2 end);
-            if (completedSegments != null && i < completedSegments.Length && completedSegments[i])
+            bool isCompleted = completedSegments != null && i < completedSegments.Length && completedSegments[i];
+            if (isCompleted)
             {
-                AddSegment(start, end);
                 continue;
             }
 
             if (i != activeSegmentIndex)
             {
+                AddSegment(start, end);
                 continue;
             }
 
-            float progress = Mathf.Clamp01(activeSegmentProgress);
-            Vector2 progressPoint = activeSegmentReversed
-                ? Vector2.Lerp(end, start, progress)
-                : Vector2.Lerp(start, end, progress);
-            AddSegment(activeSegmentReversed ? end : start, progressPoint);
+            float remainingProgress = Mathf.Clamp01(activeSegmentProgress);
+            Vector2 remainingStartPoint = activeSegmentReversed
+                ? Vector2.Lerp(end, start, remainingProgress)
+                : Vector2.Lerp(start, end, remainingProgress);
+            AddSegment(remainingStartPoint, activeSegmentReversed ? start : end);
         }
 
         SetAllDirty();
     }
 
-    public void ClearProgress()
+    public void Clear()
     {
         segments.Clear();
         SetAllDirty();
@@ -81,6 +84,8 @@ public sealed class RepairCutProgressMaskGraphic : MaskableGraphic
         }
 
         float halfWidth = Mathf.Max(0.5f, lineWidth) * 0.5f;
+        linePoints.Clear();
+        lineClosed = false;
         for (int i = 0; i < segments.Count; i++)
         {
             PathSegment segment = segments[i];
@@ -92,9 +97,104 @@ public sealed class RepairCutProgressMaskGraphic : MaskableGraphic
                 continue;
             }
 
-            Vector2 unitDirection = direction.normalized;
-            AddQuad(vertexHelper, start, end, unitDirection, halfWidth, color);
+            AppendLineSegment(vertexHelper, start, end, halfWidth);
         }
+
+        DrawLineStrip(vertexHelper, halfWidth);
+    }
+
+    private void AppendLineSegment(VertexHelper vertexHelper, Vector2 start, Vector2 end, float halfWidth)
+    {
+        if (linePoints.Count == 0)
+        {
+            linePoints.Add(start);
+            linePoints.Add(end);
+            return;
+        }
+
+        Vector2 lastPoint = linePoints[linePoints.Count - 1];
+        if (lineClosed || (lastPoint - start).sqrMagnitude > 0.0001f)
+        {
+            DrawLineStrip(vertexHelper, halfWidth);
+            linePoints.Add(start);
+            linePoints.Add(end);
+            return;
+        }
+
+        if (linePoints.Count > 2 && (linePoints[0] - end).sqrMagnitude <= 0.0001f)
+        {
+            lineClosed = true;
+            return;
+        }
+
+        linePoints.Add(end);
+    }
+
+    private void DrawLineStrip(VertexHelper vertexHelper, float halfWidth)
+    {
+        if (linePoints.Count < 2)
+        {
+            linePoints.Clear();
+            lineClosed = false;
+            return;
+        }
+
+        bool isClosed = lineClosed && linePoints.Count > 2;
+        int firstVertexIndex = vertexHelper.currentVertCount;
+        for (int i = 0; i < linePoints.Count; i++)
+        {
+            Vector2 offset = GetLineOffset(i, isClosed, halfWidth);
+            vertexHelper.AddVert(linePoints[i] - offset, color, Vector2.zero);
+            vertexHelper.AddVert(linePoints[i] + offset, color, Vector2.zero);
+        }
+
+        int segmentCount = isClosed ? linePoints.Count : linePoints.Count - 1;
+        for (int i = 0; i < segmentCount; i++)
+        {
+            int nextPointIndex = isClosed ? (i + 1) % linePoints.Count : i + 1;
+            int currentVertexIndex = firstVertexIndex + i * 2;
+            int nextVertexIndex = firstVertexIndex + nextPointIndex * 2;
+            vertexHelper.AddTriangle(currentVertexIndex, currentVertexIndex + 1, nextVertexIndex + 1);
+            vertexHelper.AddTriangle(currentVertexIndex, nextVertexIndex + 1, nextVertexIndex);
+        }
+
+        linePoints.Clear();
+        lineClosed = false;
+    }
+
+    private Vector2 GetLineOffset(int pointIndex, bool isClosed, float halfWidth)
+    {
+        int pointCount = linePoints.Count;
+        if (!isClosed && pointIndex == 0)
+        {
+            return GetNormal(linePoints[1] - linePoints[0]) * halfWidth;
+        }
+
+        if (!isClosed && pointIndex == pointCount - 1)
+        {
+            return GetNormal(linePoints[pointIndex] - linePoints[pointIndex - 1]) * halfWidth;
+        }
+
+        int previousIndex = (pointIndex - 1 + pointCount) % pointCount;
+        int nextIndex = (pointIndex + 1) % pointCount;
+        Vector2 previousNormal = GetNormal(linePoints[pointIndex] - linePoints[previousIndex]);
+        Vector2 nextNormal = GetNormal(linePoints[nextIndex] - linePoints[pointIndex]);
+        Vector2 miterDirection = previousNormal + nextNormal;
+        if (miterDirection.sqrMagnitude < 0.0001f)
+        {
+            return nextNormal * halfWidth;
+        }
+
+        miterDirection.Normalize();
+        float denominator = Vector2.Dot(miterDirection, nextNormal);
+        if (Mathf.Abs(denominator) < 0.25f)
+        {
+            return nextNormal * halfWidth;
+        }
+
+        float maximumMiterLength = halfWidth * 4f;
+        float miterLength = Mathf.Clamp(halfWidth / denominator, -maximumMiterLength, maximumMiterLength);
+        return miterDirection * miterLength;
     }
 
     private void AddSegment(Vector2 start, Vector2 end)
@@ -130,21 +230,9 @@ public sealed class RepairCutProgressMaskGraphic : MaskableGraphic
             Mathf.Lerp(rect.yMin, rect.yMax, normalizedPoint.y));
     }
 
-    private static void AddQuad(
-        VertexHelper vertexHelper,
-        Vector2 start,
-        Vector2 end,
-        Vector2 direction,
-        float halfWidth,
-        Color vertexColor)
+    private static Vector2 GetNormal(Vector2 direction)
     {
-        Vector2 normal = new Vector2(-direction.y, direction.x) * halfWidth;
-        int vertexIndex = vertexHelper.currentVertCount;
-        vertexHelper.AddVert(start - normal, vertexColor, Vector2.zero);
-        vertexHelper.AddVert(start + normal, vertexColor, Vector2.zero);
-        vertexHelper.AddVert(end + normal, vertexColor, Vector2.zero);
-        vertexHelper.AddVert(end - normal, vertexColor, Vector2.zero);
-        vertexHelper.AddTriangle(vertexIndex, vertexIndex + 1, vertexIndex + 2);
-        vertexHelper.AddTriangle(vertexIndex, vertexIndex + 2, vertexIndex + 3);
+        Vector2 normalizedDirection = direction.normalized;
+        return new Vector2(-normalizedDirection.y, normalizedDirection.x);
     }
 }

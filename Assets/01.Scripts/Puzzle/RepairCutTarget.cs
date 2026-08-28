@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
@@ -10,15 +11,15 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
 {
     [Header("Cutting")]
     [SerializeField] private ItemDefinition acceptedTool;
-    [SerializeField] private Sprite cutGuideSprite;
-    [SerializeField] private Sprite sewingSprite;
     [SerializeField] private Sprite finalSprite;
     [Tooltip("Order: Striped, Dot, Check.")]
     [SerializeField] private Sprite[] completedSprites;
     [SerializeField] private Image fabricImage;
+    [SerializeField] private Image guideImage;
     [SerializeField] private Vector2[] requiredPath;
     [SerializeField] private float segmentTolerance = 0.06f;
-    [SerializeField] private float sewingLineWidth = 16f;
+    [FormerlySerializedAs("sewingLineWidth")]
+    [SerializeField] private float guideMaskLineWidth = 16f;
 
     [Header("Mouse Path")]
     [SerializeField] private Color mousePathColor = new Color(0.2f, 0.55f, 1f, 1f);
@@ -29,9 +30,8 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     [SerializeField] private int mousePathSmoothingIterations = 2;
 
     private Image garmentImage;
-    private Image guideImage;
-    private GameObject sewingMaskObject;
-    private RepairCutProgressMaskGraphic sewingMaskGraphic;
+    private GameObject guideMaskObject;
+    private RepairCutProgressMaskGraphic guideMaskGraphic;
     private GameObject mousePathObject;
     private RepairCutPathGraphic mousePathGraphic;
     private RepairPuzzlePopup popup;
@@ -308,19 +308,18 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
 
         if (visible)
         {
-            sewingMaskObject?.transform.SetAsLastSibling();
-            guideImage?.transform.SetAsLastSibling();
+            guideMaskObject?.transform.SetAsLastSibling();
             mousePathObject?.transform.SetAsLastSibling();
         }
 
         if (guideImage != null)
         {
-            guideImage.gameObject.SetActive(visible && cutGuideSprite != null && !isComplete);
+            guideImage.gameObject.SetActive(visible && guideImage.sprite != null && !isComplete);
         }
 
-        if (sewingMaskObject != null)
+        if (guideMaskObject != null)
         {
-            sewingMaskObject.SetActive(visible && sewingSprite != null && !isComplete);
+            guideMaskObject.SetActive(visible && guideImage != null && guideImage.sprite != null && !isComplete);
         }
 
         if (mousePathObject != null)
@@ -328,7 +327,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
             mousePathObject.SetActive(visible && !isComplete && mousePathPoints.Count > 1);
         }
 
-        RefreshSewingMask();
+        RefreshGuideMask();
     }
 
     internal void ShowPlacedFabric(PlacementPuzzlePiece placedFabric)
@@ -467,7 +466,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         }
 
         activeSegmentProgress = projection;
-        RefreshSewingMask();
+        RefreshGuideMask();
         if (activeSegmentProgress >= 0.90f)
         {
             CompleteCurrentSegmentVisual(currentPoint);
@@ -485,8 +484,14 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         {
             activeSegmentReversed = GetProjection(currentPoint, activeSegmentIndex) > 0.5f;
         }
+        else
+        {
+            isDragging = false;
+            popup?.EndCut(this);
+            return;
+        }
 
-        RefreshSewingMask();
+        RefreshGuideMask();
     }
 
     private void BuildVisuals()
@@ -497,18 +502,48 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
             return;
         }
 
-        GameObject guideObject = new GameObject("CutGuide", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        guideObject.transform.SetParent(parent, false);
-        guideImage = guideObject.GetComponent<Image>();
-        guideImage.sprite = cutGuideSprite;
+        CreateGuideVisuals(parent);
+        CreateMousePathVisual(parent);
+        completedSegments = new bool[GetSegmentCount()];
+    }
+
+    private void CreateGuideVisuals(RectTransform parent)
+    {
+        if (guideImage == null)
+        {
+            Transform guideTransform = transform.Find("Guideline");
+            guideImage = guideTransform != null ? guideTransform.GetComponent<Image>() : null;
+        }
+
+        if (guideImage == null)
+        {
+            return;
+        }
+
         guideImage.color = Color.white;
         guideImage.preserveAspect = true;
         guideImage.raycastTarget = false;
-        StretchToParent(guideObject.GetComponent<RectTransform>());
 
-        CreateSewingVisuals(parent);
-        CreateMousePathVisual(parent);
-        completedSegments = new bool[GetSegmentCount()];
+        guideMaskObject = new GameObject(
+            "GuideMask",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(RepairCutProgressMaskGraphic),
+            typeof(Mask));
+        guideMaskObject.transform.SetParent(parent, false);
+        StretchToParent(guideMaskObject.GetComponent<RectTransform>());
+
+        guideMaskGraphic = guideMaskObject.GetComponent<RepairCutProgressMaskGraphic>();
+        guideMaskGraphic.color = Color.white;
+        guideMaskGraphic.raycastTarget = false;
+        guideMaskGraphic.SetLineWidth(guideMaskLineWidth);
+
+        Mask mask = guideMaskObject.GetComponent<Mask>();
+        mask.showMaskGraphic = false;
+
+        guideImage.transform.SetParent(guideMaskObject.transform, false);
+        StretchToParent(guideImage.rectTransform);
+        guideMaskObject.SetActive(false);
     }
 
     private void CreateMousePathVisual(RectTransform parent)
@@ -528,41 +563,6 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         mousePathGraphic.SetDashed(true, mousePathDashSize, mousePathDashGap);
         mousePathGraphic.SetSmoothing(mousePathSmoothingIterations);
         mousePathObject.SetActive(false);
-    }
-
-    private void CreateSewingVisuals(RectTransform parent)
-    {
-        sewingMaskObject = new GameObject(
-            "SewingMask",
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(RepairCutProgressMaskGraphic),
-            typeof(Mask));
-        sewingMaskObject.transform.SetParent(parent, false);
-        RectTransform maskRect = sewingMaskObject.GetComponent<RectTransform>();
-        StretchToParent(maskRect);
-
-        sewingMaskGraphic = sewingMaskObject.GetComponent<RepairCutProgressMaskGraphic>();
-        sewingMaskGraphic.color = Color.white;
-        sewingMaskGraphic.raycastTarget = false;
-        sewingMaskGraphic.SetLineWidth(sewingLineWidth);
-
-        Mask mask = sewingMaskObject.GetComponent<Mask>();
-        mask.showMaskGraphic = false;
-
-        GameObject sewingObject = new GameObject(
-            "SewingImage",
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(Image));
-        sewingObject.transform.SetParent(sewingMaskObject.transform, false);
-        Image sewingImage = sewingObject.GetComponent<Image>();
-        sewingImage.sprite = sewingSprite;
-        sewingImage.color = Color.white;
-        sewingImage.preserveAspect = false;
-        sewingImage.raycastTarget = false;
-        StretchToParent(sewingObject.GetComponent<RectTransform>());
-        sewingMaskObject.SetActive(false);
     }
 
     private int GetSegmentCount()
@@ -689,14 +689,14 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         ResetCut();
     }
 
-    private void RefreshSewingMask()
+    private void RefreshGuideMask()
     {
-        if (sewingMaskGraphic == null)
+        if (guideMaskGraphic == null)
         {
             return;
         }
 
-        sewingMaskGraphic.SetProgress(
+        guideMaskGraphic.SetRemaining(
             requiredPath,
             completedSegments,
             activeSegmentIndex,
@@ -707,8 +707,8 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     private void HideCutVisuals()
     {
         guideImage?.gameObject.SetActive(false);
-        sewingMaskObject?.SetActive(false);
-        sewingMaskGraphic?.ClearProgress();
+        guideMaskObject?.SetActive(false);
+        guideMaskGraphic?.Clear();
         ClearMousePath();
     }
 

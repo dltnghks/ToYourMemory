@@ -536,14 +536,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RepairCutTarget
   acceptedTool: {fileID: 11400000, guid: ab8ca5e2bf9c82242b2d85c77501ef15, type: 2}
-  cutGuideSprite: {fileID: 21300000, guid: 56b1c8410af0d8c4e9964f48ea3fc38e, type: 3}
-  sewingSprite: {fileID: 21300000, guid: ff889b2f2c5a7f94ca4492684e51cf15, type: 3}
   finalSprite: {fileID: 21300000, guid: b38fd1a5c987e5e43aeb902ba3e3ae71, type: 3}
   completedSprites:
   - {fileID: 21300000, guid: b38fd1a5c987e5e43aeb902ba3e3ae71, type: 3}
   - {fileID: 21300000, guid: 31cb6e7bafbf2e5479873357c2c1424e, type: 3}
   - {fileID: 21300000, guid: b55c7762e558c7b4b9838b8f632baba8, type: 3}
   fabricImage: {fileID: 248320304832816368}
+  guideImage: {fileID: 1599408444702105616}
   requiredPath:
   - {x: 0.1014502, y: 0.101644844}
   - {x: 0.24000022, y: 0.09684193}
@@ -571,7 +570,7 @@ MonoBehaviour:
   - {x: 0.10053356, y: 0.48046166}
   - {x: 0.098631255, y: 0.30168435}
   segmentTolerance: 0.05
-  sewingLineWidth: 16
+  guideMaskLineWidth: 16
   mousePathColor: {r: 1, g: 0, b: 0, a: 1}
   mousePathLineWidth: 10
   mousePathDashSize: 12
@@ -692,14 +691,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RepairCutTarget
   acceptedTool: {fileID: 11400000, guid: ab8ca5e2bf9c82242b2d85c77501ef15, type: 2}
-  cutGuideSprite: {fileID: 21300000, guid: 779df52e989af444d8fecff159c07f2b, type: 3}
-  sewingSprite: {fileID: 21300000, guid: 6eae27207c30cd3468a8935471b5d657, type: 3}
   finalSprite: {fileID: 21300000, guid: 36fabe9fdb9bc6a458746956f4aef053, type: 3}
   completedSprites:
   - {fileID: 21300000, guid: 0cabcfd05ce4c8a44bd260b51a7ef4bd, type: 3}
   - {fileID: 21300000, guid: 36fabe9fdb9bc6a458746956f4aef053, type: 3}
   - {fileID: 21300000, guid: 6e36707609b9c774d9e83c0508f72521, type: 3}
   fabricImage: {fileID: 3171473003222759866}
+  guideImage: {fileID: 448545542288235119}
   requiredPath:
   - {x: 0.39103118, y: 0.9755751}
   - {x: 0.49921787, y: 0.9758982}
@@ -715,7 +713,7 @@ MonoBehaviour:
   - {x: 0.36411244, y: 0.48201415}
   - {x: 0.42270154, y: 0.758509}
   segmentTolerance: 0.05
-  sewingLineWidth: 16
+  guideMaskLineWidth: 16
   mousePathColor: {r: 1, g: 0, b: 0, a: 1}
   mousePathLineWidth: 10
   mousePathDashSize: 12
@@ -836,14 +834,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RepairCutTarget
   acceptedTool: {fileID: 11400000, guid: ab8ca5e2bf9c82242b2d85c77501ef15, type: 2}
-  cutGuideSprite: {fileID: 21300000, guid: 55540cd278db85941ac0b7228e170271, type: 3}
-  sewingSprite: {fileID: 21300000, guid: 3e3d676f4a9680048a73fa4d8c84e1fa, type: 3}
   finalSprite: {fileID: 21300000, guid: 7c127b48b2462114a8295e8c3674920f, type: 3}
   completedSprites:
   - {fileID: 21300000, guid: 213aec48db1752b46b2da0b1116d7818, type: 3}
   - {fileID: 21300000, guid: 767d5d236f2913e478842d1b47142b28, type: 3}
   - {fileID: 21300000, guid: 7c127b48b2462114a8295e8c3674920f, type: 3}
   fabricImage: {fileID: 6689227068994747303}
+  guideImage: {fileID: 776051632862719941}
   requiredPath:
   - {x: 0.09281028, y: 0.95676893}
   - {x: 0.2695226, y: 0.9589604}
@@ -856,16 +853,16 @@ MonoBehaviour:
   - {x: 0.9237442, y: 0.1972796}
   - {x: 0.925204, y: 0.04233132}
   - {x: 0.7476356, y: 0.044756304}
-  - {x: 0.5383083, y: 0.0527508}
-  - {x: 0.5343266, y: 0.23558927}
-  - {x: 0.53403074, y: 0.3841746}
-  - {x: 0.53564787, y: 0.5473294}
-  - {x: 0.5298668, y: 0.7218517}
-  - {x: 0.4767465, y: 0.7180387}
-  - {x: 0.4713268, y: 0.5472905}
-  - {x: 0.4710913, y: 0.3824485}
-  - {x: 0.47007924, y: 0.23808317}
-  - {x: 0.46323907, y: 0.046493698}
+  - {x: 0.53328747, y: 0.05081798}
+  - {x: 0.5322974, y: 0.232327}
+  - {x: 0.5292849, y: 0.3825819}
+  - {x: 0.53150636, y: 0.54732955}
+  - {x: 0.53067917, y: 0.7183911}
+  - {x: 0.4694154, y: 0.7180387}
+  - {x: 0.4664393, y: 0.5472905}
+  - {x: 0.4637602, y: 0.3824486}
+  - {x: 0.46329722, y: 0.23685025}
+  - {x: 0.46079546, y: 0.046493698}
   - {x: 0.2791007, y: 0.047225896}
   - {x: 0.084880374, y: 0.0493042}
   - {x: 0.08187633, y: 0.2633072}
@@ -873,7 +870,7 @@ MonoBehaviour:
   - {x: 0.08903653, y: 0.6482893}
   - {x: 0.08680487, y: 0.81803954}
   segmentTolerance: 0.05
-  sewingLineWidth: 16
+  guideMaskLineWidth: 16
   mousePathColor: {r: 1, g: 0, b: 0, a: 1}
   mousePathLineWidth: 10
   mousePathDashSize: 12
@@ -1874,7 +1871,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &758817947903859559
 RectTransform:
   m_ObjectHideFlags: 0
