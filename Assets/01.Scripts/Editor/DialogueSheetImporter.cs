@@ -184,7 +184,7 @@ public sealed class DialogueSheetImporter : EditorWindow
                 GroupId = line.GroupId,
                 Order = line.Order,
                 SpeakerId = line.SpeakerId,
-                Text = new LocalizedText("dialogue." + line.DialogueId, line.Text),
+                Text = line.Text,
                 Emotion = string.IsNullOrWhiteSpace(line.Emotion) ? "normal" : line.Emotion,
                 AnchorDefinition = anchors.Find(anchor => anchor != null && anchor.AnchorId == line.AnchorId),
                 EventId = line.EventId,

@@ -13,7 +13,6 @@ public sealed class InventoryPopup : UIPopupBase
     [SerializeField] private Button closeButton;
     [SerializeField] private InventorySlotView slotPrefab;
     [SerializeField] private float slotSpacing = 108f;
-    [SerializeField] private LocalizedText localizedCombinationFailedMessage = new LocalizedText("inventory.combination.failed", "These items cannot be combined.");
     [SerializeField] private string combinationFailedMessage = "조합할 수 없는 아이템이야.";
     [Header("Combination")]
     [SerializeField] private InventoryCombinationSlotView combinationSlotA;
@@ -324,7 +323,7 @@ public sealed class InventoryPopup : UIPopupBase
         return null;
     }
 
-    private LocalizedText CombinationFailedMessage => localizedCombinationFailedMessage.IsEmpty
-        ? new LocalizedText("inventory.combination.failed", string.IsNullOrWhiteSpace(combinationFailedMessage) ? "These items cannot be combined." : combinationFailedMessage)
-        : localizedCombinationFailedMessage;
+    private string CombinationFailedMessage => string.IsNullOrWhiteSpace(combinationFailedMessage)
+        ? "These items cannot be combined."
+        : combinationFailedMessage;
 }

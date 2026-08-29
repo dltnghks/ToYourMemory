@@ -41,7 +41,7 @@ public sealed class InteractionMessagePresenter : UIPresenterBase
 
     private void HandleInteractionBlocked(InteractionBlockedEvent blockedEvent)
     {
-        ShowMessage(LocalizationManager.ResolveText(blockedEvent.Message));
+        ShowMessage(blockedEvent.Message);
     }
 
     private void ShowMessage(string message)

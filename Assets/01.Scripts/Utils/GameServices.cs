@@ -9,7 +9,6 @@ public static class GameServices
     private static AudioManager audio;
     private static InventoryManager inventory;
     private static ResourceManager resources;
-    private static LocalizationManager localization;
     private static PuzzleProgressManager puzzleProgress;
     private static DialogueManager dialogue;
     private static SequenceRunner sequence;
@@ -25,7 +24,6 @@ public static class GameServices
     public static AudioManager Audio => Resolve(ref audio);
     public static InventoryManager Inventory => Resolve(ref inventory);
     public static ResourceManager Resources => Resolve(ref resources);
-    public static LocalizationManager Localization => Resolve(ref localization);
     public static PuzzleProgressManager PuzzleProgress => Resolve(ref puzzleProgress);
     public static DialogueManager Dialogue => Resolve(ref dialogue);
     public static SequenceRunner Sequence => Resolve(ref sequence);
@@ -37,7 +35,6 @@ public static class GameServices
         Validate(SceneFlow, "SceneFlowManager");
         Validate(Data, "DataRegistry");
         Validate(Resources, "ResourceManager");
-        Validate(Localization, "LocalizationManager");
         Validate(UI, "UIManager");
         Validate(Cursor, "CursorManager");
         Validate(Audio, "AudioManager");

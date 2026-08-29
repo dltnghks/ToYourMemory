@@ -334,7 +334,7 @@ public class PuzzleController : MonoBehaviour
         stateBeforePuzzle = GameState.Playing;
     }
 
-    private void PublishBlocked(LocalizedText message)
+    private void PublishBlocked(string message)
     {
         EventBus.Publish(new InteractionBlockedEvent(message));
     }
@@ -374,11 +374,11 @@ public class PuzzleController : MonoBehaviour
         return runner;
     }
 
-    private LocalizedText MissingRequirementsMessage => definition != null
+    private string MissingRequirementsMessage => definition != null
         ? definition.MissingRequirementsMessage
-        : new LocalizedText("puzzle.requirements.missing", "You do not have the required item.");
+        : "You do not have the required item.";
 
-    private LocalizedText RewardBlockedMessage => definition != null
+    private string RewardBlockedMessage => definition != null
         ? definition.RewardBlockedMessage
-        : new LocalizedText("puzzle.reward.blocked", "You cannot receive the reward.");
+        : "You cannot receive the reward.";
 }

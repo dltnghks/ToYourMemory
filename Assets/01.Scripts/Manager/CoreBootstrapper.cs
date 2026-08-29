@@ -66,7 +66,6 @@ public static class CoreBootstrapper
         EnsureComponent<SceneFlowManager>(core, "SceneFlow");
         EnsureComponent<DataRegistry>(core, "Data");
         EnsureComponent<ResourceManager>(core, "Resources");
-        EnsureComponent<LocalizationManager>(core, "Localization");
         EnsureComponent<UIManager>(core, "UI");
         EnsureComponent<CursorManager>(core, "UI");
         EnsureComponent<AudioManager>(core, "Audio");
