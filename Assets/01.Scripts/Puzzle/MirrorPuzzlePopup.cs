@@ -15,7 +15,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     [Header("Mirror Rotation")]
     [SerializeField] private float minimumYaw = -45f;
     [SerializeField] private float maximumYaw = 45f;
-    [SerializeField] private float initialYaw = -35f;
+    [SerializeField] private float initialYaw = 0f;
     [SerializeField] private float targetYaw = 0f;
     [SerializeField] private float degreesPerDragPixel = 0.35f;
 
@@ -34,11 +34,35 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
     private float currentYaw;
     private bool isSolved;
+    private bool isStainCleared;
+
+    public bool HasStainRemaining
+    {
+        get
+        {
+            if (stains == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < stains.Length; i++)
+            {
+                if (stains[i] != null && stains[i].gameObject.activeSelf)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
 
     protected override void Awake()
     {
         base.Awake();
-        HideLegacyStains();
+        RebuildStainReferences();
+        BindStains();
+        UpdateStainClearedState();
         BuildStage();
         ResetRotation();
     }
@@ -63,6 +87,12 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         bool isCompleted = controller != null &&
             (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded);
         isSolved = isCompleted;
+        if (isCompleted)
+        {
+            HideAllStains();
+        }
+
+        UpdateStainClearedState();
         SetYaw(isCompleted ? GetClampedTargetYaw() : initialYaw);
         RenderStage();
     }
@@ -88,12 +118,70 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         RenderStage();
     }
 
-    private void HideLegacyStains()
+    private void OnDestroy()
     {
-        Transform stainGroup = FindChild("StainGroup");
-        if (stainGroup != null)
+        if (stains == null)
         {
-            stainGroup.gameObject.SetActive(false);
+            return;
+        }
+
+        for (int i = 0; i < stains.Length; i++)
+        {
+            if (stains[i] != null)
+            {
+                stains[i].Cleaned -= HandleStainCleaned;
+            }
+        }
+    }
+
+    private void RebuildStainReferences()
+    {
+        if (stains == null || stains.Length == 0)
+        {
+            stains = GetComponentsInChildren<MirrorStainTarget>(true);
+        }
+    }
+
+    private void BindStains()
+    {
+        if (stains == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < stains.Length; i++)
+        {
+            if (stains[i] != null)
+            {
+                stains[i].Cleaned -= HandleStainCleaned;
+                stains[i].Cleaned += HandleStainCleaned;
+            }
+        }
+    }
+
+    private void HandleStainCleaned(MirrorStainTarget _)
+    {
+        UpdateStainClearedState();
+    }
+
+    private void UpdateStainClearedState()
+    {
+        isStainCleared = !HasStainRemaining;
+    }
+
+    private void HideAllStains()
+    {
+        if (stains == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < stains.Length; i++)
+        {
+            if (stains[i] != null)
+            {
+                stains[i].gameObject.SetActive(false);
+            }
         }
     }
 
@@ -147,7 +235,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
     private bool CanRotate()
     {
-        return !isSolved && Controller != null && Controller.State == PuzzleState.InProgress;
+        return !isSolved && isStainCleared && Controller != null && Controller.State == PuzzleState.InProgress;
     }
 
     private void RenderStage()
@@ -210,17 +298,4 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         camera.farClipPlane = 30f;
     }
 
-    private Transform FindChild(string childName)
-    {
-        Transform[] children = GetComponentsInChildren<Transform>(true);
-        for (int i = 0; i < children.Length; i++)
-        {
-            if (children[i].name == childName)
-            {
-                return children[i];
-            }
-        }
-
-        return null;
-    }
 }
