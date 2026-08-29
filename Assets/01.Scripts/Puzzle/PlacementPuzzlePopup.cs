@@ -30,6 +30,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         base.Awake();
         RebuildReferences();
         ValidateConfiguration();
+        PrioritizeUnplacedPieces();
     }
 
     protected override void OnPuzzleInitialized(PuzzleController controller)
@@ -48,6 +49,8 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         {
             CancelActiveDrag();
         }
+
+        PrioritizeUnplacedPieces();
     }
 
     public virtual void ResetPuzzle()
@@ -74,6 +77,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         {
             piece.RectTransform.SetParent(dragRoot, true);
             piece.RectTransform.SetAsLastSibling();
+            PrioritizeUnplacedPieces();
         }
 
         ApplyPlacementPointRotation(piece);
@@ -319,6 +323,8 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
                 }
             }
         }
+
+        PrioritizeUnplacedPieces();
     }
 
     private void CancelActiveDrag()
@@ -560,6 +566,18 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             initialPoints = GetComponentsInChildren<PlacementPuzzleInitialPoint>(true);
         }
 
+    }
+
+    private void PrioritizeUnplacedPieces()
+    {
+        if (dragRoot == null || dragRoot == transform)
+        {
+            return;
+        }
+
+        // Pieces return to dragRoot while unplaced, while snapped pieces live in slot groups.
+        // Rendering dragRoot last keeps both the visuals and UI raycasts of movable pieces on top.
+        dragRoot.SetAsLastSibling();
     }
 
     private void ValidateConfiguration()

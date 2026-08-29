@@ -12,7 +12,6 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
     {
         base.Awake();
         screwTargets = GetComponentsInChildren<LadderScrewTarget>(true);
-        ResetScrewState();
     }
 
     protected override void OnPuzzleInitialized(PuzzleController controller)
