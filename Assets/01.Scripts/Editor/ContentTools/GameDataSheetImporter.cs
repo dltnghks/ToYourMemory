@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -25,7 +24,6 @@ public sealed class GameDataSheetImporter : EditorWindow
     private string spreadsheetUrl = DefaultSpreadsheetUrl;
     private UnityWebRequest request;
     private int requestIndex;
-    private bool recreateExistingAssets = true;
     private string status;
     private MessageType statusType = MessageType.Info;
 
@@ -53,17 +51,6 @@ public sealed class GameDataSheetImporter : EditorWindow
         EditorGUILayout.HelpBox(
             "Unity Editor가 CSV를 읽을 수 있도록 시트를 링크가 있는 사용자에게 공개하거나 웹에 게시해야 합니다.",
             MessageType.None);
-        recreateExistingAssets = EditorGUILayout.ToggleLeft(
-            "Recreate imported SOs while preserving GUID references",
-            recreateExistingAssets);
-        if (recreateExistingAssets)
-        {
-            EditorGUILayout.HelpBox(
-                "테이블에 있는 기존 ItemDefinition과 PuzzleDefinition .asset 파일을 재생성합니다. "
-                + "같은 .meta GUID를 유지해 프리팹과 SO 참조를 보존합니다.",
-                MessageType.Warning);
-        }
-
         using (new EditorGUI.DisabledScope(request != null))
         {
             if (GUILayout.Button("Download and Import"))
@@ -158,20 +145,7 @@ public sealed class GameDataSheetImporter : EditorWindow
             }
 
             ValidateSheets(sheets);
-            if (recreateExistingAssets
-                && !EditorUtility.DisplayDialog(
-                    "Recreate Imported SOs",
-                    "테이블에 있는 기존 ItemDefinition과 PuzzleDefinition을 재생성합니다.\n"
-                    + "프리팹과 SO 참조는 GUID를 유지해 복구합니다. 계속할까요?",
-                    "Recreate and Import",
-                    "Cancel"))
-            {
-                status = "Import canceled.";
-                statusType = MessageType.Info;
-                return;
-            }
-
-            ApplySheets(sheets, recreateExistingAssets);
+            ApplySheets(sheets);
             status = string.Format(
                 "Imported {0} items and {1} puzzles.",
                 sheets["ItemData"].Rows.Count,
@@ -292,13 +266,8 @@ public sealed class GameDataSheetImporter : EditorWindow
         }
     }
 
-    private static void ApplySheets(Dictionary<string, Sheet> sheets, bool recreateAssets)
+    private static void ApplySheets(Dictionary<string, Sheet> sheets)
     {
-        if (recreateAssets)
-        {
-            RecreateImportedAssets(sheets["ItemData"], sheets["PuzzleData"]);
-        }
-
         Dictionary<string, ItemDefinition> itemsById = FindAssetsById<ItemDefinition>(item => item.ItemId, "ItemDefinition");
         Dictionary<string, PuzzleDefinition> puzzlesById = FindAssetsById<PuzzleDefinition>(puzzle => puzzle.PuzzleId, "PuzzleDefinition");
         EnsureItemAssets(sheets["ItemData"], itemsById);
@@ -439,108 +408,6 @@ public sealed class GameDataSheetImporter : EditorWindow
         }
 
         return result;
-    }
-
-    private static void RecreateImportedAssets(Sheet itemSheet, Sheet puzzleSheet)
-    {
-        Dictionary<string, ItemDefinition> existingItems = FindAssetsById<ItemDefinition>(item => item.ItemId, "ItemDefinition");
-        Dictionary<string, PuzzleDefinition> existingPuzzles = FindAssetsById<PuzzleDefinition>(puzzle => puzzle.PuzzleId, "PuzzleDefinition");
-        List<RebuildTarget> itemTargets = CollectRebuildTargets(itemSheet, existingItems, "item_id");
-        List<RebuildTarget> puzzleTargets = CollectRebuildTargets(puzzleSheet, existingPuzzles, "puzzle_id");
-
-        DeleteAssetFiles(itemTargets);
-        DeleteAssetFiles(puzzleTargets);
-        AssetDatabase.Refresh();
-
-        RecreateItemAssets(itemTargets);
-        RecreatePuzzleAssets(puzzleTargets);
-        AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
-        VerifyGuids(itemTargets);
-        VerifyGuids(puzzleTargets);
-    }
-
-    private static List<RebuildTarget> CollectRebuildTargets<T>(
-        Sheet sheet,
-        Dictionary<string, T> assetsById,
-        string idColumn)
-        where T : UnityEngine.Object
-    {
-        List<RebuildTarget> result = new List<RebuildTarget>();
-        for (int i = 0; i < sheet.Rows.Count; i++)
-        {
-            string id = sheet.Rows[i].Required(idColumn);
-            if (!assetsById.TryGetValue(id, out T asset))
-            {
-                continue;
-            }
-
-            string path = AssetDatabase.GetAssetPath(asset);
-            string guid = AssetDatabase.AssetPathToGUID(path);
-            if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(guid))
-            {
-                throw new InvalidOperationException(string.Format("'{0}' 에셋의 경로 또는 GUID를 확인할 수 없습니다.", id));
-            }
-
-            result.Add(new RebuildTarget
-            {
-                id = id,
-                path = path,
-                guid = guid
-            });
-        }
-
-        return result;
-    }
-
-    private static void DeleteAssetFiles(List<RebuildTarget> targets)
-    {
-        for (int i = 0; i < targets.Count; i++)
-        {
-            RebuildTarget target = targets[i];
-            if (!File.Exists(target.path))
-            {
-                throw new InvalidOperationException(string.Format("재생성할 에셋 파일이 없습니다: {0}", target.path));
-            }
-
-            File.Delete(target.path);
-        }
-    }
-
-    private static void RecreateItemAssets(List<RebuildTarget> targets)
-    {
-        for (int i = 0; i < targets.Count; i++)
-        {
-            RebuildTarget target = targets[i];
-            ItemDefinition item = ScriptableObject.CreateInstance<ItemDefinition>();
-            InitializeIdentity(item, "itemId", target.id);
-            AssetDatabase.CreateAsset(item, target.path);
-        }
-    }
-
-    private static void RecreatePuzzleAssets(List<RebuildTarget> targets)
-    {
-        for (int i = 0; i < targets.Count; i++)
-        {
-            RebuildTarget target = targets[i];
-            PuzzleDefinition puzzle = ScriptableObject.CreateInstance<PuzzleDefinition>();
-            InitializeIdentity(puzzle, "puzzleId", target.id);
-            AssetDatabase.CreateAsset(puzzle, target.path);
-        }
-    }
-
-    private static void VerifyGuids(List<RebuildTarget> targets)
-    {
-        for (int i = 0; i < targets.Count; i++)
-        {
-            RebuildTarget target = targets[i];
-            string recreatedGuid = AssetDatabase.AssetPathToGUID(target.path);
-            if (!string.Equals(target.guid, recreatedGuid, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException(
-                    string.Format("{0}의 GUID가 변경되었습니다. 프리팹과 SO 참조를 확인하세요.", target.path));
-            }
-        }
     }
 
     private static void EnsureItemAssets(Sheet sheet, Dictionary<string, ItemDefinition> itemsById)
@@ -1014,13 +881,6 @@ public sealed class GameDataSheetImporter : EditorWindow
 
             return values[index].Trim();
         }
-    }
-
-    private sealed class RebuildTarget
-    {
-        public string id;
-        public string path;
-        public string guid;
     }
 
     private static class Csv
