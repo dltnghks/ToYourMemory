@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1c649b0eeadf4d8c8c03ad6e89eb78d2, type: 3}
-  m_Name: Attic_DeskLock
+  m_Name: attic_desklock
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleDefinition
   puzzleId: attic_desklock
   displayName: "\uC0C1\uC790\uC7A0\uAE08"
@@ -20,5 +20,9 @@ MonoBehaviour:
   disableControllerAfterReward: 0
   startRequirements: []
   missingRequirementsMessage: You do not have the required item.
-  rewards: []
+  rewards:
+  - item: {fileID: 11400000, guid: 8aee0ecf233497640ae60f851a9a52f4, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 63bf05c174d6bcb49b644075bf194f61, type: 2}
+    quantity: 1
   rewardBlockedMessage: You cannot receive the reward.
