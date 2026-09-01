@@ -2,8 +2,6 @@ using UnityEngine;
 
 public static class GameServices
 {
-    private const string ManagersName = "@Managers";
-
     private static SceneFlowManager sceneFlow;
     private static DataRegistry data;
     private static UIManager ui;
@@ -11,10 +9,10 @@ public static class GameServices
     private static AudioManager audio;
     private static InventoryManager inventory;
     private static ResourceManager resources;
-    private static LocalizationManager localization;
-    private static PuzzleProgressService puzzleProgress;
+    private static PuzzleProgressManager puzzleProgress;
     private static DialogueManager dialogue;
     private static SequenceRunner sequence;
+    private static SettingsManager settings;
     private static FlowSystem flow;
 
     public static GameManager Manager => GameManager.Instance;
@@ -26,26 +24,25 @@ public static class GameServices
     public static AudioManager Audio => Resolve(ref audio);
     public static InventoryManager Inventory => Resolve(ref inventory);
     public static ResourceManager Resources => Resolve(ref resources);
-    public static LocalizationManager Localization => Resolve(ref localization);
-    public static PuzzleProgressService PuzzleProgress => Resolve(ref puzzleProgress);
+    public static PuzzleProgressManager PuzzleProgress => Resolve(ref puzzleProgress);
     public static DialogueManager Dialogue => Resolve(ref dialogue);
     public static SequenceRunner Sequence => Resolve(ref sequence);
+    public static SettingsManager Settings => Resolve(ref settings);
     public static FlowSystem Flow => Resolve(ref flow);
 
-    public static void EnsureCoreServices()
+    public static void ValidateCoreServices()
     {
-        _ = SceneFlow;
-        _ = Data;
-        _ = Resources;
-        _ = Localization;
-        _ = UI;
-        _ = Cursor;
-        _ = Audio;
-        _ = Inventory;
-        _ = PuzzleProgress;
-        _ = Dialogue;
-        _ = Sequence;
-        _ = Flow;
+        Validate(SceneFlow, "SceneFlowManager");
+        Validate(Data, "DataRegistry");
+        Validate(Resources, "ResourceManager");
+        Validate(UI, "UIManager");
+        Validate(Cursor, "CursorManager");
+        Validate(Audio, "AudioManager");
+        Validate(Inventory, "InventoryManager");
+        Validate(PuzzleProgress, "PuzzleProgressManager");
+        Validate(Dialogue, "DialogueManager");
+        Validate(Sequence, "SequenceRunner");
+        Validate(Settings, "SettingsManager");
     }
 
     private static T Resolve<T>(ref T cache) where T : Component
@@ -55,35 +52,15 @@ public static class GameServices
             return cache;
         }
 
-        GameObject host = GetServiceHost();
-        if (host != null && host.TryGetComponent(out T localService))
-        {
-            cache = localService;
-            return cache;
-        }
-
         cache = Object.FindAnyObjectByType<T>();
-        if (cache != null)
-        {
-            return cache;
-        }
-
-        return host != null ? host.AddComponent<T>() : null;
+        return cache;
     }
 
-    private static GameObject GetServiceHost()
+    private static void Validate<T>(T service, string serviceName) where T : Component
     {
-        if (Manager != null)
+        if (service == null)
         {
-            return Manager.gameObject;
+            Debug.LogError($"Core service is missing: {serviceName}");
         }
-
-        GameObject managers = GameObject.Find(ManagersName);
-        if (managers != null)
-        {
-            return managers;
-        }
-
-        return new GameObject(ManagersName);
     }
 }

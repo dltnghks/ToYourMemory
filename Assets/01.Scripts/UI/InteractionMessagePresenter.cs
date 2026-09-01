@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class InteractionMessagePresenter : MonoBehaviour
+public sealed class InteractionMessagePresenter : UIPresenterBase
 {
     private const string DefaultMessageViewResourcePath = "UI/System/InteractionMessage";
 
@@ -12,27 +12,26 @@ public sealed class InteractionMessagePresenter : MonoBehaviour
     [SerializeField] private float bottomOffset = 180f;
     [SerializeField] private Color backgroundColor = new Color(0f, 0f, 0f, 0.72f);
     [SerializeField] private Color textColor = Color.white;
-    [SerializeField] private LocalizedText itemAcquiredMessage = new LocalizedText("inventory.item_acquired", "{0} acquired.");
-    [SerializeField] private LocalizedText itemAcquiredQuantityMessage = new LocalizedText("inventory.item_acquired.quantity", "{0} x{1} acquired.");
 
     private InteractionMessageView messageView;
     private float messageTimer;
 
-    public void Initialize(RectTransform root)
+    protected override void OnInitialize()
     {
-        overlayRoot = root;
+        if (Manager != null)
+        {
+            overlayRoot = Manager.OverlayRoot;
+        }
     }
 
     private void OnEnable()
     {
         EventBus.Subscribe<InteractionBlockedEvent>(HandleInteractionBlocked);
-        EventBus.Subscribe<ItemAcquiredEvent>(HandleItemAcquired);
     }
 
     private void OnDisable()
     {
         EventBus.Unsubscribe<InteractionBlockedEvent>(HandleInteractionBlocked);
-        EventBus.Unsubscribe<ItemAcquiredEvent>(HandleItemAcquired);
     }
 
     private void Update()
@@ -42,20 +41,7 @@ public sealed class InteractionMessagePresenter : MonoBehaviour
 
     private void HandleInteractionBlocked(InteractionBlockedEvent blockedEvent)
     {
-        ShowMessage(LocalizationManager.ResolveText(blockedEvent.Message));
-    }
-
-    private void HandleItemAcquired(ItemAcquiredEvent acquiredEvent)
-    {
-        if (acquiredEvent.Item == null)
-        {
-            return;
-        }
-
-        LocalizedText format = acquiredEvent.Quantity > 1 ? itemAcquiredQuantityMessage : itemAcquiredMessage;
-        string itemName = acquiredEvent.Item.DisplayName;
-        string message = LocalizationManager.FormatText(format, itemName, acquiredEvent.Quantity);
-        ShowMessage(message);
+        ShowMessage(blockedEvent.Message);
     }
 
     private void ShowMessage(string message)

@@ -29,6 +29,9 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     [SerializeField] private float hitWindow = 0.16f;
     [SerializeField] private int maxMistakes = 3;
 
+    [Header("Clear Presentation")]
+    [SerializeField] private PuzzleClearPresentationBase clearPresentation;
+
     private readonly List<ActiveNote> activeNotes = new List<ActiveNote>();
     private Vector3 spawnPosition;
     private Vector3 checkPointPosition;
@@ -40,6 +43,8 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private int mistakeCount;
     private bool isPlaying;
     private Coroutine playRoutine;
+    private bool isClearing;
+    private Coroutine clearSequenceRoutine;
     private readonly List<RectTransform> frequencyBlocks = new List<RectTransform>();
     [SerializeField] private float[] spectrumData;
 
@@ -54,6 +59,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     {
         base.Awake();
         RebuildReferences();
+        clearPresentation?.ResetPresentation();
         CacheLinePositions();
         node?.Hide();
         RebuildFrequencyBlocks();
@@ -64,6 +70,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     protected override void OnPuzzleInitialized(PuzzleController controller)
     {
         base.OnPuzzleInitialized(controller);
+        StopClearSequence();
         StopPlayback();
 
         if (controller != null && controller.State == PuzzleState.Completed)
@@ -76,7 +83,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     protected override void OnShow()
     {
         base.OnShow();
-        if (Controller != null && Controller.State == PuzzleState.Available && !isPlaying)
+        if (Controller != null && Controller.State == PuzzleState.Available && !isPlaying && !isClearing)
         {
             StartPlayback();
         }
@@ -84,6 +91,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     protected override void OnHide()
     {
+        StopClearSequence();
         StopPlayback();
         base.OnHide();
     }
@@ -104,7 +112,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     public void StartPlayback()
     {
-        if (isPlaying || rhythmChart == null || rhythmChart.NoteTimes == null || rhythmChart.NoteTimes.Count == 0)
+        if (isPlaying || isClearing || rhythmChart == null || rhythmChart.NoteTimes == null || rhythmChart.NoteTimes.Count == 0)
         {
             return;
         }
@@ -160,6 +168,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             if (isRuntimeClone)
             {
                 spawnedNode = Instantiate(node, nodeLine);
+                spawnedNode.InitializeFromTemplate(node);
             }
 
             ActiveNote activeNote = new ActiveNote
@@ -336,7 +345,37 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private void CompleteSequence()
     {
         StopPlayback();
+        if (isClearing)
+        {
+            return;
+        }
+
+        clearSequenceRoutine = StartCoroutine(PlayClearSequence());
+    }
+
+    private IEnumerator PlayClearSequence()
+    {
+        isClearing = true;
+        if (clearPresentation != null)
+        {
+            yield return clearPresentation.Play();
+        }
+
+        clearSequenceRoutine = null;
+        isClearing = false;
         CompletePuzzle();
+    }
+
+    private void StopClearSequence()
+    {
+        if (clearSequenceRoutine != null)
+        {
+            StopCoroutine(clearSequenceRoutine);
+            clearSequenceRoutine = null;
+        }
+
+        isClearing = false;
+        clearPresentation?.ResetPresentation();
     }
 
     private void RemoveNoteAt(int index, bool showFeedback = false, Color feedbackColor = default, bool success = false)
@@ -388,17 +427,33 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             musicSource.Stop();
         }
 
-        for (int i = 0; i < activeNotes.Count; i++)
+        ResetAllNodes();
+        activeNotes.Clear();
+    }
+
+    private void ResetAllNodes()
+    {
+        if (nodeLine == null)
         {
-            ActiveNote activeNote = activeNotes[i];
-            activeNote.Node.Hide();
-            if (activeNote.IsRuntimeClone)
-            {
-                Destroy(activeNote.Node.gameObject);
-            }
+            node?.Hide();
+            return;
         }
 
-        activeNotes.Clear();
+        MusicBoxRhythmNode[] nodes = nodeLine.GetComponentsInChildren<MusicBoxRhythmNode>(true);
+        for (int i = 0; i < nodes.Length; i++)
+        {
+            MusicBoxRhythmNode currentNode = nodes[i];
+            if (currentNode == null)
+            {
+                continue;
+            }
+
+            currentNode.Hide();
+            if (currentNode != node)
+            {
+                Destroy(currentNode.gameObject);
+            }
+        }
     }
 
     private void CacheLinePositions()
@@ -444,6 +499,9 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
         }
 
         frequencyGroup = frequencyGroup != null ? frequencyGroup : FindChild<RectTransform>("FrequencyGroup");
+        clearPresentation = clearPresentation != null
+            ? clearPresentation
+            : FindChild<PuzzleClearPresentationBase>("ClearPresentation");
     }
 
     private T FindChild<T>(string childName) where T : Component

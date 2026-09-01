@@ -8,7 +8,7 @@ public sealed class ItemAcquiredPopup : UIPopupBase
     [SerializeField] private Image itemIcon;
     [SerializeField] private TMP_Text itemNameText;
     [SerializeField] private TMP_Text quantityText;
-    [SerializeField] private Button closeButton;
+    [SerializeField] private Button confirmButton;
 
     private ItemDefinition item;
     private int quantity;
@@ -17,7 +17,7 @@ public sealed class ItemAcquiredPopup : UIPopupBase
     {
         base.Awake();
         RebuildReferences();
-        BindCloseButton();
+        BindConfirmButton();
     }
 
     public void SetItem(ItemDefinition nextItem, int nextQuantity)
@@ -31,7 +31,7 @@ public sealed class ItemAcquiredPopup : UIPopupBase
     {
         base.OnShow();
         RebuildReferences();
-        BindCloseButton();
+        BindConfirmButton();
         RefreshView();
     }
 
@@ -45,24 +45,26 @@ public sealed class ItemAcquiredPopup : UIPopupBase
 
         if (itemNameText != null)
         {
-            itemNameText.text = item != null ? item.DisplayName : string.Empty;
+            itemNameText.text = item != null ? item.DisplayName + " 획득" : string.Empty;
         }
 
         if (quantityText != null)
         {
-            quantityText.text = quantity.ToString();
+            bool showQuantity = quantity > 1;
+            quantityText.gameObject.SetActive(showQuantity);
+            quantityText.text = showQuantity ? "x" + quantity : string.Empty;
         }
     }
 
-    private void BindCloseButton()
+    private void BindConfirmButton()
     {
-        if (closeButton == null)
+        if (confirmButton == null)
         {
             return;
         }
 
-        closeButton.onClick.RemoveListener(Close);
-        closeButton.onClick.AddListener(Close);
+        confirmButton.onClick.RemoveListener(Close);
+        confirmButton.onClick.AddListener(Close);
     }
 
     private void RebuildReferences()
@@ -70,7 +72,7 @@ public sealed class ItemAcquiredPopup : UIPopupBase
         itemIcon = itemIcon != null ? itemIcon : FindChildComponent<Image>("ItemIcon");
         itemNameText = itemNameText != null ? itemNameText : FindChildComponent<TMP_Text>("ItemName");
         quantityText = quantityText != null ? quantityText : FindChildComponent<TMP_Text>("Quantity");
-        closeButton = closeButton != null ? closeButton : FindChildComponent<Button>("CloseButton");
+        confirmButton = confirmButton != null ? confirmButton : FindChildComponent<Button>("ConfirmButton");
     }
 
     private T FindChildComponent<T>(string childName) where T : Component

@@ -6,6 +6,7 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
 {
     [SerializeField] private string placementId;
     [SerializeField] private string placementGroupId;
+    [SerializeField] private FabricType fabricType;
     [Tooltip("Optional pieces can be moved without being required to complete the puzzle.")]
     [SerializeField] private bool requiredForCompletion = true;
 
@@ -17,7 +18,13 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
     private int dragOriginSiblingIndex;
     private bool hasDragOrigin;
     private Transform initialParent;
+    private Vector2 initialAnchorMin;
+    private Vector2 initialAnchorMax;
     private Vector2 initialPosition;
+    private Vector2 initialSizeDelta;
+    private Vector2 initialOffsetMin;
+    private Vector2 initialOffsetMax;
+    private Vector2 initialPivot;
     private Quaternion initialWorldRotation;
     private Vector3 initialLocalScale;
     private int initialSiblingIndex;
@@ -26,6 +33,7 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
 
     public string PlacementId => placementId;
     public string PlacementGroupId => placementGroupId;
+    public FabricType FabricType => fabricType;
     public bool RequiredForCompletion => requiredForCompletion;
     public RectTransform RectTransform => rectTransform != null ? rectTransform : (rectTransform = GetComponent<RectTransform>());
     public PlacementPuzzleSlot CurrentSlot => currentSlot;
@@ -36,7 +44,13 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
         canvasGroup = GetComponent<CanvasGroup>();
         popup = GetComponentInParent<PlacementPuzzlePopup>();
         initialParent = rectTransform.parent;
+        initialAnchorMin = rectTransform.anchorMin;
+        initialAnchorMax = rectTransform.anchorMax;
         initialPosition = rectTransform.anchoredPosition;
+        initialSizeDelta = rectTransform.sizeDelta;
+        initialOffsetMin = rectTransform.offsetMin;
+        initialOffsetMax = rectTransform.offsetMax;
+        initialPivot = rectTransform.pivot;
         initialWorldRotation = rectTransform.rotation;
         initialLocalScale = rectTransform.localScale;
         initialSiblingIndex = rectTransform.GetSiblingIndex();
@@ -114,11 +128,10 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
             return;
         }
 
+        gameObject.SetActive(true);
         RectTransform.SetParent(initialParent, false);
         RectTransform.SetSiblingIndex(Mathf.Clamp(initialSiblingIndex, 0, initialParent.childCount - 1));
-        RectTransform.anchoredPosition = initialPosition;
-        RectTransform.rotation = initialWorldRotation;
-        RectTransform.localScale = initialLocalScale;
+        RestoreInitialTransform();
     }
 
     internal void RestoreToInitialPoint(PlacementPuzzleInitialPoint initialPoint)
@@ -129,15 +142,30 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
             return;
         }
 
-        RectTransform.SetParent(initialParent, true);
+        gameObject.SetActive(true);
+        RectTransform.SetParent(initialParent, false);
+        RectTransform.SetSiblingIndex(Mathf.Clamp(initialSiblingIndex, 0, initialParent.childCount - 1));
+        RestoreInitialTransform();
         RectTransform.position = initialPoint.RectTransform.position;
         RectTransform.rotation = initialPoint.RectTransform.rotation;
+    }
+
+    private void RestoreInitialTransform()
+    {
+        RectTransform.anchorMin = initialAnchorMin;
+        RectTransform.anchorMax = initialAnchorMax;
+        RectTransform.pivot = initialPivot;
+        RectTransform.sizeDelta = initialSizeDelta;
+        RectTransform.offsetMin = initialOffsetMin;
+        RectTransform.offsetMax = initialOffsetMax;
+        RectTransform.anchoredPosition = initialPosition;
+        RectTransform.rotation = initialWorldRotation;
         RectTransform.localScale = initialLocalScale;
     }
 
-
     internal void SnapTo(PlacementPuzzleSlot slot)
     {
+        gameObject.SetActive(true);
         RectTransform snapTarget = slot.SnapTarget;
         if (snapTarget == null)
         {

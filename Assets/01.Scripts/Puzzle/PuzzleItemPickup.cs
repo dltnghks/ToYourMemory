@@ -8,7 +8,7 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
     [SerializeField] private ItemDefinition item;
     [Min(1)]
     [SerializeField] private int quantity = 1;
-    [SerializeField] private ItemAcquiredPopup acquiredPopupPrefab;
+
 
     [Header("Interaction")]
     [SerializeField] private bool requirePuzzleCompletion = true;
@@ -36,28 +36,11 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
         }
 
         pickedUp = true;
-        ShowAcquiredPopup();
+
         if (hideAfterPickup)
         {
             gameObject.SetActive(false);
         }
-    }
-
-    private void ShowAcquiredPopup()
-    {
-        if (acquiredPopupPrefab == null || GameServices.UI == null)
-        {
-            return;
-        }
-
-        ItemAcquiredPopup popup = GameServices.UI.GetPopup(acquiredPopupPrefab);
-        if (popup == null)
-        {
-            return;
-        }
-
-        popup.SetItem(item, quantity);
-        GameServices.UI.OpenPopup(popup);
     }
 
     private bool CanPickup()

@@ -10,6 +10,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     [SerializeField] protected PlacementPuzzlePiece[] pieces;
     [SerializeField] protected PlacementPuzzleSlot[] slots;
     [SerializeField] protected PlacementPuzzleInitialPoint[] initialPoints;
+    [SerializeField] protected PlacementPuzzleInitialPlacement[] initialPlacements;
     [SerializeField] protected bool restoreOnWrongDrop = true;
     [SerializeField] private bool allowReplacement = false;
     [SerializeField] protected RectTransform boardRect;
@@ -29,6 +30,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         base.Awake();
         RebuildReferences();
         ValidateConfiguration();
+        PrioritizeUnplacedPieces();
     }
 
     protected override void OnPuzzleInitialized(PuzzleController controller)
@@ -47,9 +49,11 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         {
             CancelActiveDrag();
         }
+
+        PrioritizeUnplacedPieces();
     }
 
-    public void ResetPuzzle()
+    public virtual void ResetPuzzle()
     {
         Controller?.ClearPlacementProgress();
         ResetLayout(false);
@@ -66,12 +70,14 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         activeOriginSlot = piece.CurrentSlot;
         SetSlotRaycasts(true);
         ClearPieceSlot(piece);
+        OnPieceUnsnapped(piece, activeOriginSlot);
         Controller?.RemovePlacementProgress(piece.PlacementId);
         piece.CacheDragOrigin();
         if (dragRoot != null)
         {
             piece.RectTransform.SetParent(dragRoot, true);
             piece.RectTransform.SetAsLastSibling();
+            PrioritizeUnplacedPieces();
         }
 
         ApplyPlacementPointRotation(piece);
@@ -192,7 +198,9 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
         if (slot.CurrentPiece != null && slot.CurrentPiece != piece)
         {
-            ClearPieceSlot(slot.CurrentPiece);
+            PlacementPuzzlePiece replacedPiece = slot.CurrentPiece;
+            ClearPieceSlot(replacedPiece);
+            OnPieceUnsnapped(replacedPiece, slot);
         }
 
         ClearPieceSlot(piece);
@@ -206,6 +214,45 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     protected virtual void OnPieceSnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
     {
+    }
+
+    protected virtual void OnPieceUnsnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
+    }
+
+    protected virtual bool ApplyConfiguredInitialPlacements()
+    {
+        if (initialPlacements == null || initialPlacements.Length == 0)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < initialPlacements.Length; i++)
+        {
+            PlacementPuzzleInitialPlacement initialPlacement = initialPlacements[i];
+            if (initialPlacement == null || initialPlacement.Piece == null || initialPlacement.Slot == null)
+            {
+                Debug.LogWarning("Placement puzzle contains an incomplete initial placement.", this);
+                continue;
+            }
+
+            PlacementPuzzlePiece piece = initialPlacement.Piece;
+            PlacementPuzzleSlot slot = initialPlacement.Slot;
+            if (!IsCompatible(piece, slot) || slot.CurrentPiece != null)
+            {
+                Debug.LogWarning($"Initial placement '{piece.name}' does not match slot '{slot.name}'.", this);
+                continue;
+            }
+
+            pieceSlots[piece] = slot;
+            piece.SetCurrentSlot(slot);
+            slot.SetCurrentPiece(piece);
+            piece.SnapTo(slot);
+            OnPieceSnapped(piece, slot);
+            Controller?.SavePlacementProgress(piece.PlacementId, slot.AcceptedPlacementId);
+        }
+
+        return true;
     }
 
     internal void SetSlotHover(PlacementPuzzleSlot slot, bool hovered)
@@ -254,7 +301,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             {
                 RestoreSavedPlacements();
             }
-            else
+            else if (!ApplyConfiguredInitialPlacements())
             {
                 ApplyInitialLayout();
             }
@@ -276,6 +323,8 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
                 }
             }
         }
+
+        PrioritizeUnplacedPieces();
     }
 
     private void CancelActiveDrag()
@@ -519,6 +568,18 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     }
 
+    private void PrioritizeUnplacedPieces()
+    {
+        if (dragRoot == null || dragRoot == transform)
+        {
+            return;
+        }
+
+        // Pieces return to dragRoot while unplaced, while snapped pieces live in slot groups.
+        // Rendering dragRoot last keeps both the visuals and UI raycasts of movable pieces on top.
+        dragRoot.SetAsLastSibling();
+    }
+
     private void ValidateConfiguration()
     {
         for (int i = 0; i < pieces.Length; i++)
@@ -534,7 +595,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         }
     }
 
-    private bool IsCompatible(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    protected virtual bool IsCompatible(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
     {
         if (piece == null || slot == null)
         {

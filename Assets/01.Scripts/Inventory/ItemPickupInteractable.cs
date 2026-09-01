@@ -7,7 +7,7 @@ public sealed class ItemPickupInteractable : MonoBehaviour, IPlayerCharacterInte
     [Min(1)]
     [SerializeField] private int quantity = 1;
     [SerializeField] private string interactionPrompt = "Pick up";
-    [SerializeField] private LocalizedText pickupBlockedMessage = new LocalizedText("inventory.pickup.blocked", "You cannot pick up this item.");
+    [SerializeField] private string pickupBlockedMessage = "You cannot pick up this item.";
     [SerializeField] private bool disableAfterPickup = true;
     [SerializeField] private bool destroyAfterPickup;
     [SerializeField] private GameObject activateOnPickup;

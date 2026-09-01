@@ -32,15 +32,16 @@ public sealed class ItemDefinition : ScriptableObject
     [SerializeField] private string itemId;
     [Tooltip("Name shown in inventory UI and feedback messages.")]
     [SerializeField] private string displayName = "New Item";
-    [SerializeField] private LocalizedText localizedDisplayName;
     [TextArea]
     [Tooltip("Short player-facing description of the item.")]
     [SerializeField] private string description;
-    [SerializeField] private LocalizedText localizedDescription;
     [Tooltip("Optional icon shown by inventory UI.")]
     [SerializeField] private Sprite icon;
     [Tooltip("Optional larger sprite shown while using the item in a puzzle.")]
     [SerializeField] private Sprite preview;
+    [Header("Puzzle Use Animation")]
+    [Tooltip("Optional animation clip played when the item is used on a puzzle target.")]
+    [SerializeField] private AnimationClip itemUseAnimationClip;
     [Header("Puzzle Preview")]
     [SerializeField] private ItemPreviewTransform previewTransform = new ItemPreviewTransform
     {
@@ -60,25 +61,15 @@ public sealed class ItemDefinition : ScriptableObject
     [SerializeField] private int maxStack = 99;
 
     public string ItemId => itemId;
-    public string DisplayName => LocalizationManager.ResolveText(DisplayNameText, string.IsNullOrWhiteSpace(displayName) ? name : displayName);
-    public LocalizedText DisplayNameText => localizedDisplayName.IsEmpty
-        ? new LocalizedText(GetDefaultKey("name"), string.IsNullOrWhiteSpace(displayName) ? name : displayName)
-        : localizedDisplayName;
-    public string Description => LocalizationManager.ResolveText(DescriptionText, description);
-    public LocalizedText DescriptionText => localizedDescription.IsEmpty
-        ? new LocalizedText(GetDefaultKey("description"), description)
-        : localizedDescription;
+    public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
+    public string Description => description;
     public Sprite Icon => icon;
     public Sprite Preview => preview;
+    public AnimationClip ItemUseAnimationClip => itemUseAnimationClip;
     public ItemPreviewTransform PreviewTransform => previewTransform.IsValid
         ? previewTransform
         : ItemPreviewTransform.Default;
     public bool Stackable => stackable;
     public int MaxStack => stackable ? Mathf.Max(1, maxStack) : 1;
 
-    private string GetDefaultKey(string suffix)
-    {
-        string id = string.IsNullOrWhiteSpace(itemId) ? name : itemId;
-        return $"item.{id}.{suffix}";
-    }
 }

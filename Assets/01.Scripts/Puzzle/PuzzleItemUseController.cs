@@ -8,11 +8,21 @@ public sealed class PuzzleItemUseController : MonoBehaviour
     [Header("Item Preview")]
     [SerializeField] private RectTransform previewRoot;
     [SerializeField] private Image previewImage;
+    [SerializeField] private PuzzleItemUseAnimator itemUseAnimator;
+
+    [Header("Pointer Indicator")]
+    [SerializeField] private Color pointerIndicatorColor = new Color(1f, 1f, 1f, 0.5f);
+    [SerializeField] private float pointerIndicatorSize = 36f;
+    [SerializeField] private float pointerIndicatorLineWidth = 3f;
 
     private Canvas previewCanvas;
     private RectTransform previewCanvasRect;
+    private GameObject pointerIndicatorObject;
+    private RectTransform pointerIndicatorRect;
+    private RepairCutPathGraphic pointerIndicatorGraphic;
     private ItemDefinition selectedItem;
     private PuzzleInventoryIndexItem selectedSlot;
+    private bool isUseAnimationPlaying;
 
     private InventoryManager Inventory => GameServices.Inventory;
 
@@ -27,7 +37,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     private void Update()
     {
-        if (!IsUsingItem)
+        if (!IsUsingItem || isUseAnimationPlaying)
         {
             return;
         }
@@ -81,6 +91,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         }
 
         selectedItem = item;
+        SetCursorVisibilitySuppressed(true);
         ShowPreview(item);
         UpdatePreviewPosition(GetPointerPosition());
         return true;
@@ -88,34 +99,73 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     public void CancelUse()
     {
+        isUseAnimationPlaying = false;
+        itemUseAnimator?.Stop();
         ClearSelectedSlot();
         selectedItem = null;
         HidePreview();
+        SetCursorVisibilitySuppressed(false);
     }
 
     public bool TryUseOnTarget(IPuzzleItemUseTarget target)
     {
-        if (!IsUsingItem || target == null || !target.CanUseItem(selectedItem))
+        if (isUseAnimationPlaying || !IsUsingItem || target == null || !target.CanUseItem(selectedItem))
         {
             return false;
         }
 
-        if (!target.UseItem(selectedItem))
+        ItemDefinition item = selectedItem;
+        AnimationClip animationClip = item.ItemUseAnimationClip;
+        if (animationClip == null)
         {
-            return false;
+            CompleteItemUse(target, item);
+            return true;
         }
 
-        if (target.ConsumeItem && (Inventory == null || !Inventory.UseItem(selectedItem)))
+        isUseAnimationPlaying = true;
+        GetItemUseAnimator().Play(previewImage, animationClip, () => CompleteItemUse(target, item));
+        return true;
+    }
+
+    private void CompleteItemUse(IPuzzleItemUseTarget target, ItemDefinition item)
+    {
+        isUseAnimationPlaying = false;
+        if (!IsUsingItem || selectedItem != item || target == null || !target.CanUseItem(item))
         {
-            return false;
+            UpdatePreviewPosition(GetPointerPosition());
+            return;
+        }
+
+        if (!target.UseItem(item))
+        {
+            UpdatePreviewPosition(GetPointerPosition());
+            return;
+        }
+
+        if (target.ConsumeItem && (Inventory == null || !Inventory.UseItem(item)))
+        {
+            CancelUse();
+            return;
         }
 
         if (target.ConsumeItem)
         {
             CancelUse();
+            return;
         }
 
-        return true;
+        UpdatePreviewPosition(GetPointerPosition());
+    }
+
+    internal void RebindSelectedSlot(PuzzleInventoryIndexItem slot)
+    {
+        if (selectedSlot != null && selectedSlot != slot)
+        {
+            selectedSlot.SetSelected(false);
+        }
+
+        selectedSlot = slot;
+        selectedSlot?.SetSelected(true);
     }
 
     private void ClearSelectedSlot()
@@ -129,6 +179,8 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     private void ShowPreview(ItemDefinition item)
     {
+        ShowPointerIndicator();
+
         if (previewImage == null)
         {
             return;
@@ -153,11 +205,16 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         {
             previewImage.gameObject.SetActive(false);
         }
+
+        if (pointerIndicatorObject != null)
+        {
+            pointerIndicatorObject.SetActive(false);
+        }
     }
 
     private void UpdatePreviewPosition(Vector2 screenPosition)
     {
-        if (previewImage == null || !previewImage.gameObject.activeSelf || previewCanvasRect == null)
+        if (!IsUsingItem || previewCanvasRect == null)
         {
             return;
         }
@@ -172,7 +229,32 @@ public sealed class PuzzleItemUseController : MonoBehaviour
                 eventCamera,
                 out Vector2 localPoint))
         {
-            previewImage.rectTransform.anchoredPosition = localPoint + GetPointerOffset();
+            if (pointerIndicatorRect != null && pointerIndicatorObject != null && pointerIndicatorObject.activeSelf)
+            {
+                pointerIndicatorRect.anchoredPosition = localPoint;
+            }
+
+            if (previewImage != null && previewImage.gameObject.activeSelf)
+            {
+                previewImage.rectTransform.anchoredPosition = localPoint + GetPointerOffset();
+            }
+        }
+    }
+
+    private void ShowPointerIndicator()
+    {
+        if (pointerIndicatorObject != null)
+        {
+            pointerIndicatorObject.SetActive(true);
+        }
+    }
+
+    private void SetCursorVisibilitySuppressed(bool suppressed)
+    {
+        CursorManager cursorManager = GameServices.Cursor;
+        if (cursorManager != null)
+        {
+            cursorManager.SetVisibilitySuppressed(this, suppressed);
         }
     }
 
@@ -191,14 +273,85 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         previewRoot = previewRoot != null ? previewRoot : FindChildComponent<RectTransform>("ItemUsePreviewRoot");
         previewImage = previewImage != null ? previewImage : FindChildComponent<Image>("ItemUsePreview");
 
-        if (previewRoot == null || previewImage == null)
+        if (previewRoot == null)
         {
             return;
         }
 
         previewCanvas = previewRoot.GetComponentInParent<Canvas>();
         previewCanvasRect = previewRoot;
+        EnsurePointerIndicator();
+        itemUseAnimator = itemUseAnimator != null
+            ? itemUseAnimator
+            : GetComponent<PuzzleItemUseAnimator>();
     }
+
+    private void EnsurePointerIndicator()
+    {
+        if (pointerIndicatorObject != null || previewRoot == null)
+        {
+            return;
+        }
+
+        pointerIndicatorObject = new GameObject(
+            "ItemUsePointerIndicator",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(RepairCutPathGraphic));
+        pointerIndicatorObject.transform.SetParent(previewRoot, false);
+        pointerIndicatorObject.transform.SetAsLastSibling();
+
+        pointerIndicatorRect = pointerIndicatorObject.GetComponent<RectTransform>();
+        pointerIndicatorRect.anchorMin = new Vector2(0.5f, 0.5f);
+        pointerIndicatorRect.anchorMax = new Vector2(0.5f, 0.5f);
+        pointerIndicatorRect.pivot = new Vector2(0.5f, 0.5f);
+        pointerIndicatorRect.sizeDelta = new Vector2(pointerIndicatorSize, pointerIndicatorSize);
+        pointerIndicatorRect.anchoredPosition = Vector2.zero;
+        pointerIndicatorRect.localScale = Vector3.one;
+        pointerIndicatorRect.localRotation = Quaternion.identity;
+
+        pointerIndicatorGraphic = pointerIndicatorObject.GetComponent<RepairCutPathGraphic>();
+        pointerIndicatorGraphic.color = pointerIndicatorColor;
+        pointerIndicatorGraphic.raycastTarget = false;
+        pointerIndicatorGraphic.SetDashed(false);
+        pointerIndicatorGraphic.SetLineWidth(pointerIndicatorLineWidth);
+        pointerIndicatorGraphic.SetSmoothing(1);
+        pointerIndicatorGraphic.SetPoints(CreatePointerIndicatorPoints());
+        pointerIndicatorObject.SetActive(false);
+    }
+
+    private Vector2[] CreatePointerIndicatorPoints()
+    {
+        const int pointCount = 32;
+        const float radius = 0.4f;
+        Vector2[] points = new Vector2[pointCount + 1];
+
+        for (int i = 0; i <= pointCount; i++)
+        {
+            float angle = i / (float)pointCount * Mathf.PI * 2f;
+            points[i] = new Vector2(
+                0.5f + Mathf.Cos(angle) * radius,
+                0.5f + Mathf.Sin(angle) * radius);
+        }
+
+        return points;
+    }
+
+    private PuzzleItemUseAnimator GetItemUseAnimator()
+    {
+        if (itemUseAnimator == null)
+        {
+            itemUseAnimator = GetComponent<PuzzleItemUseAnimator>();
+        }
+
+        if (itemUseAnimator == null)
+        {
+            itemUseAnimator = gameObject.AddComponent<PuzzleItemUseAnimator>();
+        }
+
+        return itemUseAnimator;
+    }
+
 
     private T FindChildComponent<T>(string childName) where T : Component
     {

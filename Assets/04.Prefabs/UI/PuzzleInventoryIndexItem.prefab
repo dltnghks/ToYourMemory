@@ -62,13 +62,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.1, g: 0.13, b: 0.19, a: 0.96}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -87,8 +87,8 @@ CanvasGroup:
   m_GameObject: {fileID: 810000}
   m_Enabled: 1
   m_Alpha: 1
-  m_Interactable: 0
-  m_BlocksRaycasts: 0
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
 --- !u!114 &810005
 MonoBehaviour:
@@ -103,6 +103,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInventoryIndexItem
   iconImage: {fileID: 810013}
+  backgroundImage: {fileID: 810003}
+  selectedBackground: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
   nameText: {fileID: 0}
   quantityText: {fileID: 0}
   emptyIconColor: {r: 0.72, g: 0.78, b: 0.86, a: 1}

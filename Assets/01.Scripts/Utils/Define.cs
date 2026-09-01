@@ -87,3 +87,11 @@ public enum SoundId
     PlayerRespawn,
     ObjectMove
 }
+
+public enum FabricType
+{
+    None,
+    Striped,
+    Dot,
+    Check
+}

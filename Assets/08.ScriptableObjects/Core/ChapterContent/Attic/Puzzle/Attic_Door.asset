@@ -10,24 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1c649b0eeadf4d8c8c03ad6e89eb78d2, type: 3}
-  m_Name: Attic_Door
+  m_Name: attic_door
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleDefinition
   puzzleId: attic_door
   displayName: "\uBB38\uACE0\uB9AC"
-  localizedDisplayName:
-    key: 
-    fallback: 
   initialState: 1
   popupPrefab: {fileID: 4609914444262755737, guid: 7bc6ed2d33ce72b438bc4677810a24bc, type: 3}
   consumeRequirementsOnStart: 0
   disableControllerAfterReward: 0
   startRequirements: []
   missingRequirementsMessage: You do not have the required item.
-  localizedMissingRequirementsMessage:
-    key: puzzle.requirements.missing
-    fallback: You do not have the required item.
   rewards: []
   rewardBlockedMessage: You cannot receive the reward.
-  localizedRewardBlockedMessage:
-    key: puzzle.reward.blocked
-    fallback: You cannot receive the reward.

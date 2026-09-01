@@ -172,7 +172,7 @@ public sealed class DialogueManager : MonoBehaviour
             bubblePresenter.SetAnchor(anchor);
         }
 
-        activePresenter.ShowLine(line, LocalizationManager.ResolveText(line.Text));
+        activePresenter.ShowLine(line, line.Text);
     }
 
     public void Stop()

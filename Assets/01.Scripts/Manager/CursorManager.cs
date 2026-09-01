@@ -27,6 +27,8 @@ public sealed class CursorManager : MonoBehaviour
     private bool isPressed;
     private bool interactionAvailable;
     private readonly HashSet<Component> interactionAvailabilitySources = new HashSet<Component>();
+    private bool cursorVisibilitySuppressed;
+    private readonly HashSet<Component> cursorVisibilitySuppressionSources = new HashSet<Component>();
     private Texture2D appliedCursor;
 
     private void Awake()
@@ -37,16 +39,13 @@ public sealed class CursorManager : MonoBehaviour
     private void OnEnable()
     {
         ResolveEditorCursorTextures();
+        ApplyCursorVisibility();
         ApplyCursor(false, true);
     }
 
     private void Update()
     {
-        if (forceVisible)
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
+        ApplyCursorVisibility();
 
         bool pressed = IsPrimaryButtonPressed();
         if (pressed != isPressed)
@@ -92,6 +91,35 @@ public sealed class CursorManager : MonoBehaviour
         }
     }
 
+    public void SetVisibilitySuppressed(bool suppressed)
+    {
+        if (cursorVisibilitySuppressed == suppressed)
+        {
+            return;
+        }
+
+        cursorVisibilitySuppressed = suppressed;
+        ApplyCursorVisibility();
+    }
+
+    public void SetVisibilitySuppressed(Component source, bool suppressed)
+    {
+        if (source == null)
+        {
+            SetVisibilitySuppressed(suppressed);
+            return;
+        }
+
+        bool changed = suppressed
+            ? cursorVisibilitySuppressionSources.Add(source)
+            : cursorVisibilitySuppressionSources.Remove(source);
+
+        if (changed)
+        {
+            ApplyCursorVisibility();
+        }
+    }
+
     private bool IsPrimaryButtonPressed()
     {
 #if ENABLE_INPUT_SYSTEM
@@ -131,5 +159,21 @@ public sealed class CursorManager : MonoBehaviour
 
         Cursor.SetCursor(nextCursor, hotspot, cursorMode);
         appliedCursor = nextCursor;
+    }
+
+    private void ApplyCursorVisibility()
+    {
+        if (cursorVisibilitySuppressed || cursorVisibilitySuppressionSources.Count > 0)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = false;
+            return;
+        }
+
+        if (forceVisible)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
     }
 }

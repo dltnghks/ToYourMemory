@@ -20,8 +20,11 @@ public sealed class PuzzleInventoryIndexItem : MonoBehaviour, IPointerClickHandl
 
     private InventoryItemStack currentStack;
     private Sprite normalBackground;
+    private Outline selectionOutline;
+    private bool isSelected;
 
     public InventoryItemStack CurrentStack => currentStack;
+    public bool IsSelected => isSelected;
 
     public void OnPointerClick(PointerEventData eventData)
     {
@@ -44,6 +47,7 @@ public sealed class PuzzleInventoryIndexItem : MonoBehaviour, IPointerClickHandl
         }
 
         currentStack = stack;
+        SetSelected(false);
 
         if (iconImage != null)
         {
@@ -93,10 +97,31 @@ public sealed class PuzzleInventoryIndexItem : MonoBehaviour, IPointerClickHandl
     private void RebuildReferences()
     {
         backgroundImage = backgroundImage != null ? backgroundImage : GetComponent<Image>();
-        if (backgroundImage != null && normalBackground == null)
+        if (backgroundImage != null)
         {
-            normalBackground = backgroundImage.sprite;
+            backgroundImage.raycastTarget = true;
+            if (normalBackground == null)
+            {
+                normalBackground = backgroundImage.sprite;
+            }
         }
+
+        CanvasGroup canvasGroup = GetComponent<CanvasGroup>();
+        if (canvasGroup != null)
+        {
+            canvasGroup.interactable = true;
+            canvasGroup.blocksRaycasts = true;
+        }
+
+        selectionOutline = selectionOutline != null ? selectionOutline : GetComponent<Outline>();
+        if (selectionOutline == null)
+        {
+            selectionOutline = gameObject.AddComponent<Outline>();
+        }
+
+        selectionOutline.effectColor = new Color(1f, 0.78f, 0.12f, 1f);
+        selectionOutline.effectDistance = new Vector2(3f, 3f);
+        selectionOutline.enabled = isSelected;
 
         iconImage = iconImage != null ? iconImage : FindChildComponent<Image>("Icon");
         iconImage = iconImage != null ? iconImage : CreateIconImage();
@@ -139,11 +164,17 @@ public sealed class PuzzleInventoryIndexItem : MonoBehaviour, IPointerClickHandl
     public void SetSelected(bool selected)
     {
         RebuildReferences();
+        isSelected = selected;
         if (backgroundImage != null)
         {
             backgroundImage.sprite = selected && selectedBackground != null
                 ? selectedBackground
                 : normalBackground;
+        }
+
+        if (selectionOutline != null)
+        {
+            selectionOutline.enabled = selected;
         }
     }
 }

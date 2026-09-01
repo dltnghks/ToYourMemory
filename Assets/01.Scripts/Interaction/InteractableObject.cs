@@ -8,7 +8,6 @@ public sealed class InteractableObject : FlowInteractableBase, IPlayerCharacterI
     [SerializeField] private bool canInteract = true;
     [SerializeField] private List<InventoryRequirement> requiredItems = new List<InventoryRequirement>();
     [SerializeField] private string missingItemMessage = "You do not have the required item.";
-    [SerializeField] private LocalizedText localizedMissingItemMessage = new LocalizedText("interaction.required_item.missing", "You do not have the required item.");
     [SerializeField] private bool disableAfterInteract;
     [SerializeField] private GameObject activateOnInteract;
     [SerializeField] private GameObject deactivateOnInteract;
@@ -45,7 +44,7 @@ public sealed class InteractableObject : FlowInteractableBase, IPlayerCharacterI
         InventoryManager inventory = GameServices.Inventory;
         if (inventory != null && !inventory.HasRequirements(requiredItems))
         {
-            EventBus.Publish(new InteractionBlockedEvent(MissingItemMessage));
+            EventBus.Publish(new InteractionBlockedEvent(missingItemMessage));
             return;
         }
 
@@ -56,7 +55,7 @@ public sealed class InteractableObject : FlowInteractableBase, IPlayerCharacterI
 
         if (inventory != null && !inventory.TryConsumeRequirements(requiredItems))
         {
-            EventBus.Publish(new InteractionBlockedEvent(MissingItemMessage));
+            EventBus.Publish(new InteractionBlockedEvent(missingItemMessage));
             return;
         }
 
@@ -85,8 +84,4 @@ public sealed class InteractableObject : FlowInteractableBase, IPlayerCharacterI
         InventoryManager inventory = GameServices.Inventory;
         return inventory == null || inventory.HasRequirements(requiredItems);
     }
-
-    private LocalizedText MissingItemMessage => localizedMissingItemMessage.IsEmpty
-        ? new LocalizedText("interaction.required_item.missing", missingItemMessage)
-        : localizedMissingItemMessage;
 }

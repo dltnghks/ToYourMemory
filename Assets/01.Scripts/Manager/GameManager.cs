@@ -27,7 +27,8 @@ public sealed class GameManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
-        GameServices.EnsureCoreServices();
+        CoreBootstrapper.EnsureServices(gameObject);
+        GameServices.ValidateCoreServices();
         GameServices.Data.Initialize();
         SetState(initialState);
     }

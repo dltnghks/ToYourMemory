@@ -49,8 +49,6 @@ public static class ContentIdValidator
             }
 
             ValidateRequiredId("Item", item, item.ItemId, itemById, ref errorCount);
-            ValidateLocalizedText("Item display name", item, item.DisplayNameText, ref warningCount);
-            ValidateLocalizedText("Item description", item, item.DescriptionText, ref warningCount);
         }
     }
 
@@ -102,9 +100,6 @@ public static class ContentIdValidator
             }
 
             ValidateRequiredId("Puzzle", puzzle, puzzle.PuzzleId, puzzleById, ref errorCount);
-            ValidateLocalizedText("Puzzle display name", puzzle, puzzle.DisplayNameText, ref warningCount);
-            ValidateLocalizedText("Puzzle missing requirements message", puzzle, puzzle.MissingRequirementsMessage, ref warningCount);
-            ValidateLocalizedText("Puzzle reward blocked message", puzzle, puzzle.RewardBlockedMessage, ref warningCount);
 
             ValidateRequirements(puzzle, puzzle.StartRequirements, "start requirement", ref errorCount);
             ValidateRewards(puzzle, puzzle.Rewards, ref errorCount);
@@ -171,25 +166,6 @@ public static class ContentIdValidator
         }
 
         assetsById.Add(id, asset);
-    }
-
-    private static void ValidateLocalizedText(string label, Object owner, LocalizedText text, ref int warningCount)
-    {
-        if (text.IsEmpty)
-        {
-            LogWarning(owner, $"{label} has no localization key or fallback.", ref warningCount);
-            return;
-        }
-
-        if (text.HasKey && !IdPattern.IsMatch(text.Key))
-        {
-            LogWarning(owner, $"{label} key has invalid characters: '{text.Key}'.", ref warningCount);
-        }
-
-        if (string.IsNullOrWhiteSpace(text.Fallback))
-        {
-            LogWarning(owner, $"{label} fallback is empty.", ref warningCount);
-        }
     }
 
     private static T[] LoadAssets<T>() where T : Object

@@ -82,7 +82,7 @@ public sealed class DialogueLineDefinition
     public string GroupId;
     public int Order;
     public string SpeakerId;
-    public LocalizedText Text;
+    [TextArea] public string Text;
     public string Emotion;
     public DialogueAnchorDefinition AnchorDefinition;
     public string EventId;

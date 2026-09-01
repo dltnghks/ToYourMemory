@@ -52,12 +52,12 @@ public readonly struct InteractionTargetChangedEvent
 
 public readonly struct InteractionBlockedEvent
 {
-    public InteractionBlockedEvent(LocalizedText message)
+    public InteractionBlockedEvent(string message)
     {
         Message = message;
     }
 
-    public LocalizedText Message { get; }
+    public string Message { get; }
 }
 
 public readonly struct FlowObjectInteractedEvent

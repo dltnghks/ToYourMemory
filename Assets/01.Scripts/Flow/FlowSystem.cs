@@ -233,7 +233,7 @@ public sealed class FlowSystem : MonoBehaviour
 
     private bool TryGetPuzzleState(string puzzleId, out PuzzleState state)
     {
-        PuzzleProgressService progress = GameServices.PuzzleProgress;
+        PuzzleProgressManager progress = GameServices.PuzzleProgress;
         if (progress != null && progress.TryGetState(puzzleId, out state))
         {
             return true;

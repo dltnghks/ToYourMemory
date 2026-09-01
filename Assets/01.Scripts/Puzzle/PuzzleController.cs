@@ -132,6 +132,11 @@ public class PuzzleController : MonoBehaviour
             EventBus.Publish(new PuzzleCompletedEvent(this, Definition));
         }
 
+        if (PuzzleRewardGrantor.HasRewards(definition))
+        {
+            ClaimReward();
+        }
+
         return true;
     }
 
@@ -149,6 +154,11 @@ public class PuzzleController : MonoBehaviour
     public bool ClaimReward()
     {
         if (state != PuzzleState.Completed)
+        {
+            return false;
+        }
+
+        if (!PuzzleRewardGrantor.HasRewards(definition))
         {
             return false;
         }
@@ -201,12 +211,23 @@ public class PuzzleController : MonoBehaviour
         GameServices.PuzzleProgress?.SavePlacement(PuzzleId, pieceId, slotId);
     }
 
+    internal void SaveScrewProgress(string screwId)
+    {
+        GameServices.PuzzleProgress?.SaveScrewProgress(PuzzleId, screwId);
+    }
+
+    internal bool IsScrewTightened(string screwId)
+    {
+        return GameServices.PuzzleProgress != null &&
+            GameServices.PuzzleProgress.IsScrewTightened(PuzzleId, screwId);
+    }
+
     internal bool TryGetPlacementProgress(string pieceId, out string slotId)
     {
         slotId = null;
-        PuzzleProgressService progressService = GameServices.PuzzleProgress;
-        return progressService != null &&
-            progressService.TryGetPlacement(PuzzleId, pieceId, out slotId);
+        PuzzleProgressManager progressManager = GameServices.PuzzleProgress;
+        return progressManager != null &&
+            progressManager.TryGetPlacement(PuzzleId, pieceId, out slotId);
     }
 
     internal void RemovePlacementProgress(string pieceId)
@@ -217,6 +238,11 @@ public class PuzzleController : MonoBehaviour
     internal void ClearPlacementProgress()
     {
         GameServices.PuzzleProgress?.ClearPlacementProgress(PuzzleId);
+    }
+
+    internal void ClearScrewProgress()
+    {
+        GameServices.PuzzleProgress?.ClearScrewProgress(PuzzleId);
     }
 
     public void NotifyRunnerClosed(IPuzzleRunner closedRunner)
@@ -308,7 +334,7 @@ public class PuzzleController : MonoBehaviour
         stateBeforePuzzle = GameState.Playing;
     }
 
-    private void PublishBlocked(LocalizedText message)
+    private void PublishBlocked(string message)
     {
         EventBus.Publish(new InteractionBlockedEvent(message));
     }
@@ -348,13 +374,11 @@ public class PuzzleController : MonoBehaviour
         return runner;
     }
 
-    private LocalizedText MissingRequirementsMessage => definition != null
+    private string MissingRequirementsMessage => definition != null
         ? definition.MissingRequirementsMessage
-        : new LocalizedText("puzzle.requirements.missing", "You do not have the required item.");
+        : "You do not have the required item.";
 
-    private LocalizedText RewardBlockedMessage => definition != null
+    private string RewardBlockedMessage => definition != null
         ? definition.RewardBlockedMessage
-        : new LocalizedText("puzzle.reward.blocked", "You cannot receive the reward.");
+        : "You cannot receive the reward.";
 }
-
-
