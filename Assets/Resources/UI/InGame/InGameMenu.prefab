@@ -78,6 +78,10 @@ MonoBehaviour:
   inventoryButton: {fileID: 1054}
   settingButton: {fileID: 1064}
   exitButton: {fileID: 1074}
+  progressMapVisual: {fileID: 1035}
+  albumVisual: {fileID: 1045}
+  inventoryVisual: {fileID: 1055}
+  settingVisual: {fileID: 1065}
 --- !u!1 &1010
 GameObject:
   m_ObjectHideFlags: 0
@@ -162,6 +166,7 @@ GameObject:
   - component: {fileID: 1032}
   - component: {fileID: 1033}
   - component: {fileID: 1034}
+  - component: {fileID: 1035}
   m_Layer: 5
   m_Name: ProgressMapButton
   m_TagString: Untagged
@@ -242,7 +247,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 0.9, b: 0.7, a: 1}
@@ -279,6 +284,7 @@ GameObject:
   - component: {fileID: 1042}
   - component: {fileID: 1043}
   - component: {fileID: 1044}
+  - component: {fileID: 1045}
   m_Layer: 5
   m_Name: AlbumButton
   m_TagString: Untagged
@@ -359,7 +365,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 0.9, b: 0.7, a: 1}
@@ -396,6 +402,7 @@ GameObject:
   - component: {fileID: 1052}
   - component: {fileID: 1053}
   - component: {fileID: 1054}
+  - component: {fileID: 1055}
   m_Layer: 5
   m_Name: InventoryButton
   m_TagString: Untagged
@@ -476,7 +483,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 0.9, b: 0.7, a: 1}
@@ -513,6 +520,7 @@ GameObject:
   - component: {fileID: 1062}
   - component: {fileID: 1063}
   - component: {fileID: 1064}
+  - component: {fileID: 1065}
   m_Layer: 5
   m_Name: SettingButton
   m_TagString: Untagged
@@ -593,7 +601,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 0.9, b: 0.7, a: 1}
@@ -630,6 +638,7 @@ GameObject:
   - component: {fileID: 1072}
   - component: {fileID: 1073}
   - component: {fileID: 1074}
+  - component: {fileID: 1075}
   m_Layer: 5
   m_Name: ExitButton
   m_TagString: Untagged
@@ -710,7 +719,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 0.9, b: 0.7, a: 1}
@@ -996,3 +1005,148 @@ MonoBehaviour:
   m_enableWordWrapping: 0
   m_overflowMode: 0
   m_isRichText: 1
+--- !u!114 &1035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
+  image: {fileID: 0}
+  rawImage: {fileID: 1033}
+  defaultSprite: {fileID: 0}
+  hoverSprite: {fileID: 0}
+  pressedSprite: {fileID: 0}
+  selectedSprite: {fileID: 0}
+  disabledSprite: {fileID: 0}
+  defaultTexture: {fileID: 2800000, guid: 7f03ebade6e24a248811254f2eeb51b2, type: 3}
+  hoverTexture: {fileID: 0}
+  pressedTexture: {fileID: 2800000, guid: 6b73d8d311d6dfa43a8df5427b1a8a90, type: 3}
+  selectedTexture: {fileID: 2800000, guid: 6b73d8d311d6dfa43a8df5427b1a8a90, type: 3}
+  disabledTexture: {fileID: 0}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  hoverColor: {r: 1, g: 0.9, b: 0.7, a: 1}
+  pressedColor: {r: 1, g: 1, b: 1, a: 1}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
+  disabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+--- !u!114 &1045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
+  image: {fileID: 0}
+  rawImage: {fileID: 1043}
+  defaultSprite: {fileID: 0}
+  hoverSprite: {fileID: 0}
+  pressedSprite: {fileID: 0}
+  selectedSprite: {fileID: 0}
+  disabledSprite: {fileID: 0}
+  defaultTexture: {fileID: 2800000, guid: 00144a117917d1048936589b6fcd0099, type: 3}
+  hoverTexture: {fileID: 0}
+  pressedTexture: {fileID: 2800000, guid: 8e62c886b6541704eb497e791721aa17, type: 3}
+  selectedTexture: {fileID: 2800000, guid: 8e62c886b6541704eb497e791721aa17, type: 3}
+  disabledTexture: {fileID: 0}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  hoverColor: {r: 1, g: 0.9, b: 0.7, a: 1}
+  pressedColor: {r: 1, g: 1, b: 1, a: 1}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
+  disabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+--- !u!114 &1055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
+  image: {fileID: 0}
+  rawImage: {fileID: 1053}
+  defaultSprite: {fileID: 0}
+  hoverSprite: {fileID: 0}
+  pressedSprite: {fileID: 0}
+  selectedSprite: {fileID: 0}
+  disabledSprite: {fileID: 0}
+  defaultTexture: {fileID: 2800000, guid: 42cffc9f587b1db45aa51fc0d9374835, type: 3}
+  hoverTexture: {fileID: 0}
+  pressedTexture: {fileID: 2800000, guid: 850302d243c582248a8821350ce194a3, type: 3}
+  selectedTexture: {fileID: 2800000, guid: 850302d243c582248a8821350ce194a3, type: 3}
+  disabledTexture: {fileID: 0}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  hoverColor: {r: 1, g: 0.9, b: 0.7, a: 1}
+  pressedColor: {r: 1, g: 1, b: 1, a: 1}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
+  disabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+--- !u!114 &1065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
+  image: {fileID: 0}
+  rawImage: {fileID: 1063}
+  defaultSprite: {fileID: 0}
+  hoverSprite: {fileID: 0}
+  pressedSprite: {fileID: 0}
+  selectedSprite: {fileID: 0}
+  disabledSprite: {fileID: 0}
+  defaultTexture: {fileID: 2800000, guid: 0cca05f81180c1e419c471e95f3331f5, type: 3}
+  hoverTexture: {fileID: 0}
+  pressedTexture: {fileID: 2800000, guid: 5d03b18147040274a8c0be60bca1db05, type: 3}
+  selectedTexture: {fileID: 2800000, guid: 5d03b18147040274a8c0be60bca1db05, type: 3}
+  disabledTexture: {fileID: 0}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  hoverColor: {r: 1, g: 0.9, b: 0.7, a: 1}
+  pressedColor: {r: 1, g: 1, b: 1, a: 1}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
+  disabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+--- !u!114 &1075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
+  image: {fileID: 0}
+  rawImage: {fileID: 1073}
+  defaultSprite: {fileID: 0}
+  hoverSprite: {fileID: 0}
+  pressedSprite: {fileID: 0}
+  selectedSprite: {fileID: 0}
+  disabledSprite: {fileID: 0}
+  defaultTexture: {fileID: 2800000, guid: b1aa19913fe3aa64884b569d23f0137c, type: 3}
+  hoverTexture: {fileID: 0}
+  pressedTexture: {fileID: 0}
+  selectedTexture: {fileID: 0}
+  disabledTexture: {fileID: 0}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  hoverColor: {r: 1, g: 0.9, b: 0.7, a: 1}
+  pressedColor: {r: 0.8, g: 0.72, b: 0.56, a: 1}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
+  disabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}

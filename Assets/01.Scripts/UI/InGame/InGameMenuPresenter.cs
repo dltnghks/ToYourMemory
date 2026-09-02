@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -23,6 +24,8 @@ public sealed class InGameMenuPresenter : UIPresenterBase
     [SerializeField] private SoundId cancelSoundId = SoundId.UiCancel;
 
     private InGameMenu menu;
+    private readonly Dictionary<UIPopupBase, InGameMenuSection> menuPopupSections = new Dictionary<UIPopupBase, InGameMenuSection>();
+    private readonly List<UIPopupBase> openMenuPopups = new List<UIPopupBase>();
 
     private void OnEnable()
     {
@@ -34,6 +37,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
     {
         EventBus.Unsubscribe<GameStateChangedEvent>(HandleGameStateChanged);
         SceneManager.activeSceneChanged -= HandleActiveSceneChanged;
+        ClearMenuPopupTracking();
 
         if (menu != null)
         {
@@ -43,6 +47,8 @@ public sealed class InGameMenuPresenter : UIPresenterBase
 
     private void OnDestroy()
     {
+        ClearMenuPopupTracking();
+
         if (menu != null)
         {
             Destroy(menu.gameObject);
@@ -87,6 +93,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
 
         menu.Initialize(Manager);
         menu.Configure(OpenProgressMap, OpenAlbum, OpenInventory, OpenSettings, ExitGame);
+        menu.SetSelectedSection(InGameMenuSection.None);
     }
 
     private void RefreshMenuVisibility()
@@ -108,6 +115,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         }
 
         menu.Hide();
+        menu.SetSelectedSection(InGameMenuSection.None);
     }
 
     private void RefreshChapterTitle()
@@ -139,12 +147,12 @@ public sealed class InGameMenuPresenter : UIPresenterBase
 
     private void OpenProgressMap()
     {
-        OpenInGamePopup(GetProgressMapPopupResourcePath());
+        OpenInGamePopup(GetProgressMapPopupResourcePath(), InGameMenuSection.ProgressMap);
     }
 
     private void OpenAlbum()
     {
-        OpenInGamePopup(GetAlbumPopupResourcePath());
+        OpenInGamePopup(GetAlbumPopupResourcePath(), InGameMenuSection.Album);
     }
 
     private void OpenInventory()
@@ -161,6 +169,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         }
 
         popup.SetInventory(GameServices.Inventory);
+        TrackMenuPopup(popup, InGameMenuSection.Inventory);
         PlaySound(confirmSoundId);
     }
 
@@ -175,11 +184,12 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         UISettingPopup popup = Manager.OpenPopup(settingPopupPrefab);
         if (popup != null)
         {
+            TrackMenuPopup(popup, InGameMenuSection.Settings);
             PlaySound(confirmSoundId);
         }
     }
 
-    private void OpenInGamePopup(string resourcesPath)
+    private void OpenInGamePopup(string resourcesPath, InGameMenuSection section)
     {
         if (Manager == null)
         {
@@ -189,7 +199,84 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         InGameMenuPopup popup = Manager.OpenPopup<InGameMenuPopup>(resourcesPath);
         if (popup != null)
         {
+            TrackMenuPopup(popup, section);
             PlaySound(confirmSoundId);
+        }
+    }
+
+    private void TrackMenuPopup(UIPopupBase popup, InGameMenuSection section)
+    {
+        if (popup == null)
+        {
+            return;
+        }
+
+        if (!menuPopupSections.ContainsKey(popup))
+        {
+            popup.VisibilityChanged += HandleMenuPopupVisibilityChanged;
+        }
+
+        menuPopupSections[popup] = section;
+        openMenuPopups.Remove(popup);
+        openMenuPopups.Add(popup);
+        RefreshSelectedMenuSection();
+    }
+
+    private void HandleMenuPopupVisibilityChanged(UIBase popup, bool isVisible)
+    {
+        if (!(popup is UIPopupBase menuPopup) || !menuPopupSections.ContainsKey(menuPopup))
+        {
+            return;
+        }
+
+        openMenuPopups.Remove(menuPopup);
+        if (isVisible)
+        {
+            openMenuPopups.Add(menuPopup);
+        }
+
+        RefreshSelectedMenuSection();
+    }
+
+    private void RefreshSelectedMenuSection()
+    {
+        if (menu == null)
+        {
+            return;
+        }
+
+        InGameMenuSection section = InGameMenuSection.None;
+        for (int i = openMenuPopups.Count - 1; i >= 0; i--)
+        {
+            UIPopupBase popup = openMenuPopups[i];
+            if (popup == null || !popup.IsOpen || !menuPopupSections.TryGetValue(popup, out section))
+            {
+                openMenuPopups.RemoveAt(i);
+                continue;
+            }
+
+            break;
+        }
+
+        menu.SetSelectedSection(section);
+    }
+
+    private void ClearMenuPopupTracking()
+    {
+        foreach (UIPopupBase popup in menuPopupSections.Keys)
+        {
+            if (popup != null)
+            {
+                popup.VisibilityChanged -= HandleMenuPopupVisibilityChanged;
+            }
+        }
+
+        menuPopupSections.Clear();
+        openMenuPopups.Clear();
+
+        if (menu != null)
+        {
+            menu.SetSelectedSection(InGameMenuSection.None);
         }
     }
 

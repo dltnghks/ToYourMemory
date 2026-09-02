@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(RectTransform))]
@@ -8,6 +9,7 @@ public abstract class UIBase : MonoBehaviour
 
     public UIManager Manager { get; private set; }
     public bool IsOpen { get; private set; }
+    public event Action<UIBase, bool> VisibilityChanged;
 
     protected virtual void Awake()
     {
@@ -38,6 +40,7 @@ public abstract class UIBase : MonoBehaviour
         IsOpen = true;
         SetVisible(true, true);
         OnShow();
+        VisibilityChanged?.Invoke(this, true);
     }
 
     public void Hide()
@@ -50,6 +53,7 @@ public abstract class UIBase : MonoBehaviour
         IsOpen = false;
         OnHide();
         SetVisible(false, true);
+        VisibilityChanged?.Invoke(this, false);
     }
 
     public void Close()

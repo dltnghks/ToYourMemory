@@ -3,6 +3,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+public enum InGameMenuSection
+{
+    None,
+    ProgressMap,
+    Album,
+    Inventory,
+    Settings,
+}
+
 [DisallowMultipleComponent]
 public sealed class InGameMenu : UIBase
 {
@@ -16,6 +25,12 @@ public sealed class InGameMenu : UIBase
     [SerializeField] private Button inventoryButton;
     [SerializeField] private Button settingButton;
     [SerializeField] private Button exitButton;
+
+    [Header("State Visuals")]
+    [SerializeField] private UIButtonStateVisual progressMapVisual;
+    [SerializeField] private UIButtonStateVisual albumVisual;
+    [SerializeField] private UIButtonStateVisual inventoryVisual;
+    [SerializeField] private UIButtonStateVisual settingVisual;
 
     private Action openProgressMap;
     private Action openAlbum;
@@ -64,6 +79,14 @@ public sealed class InGameMenu : UIBase
         }
     }
 
+    public void SetSelectedSection(InGameMenuSection section)
+    {
+        SetSelected(progressMapVisual, section == InGameMenuSection.ProgressMap);
+        SetSelected(albumVisual, section == InGameMenuSection.Album);
+        SetSelected(inventoryVisual, section == InGameMenuSection.Inventory);
+        SetSelected(settingVisual, section == InGameMenuSection.Settings);
+    }
+
     private void BindButtons()
     {
         BindButton(progressMapButton, OpenProgressMap);
@@ -82,6 +105,14 @@ public sealed class InGameMenu : UIBase
 
         button.onClick.RemoveListener(action);
         button.onClick.AddListener(action);
+    }
+
+    private void SetSelected(UIButtonStateVisual visual, bool selected)
+    {
+        if (visual != null)
+        {
+            visual.SetSelected(selected);
+        }
     }
 
     private void OpenProgressMap()
