@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -8,33 +10,39 @@ using UnityEngine.UI;
 public sealed class InventoryPopup : UIPopupBase
 {
     [Header("Prefab References")]
-    [SerializeField] private RectTransform contentRoot;
+    [SerializeField] private RectTransform gridContent;
+    [SerializeField] private ScrollRect gridScrollRect;
+    [SerializeField] private ScrollRectRowSnap gridRowSnap;
     [SerializeField] private TMP_Text emptyText;
     [SerializeField] private Button closeButton;
+    [SerializeField] private Button useButton;
     [SerializeField] private InventorySlotView slotPrefab;
-    [SerializeField] private float slotSpacing = 108f;
-    [SerializeField] private string combinationFailedMessage = "조합할 수 없는 아이템이야.";
-    [Header("Combination")]
-    [SerializeField] private InventoryCombinationSlotView combinationSlotA;
-    [SerializeField] private InventoryCombinationSlotView combinationSlotB;
-    [SerializeField] private Image resultIconImage;
-    [SerializeField] private TMP_Text resultNameText;
-    [SerializeField] private TMP_Text resultQuantityText;
-    [SerializeField] private Button combineButton;
-    [SerializeField] private Button clearCombinationButton;
-    [SerializeField] private string emptyResultText = "Result";
+
+    [Header("Selected Item")]
+    [SerializeField] private Image previewImage;
+    [SerializeField] private TMP_Text selectedNameText;
+    [SerializeField] private TMP_Text selectedDescriptionText;
+    [SerializeField] private TMP_Text selectedQuantityText;
+    [Min(1)]
+    [SerializeField] private int minimumVisibleSlotCount = 16;
+    [SerializeField] private string emptyTitle = "아이템이 없습니다.";
+    [TextArea]
+    [SerializeField] private string emptyDescription = "새로운 아이템을 찾으면 여기에 표시됩니다.";
+    [SerializeField] private string unavailableUseMessage = "아이템은 퍼즐 안에서 사용할 수 있어.";
+
+    private readonly List<InventoryItemStack> displayItems = new List<InventoryItemStack>();
+    private readonly List<InventorySlotView> spawnedSlots = new List<InventorySlotView>();
 
     private InventoryManager inventory;
-    private InventoryItemStack combinationInputA;
-    private InventoryItemStack combinationInputB;
-    private ItemCombinationRecipe selectedRecipe;
+    private ItemDefinition selectedItem;
+    private int selectedQuantity;
 
     protected override void Awake()
     {
         base.Awake();
         RebuildReferences();
+        EnsureGridRowSnap();
         BindButtons();
-        InitializeCombinationSlots();
         EventBus.Subscribe<InventoryChangedEvent>(HandleInventoryChanged);
     }
 
@@ -64,8 +72,8 @@ public sealed class InventoryPopup : UIPopupBase
 
     protected override void OnShow()
     {
-        ClearCombination();
         Refresh();
+        ResetScrollPosition();
 
         if (EventSystem.current != null && closeButton != null)
         {
@@ -80,198 +88,236 @@ public sealed class InventoryPopup : UIPopupBase
             inventory = changedEvent.Inventory;
         }
 
-        ClearCombination();
-        Refresh();
+        if (changedEvent.Inventory == inventory)
+        {
+            Refresh();
+        }
     }
 
     private void Refresh()
     {
         RebuildReferences();
-        if (contentRoot == null || slotPrefab == null)
+        EnsureGridRowSnap();
+        if (gridContent == null || slotPrefab == null)
         {
             return;
         }
 
-        for (int i = contentRoot.childCount - 1; i >= 0; i--)
-        {
-            Destroy(contentRoot.GetChild(i).gameObject);
-        }
+        RebuildDisplayItems();
+        ValidateSelection();
+        RebuildSlots();
+        gridRowSnap?.RefreshLayout();
+        RefreshDetail();
+    }
 
-        bool hasItems = inventory != null && inventory.Items.Count > 0;
-        emptyText.gameObject.SetActive(!hasItems);
-        if (!hasItems)
+    private void RebuildDisplayItems()
+    {
+        displayItems.Clear();
+        if (inventory == null)
         {
             return;
         }
 
-        foreach (InventoryItemStack stack in inventory.Items)
+        IReadOnlyList<InventoryItemStack> inventoryItems = inventory.Items;
+        for (int i = 0; i < inventoryItems.Count; i++)
         {
-            if (stack.Item == null)
+            InventoryItemStack stack = inventoryItems[i];
+            if (stack.Item != null && stack.Quantity > 0)
+            {
+                displayItems.Add(stack);
+            }
+        }
+
+        displayItems.Sort(CompareItemStacks);
+    }
+
+    private void ValidateSelection()
+    {
+        selectedQuantity = 0;
+        for (int i = 0; i < displayItems.Count; i++)
+        {
+            InventoryItemStack stack = displayItems[i];
+            if (stack.Item != selectedItem)
             {
                 continue;
             }
 
-            InventorySlotView slot = Instantiate(slotPrefab, contentRoot);
+            selectedQuantity = stack.Quantity;
+            return;
+        }
+
+        if (displayItems.Count == 0)
+        {
+            selectedItem = null;
+            return;
+        }
+
+        selectedItem = displayItems[0].Item;
+        selectedQuantity = displayItems[0].Quantity;
+    }
+
+    private void RebuildSlots()
+    {
+        CacheSlots();
+        EnsureSlotCapacity(Mathf.Max(minimumVisibleSlotCount, displayItems.Count));
+
+        for (int i = 0; i < spawnedSlots.Count; i++)
+        {
+            InventorySlotView slot = spawnedSlots[i];
             slot.gameObject.SetActive(true);
-            RectTransform slotRect = slot.GetComponent<RectTransform>();
-            if (slotRect != null)
+
+            if (i < displayItems.Count)
             {
-                int slotIndex = contentRoot.childCount - 1;
-                slotRect.anchorMin = new Vector2(0f, 1f);
-                slotRect.anchorMax = new Vector2(1f, 1f);
-                slotRect.pivot = new Vector2(0.5f, 1f);
-                slotRect.anchoredPosition = new Vector2(0f, -slotIndex * slotSpacing);
-                slotRect.sizeDelta = new Vector2(0f, slotRect.sizeDelta.y);
+                InventoryItemStack stack = displayItems[i];
+                slot.Set(stack, HandleSlotSelected);
+                slot.SetSelected(stack.Item == selectedItem);
             }
-
-            slot.Set(stack, HandleInventorySlotClicked);
+            else
+            {
+                slot.Clear();
+            }
         }
-
-        RefreshCombination();
     }
 
-    private void HandleInventorySlotClicked(InventorySlotView slot, InventoryItemStack stack)
+    private void CacheSlots()
+    {
+        spawnedSlots.Clear();
+        InventorySlotView[] slots = gridContent.GetComponentsInChildren<InventorySlotView>(true);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            InventorySlotView slot = slots[i];
+            if (slot != null)
+            {
+                spawnedSlots.Add(slot);
+            }
+        }
+    }
+
+    private void EnsureSlotCapacity(int requiredSlotCount)
+    {
+        while (spawnedSlots.Count < requiredSlotCount)
+        {
+            InventorySlotView slot = Instantiate(slotPrefab, gridContent);
+            slot.gameObject.SetActive(true);
+            spawnedSlots.Add(slot);
+        }
+    }
+
+    private void HandleSlotSelected(InventorySlotView slot, InventoryItemStack stack)
     {
         if (stack.Item == null)
         {
             return;
         }
 
-        if (combinationInputA.Item == null)
+        selectedItem = stack.Item;
+        selectedQuantity = stack.Quantity;
+        RefreshSlotSelection();
+        RefreshDetail();
+    }
+
+    private void RefreshSlotSelection()
+    {
+        for (int i = 0; i < spawnedSlots.Count; i++)
         {
-            SetCombinationInput(combinationSlotA, stack);
+            InventorySlotView slot = spawnedSlots[i];
+            if (slot != null)
+            {
+                slot.SetSelected(slot.Item == selectedItem);
+            }
+        }
+    }
+
+    private void RefreshDetail()
+    {
+        bool hasSelection = selectedItem != null;
+
+        if (emptyText != null)
+        {
+            emptyText.gameObject.SetActive(!hasSelection);
+        }
+
+        if (previewImage != null)
+        {
+            Sprite sprite = hasSelection
+                ? selectedItem.Preview != null ? selectedItem.Preview : selectedItem.Icon
+                : null;
+            previewImage.sprite = sprite;
+            previewImage.color = sprite != null ? Color.white : Color.clear;
+            previewImage.preserveAspect = true;
+        }
+
+        if (selectedNameText != null)
+        {
+            selectedNameText.text = hasSelection ? selectedItem.DisplayName : emptyTitle;
+        }
+
+        if (selectedDescriptionText != null)
+        {
+            selectedDescriptionText.text = hasSelection
+                ? string.IsNullOrWhiteSpace(selectedItem.Description) ? selectedItem.ItemId : selectedItem.Description
+                : emptyDescription;
+        }
+
+        if (selectedQuantityText != null)
+        {
+            selectedQuantityText.text = hasSelection && selectedQuantity > 1 ? $"x{selectedQuantity}" : string.Empty;
+        }
+
+        if (useButton != null)
+        {
+            useButton.interactable = hasSelection;
+        }
+    }
+
+    private void TryUseSelectedItem()
+    {
+        if (selectedItem == null)
+        {
             return;
         }
 
-        if (combinationInputB.Item == null)
-        {
-            SetCombinationInput(combinationSlotB, stack);
-            return;
-        }
-
-        SetCombinationInput(combinationSlotA, stack);
-        SetCombinationInput(combinationSlotB, default);
+        EventBus.Publish(new InteractionBlockedEvent(UnavailableUseMessage));
     }
 
-    private void HandleCombinationSlotClicked(InventoryCombinationSlotView slot)
+    private void ResetScrollPosition()
     {
-        SetCombinationInput(slot, default);
-    }
-
-    private void HandleCombinationSlotDropped(InventoryCombinationSlotView slot, InventoryItemStack stack)
-    {
-        if (stack.Item == null)
+        if (gridScrollRect == null)
         {
             return;
         }
 
-        SetCombinationInput(slot, stack);
-    }
-
-    private void SetCombinationInput(InventoryCombinationSlotView slot, InventoryItemStack stack)
-    {
-        if (slot == null)
-        {
-            return;
-        }
-
-        if (slot == combinationSlotA)
-        {
-            combinationInputA = stack;
-        }
-        else if (slot == combinationSlotB)
-        {
-            combinationInputB = stack;
-        }
-
-        slot.Set(stack);
-        RefreshCombination();
-    }
-
-    private void TryApplyCombination()
-    {
-        if (inventory == null ||
-            combinationInputA.Item == null ||
-            combinationInputB.Item == null ||
-            selectedRecipe == null)
-        {
-            EventBus.Publish(new InteractionBlockedEvent(CombinationFailedMessage));
-            return;
-        }
-
-        if (!inventory.TryApplyRecipe(selectedRecipe))
-        {
-            EventBus.Publish(new InteractionBlockedEvent(CombinationFailedMessage));
-            return;
-        }
-
-        ClearCombination();
-    }
-
-    private void ClearCombination()
-    {
-        combinationInputA = default;
-        combinationInputB = default;
-        selectedRecipe = null;
-
-        if (combinationSlotA != null)
-        {
-            combinationSlotA.Clear();
-        }
-
-        if (combinationSlotB != null)
-        {
-            combinationSlotB.Clear();
-        }
-
-        RefreshCombination();
-    }
-
-    private void RefreshCombination()
-    {
-        selectedRecipe = null;
-        bool hasRecipe = inventory != null &&
-                         combinationInputA.Item != null &&
-                         combinationInputB.Item != null &&
-                         inventory.TryFindCombination(combinationInputA.Item, combinationInputB.Item, out selectedRecipe);
-
-        ItemDefinition resultItem = hasRecipe ? selectedRecipe.OutputItem : null;
-        if (resultIconImage != null)
-        {
-            resultIconImage.sprite = resultItem != null ? resultItem.Icon : null;
-            resultIconImage.color = resultItem != null && resultItem.Icon != null ? Color.white : new Color(0.28f, 0.32f, 0.38f, 1f);
-            resultIconImage.preserveAspect = true;
-        }
-
-        if (resultNameText != null)
-        {
-            resultNameText.text = resultItem != null ? resultItem.DisplayName : emptyResultText;
-        }
-
-        if (resultQuantityText != null)
-        {
-            resultQuantityText.text = hasRecipe && selectedRecipe.OutputQuantity > 1 ? $"x{selectedRecipe.OutputQuantity}" : string.Empty;
-        }
-
-        if (combineButton != null)
-        {
-            combineButton.interactable = hasRecipe;
-        }
+        Canvas.ForceUpdateCanvases();
+        gridScrollRect.verticalNormalizedPosition = 1f;
+        gridRowSnap?.RefreshLayout();
     }
 
     private void RebuildReferences()
     {
-        contentRoot = contentRoot != null ? contentRoot : FindChildComponent<RectTransform>("Content");
+        gridContent = gridContent != null ? gridContent : FindChildComponent<RectTransform>("GridContent");
+        gridScrollRect = gridScrollRect != null ? gridScrollRect : FindChildComponent<ScrollRect>("GridScrollView");
         emptyText = emptyText != null ? emptyText : FindChildComponent<TMP_Text>("EmptyText");
         closeButton = closeButton != null ? closeButton : FindChildComponent<Button>("CloseButton");
+        useButton = useButton != null ? useButton : FindChildComponent<Button>("UseButton");
         slotPrefab = slotPrefab != null ? slotPrefab : FindChildComponent<InventorySlotView>("InventorySlot");
-        combinationSlotA = combinationSlotA != null ? combinationSlotA : FindChildComponent<InventoryCombinationSlotView>("CombinationSlotA");
-        combinationSlotB = combinationSlotB != null ? combinationSlotB : FindChildComponent<InventoryCombinationSlotView>("CombinationSlotB");
-        resultIconImage = resultIconImage != null ? resultIconImage : FindChildComponent<Image>("ResultIcon");
-        resultNameText = resultNameText != null ? resultNameText : FindChildComponent<TMP_Text>("ResultNameText");
-        resultQuantityText = resultQuantityText != null ? resultQuantityText : FindChildComponent<TMP_Text>("ResultQuantityText");
-        combineButton = combineButton != null ? combineButton : FindChildComponent<Button>("CombineButton");
-        clearCombinationButton = clearCombinationButton != null ? clearCombinationButton : FindChildComponent<Button>("ClearCombinationButton");
+        previewImage = previewImage != null ? previewImage : FindChildComponent<Image>("PreviewImage");
+        selectedNameText = selectedNameText != null ? selectedNameText : FindChildComponent<TMP_Text>("SelectedNameText");
+        selectedDescriptionText = selectedDescriptionText != null ? selectedDescriptionText : FindChildComponent<TMP_Text>("SelectedDescriptionText");
+        selectedQuantityText = selectedQuantityText != null ? selectedQuantityText : FindChildComponent<TMP_Text>("SelectedQuantityText");
+    }
+
+    private void EnsureGridRowSnap()
+    {
+        if (gridScrollRect == null)
+        {
+            return;
+        }
+
+        gridRowSnap = gridRowSnap != null ? gridRowSnap : gridScrollRect.GetComponent<ScrollRectRowSnap>();
+        if (gridRowSnap == null)
+        {
+            gridRowSnap = gridScrollRect.gameObject.AddComponent<ScrollRectRowSnap>();
+        }
     }
 
     private void BindButtons()
@@ -282,29 +328,10 @@ public sealed class InventoryPopup : UIPopupBase
             closeButton.onClick.AddListener(Close);
         }
 
-        if (combineButton != null)
+        if (useButton != null)
         {
-            combineButton.onClick.RemoveListener(TryApplyCombination);
-            combineButton.onClick.AddListener(TryApplyCombination);
-        }
-
-        if (clearCombinationButton != null)
-        {
-            clearCombinationButton.onClick.RemoveListener(ClearCombination);
-            clearCombinationButton.onClick.AddListener(ClearCombination);
-        }
-    }
-
-    private void InitializeCombinationSlots()
-    {
-        if (combinationSlotA != null)
-        {
-            combinationSlotA.Initialize(HandleCombinationSlotClicked, HandleCombinationSlotDropped);
-        }
-
-        if (combinationSlotB != null)
-        {
-            combinationSlotB.Initialize(HandleCombinationSlotClicked, HandleCombinationSlotDropped);
+            useButton.onClick.RemoveListener(TryUseSelectedItem);
+            useButton.onClick.AddListener(TryUseSelectedItem);
         }
     }
 
@@ -323,7 +350,14 @@ public sealed class InventoryPopup : UIPopupBase
         return null;
     }
 
-    private string CombinationFailedMessage => string.IsNullOrWhiteSpace(combinationFailedMessage)
-        ? "These items cannot be combined."
-        : combinationFailedMessage;
+    private static int CompareItemStacks(InventoryItemStack left, InventoryItemStack right)
+    {
+        string leftId = left.Item != null ? left.Item.ItemId : string.Empty;
+        string rightId = right.Item != null ? right.Item.ItemId : string.Empty;
+        return string.Compare(leftId, rightId, StringComparison.Ordinal);
+    }
+
+    private string UnavailableUseMessage => string.IsNullOrWhiteSpace(unavailableUseMessage)
+        ? "아이템은 퍼즐 안에서 사용할 수 있어."
+        : unavailableUseMessage;
 }
