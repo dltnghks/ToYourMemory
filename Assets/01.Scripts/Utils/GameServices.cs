@@ -8,6 +8,7 @@ public static class GameServices
     private static CursorManager cursor;
     private static AudioManager audio;
     private static InventoryManager inventory;
+    private static AlbumCollection album;
     private static ResourceManager resources;
     private static PuzzleProgressManager puzzleProgress;
     private static DialogueManager dialogue;
@@ -23,6 +24,7 @@ public static class GameServices
     public static CursorManager Cursor => Resolve(ref cursor);
     public static AudioManager Audio => Resolve(ref audio);
     public static InventoryManager Inventory => Resolve(ref inventory);
+    public static AlbumCollection Album => Resolve(ref album);
     public static ResourceManager Resources => Resolve(ref resources);
     public static PuzzleProgressManager PuzzleProgress => Resolve(ref puzzleProgress);
     public static DialogueManager Dialogue => Resolve(ref dialogue);
@@ -39,6 +41,7 @@ public static class GameServices
         Validate(Cursor, "CursorManager");
         Validate(Audio, "AudioManager");
         Validate(Inventory, "InventoryManager");
+        Validate(Album, "AlbumCollection");
         Validate(PuzzleProgress, "PuzzleProgressManager");
         Validate(Dialogue, "DialogueManager");
         Validate(Sequence, "SequenceRunner");

@@ -152,7 +152,17 @@ public sealed class InGameMenuPresenter : UIPresenterBase
 
     private void OpenAlbum()
     {
-        OpenInGamePopup(GetAlbumPopupResourcePath(), InGameMenuSection.Album);
+        if (Manager == null || IsMenuSectionOpen(InGameMenuSection.Album))
+        {
+            return;
+        }
+
+        AlbumPopup popup = Manager.OpenPopup<AlbumPopup>(GetAlbumPopupResourcePath());
+        if (popup != null)
+        {
+            SelectMenuPopup(popup, InGameMenuSection.Album);
+            PlaySound(confirmSoundId);
+        }
     }
 
     private void OpenInventory()
