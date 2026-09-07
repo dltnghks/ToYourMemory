@@ -19,6 +19,11 @@ public sealed class UIManager : MonoBehaviour
 
     [Header("Loading")]
     [SerializeField] private string popupResourcesRootPath = "UI/Popup";
+
+    [Header("Loading Overlay")]
+    [SerializeField] private UILoadingOverlay loadingOverlay;
+    [SerializeField] private string loadingOverlayResourcePath = "UI/System/UILoadingOverlay";
+
     [Header("Presenters")]
     [SerializeField] private UIPresenterHost presenterHost;
     [SerializeField] private UIPresenterHost presenterHostPrefab;
@@ -122,6 +127,26 @@ public sealed class UIManager : MonoBehaviour
     public void ClearSceneUI()
     {
         ClearSceneUI(null);
+    }
+
+    public bool ShowLoadingOverlay()
+    {
+        UILoadingOverlay overlay = GetOrCreateLoadingOverlay();
+        if (overlay == null)
+        {
+            return false;
+        }
+
+        overlay.Show();
+        return true;
+    }
+
+    public void HideLoadingOverlay()
+    {
+        if (loadingOverlay != null)
+        {
+            loadingOverlay.Hide();
+        }
     }
 
     private void ClearSceneUI(Transform except)
@@ -329,6 +354,43 @@ public sealed class UIManager : MonoBehaviour
         }
 
         return prefab;
+    }
+
+    private UILoadingOverlay GetOrCreateLoadingOverlay()
+    {
+        EnsureCanvas();
+
+        if (loadingOverlay != null)
+        {
+            return loadingOverlay;
+        }
+
+        ResourceManager resourceManager = GameServices.Resources;
+        if (resourceManager == null)
+        {
+            Debug.LogError("ResourceManager is missing.", this);
+            return null;
+        }
+
+        string path = string.IsNullOrWhiteSpace(loadingOverlayResourcePath)
+            ? "UI/System/UILoadingOverlay"
+            : loadingOverlayResourcePath;
+
+        UILoadingOverlay prefab = resourceManager.LoadPrefab<UILoadingOverlay>(path);
+        if (prefab == null)
+        {
+            return null;
+        }
+
+        loadingOverlay = resourceManager.InstantiatePrefab(prefab, overlayRoot);
+        if (loadingOverlay == null)
+        {
+            return null;
+        }
+
+        loadingOverlay.transform.SetParent(overlayRoot, false);
+        loadingOverlay.transform.SetAsLastSibling();
+        return loadingOverlay;
     }
 
     private void EnsureCanvas()
