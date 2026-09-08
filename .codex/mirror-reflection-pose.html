@@ -1,0 +1,183 @@
+<section id="mirror-reflection-pose-viz" aria-label="거울 반사 카메라 위치 계산 도식">
+  <style>
+    #mirror-reflection-pose-viz {
+      color: var(--foreground);
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: var(--font-sans);
+      display: grid;
+      gap: 12px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    #mirror-reflection-pose-viz * { box-sizing: border-box; }
+    #mirror-reflection-pose-viz .topline {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    #mirror-reflection-pose-viz h3 { margin: 0; font-size: 16px; }
+    #mirror-reflection-pose-viz p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 13px; }
+    #mirror-reflection-pose-viz .control { min-width: 270px; flex: 1; max-width: 380px; }
+    #mirror-reflection-pose-viz .control-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted-foreground); }
+    #mirror-reflection-pose-viz input { width: 100%; accent-color: var(--blue); }
+    #mirror-reflection-pose-viz .readout { color: var(--foreground); font-variant-numeric: tabular-nums; }
+    #mirror-reflection-pose-viz svg { width: 100%; height: auto; display: block; }
+    #mirror-reflection-pose-viz .axis, #mirror-reflection-pose-viz .mirror-shadow, #mirror-reflection-pose-viz .symmetry { fill: none; }
+    #mirror-reflection-pose-viz .axis { stroke: var(--border); stroke-width: 1; }
+    #mirror-reflection-pose-viz .mirror-shadow { stroke: var(--muted-foreground); stroke-width: 15; stroke-linecap: round; opacity: .22; }
+    #mirror-reflection-pose-viz .mirror { stroke: var(--foreground); stroke-width: 5; stroke-linecap: round; }
+    #mirror-reflection-pose-viz .normal { stroke: var(--orange); stroke-width: 2; stroke-dasharray: 6 5; }
+    #mirror-reflection-pose-viz .symmetry { stroke: var(--muted-foreground); stroke-width: 1.5; stroke-dasharray: 4 5; opacity: .8; }
+    #mirror-reflection-pose-viz .stage { fill: var(--blue); stroke: var(--background); stroke-width: 3; }
+    #mirror-reflection-pose-viz .reflection { fill: var(--background); stroke: var(--blue); stroke-width: 3; }
+    #mirror-reflection-pose-viz .view-ray { stroke: var(--blue); stroke-width: 2.5; }
+    #mirror-reflection-pose-viz .target { fill: var(--background); stroke: var(--yellow); stroke-width: 2.5; }
+    #mirror-reflection-pose-viz .hint { fill: var(--yellow); stroke: var(--background); stroke-width: 2; }
+    #mirror-reflection-pose-viz .target-ray { stroke: var(--yellow); stroke-width: 2; stroke-dasharray: 5 4; }
+    #mirror-reflection-pose-viz .label { fill: var(--foreground); font-size: 12px; font-weight: 600; }
+    #mirror-reflection-pose-viz .sub-label { fill: var(--muted-foreground); font-size: 11px; }
+    #mirror-reflection-pose-viz .legend { display: flex; flex-wrap: wrap; gap: 12px 18px; color: var(--muted-foreground); font-size: 12px; }
+    #mirror-reflection-pose-viz .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    #mirror-reflection-pose-viz .swatch { width: 22px; height: 0; border-top: 3px solid var(--foreground); }
+    #mirror-reflection-pose-viz .swatch.blue { border-color: var(--blue); }
+    #mirror-reflection-pose-viz .swatch.yellow { border-color: var(--yellow); border-top-style: dashed; }
+    #mirror-reflection-pose-viz .detail { color: var(--muted-foreground); font-size: 12px; min-height: 18px; }
+    @media (max-width: 480px) {
+      #mirror-reflection-pose-viz { padding: 12px; border-radius: 10px; }
+      #mirror-reflection-pose-viz .control { min-width: 100%; }
+      #mirror-reflection-pose-viz .label { font-size: 11px; }
+      #mirror-reflection-pose-viz .sub-label { font-size: 10px; }
+    }
+  </style>
+
+  <div class="topline">
+    <div>
+      <h3>GetReflectionCameraPose — 위에서 본 XZ 평면</h3>
+      <p>거울 평면을 기준으로 실제 Stage Camera를 대칭 이동하고, 바라보는 방향도 함께 반사합니다.</p>
+    </div>
+    <label class="control" for="mirror-reflection-yaw">
+      <span class="control-row"><span>Mirror Yaw</span><strong id="mirror-reflection-yaw-value" class="readout">35°</strong></span>
+      <input id="mirror-reflection-yaw" type="range" min="-60" max="60" value="35" step="1" aria-label="거울 Y 회전 각도">
+    </label>
+  </div>
+
+  <svg id="mirror-reflection-canvas" viewBox="0 0 720 430" role="img" aria-label="거울 평면을 기준으로 Stage Camera와 Reflection Camera가 대칭인 모습을 보여주는 도식"></svg>
+
+  <div class="legend" aria-label="범례">
+    <span><i class="swatch"></i>거울 평면</span>
+    <span><i class="swatch blue"></i>실제/가상 카메라와 시선</span>
+    <span><i class="swatch yellow"></i>targetYaw에서 배치되는 Hint</span>
+  </div>
+  <div id="mirror-reflection-detail" class="detail" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const root = document.getElementById('mirror-reflection-pose-viz');
+      const slider = root.querySelector('#mirror-reflection-yaw');
+      const value = root.querySelector('#mirror-reflection-yaw-value');
+      const detail = root.querySelector('#mirror-reflection-detail');
+      const svg = root.querySelector('#mirror-reflection-canvas');
+      const svgNs = 'http://www.w3.org/2000/svg';
+      const center = { x: 360, y: 215 };
+      const scale = 14;
+      const targetYaw = 35;
+
+      const make = (name, attributes = {}, text) => {
+        const element = document.createElementNS(svgNs, name);
+        Object.entries(attributes).forEach(([key, item]) => element.setAttribute(key, item));
+        if (text) element.textContent = text;
+        return element;
+      };
+      const normalFor = (yaw) => {
+        const radians = yaw * Math.PI / 180;
+        return { x: -Math.sin(radians), z: -Math.cos(radians) };
+      };
+      const reflect = (vector, normal) => {
+        const dot = vector.x * normal.x + vector.z * normal.z;
+        return { x: vector.x - 2 * dot * normal.x, z: vector.z - 2 * dot * normal.z };
+      };
+      const add = (first, second) => ({ x: first.x + second.x, z: first.z + second.z });
+      const multiply = (vector, amount) => ({ x: vector.x * amount, z: vector.z * amount });
+      const screen = (point) => ({ x: center.x + point.x * scale, y: center.y - point.z * scale });
+      const line = (from, to, className, markerEnd) => {
+        const first = screen(from);
+        const second = screen(to);
+        return make('line', { x1: first.x, y1: first.y, x2: second.x, y2: second.y, class: className, ...(markerEnd ? { 'marker-end': markerEnd } : {}) });
+      };
+      const label = (point, title, subtitle, anchor = 'start') => {
+        const at = screen(point);
+        const group = make('g');
+        group.append(make('text', { x: at.x, y: at.y, class: 'label', 'text-anchor': anchor }, title));
+        if (subtitle) group.append(make('text', { x: at.x, y: at.y + 15, class: 'sub-label', 'text-anchor': anchor }, subtitle));
+        return group;
+      };
+      const camera = (position, facing, className) => {
+        const at = screen(position);
+        const group = make('g');
+        group.append(make('circle', { cx: at.x, cy: at.y, r: 9, class: className }));
+        group.append(line(position, add(position, multiply(facing, 2.1)), 'view-ray', 'url(#mirror-reflection-arrow)'));
+        return group;
+      };
+      const diamond = (point) => {
+        const at = screen(point);
+        return make('path', { d: `M ${at.x} ${at.y - 8} L ${at.x + 8} ${at.y} L ${at.x} ${at.y + 8} L ${at.x - 8} ${at.y} Z`, class: 'hint' });
+      };
+
+      const draw = () => {
+        const yaw = Number(slider.value);
+        const mirrorNormal = normalFor(yaw);
+        const stageOffset = { x: 0, z: -6 };
+        const stageForward = { x: 0, z: 1 };
+        const reflectionPosition = reflect(stageOffset, mirrorNormal);
+        const reflectionForward = reflect(stageForward, mirrorNormal);
+        const mirrorDirection = { x: -mirrorNormal.z, z: mirrorNormal.x };
+        const targetNormal = normalFor(targetYaw);
+        const targetCamera = reflect(stageOffset, targetNormal);
+        const targetForward = reflect(stageForward, targetNormal);
+        const hintPosition = add(targetCamera, multiply(targetForward, 10));
+        const mirrorStart = multiply(mirrorDirection, -8.8);
+        const mirrorEnd = multiply(mirrorDirection, 8.8);
+
+        svg.replaceChildren();
+        const defs = make('defs');
+        const marker = make('marker', { id: 'mirror-reflection-arrow', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '5', markerHeight: '5', orient: 'auto-start-reverse' });
+        marker.append(make('path', { d: 'M 0 0 L 10 5 L 0 10 Z', fill: 'var(--blue)' }));
+        defs.append(marker);
+        svg.append(defs);
+
+        for (let step = -14; step <= 14; step += 2) {
+          svg.append(line({ x: step, z: -12 }, { x: step, z: 12 }, 'axis'));
+          svg.append(line({ x: -20, z: step }, { x: 20, z: step }, 'axis'));
+        }
+        svg.append(make('circle', { cx: center.x, cy: center.y, r: 4, class: 'mirror' }));
+        svg.append(line(mirrorStart, mirrorEnd, 'mirror-shadow'));
+        svg.append(line(mirrorStart, mirrorEnd, 'mirror'));
+        svg.append(line({ x: 0, z: 0 }, multiply(mirrorNormal, 4.1), 'normal', 'url(#mirror-reflection-arrow)'));
+        svg.append(line(stageOffset, reflectionPosition, 'symmetry'));
+        svg.append(line(targetCamera, hintPosition, 'target-ray', 'url(#mirror-reflection-arrow)'));
+        svg.append(camera(stageOffset, stageForward, 'stage'));
+        svg.append(camera(reflectionPosition, reflectionForward, 'reflection'));
+        svg.append(make('circle', { cx: screen(targetCamera).x, cy: screen(targetCamera).y, r: 6, class: 'target' }));
+        svg.append(diamond(hintPosition));
+
+        svg.append(label(add(stageOffset, { x: -0.7, z: -2.5 }), 'Stage Camera', '실제 카메라', 'middle'));
+        svg.append(label(add(reflectionPosition, { x: 0.7, z: 2.4 }), 'Reflection Camera', '반사된 가상 카메라'));
+        svg.append(label(add(multiply(mirrorNormal, 4.1), { x: 0.6, z: 0.35 }), 'mirrorNormal', 'Vector3.back을 yaw만큼 회전'));
+        svg.append(label(add(multiply(mirrorDirection, 6.8), { x: 0.3, z: 0.7 }), 'Mirror plane', 'MirrorPivot 기준'));
+        svg.append(label(add(hintPosition, { x: 0.7, z: -0.2 }), 'Hint', 'targetYaw = 35°'));
+        svg.append(label(add(targetCamera, { x: -0.5, z: -1.6 }), '목표 반사 위치', null, 'middle'));
+
+        value.textContent = `${yaw}°`;
+        detail.textContent = `현재 yaw ${yaw}° · Stage Camera의 위치와 forward, up을 mirrorNormal 기준으로 Reflect한 결과가 Reflection Camera의 pose입니다.`;
+      };
+
+      slider.addEventListener('input', draw);
+      draw();
+    })();
+  </script>
+</section>

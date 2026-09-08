@@ -1,24 +1,27 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.Serialization;
 
 [RequireComponent(typeof(Rigidbody))]
-public sealed class MovableObject : MonoBehaviour, IGrabMovable
+public sealed class MovableObject : MonoBehaviour, IForwardInteractable
 {
     [SerializeField] private bool canGrab = true;
+    [SerializeField] private string interactionPrompt = "Move";
     [FormerlySerializedAs("pushSpeed")]
     [SerializeField] private float grabMoveSpeed = 1.5f;
     [SerializeField] private float stopDamping = 20f;
 
     private Rigidbody grabRigidbody;
     private GameObject currentActor;
-    private GrabMoveMode currentMode;
+    private ForwardInteractionMode currentMode;
     private Vector3 pendingDirection;
     private Vector3 grabOffsetFromActor;
     private float pendingSpeed;
     private bool hasMoveRequest;
     private bool hasGrabOffset;
 
-    public Rigidbody GrabRigidbody => grabRigidbody;
+    public string InteractionPrompt => interactionPrompt;
+    public Transform InteractionTransform => transform;
+    public Rigidbody ForwardInteractionRigidbody => grabRigidbody;
 
     private bool CanMove => canGrab && grabRigidbody != null && !grabRigidbody.isKinematic;
 
@@ -53,19 +56,19 @@ public sealed class MovableObject : MonoBehaviour, IGrabMovable
         ClearMoveRequest();
     }
 
-    public bool CanGrab(GameObject actor)
+    public bool CanForwardInteract(GameObject actor)
     {
         return CanMove && (currentActor == null || currentActor == actor);
     }
 
-    public void BeginGrab(GameObject actor, GrabMoveMode mode)
+    public void BeginForwardInteraction(GameObject actor, ForwardInteractionMode mode)
     {
         currentActor = actor;
         currentMode = mode;
         CaptureGrabOffset();
     }
 
-    public void MoveGrabbed(Vector3 direction, float speed, GrabMoveMode mode)
+    public void MoveDuringForwardInteraction(Vector3 direction, float speed, ForwardInteractionMode mode)
     {
         if (!CanMove || currentActor == null)
         {
@@ -84,7 +87,7 @@ public sealed class MovableObject : MonoBehaviour, IGrabMovable
         hasMoveRequest = true;
     }
 
-    public void EndGrab(GameObject actor)
+    public void EndForwardInteraction(GameObject actor)
     {
         if (currentActor == actor)
         {

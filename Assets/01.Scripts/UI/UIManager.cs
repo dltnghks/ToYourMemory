@@ -19,6 +19,11 @@ public sealed class UIManager : MonoBehaviour
 
     [Header("Loading")]
     [SerializeField] private string popupResourcesRootPath = "UI/Popup";
+
+    [Header("Loading Overlay")]
+    [SerializeField] private UILoadingOverlay loadingOverlay;
+    [SerializeField] private string loadingOverlayResourcePath = "UI/System/UILoadingOverlay";
+
     [Header("Presenters")]
     [SerializeField] private UIPresenterHost presenterHost;
     [SerializeField] private UIPresenterHost presenterHostPrefab;
@@ -27,7 +32,9 @@ public sealed class UIManager : MonoBehaviour
     private readonly List<UIPopupBase> cachedPopups = new List<UIPopupBase>();
     private readonly Dictionary<UIPopupBase, UIPopupBase> popupInstancesByPrefab = new Dictionary<UIPopupBase, UIPopupBase>();
     private readonly List<UIPopupBase> popupStack = new List<UIPopupBase>();
+    private readonly Dictionary<PopupBackdrop, PopupBackdrop> popupBackdropInstances = new Dictionary<PopupBackdrop, PopupBackdrop>();
 
+    private PopupBackdrop activePopupBackdrop;
     private GameState stateBeforePopupPause;
     private bool pausedByPopup;
 
@@ -122,6 +129,26 @@ public sealed class UIManager : MonoBehaviour
         ClearSceneUI(null);
     }
 
+    public bool ShowLoadingOverlay()
+    {
+        UILoadingOverlay overlay = GetOrCreateLoadingOverlay();
+        if (overlay == null)
+        {
+            return false;
+        }
+
+        overlay.Show();
+        return true;
+    }
+
+    public void HideLoadingOverlay()
+    {
+        if (loadingOverlay != null)
+        {
+            loadingOverlay.Hide();
+        }
+    }
+
     private void ClearSceneUI(Transform except)
     {
         if (sceneRoot == null)
@@ -161,11 +188,10 @@ public sealed class UIManager : MonoBehaviour
         popup.transform.SetParent(popupRoot, false);
         popup.transform.SetAsLastSibling();
 
-        if (!popupStack.Contains(popup))
-        {
-            popupStack.Add(popup);
-        }
+        popupStack.Remove(popup);
+        popupStack.Add(popup);
         popup.Show();
+        RefreshPopupBackdrop();
         ApplyPauseState();
     }
 
@@ -178,6 +204,7 @@ public sealed class UIManager : MonoBehaviour
 
         popup.Hide();
         popupStack.Remove(popup);
+        RefreshPopupBackdrop();
         ApplyPauseState();
     }
 
@@ -201,6 +228,7 @@ public sealed class UIManager : MonoBehaviour
         }
 
         popupStack.Clear();
+        RefreshPopupBackdrop();
         ApplyPauseState();
     }
 
@@ -328,6 +356,43 @@ public sealed class UIManager : MonoBehaviour
         return prefab;
     }
 
+    private UILoadingOverlay GetOrCreateLoadingOverlay()
+    {
+        EnsureCanvas();
+
+        if (loadingOverlay != null)
+        {
+            return loadingOverlay;
+        }
+
+        ResourceManager resourceManager = GameServices.Resources;
+        if (resourceManager == null)
+        {
+            Debug.LogError("ResourceManager is missing.", this);
+            return null;
+        }
+
+        string path = string.IsNullOrWhiteSpace(loadingOverlayResourcePath)
+            ? "UI/System/UILoadingOverlay"
+            : loadingOverlayResourcePath;
+
+        UILoadingOverlay prefab = resourceManager.LoadPrefab<UILoadingOverlay>(path);
+        if (prefab == null)
+        {
+            return null;
+        }
+
+        loadingOverlay = resourceManager.InstantiatePrefab(prefab, overlayRoot);
+        if (loadingOverlay == null)
+        {
+            return null;
+        }
+
+        loadingOverlay.transform.SetParent(overlayRoot, false);
+        loadingOverlay.transform.SetAsLastSibling();
+        return loadingOverlay;
+    }
+
     private void EnsureCanvas()
     {
         if (rootCanvas == null)
@@ -355,6 +420,69 @@ public sealed class UIManager : MonoBehaviour
         sceneRoot.SetSiblingIndex(0);
         popupRoot.SetSiblingIndex(1);
         overlayRoot.SetSiblingIndex(2);
+    }
+
+    private PopupBackdrop GetOrCreatePopupBackdrop(PopupBackdrop prefab)
+    {
+        if (prefab == null || popupRoot == null)
+        {
+            return null;
+        }
+
+        if (popupBackdropInstances.TryGetValue(prefab, out PopupBackdrop cachedBackdrop) && cachedBackdrop != null)
+        {
+            return cachedBackdrop;
+        }
+
+        PopupBackdrop instance = Instantiate(prefab, popupRoot);
+        instance.name = prefab.name;
+        instance.SetVisible(false);
+        popupBackdropInstances[prefab] = instance;
+        return instance;
+    }
+
+    private void RefreshPopupBackdrop()
+    {
+        if (popupStack.Count == 0)
+        {
+            HideActivePopupBackdrop();
+            return;
+        }
+
+        UIPopupBase topPopup = popupStack[popupStack.Count - 1];
+        if (topPopup == null || !topPopup.IsOpen || topPopup.BackdropPrefab == null)
+        {
+            HideActivePopupBackdrop();
+            return;
+        }
+
+        PopupBackdrop targetBackdrop = GetOrCreatePopupBackdrop(topPopup.BackdropPrefab);
+        if (targetBackdrop == null)
+        {
+            HideActivePopupBackdrop();
+            return;
+        }
+
+        if (activePopupBackdrop != targetBackdrop)
+        {
+            HideActivePopupBackdrop();
+            activePopupBackdrop = targetBackdrop;
+        }
+
+        int backdropIndex = Mathf.Max(0, topPopup.transform.GetSiblingIndex() - 1);
+        activePopupBackdrop.transform.SetSiblingIndex(backdropIndex);
+        activePopupBackdrop.SetVisible(true);
+    }
+
+    private void HideActivePopupBackdrop()
+    {
+        if (activePopupBackdrop == null)
+        {
+            return;
+        }
+
+        activePopupBackdrop.SetVisible(false);
+        activePopupBackdrop = null;
     }
 
     private RectTransform EnsureLayer(RectTransform layer, string layerName)

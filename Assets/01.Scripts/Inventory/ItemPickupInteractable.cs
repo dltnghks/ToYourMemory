@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class ItemPickupInteractable : MonoBehaviour, IPlayerCharacterInteractable, IMouseInteractable
+public sealed class ItemPickupInteractable : MonoBehaviour, IPointerInteractable
 {
     [SerializeField] private ItemDefinition item;
     [Min(1)]
@@ -18,24 +18,14 @@ public sealed class ItemPickupInteractable : MonoBehaviour, IPlayerCharacterInte
     public string InteractionPrompt => interactionPrompt;
     public Transform InteractionTransform => transform;
 
-    public bool CanPlayerInteract(GameObject actor)
+    public bool CanPointerInteract(GameObject actor)
     {
         return CanPickup();
     }
 
-    public void PlayerInteract(GameObject actor)
+    public void PointerInteract(GameObject actor)
     {
-        TryPickup(actor, "Player");
-    }
-
-    public bool CanMouseInteract(GameObject actor)
-    {
-        return CanPickup();
-    }
-
-    public void MouseInteract(GameObject actor)
-    {
-        TryPickup(actor, "Mouse");
+        TryPickup(actor, "Pointer");
     }
 
     private bool CanPickup()

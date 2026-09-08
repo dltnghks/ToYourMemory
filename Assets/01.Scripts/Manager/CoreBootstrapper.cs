@@ -70,6 +70,7 @@ public static class CoreBootstrapper
         EnsureComponent<CursorManager>(core, "UI");
         EnsureComponent<AudioManager>(core, "Audio");
         EnsureComponent<InventoryManager>(core, "Inventory");
+        EnsureComponent<AlbumCollection>(core, "Album");
         EnsureComponent<PuzzleProgressManager>(core, "Progress");
         EnsureComponent<DialogueManager>(core, "Dialogue");
         EnsureComponent<SequenceRunner>(core, "Sequence");

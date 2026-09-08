@@ -1,4 +1,5 @@
 using System.Collections;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -27,6 +28,7 @@ public sealed class SceneFlowManager : MonoBehaviour
     private bool isStartingNewGame;
     private CanvasGroup fadeCanvasGroup;
     private Image fadeImage;
+    private Tween fadeTween;
 
     public ChapterId CurrentChapterId { get; private set; }
     public bool IsLoading { get; private set; }
@@ -200,6 +202,26 @@ public sealed class SceneFlowManager : MonoBehaviour
             yield break;
         }
 
+        operation.allowSceneActivation = false;
+
+        UIManager uiManager = GameServices.UI;
+        bool isShowingLoadingOverlay = uiManager != null && uiManager.ShowLoadingOverlay();
+        if (isShowingLoadingOverlay)
+        {
+            yield return FadeTo(0f);
+        }
+
+        while (operation.progress < 0.9f)
+        {
+            yield return null;
+        }
+
+        if (isShowingLoadingOverlay)
+        {
+            yield return FadeTo(1f);
+        }
+
+        operation.allowSceneActivation = true;
         while (!operation.isDone)
         {
             yield return null;
@@ -208,6 +230,12 @@ public sealed class SceneFlowManager : MonoBehaviour
         IsLoading = false;
         GameServices.Manager.SetState(stateAfterLoad);
         ApplySceneAudio(stateAfterLoad);
+
+        if (isShowingLoadingOverlay)
+        {
+            uiManager.HideLoadingOverlay();
+        }
+
         yield return FadeTo(0f);
     }
 
@@ -222,15 +250,15 @@ public sealed class SceneFlowManager : MonoBehaviour
             yield break;
         }
 
-        float elapsed = 0f;
-        while (elapsed < fadeDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / fadeDuration);
-            SetFadeAlpha(Mathf.Lerp(startAlpha, targetAlpha, t));
-            yield return null;
-        }
+        fadeCanvasGroup.gameObject.SetActive(true);
+        fadeTween?.Kill();
+        fadeTween = fadeCanvasGroup.DOFade(targetAlpha, fadeDuration)
+            .SetEase(Ease.InOutQuad)
+            .SetUpdate(true)
+            .SetLink(fadeCanvasGroup.gameObject, LinkBehaviour.KillOnDestroy);
+        yield return fadeTween.WaitForCompletion();
 
+        fadeTween = null;
         SetFadeAlpha(targetAlpha);
     }
 
