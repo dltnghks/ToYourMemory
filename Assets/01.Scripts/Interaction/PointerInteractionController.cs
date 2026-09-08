@@ -5,9 +5,9 @@ using UnityEngine.InputSystem;
 #endif
 
 [DisallowMultipleComponent]
-public sealed class MouseInteractionController : MonoBehaviour
+public sealed class PointerInteractionController : MonoBehaviour
 {
-    [SerializeField] private MouseInteractionSettings settings;
+    [SerializeField] private PointerInteractionSettings settings;
     [SerializeField] private Camera targetCamera;
     [SerializeField] private Transform playerTransform;
 
@@ -19,12 +19,13 @@ public sealed class MouseInteractionController : MonoBehaviour
     [SerializeField] private bool currentTargetInPlayerRange;
     [SerializeField] private string lastBlockedMessage;
 
-    private IMouseInteractable currentTarget;
+    private IPointerInteractable currentTarget;
     private IInteractionHighlight currentHighlight;
     private RaycastHit lastHit;
     private bool hasLastHit;
+    private bool pointerInteractRequested;
 
-    public IMouseInteractable CurrentTarget => currentTarget;
+    public IPointerInteractable CurrentTarget => currentTarget;
     public string CurrentPrompt => currentPrompt;
 
     private void Awake()
@@ -38,16 +39,19 @@ public sealed class MouseInteractionController : MonoBehaviour
         ResolveCamera();
         ResolvePlayerTransform();
         RefreshTarget();
-        UpdateCursor();
 
-        if (WasMousePressed())
+        if (pointerInteractRequested)
         {
-            TryInteract();
+            pointerInteractRequested = false;
+            TryPointerInteract();
         }
+
+        UpdateCursor();
     }
 
     private void OnDisable()
     {
+        pointerInteractRequested = false;
         SetCurrentHighlight(null);
         SetCursorInteractable(false);
     }
@@ -84,7 +88,7 @@ public sealed class MouseInteractionController : MonoBehaviour
         lastHit = hit;
         hasLastHit = true;
 
-        if (!TryGetMouseInteractable(hit.collider, out IMouseInteractable candidate) || !candidate.CanMouseInteract(InteractionActor))
+        if (!TryGetPointerInteractable(hit.collider, out IPointerInteractable candidate) || !candidate.CanPointerInteract(InteractionActor))
         {
             SetCurrentTarget(null, hit.distance);
             return;
@@ -94,8 +98,19 @@ public sealed class MouseInteractionController : MonoBehaviour
         SetCurrentTarget(ShowOutOfRangeTarget || inPlayerRange ? candidate : null, hit.distance, playerDistance, inPlayerRange);
     }
 
-    private void TryInteract()
+#if ENABLE_INPUT_SYSTEM
+    public void OnPointerInteract(InputValue value)
     {
+        if (value.isPressed)
+        {
+            pointerInteractRequested = true;
+        }
+    }
+#endif
+
+    private void TryPointerInteract()
+    {
+        RefreshTarget();
         if (!CanProcessInteraction() || IsPointerOverUi() || currentTarget == null)
         {
             return;
@@ -107,7 +122,7 @@ public sealed class MouseInteractionController : MonoBehaviour
             return;
         }
 
-        currentTarget.MouseInteract(InteractionActor);
+        currentTarget.PointerInteract(InteractionActor);
         RefreshTarget();
     }
 
@@ -122,12 +137,12 @@ public sealed class MouseInteractionController : MonoBehaviour
         return gameManager == null || gameManager.CurrentState == GameState.Playing;
     }
 
-    private void SetCurrentTarget(IMouseInteractable target, float raycastDistance)
+    private void SetCurrentTarget(IPointerInteractable target, float raycastDistance)
     {
         SetCurrentTarget(target, raycastDistance, 0f, target == null || playerTransform == null);
     }
 
-    private void SetCurrentTarget(IMouseInteractable target, float raycastDistance, float playerDistance, bool inPlayerRange)
+    private void SetCurrentTarget(IPointerInteractable target, float raycastDistance, float playerDistance, bool inPlayerRange)
     {
         string nextPrompt = target != null ? target.InteractionPrompt : string.Empty;
         bool changed = currentTarget != target || currentPrompt != nextPrompt || currentTargetInPlayerRange != inPlayerRange;
@@ -143,12 +158,11 @@ public sealed class MouseInteractionController : MonoBehaviour
         {
             return;
         }
-
         SetCurrentHighlight(target);
         EventBus.Publish(new InteractionTargetChangedEvent(target, currentPrompt, currentTargetDistance));
     }
 
-    private void SetCurrentHighlight(IMouseInteractable target)
+    private void SetCurrentHighlight(IPointerInteractable target)
     {
         if (currentHighlight != null)
         {
@@ -182,12 +196,12 @@ public sealed class MouseInteractionController : MonoBehaviour
         }
     }
 
-    private bool TryGetMouseInteractable(Collider source, out IMouseInteractable interactable)
+    private bool TryGetPointerInteractable(Collider source, out IPointerInteractable interactable)
     {
         MonoBehaviour[] behaviours = source.GetComponentsInParent<MonoBehaviour>();
         for (int i = 0; i < behaviours.Length; i++)
         {
-            if (behaviours[i] is IMouseInteractable candidate)
+            if (behaviours[i] is IPointerInteractable candidate)
             {
                 interactable = candidate;
                 return true;
@@ -236,17 +250,10 @@ public sealed class MouseInteractionController : MonoBehaviour
             return;
         }
 
-        PlayerCharacterInteractionController playerInteraction = FindAnyObjectByType<PlayerCharacterInteractionController>();
-        if (playerInteraction != null)
+        ForwardInteractionController forwardInteraction = FindAnyObjectByType<ForwardInteractionController>();
+        if (forwardInteraction != null)
         {
-            playerTransform = playerInteraction.transform;
-            return;
-        }
-
-        PlayerGrabMoveController grabMoveController = FindAnyObjectByType<PlayerGrabMoveController>();
-        if (grabMoveController != null)
-        {
-            playerTransform = grabMoveController.transform;
+            playerTransform = forwardInteraction.transform;
             return;
         }
 
@@ -263,7 +270,7 @@ public sealed class MouseInteractionController : MonoBehaviour
         }
     }
 
-    private bool IsTargetInPlayerRange(IMouseInteractable target, out float playerDistance)
+    private bool IsTargetInPlayerRange(IPointerInteractable target, out float playerDistance)
     {
         playerDistance = 0f;
         if (target == null || playerTransform == null || target.InteractionTransform == null)
@@ -280,7 +287,7 @@ public sealed class MouseInteractionController : MonoBehaviour
         return currentTargetInPlayerRange || currentTarget == null || playerTransform == null;
     }
 
-    private void PublishTooFarFeedback(IMouseInteractable target)
+    private void PublishTooFarFeedback(IPointerInteractable target)
     {
         string message = TooFarMessage;
         if (target == null || string.IsNullOrWhiteSpace(message))
@@ -308,19 +315,7 @@ public sealed class MouseInteractionController : MonoBehaviour
 #endif
         return Input.mousePosition;
     }
-
-    private bool WasMousePressed()
-    {
-#if ENABLE_INPUT_SYSTEM
-        if (Mouse.current != null)
-        {
-            return Mouse.current.leftButton.wasPressedThisFrame;
-        }
-#endif
-        return Input.GetMouseButtonDown(0);
-    }
-
-    private string GetTargetName(IMouseInteractable target)
+    private string GetTargetName(IPointerInteractable target)
     {
         if (target == null || target.InteractionTransform == null)
         {
@@ -329,6 +324,7 @@ public sealed class MouseInteractionController : MonoBehaviour
 
         return target.InteractionTransform.name;
     }
+
 
     private GameObject InteractionActor => playerTransform != null ? playerTransform.gameObject : gameObject;
     private float MaxDistance => settings != null ? settings.MaxDistance : 100f;

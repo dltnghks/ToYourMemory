@@ -1372,7 +1372,6 @@ GameObject:
   - component: {fileID: 582397769}
   - component: {fileID: 582397768}
   - component: {fileID: 582397767}
-  - component: {fileID: 582397766}
   - component: {fileID: 582397771}
   m_Layer: 0
   m_Name: InteractableCube
@@ -1398,26 +1397,6 @@ Transform:
   - {fileID: 472688490}
   m_Father: {fileID: 1637096673}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &582397766
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 582397764}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a3c1e01aa73b4d329b318bf864029f67, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InteractableObject
-  flowObjectDefinition: {fileID: 11400000, guid: 212233445566778899aabbccddeeff00, type: 2}
-  interactionPrompt: "\uC870\uC0AC\uD558\uAE30"
-  canInteract: 1
-  requiredItems: []
-  missingItemMessage: "\uD544\uC694\uD55C \uC544\uC774\uD15C\uC774 \uC5C6\uC5B4."
-  disableAfterInteract: 0
-  activateOnInteract: {fileID: 1031337974}
-  deactivateOnInteract: {fileID: 472688489}
 --- !u!54 &582397767
 Rigidbody:
   m_ObjectHideFlags: 0

@@ -1,4 +1,4 @@
-﻿using StarterAssets;
+using StarterAssets;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -8,21 +8,21 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(ThirdPersonController))]
 [RequireComponent(typeof(PlayerStateController))]
 [RequireComponent(typeof(StarterAssetsInputs))]
-public sealed class PlayerGrabMoveController : MonoBehaviour
+public sealed class ForwardInteractionController : MonoBehaviour
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int ColorId = Shader.PropertyToID("_Color");
     private static readonly RaycastHit[] ForwardProbeHits = new RaycastHit[32];
     private static readonly Collider[] ForwardOverlapHits = new Collider[32];
 
-    [SerializeField] private PlayerGrabMoveSettings settings;
+    [SerializeField] private ForwardInteractionSettings settings;
 
     [Header("Debug State")]
     [SerializeField] private bool debugGrabInputPressed;
     [SerializeField] private Vector2 debugMoveInput;
     [SerializeField] private bool debugHasRecentContact;
     [SerializeField] private bool debugHasMovableTarget;
-    [SerializeField] private GrabMoveMode debugGrabMode;
+    [SerializeField] private ForwardInteractionMode debugGrabMode;
     [SerializeField] private string debugContactTarget;
     [SerializeField] private string debugBlockReason;
     [SerializeField] private float debugGrabHoldTimer;
@@ -38,19 +38,20 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
     private Rigidbody tintedRigidbody;
     private float grabHoldTimer;
     private float lastContactTime = float.NegativeInfinity;
-    private IGrabMovable contactedMovable;
+    private IForwardInteractable contactedMovable;
     private Rigidbody contactedRigidbody;
     private Vector3 lastMoveDirection;
     private Vector3 lastContactPoint;
     private Vector3 lockedGrabDirection;
     private bool grabStarted;
     private bool hasLockedGrabDirection;
-    private GrabMoveMode currentGrabMode;
+    private ForwardInteractionMode currentGrabMode;
     private string lastLoggedBlockReason;
+    private bool forwardInteractionHeld;
 
     public bool IsGrabbing { get; private set; }
-    public bool IsPushing => IsGrabbing && currentGrabMode == GrabMoveMode.Push;
-    public bool IsPulling => IsGrabbing && currentGrabMode == GrabMoveMode.Pull;
+    public bool IsPushing => IsGrabbing && currentGrabMode == ForwardInteractionMode.Push;
+    public bool IsPulling => IsGrabbing && currentGrabMode == ForwardInteractionMode.Pull;
 
     private bool HasActiveContact => contactedMovable != null && Time.time - lastContactTime <= ContactGraceSeconds;
 
@@ -65,15 +66,15 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         mainCameraTransform = mainCamera != null ? mainCamera.transform : null;
         tintedRenderers = emptyRenderers;
         tintedRigidbody = null;
-        currentGrabMode = GrabMoveMode.Push;
+        currentGrabMode = ForwardInteractionMode.Push;
     }
 
     private void Update()
     {
-        bool grabInputPressed = IsGrabInputPressed();
+        bool grabInputPressed = IsForwardInteractionPressed();
         bool hasMoveInput = HasMoveInput();
         bool wasGrabbing = IsGrabbing;
-        currentGrabMode = GrabMoveMode.Push;
+        currentGrabMode = ForwardInteractionMode.Push;
 
         if (!grabInputPressed)
         {
@@ -89,7 +90,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         }
 
         bool hasRecentContact = HasActiveContact || grabStarted;
-        bool hasMovableTarget = contactedMovable != null && contactedMovable.CanGrab(gameObject) && contactedRigidbody != null;
+        bool hasMovableTarget = contactedMovable != null && contactedMovable.CanForwardInteract(gameObject) && contactedRigidbody != null;
         bool wantsGrab = grabInputPressed && hasRecentContact && hasMovableTarget;
 
         grabHoldTimer = wantsGrab ? grabHoldTimer + Time.deltaTime : 0f;
@@ -121,6 +122,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
 
     private void OnDisable()
     {
+        forwardInteractionHeld = false;
         IsGrabbing = false;
         grabHoldTimer = 0f;
         lastContactTime = float.NegativeInfinity;
@@ -171,20 +173,16 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         }
     }
 
-    private bool IsGrabInputPressed()
-    {
-        if (input != null && input.sprint)
-        {
-            return true;
-        }
-
 #if ENABLE_INPUT_SYSTEM
-        return UseKeyboardShiftFallback &&
-               Keyboard.current != null &&
-               (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
-#else
-        return false;
+    public void OnForwardInteract(InputValue value)
+    {
+        forwardInteractionHeld = value.isPressed;
+    }
 #endif
+
+    private bool IsForwardInteractionPressed()
+    {
+        return forwardInteractionHeld;
     }
 
     private bool RefreshForwardMovableTarget()
@@ -202,12 +200,12 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         for (int i = 0; i < hitCount; i++)
         {
             Collider hitCollider = ForwardProbeHits[i].collider;
-            if (hitCollider == null || IsSelfCollider(hitCollider) || !TryGetMovable(hitCollider, out IGrabMovable movable))
+            if (hitCollider == null || IsSelfCollider(hitCollider) || !TryGetMovable(hitCollider, out IForwardInteractable movable))
             {
                 continue;
             }
 
-            if (!movable.CanGrab(gameObject) || movable.GrabRigidbody == null)
+            if (!movable.CanForwardInteract(gameObject) || movable.ForwardInteractionRigidbody == null)
             {
                 continue;
             }
@@ -222,7 +220,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
 
         if (bestHitIndex < 0)
         {
-            debugBlockReason = "No forward IGrabMovable target";
+            debugBlockReason = "No forward IForwardInteractable target";
             return RefreshNearbyForwardMovableTarget(origin, direction);
         }
 
@@ -236,7 +234,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         int hitCount = Physics.OverlapSphereNonAlloc(origin, radius, ForwardOverlapHits, MovableLayers, QueryTriggerInteraction.Ignore);
         if (hitCount <= 0)
         {
-            debugBlockReason = "No forward IGrabMovable target";
+            debugBlockReason = "No forward IForwardInteractable target";
             return false;
         }
 
@@ -248,12 +246,12 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         for (int i = 0; i < hitCount; i++)
         {
             Collider hitCollider = ForwardOverlapHits[i];
-            if (hitCollider == null || IsSelfCollider(hitCollider) || !TryGetMovable(hitCollider, out IGrabMovable movable))
+            if (hitCollider == null || IsSelfCollider(hitCollider) || !TryGetMovable(hitCollider, out IForwardInteractable movable))
             {
                 continue;
             }
 
-            if (!movable.CanGrab(gameObject) || movable.GrabRigidbody == null)
+            if (!movable.CanForwardInteract(gameObject) || movable.ForwardInteractionRigidbody == null)
             {
                 continue;
             }
@@ -290,7 +288,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
 
         if (bestCollider == null)
         {
-            debugBlockReason = "No forward IGrabMovable target";
+            debugBlockReason = "No forward IForwardInteractable target";
             return false;
         }
 
@@ -304,28 +302,28 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
             return false;
         }
 
-        if (!TryGetMovable(hitCollider, out IGrabMovable movable))
+        if (!TryGetMovable(hitCollider, out IForwardInteractable movable))
         {
-            debugBlockReason = $"No IGrabMovable on {hitCollider.name}";
+            debugBlockReason = $"No IForwardInteractable on {hitCollider.name}";
             return false;
         }
 
-        if (!movable.CanGrab(gameObject) || movable.GrabRigidbody == null)
+        if (!movable.CanForwardInteract(gameObject) || movable.ForwardInteractionRigidbody == null)
         {
-            debugBlockReason = $"IGrabMovable cannot grab: {hitCollider.name}";
+            debugBlockReason = $"IForwardInteractable cannot grab: {hitCollider.name}";
             return false;
         }
 
         if (contactedMovable != movable)
         {
-            EndGrab();
+            EndForwardInteraction();
             ClearDebugTint();
         }
 
         lastContactTime = Time.time;
         lastContactPoint = contactPoint;
         contactedMovable = movable;
-        contactedRigidbody = movable.GrabRigidbody;
+        contactedRigidbody = movable.ForwardInteractionRigidbody;
         lastMoveDirection = GetMoveDirectionForMode(currentGrabMode);
         debugBlockReason = string.Empty;
         return true;
@@ -348,7 +346,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         return direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
     }
 
-    private Vector3 GetMoveDirectionForMode(GrabMoveMode mode)
+    private Vector3 GetMoveDirectionForMode(ForwardInteractionMode mode)
     {
         return GetGrabAxisDirection();
     }
@@ -357,13 +355,13 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
     {
         if (!IsGrabbing)
         {
-            EndGrab();
+            EndForwardInteraction();
             return;
         }
 
-        if (contactedMovable == null || !contactedMovable.CanGrab(gameObject))
+        if (contactedMovable == null || !contactedMovable.CanForwardInteract(gameObject))
         {
-            EndGrab();
+            EndForwardInteraction();
             return;
         }
 
@@ -371,7 +369,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
 
         if (!grabStarted)
         {
-            contactedMovable.BeginGrab(gameObject, currentGrabMode);
+            contactedMovable.BeginForwardInteraction(gameObject, currentGrabMode);
             grabStarted = true;
 
             if (LogGrabEvents)
@@ -391,7 +389,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         }
 
         lastMoveDirection = moveDirection;
-        contactedMovable.MoveGrabbed(lastMoveDirection, GetCurrentPlayerMoveSpeed(), currentGrabMode);
+        contactedMovable.MoveDuringForwardInteraction(lastMoveDirection, GetCurrentPlayerMoveSpeed(), currentGrabMode);
     }
 
     private void ConfigureGrabMovement()
@@ -442,10 +440,10 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
             return;
         }
 
-        stateController.RequestActionState(currentGrabMode == GrabMoveMode.Pull ? PlayerMoveState.Pull : PlayerMoveState.Push, this);
+        stateController.RequestActionState(currentGrabMode == ForwardInteractionMode.Pull ? PlayerMoveState.Pull : PlayerMoveState.Push, this);
     }
 
-    private void EndGrab()
+    private void EndForwardInteraction()
     {
         if (!grabStarted || contactedMovable == null)
         {
@@ -453,7 +451,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
             return;
         }
 
-        contactedMovable.EndGrab(gameObject);
+        contactedMovable.EndForwardInteraction(gameObject);
         grabStarted = false;
 
         if (LogGrabEvents)
@@ -464,7 +462,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
 
     private void ClearMovableTarget()
     {
-        EndGrab();
+        EndForwardInteraction();
         contactedMovable = null;
         contactedRigidbody = null;
         ClearGrabDirectionLock();
@@ -498,7 +496,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         }
         else if (!hasRecentContact)
         {
-            debugBlockReason = "No forward IGrabMovable target";
+            debugBlockReason = "No forward IForwardInteractable target";
         }
         else if (!hasMovableTarget)
         {
@@ -580,12 +578,12 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         tintedRigidbody = null;
     }
 
-    private bool TryGetMovable(Collider source, out IGrabMovable movable)
+    private bool TryGetMovable(Collider source, out IForwardInteractable movable)
     {
         MonoBehaviour[] behaviours = source.GetComponentsInParent<MonoBehaviour>();
         for (int i = 0; i < behaviours.Length; i++)
         {
-            if (behaviours[i] is IGrabMovable candidate)
+            if (behaviours[i] is IForwardInteractable candidate)
             {
                 movable = candidate;
                 return true;
@@ -628,7 +626,7 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
         }
 
         moveDirection = alignment < 0.0f ? -grabAxis : grabAxis;
-        currentGrabMode = alignment < 0.0f ? GrabMoveMode.Pull : GrabMoveMode.Push;
+        currentGrabMode = alignment < 0.0f ? ForwardInteractionMode.Pull : ForwardInteractionMode.Push;
         return true;
     }
 
@@ -742,7 +740,6 @@ public sealed class PlayerGrabMoveController : MonoBehaviour
     private float GrabMoveSpeed => settings != null ? settings.GrabMoveSpeed : 1.5f;
     private float ContactGraceSeconds => settings != null ? settings.ContactGraceSeconds : 0.2f;
     private LayerMask MovableLayers => settings != null ? settings.MovableLayers : ~0;
-    private bool UseKeyboardShiftFallback => settings == null || settings.UseKeyboardShiftFallback;
     private bool RequireMoveInputToMove => settings == null || settings.RequireMoveInputToMove;
     private float MoveAxisInputThreshold => settings != null ? Mathf.Clamp01(settings.MoveAxisInputThreshold) : 0.25f;
     private float ForwardProbeDistance => settings != null ? settings.ForwardProbeDistance : 0.9f;

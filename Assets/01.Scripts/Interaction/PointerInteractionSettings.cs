@@ -1,7 +1,7 @@
 using UnityEngine;
 
-[CreateAssetMenu(menuName = "ToYourMemory/Interaction/Mouse Interaction Settings", fileName = "MouseInteractionSettings")]
-public sealed class MouseInteractionSettings : ScriptableObject
+[CreateAssetMenu(menuName = "ToYourMemory/Interaction/Pointer Interaction Settings", fileName = "PointerInteractionSettings")]
+public sealed class PointerInteractionSettings : ScriptableObject
 {
     [Header("Detection")]
     [Tooltip("Maximum world distance for mouse raycast interaction.")]

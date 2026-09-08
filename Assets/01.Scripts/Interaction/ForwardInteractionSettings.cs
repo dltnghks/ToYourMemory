@@ -1,7 +1,7 @@
-﻿using UnityEngine;
+using UnityEngine;
 
-[CreateAssetMenu(menuName = "ToYourMemory/Player/Player Grab Move Settings", fileName = "PlayerGrabMoveSettings")]
-public sealed class PlayerGrabMoveSettings : ScriptableObject
+[CreateAssetMenu(menuName = "ToYourMemory/Interaction/Forward Interaction Settings", fileName = "ForwardInteractionSettings")]
+public sealed class ForwardInteractionSettings : ScriptableObject
 {
     [Header("Grab Move Settings")]
     [Tooltip("Seconds the grab input must be held before the player grabs a movable object.")]
@@ -14,8 +14,6 @@ public sealed class PlayerGrabMoveSettings : ScriptableObject
     [SerializeField] private float contactGraceSeconds = 0.2f;
     [Tooltip("Physics layers that can be detected as movable objects.")]
     [SerializeField] private LayerMask movableLayers = ~0;
-    [Tooltip("Allows Left Shift to act as a grab input even if the Input System sprint value is not set.")]
-    [SerializeField] private bool useKeyboardShiftFallback = true;
     [Tooltip("When enabled, the object is only moved while a movement key is pressed. This prevents instant movement on grab.")]
     [SerializeField] private bool requireMoveInputToMove = true;
     [Tooltip("Minimum camera-relative input alignment with the player-object axis required while grabbing. Sideways input below this value is blocked.")]
@@ -52,7 +50,6 @@ public sealed class PlayerGrabMoveSettings : ScriptableObject
     public float GrabMoveSpeed => grabMoveSpeed;
     public float ContactGraceSeconds => contactGraceSeconds;
     public LayerMask MovableLayers => movableLayers;
-    public bool UseKeyboardShiftFallback => useKeyboardShiftFallback;
     public bool RequireMoveInputToMove => requireMoveInputToMove;
     public float MoveAxisInputThreshold => moveAxisInputThreshold;
     public float ForwardProbeDistance => forwardProbeDistance;
