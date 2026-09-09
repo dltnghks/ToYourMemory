@@ -30,4 +30,14 @@ public sealed class AlbumCollection : MonoBehaviour
         Changed?.Invoke();
         return true;
     }
+    public void Clear()
+    {
+        if (acquiredIds.Count == 0)
+        {
+            return;
+        }
+
+        acquiredIds.Clear();
+        Changed?.Invoke();
+    }
 }
