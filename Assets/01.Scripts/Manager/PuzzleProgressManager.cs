@@ -113,6 +113,11 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         }
     }
 
+    public void ClearAll()
+    {
+        progressByPuzzle.Clear();
+    }
+
     private bool TryGetProgress(string puzzleId, out PuzzleProgressData progress)
     {
         if (!string.IsNullOrWhiteSpace(puzzleId) && progressByPuzzle.TryGetValue(puzzleId, out progress))

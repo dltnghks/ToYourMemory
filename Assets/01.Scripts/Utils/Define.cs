@@ -32,7 +32,8 @@ public enum SceneId
     Chapter05OwnerRoom,
     Ending,
     DevelopBoot,
-    TestScene
+    TestScene,
+    FeatureTestHub
 }
 
 public enum ChapterId
