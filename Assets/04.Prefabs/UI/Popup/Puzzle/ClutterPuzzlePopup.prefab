@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 100001}
   - component: {fileID: 100002}
   - component: {fileID: 100003}
+  - component: {fileID: -3310178658218029836}
   m_Layer: 5
   m_Name: ClutterPuzzlePopup
   m_TagString: Untagged
@@ -60,11 +61,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a1c7f04e2b9d4a6f8c3e5b7d9012f4a6, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ClutterPuzzlePopup
   hideOnAwake: 0
   canvasGroup: {fileID: 100002}
+  presentation: {fileID: -3310178658218029836}
   pauseWhileOpen: 0
+  backdropPrefab: {fileID: 0}
   titleText: {fileID: 0}
   closeButton: {fileID: 7780312584747357125}
   showInventory: 1
@@ -177,10 +180,25 @@ MonoBehaviour:
   - {fileID: 8810323}
   - {fileID: 8810333}
   - {fileID: 8810343}
+  initialPlacements: []
   restoreOnWrongDrop: 0
   allowReplacement: 0
   boardRect: {fileID: 936950317583493044}
   allowFreeDropOutsidePlace: 1
+--- !u!114 &-3310178658218029836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2220fda1022c8cc40b492731cf6312bc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIPresentation
+  preset: {fileID: 11400000, guid: 927170f9eebd86a4eba169e98f422488, type: 2}
+  motionTarget: {fileID: 7780312584747089351}
 --- !u!1 &300000
 GameObject:
   m_ObjectHideFlags: 0
@@ -228,7 +246,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -371,10 +389,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810021
 GameObject:
   m_ObjectHideFlags: 0
@@ -421,10 +439,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Compass
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810031
 GameObject:
   m_ObjectHideFlags: 0
@@ -471,10 +489,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: DriverBit01
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810041
 GameObject:
   m_ObjectHideFlags: 0
@@ -521,10 +539,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: DriverBit02
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810051
 GameObject:
   m_ObjectHideFlags: 0
@@ -571,10 +589,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: DriverBit03
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810061
 GameObject:
   m_ObjectHideFlags: 0
@@ -621,10 +639,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: DriverBit04
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810071
 GameObject:
   m_ObjectHideFlags: 0
@@ -671,10 +689,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Driver
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810081
 GameObject:
   m_ObjectHideFlags: 0
@@ -721,10 +739,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Eraser01
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810091
 GameObject:
   m_ObjectHideFlags: 0
@@ -771,10 +789,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Eraser02
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810101
 GameObject:
   m_ObjectHideFlags: 0
@@ -821,10 +839,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Eraser03
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810111
 GameObject:
   m_ObjectHideFlags: 0
@@ -871,10 +889,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: FountainPen
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810121
 GameObject:
   m_ObjectHideFlags: 0
@@ -921,10 +939,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: GreenPencil
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810131
 GameObject:
   m_ObjectHideFlags: 0
@@ -971,10 +989,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Magnifier
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810141
 GameObject:
   m_ObjectHideFlags: 0
@@ -1021,10 +1039,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Nipper
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810151
 GameObject:
   m_ObjectHideFlags: 0
@@ -1071,10 +1089,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Pencil
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810161
 GameObject:
   m_ObjectHideFlags: 0
@@ -1121,10 +1139,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Pen
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810171
 GameObject:
   m_ObjectHideFlags: 0
@@ -1171,10 +1189,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: RedPencil
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810181
 GameObject:
   m_ObjectHideFlags: 0
@@ -1221,10 +1239,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Spring01
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810191
 GameObject:
   m_ObjectHideFlags: 0
@@ -1271,10 +1289,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Spring02
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810201
 GameObject:
   m_ObjectHideFlags: 0
@@ -1321,10 +1339,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: TapeMeasure
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810211
 GameObject:
   m_ObjectHideFlags: 0
@@ -1371,10 +1389,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: YellowPencil
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810221
 GameObject:
   m_ObjectHideFlags: 0
@@ -1421,10 +1439,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: BluePencil
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810231
 GameObject:
   m_ObjectHideFlags: 0
@@ -1471,10 +1489,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips02
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810241
 GameObject:
   m_ObjectHideFlags: 0
@@ -1521,10 +1539,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips03
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810251
 GameObject:
   m_ObjectHideFlags: 0
@@ -1571,10 +1589,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips04
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810261
 GameObject:
   m_ObjectHideFlags: 0
@@ -1621,10 +1639,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips05
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810271
 GameObject:
   m_ObjectHideFlags: 0
@@ -1671,10 +1689,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips06
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810281
 GameObject:
   m_ObjectHideFlags: 0
@@ -1721,10 +1739,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips07
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810291
 GameObject:
   m_ObjectHideFlags: 0
@@ -1771,10 +1789,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips08
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810301
 GameObject:
   m_ObjectHideFlags: 0
@@ -1821,10 +1839,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips09
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810311
 GameObject:
   m_ObjectHideFlags: 0
@@ -1871,10 +1889,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips10
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810321
 GameObject:
   m_ObjectHideFlags: 0
@@ -1921,10 +1939,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips11
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810331
 GameObject:
   m_ObjectHideFlags: 0
@@ -1971,10 +1989,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips12
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &8810341
 GameObject:
   m_ObjectHideFlags: 0
@@ -2021,10 +2039,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7d9e3a8c1b4d6e9f2a7b5c0d3e8f14, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleInitialPoint
   placementId: Clips13
-  placementGroupId: 
+  placementGroupId:
 --- !u!1 &9100001
 GameObject:
   m_ObjectHideFlags: 0
@@ -2082,7 +2100,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2124,10 +2142,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: CharcoalPencil
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100011
 GameObject:
@@ -2186,7 +2205,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2228,10 +2247,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100021
 GameObject:
@@ -2290,7 +2310,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2332,10 +2352,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Compass
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100031
 GameObject:
@@ -2394,7 +2415,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2436,10 +2457,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: DriverBit01
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100041
 GameObject:
@@ -2498,7 +2520,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2540,10 +2562,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: DriverBit02
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100051
 GameObject:
@@ -2602,7 +2625,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2644,10 +2667,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: DriverBit03
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100061
 GameObject:
@@ -2706,7 +2730,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2748,10 +2772,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: DriverBit04
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100071
 GameObject:
@@ -2811,7 +2836,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2853,10 +2878,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Driver
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 0
 --- !u!114 &9900003
 MonoBehaviour:
@@ -2868,7 +2894,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f1e3a6b7c9d4e5fa0b1c2d3e4f56781, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleItemPickup
   item: {fileID: 11400000, guid: 6d8b1f3a5c7e4b9d8a2f0c6e1b4d7f90, type: 2}
   quantity: 1
@@ -2931,7 +2957,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2973,10 +2999,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Eraser01
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100091
 GameObject:
@@ -3035,7 +3062,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3077,10 +3104,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Eraser02
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100101
 GameObject:
@@ -3139,7 +3167,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3181,10 +3209,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Eraser03
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100111
 GameObject:
@@ -3243,7 +3272,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3285,10 +3314,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: FountainPen
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100121
 GameObject:
@@ -3347,7 +3377,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3389,10 +3419,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: GreenPencil
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100131
 GameObject:
@@ -3451,7 +3482,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3493,10 +3524,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Magnifier
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100141
 GameObject:
@@ -3555,7 +3587,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3597,10 +3629,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Nipper
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100151
 GameObject:
@@ -3659,7 +3692,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3701,10 +3734,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Pencil
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100161
 GameObject:
@@ -3763,7 +3797,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3805,10 +3839,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Pen
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100171
 GameObject:
@@ -3867,7 +3902,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3909,10 +3944,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: RedPencil
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100181
 GameObject:
@@ -3971,7 +4007,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4013,10 +4049,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Spring01
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100191
 GameObject:
@@ -4075,7 +4112,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4117,10 +4154,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Spring02
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100201
 GameObject:
@@ -4179,7 +4217,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4221,10 +4259,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: TapeMeasure
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9100211
 GameObject:
@@ -4283,7 +4322,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4325,10 +4364,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: YellowPencil
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200001
 GameObject:
@@ -4387,7 +4427,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4429,10 +4469,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips02
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200011
 GameObject:
@@ -4491,7 +4532,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4533,10 +4574,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips03
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200021
 GameObject:
@@ -4595,7 +4637,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4637,10 +4679,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips04
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200031
 GameObject:
@@ -4699,7 +4742,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4741,10 +4784,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips05
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200041
 GameObject:
@@ -4803,7 +4847,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4845,10 +4889,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips06
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200051
 GameObject:
@@ -4907,7 +4952,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4949,10 +4994,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips07
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200061
 GameObject:
@@ -5011,7 +5057,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -5053,10 +5099,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips08
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200071
 GameObject:
@@ -5115,7 +5162,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -5157,10 +5204,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips09
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200081
 GameObject:
@@ -5219,7 +5267,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -5261,10 +5309,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips10
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200091
 GameObject:
@@ -5323,7 +5372,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -5365,10 +5414,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips11
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200101
 GameObject:
@@ -5427,7 +5477,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -5469,10 +5519,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips12
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9200111
 GameObject:
@@ -5531,7 +5582,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -5573,10 +5624,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: Clips13
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &9700001
 GameObject:
@@ -5704,10 +5756,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Nipper
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910102}
   feedbackImage: {fileID: 9800005}
   useFeedbackImage: 1
@@ -5724,7 +5776,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -5801,10 +5853,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Pencil
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910112}
   feedbackImage: {fileID: 9800015}
   useFeedbackImage: 1
@@ -5821,7 +5873,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -5898,10 +5950,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: GreenPencil
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910122}
   feedbackImage: {fileID: 9800025}
   useFeedbackImage: 1
@@ -5918,7 +5970,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -5995,10 +6047,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: BluePencil
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910132}
   feedbackImage: {fileID: 9800035}
   useFeedbackImage: 1
@@ -6015,7 +6067,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -6092,10 +6144,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: CharcoalPencil
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910142}
   feedbackImage: {fileID: 9800045}
   useFeedbackImage: 1
@@ -6112,7 +6164,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -6189,10 +6241,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: YellowPencil
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910152}
   feedbackImage: {fileID: 9800055}
   useFeedbackImage: 1
@@ -6209,7 +6261,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -6286,10 +6338,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: RedPencil
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910162}
   feedbackImage: {fileID: 9800065}
   useFeedbackImage: 1
@@ -6306,7 +6358,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -6383,10 +6435,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: TapeMeasure
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910172}
   feedbackImage: {fileID: 9800075}
   useFeedbackImage: 1
@@ -6403,7 +6455,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -6480,10 +6532,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Compass
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910182}
   feedbackImage: {fileID: 9800085}
   useFeedbackImage: 1
@@ -6500,7 +6552,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -6577,10 +6629,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Spring01
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910192}
   feedbackImage: {fileID: 9800095}
   useFeedbackImage: 1
@@ -6597,7 +6649,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -6674,10 +6726,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Spring02
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910202}
   feedbackImage: {fileID: 9800105}
   useFeedbackImage: 1
@@ -6694,7 +6746,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -6771,10 +6823,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Magnifier
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910212}
   feedbackImage: {fileID: 9800115}
   useFeedbackImage: 1
@@ -6791,7 +6843,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -6868,10 +6920,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: FountainPen
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910222}
   feedbackImage: {fileID: 9800125}
   useFeedbackImage: 1
@@ -6888,7 +6940,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -6965,10 +7017,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Eraser02
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910232}
   feedbackImage: {fileID: 9800135}
   useFeedbackImage: 1
@@ -6985,7 +7037,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -7062,10 +7114,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Eraser01
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910242}
   feedbackImage: {fileID: 9800145}
   useFeedbackImage: 1
@@ -7082,7 +7134,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -7159,10 +7211,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Eraser03
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910252}
   feedbackImage: {fileID: 9800155}
   useFeedbackImage: 1
@@ -7179,7 +7231,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -7256,10 +7308,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: DriverBit03
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910262}
   feedbackImage: {fileID: 9800165}
   useFeedbackImage: 1
@@ -7276,7 +7328,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -7353,10 +7405,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: DriverBit04
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910272}
   feedbackImage: {fileID: 9800175}
   useFeedbackImage: 1
@@ -7373,7 +7425,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -7450,10 +7502,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: DriverBit01
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910282}
   feedbackImage: {fileID: 9800185}
   useFeedbackImage: 1
@@ -7470,7 +7522,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -7547,10 +7599,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: DriverBit02
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910292}
   feedbackImage: {fileID: 9800195}
   useFeedbackImage: 1
@@ -7567,7 +7619,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -7644,10 +7696,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910302}
   feedbackImage: {fileID: 9800205}
   useFeedbackImage: 1
@@ -7664,7 +7716,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -7741,10 +7793,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips02
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910312}
   feedbackImage: {fileID: 9800215}
   useFeedbackImage: 1
@@ -7761,7 +7813,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -7838,10 +7890,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips03
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910322}
   feedbackImage: {fileID: 9800225}
   useFeedbackImage: 1
@@ -7858,7 +7910,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -7935,10 +7987,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips04
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910332}
   feedbackImage: {fileID: 9800235}
   useFeedbackImage: 1
@@ -7955,7 +8007,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -8032,10 +8084,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips05
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910342}
   feedbackImage: {fileID: 9800245}
   useFeedbackImage: 1
@@ -8052,7 +8104,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -8129,10 +8181,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips06
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910352}
   feedbackImage: {fileID: 9800255}
   useFeedbackImage: 1
@@ -8149,7 +8201,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -8226,10 +8278,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips07
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910362}
   feedbackImage: {fileID: 9800265}
   useFeedbackImage: 1
@@ -8246,7 +8298,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -8323,10 +8375,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips08
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910372}
   feedbackImage: {fileID: 9800275}
   useFeedbackImage: 1
@@ -8343,7 +8395,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -8420,10 +8472,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips09
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910382}
   feedbackImage: {fileID: 9800285}
   useFeedbackImage: 1
@@ -8440,7 +8492,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -8517,10 +8569,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips10
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910392}
   feedbackImage: {fileID: 9800295}
   useFeedbackImage: 1
@@ -8537,7 +8589,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -8614,10 +8666,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips11
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910402}
   feedbackImage: {fileID: 9800305}
   useFeedbackImage: 1
@@ -8634,7 +8686,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -8711,10 +8763,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips12
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910412}
   feedbackImage: {fileID: 9800315}
   useFeedbackImage: 1
@@ -8731,7 +8783,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -8808,10 +8860,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Clips13
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910422}
   feedbackImage: {fileID: 9800325}
   useFeedbackImage: 1
@@ -8828,7 +8880,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -8905,10 +8957,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d6d2e9e5d4f4c72b9d69c20f1db0a52, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: Pen
-  acceptedGroupId: 
+  acceptedGroupId:
   snapTarget: {fileID: 9910432}
   feedbackImage: {fileID: 9800335}
   useFeedbackImage: 1
@@ -8925,7 +8977,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
@@ -10191,7 +10243,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -10221,10 +10273,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b9b3f30d8b54c4fae7d4a7bd2d54a11, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: BluePencil
-  placementGroupId: 
+  placementGroupId:
+  fabricType: 0
   requiredForCompletion: 1
 --- !u!1 &4848513693654790548
 GameObject:
@@ -10527,7 +10580,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 310001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
       insertIndex: -1
       addedObject: {fileID: 9700002}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 420000, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -5139789917293186847}
   m_SourcePrefab: {fileID: 100100000, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
 --- !u!224 &7780312584747089351 stripped
 RectTransform:
@@ -10544,9 +10600,33 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 420003, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
   m_PrefabInstance: {fileID: 7780312584746990438}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 7780312584747357126}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::Button
+--- !u!1 &7780312584747357126 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 420000, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
+  m_PrefabInstance: {fileID: 7780312584746990438}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &-5139789917293186847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7780312584747357126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
+  motionTarget: {fileID: 7780312584747357127}
+--- !u!224 &7780312584747357127 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 420001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
+  m_PrefabInstance: {fileID: 7780312584746990438}
+  m_PrefabAsset: {fileID: 0}

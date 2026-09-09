@@ -202,10 +202,20 @@ public sealed class UIManager : MonoBehaviour
             return;
         }
 
+        if (!popupStack.Contains(popup))
+        {
+            popup.Hide();
+            return;
+        }
+
+        if (popup.PresentationState == UIPresentationState.Exiting)
+        {
+            return;
+        }
+
+        popup.VisibilityChanged -= HandlePopupVisibilityChanged;
+        popup.VisibilityChanged += HandlePopupVisibilityChanged;
         popup.Hide();
-        popupStack.Remove(popup);
-        RefreshPopupBackdrop();
-        ApplyPauseState();
     }
 
     public bool CloseTopPopup()
@@ -222,12 +232,26 @@ public sealed class UIManager : MonoBehaviour
 
     public void CloseAllPopups()
     {
-        for (int i = popupStack.Count - 1; i >= 0; i--)
+        List<UIPopupBase> popupsToClose = new List<UIPopupBase>(popupStack);
+        for (int i = popupsToClose.Count - 1; i >= 0; i--)
         {
-            popupStack[i].Hide();
+            ClosePopup(popupsToClose[i]);
+        }
+    }
+
+    private void HandlePopupVisibilityChanged(UIBase ui, bool isVisible)
+    {
+        if (isVisible || !(ui is UIPopupBase popup))
+        {
+            return;
         }
 
-        popupStack.Clear();
+        popup.VisibilityChanged -= HandlePopupVisibilityChanged;
+        if (!popupStack.Remove(popup))
+        {
+            return;
+        }
+
         RefreshPopupBackdrop();
         ApplyPauseState();
     }

@@ -2,25 +2,26 @@ using System;
 using UnityEngine;
 
 [RequireComponent(typeof(RectTransform))]
+[RequireComponent(typeof(CanvasGroup))]
 public abstract class UIBase : MonoBehaviour
 {
     [SerializeField] private bool hideOnAwake;
     [SerializeField] private CanvasGroup canvasGroup;
+    [SerializeField] private UIPresentation presentation;
 
     public UIManager Manager { get; private set; }
     public bool IsOpen { get; private set; }
+    public UIPresentationState PresentationState { get; private set; } = UIPresentationState.Hidden;
+    public bool IsTransitioning => PresentationState == UIPresentationState.Entering || PresentationState == UIPresentationState.Exiting;
     public event Action<UIBase, bool> VisibilityChanged;
 
     protected virtual void Awake()
     {
-        if (canvasGroup == null)
-        {
-            canvasGroup = GetComponent<CanvasGroup>();
-        }
+        CacheReferences();
 
         if (hideOnAwake)
         {
-            SetVisible(false, true);
+            SetHiddenImmediately();
         }
     }
 
@@ -32,28 +33,57 @@ public abstract class UIBase : MonoBehaviour
 
     public void Show()
     {
-        if (IsOpen && gameObject.activeSelf)
+        if (PresentationState == UIPresentationState.Entering || PresentationState == UIPresentationState.Visible)
         {
             return;
         }
 
+        CacheReferences();
+        gameObject.SetActive(true);
+
         IsOpen = true;
-        SetVisible(true, true);
+        PresentationState = UIPresentationState.Entering;
+        SetCanvasGroupState(0f, false, false);
         OnShow();
-        VisibilityChanged?.Invoke(this, true);
+
+        if (presentation != null && presentation.HasPreset)
+        {
+            presentation.PlayEnter(canvasGroup, CompleteShow);
+            return;
+        }
+
+        CompleteShow();
     }
 
     public void Hide()
     {
-        if (!IsOpen && !gameObject.activeSelf)
+        if (PresentationState == UIPresentationState.Hidden)
+        {
+            if (gameObject.activeSelf)
+            {
+                OnHide();
+                SetHiddenImmediately();
+                VisibilityChanged?.Invoke(this, false);
+            }
+
+            return;
+        }
+
+        if (PresentationState == UIPresentationState.Exiting)
         {
             return;
         }
 
-        IsOpen = false;
-        OnHide();
-        SetVisible(false, true);
-        VisibilityChanged?.Invoke(this, false);
+        PresentationState = UIPresentationState.Exiting;
+        SetCanvasGroupState(canvasGroup != null ? canvasGroup.alpha : 1f, false, false);
+
+        if (presentation != null && presentation.HasPreset)
+        {
+            presentation.PlayExit(canvasGroup, CompleteHide);
+            return;
+        }
+
+        CompleteHide();
     }
 
     public void Close()
@@ -79,17 +109,65 @@ public abstract class UIBase : MonoBehaviour
     {
     }
 
-    private void SetVisible(bool visible, bool blocksRaycasts)
+    private void CompleteShow()
     {
-        gameObject.SetActive(visible);
+        if (PresentationState != UIPresentationState.Entering)
+        {
+            return;
+        }
 
+        PresentationState = UIPresentationState.Visible;
+        SetCanvasGroupState(1f, true, true);
+        VisibilityChanged?.Invoke(this, true);
+    }
+
+    private void CompleteHide()
+    {
+        if (PresentationState != UIPresentationState.Exiting)
+        {
+            return;
+        }
+
+        presentation?.RestoreRestingPose();
+        IsOpen = false;
+        PresentationState = UIPresentationState.Hidden;
+        OnHide();
+        SetHiddenImmediately();
+        VisibilityChanged?.Invoke(this, false);
+    }
+
+    private void SetHiddenImmediately()
+    {
+        presentation?.Stop();
+        presentation?.RestoreRestingPose();
+        IsOpen = false;
+        PresentationState = UIPresentationState.Hidden;
+        SetCanvasGroupState(0f, false, false);
+        gameObject.SetActive(false);
+    }
+
+    private void CacheReferences()
+    {
+        if (canvasGroup == null)
+        {
+            canvasGroup = GetComponent<CanvasGroup>();
+        }
+
+        if (presentation == null)
+        {
+            presentation = GetComponent<UIPresentation>();
+        }
+    }
+
+    private void SetCanvasGroupState(float alpha, bool interactable, bool blocksRaycasts)
+    {
         if (canvasGroup == null)
         {
             return;
         }
 
-        canvasGroup.alpha = visible ? 1f : 0f;
-        canvasGroup.interactable = visible;
-        canvasGroup.blocksRaycasts = visible && blocksRaycasts;
+        canvasGroup.alpha = alpha;
+        canvasGroup.interactable = interactable;
+        canvasGroup.blocksRaycasts = blocksRaycasts;
     }
 }
