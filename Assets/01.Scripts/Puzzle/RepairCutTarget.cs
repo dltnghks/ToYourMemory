@@ -9,6 +9,9 @@ using UnityEngine.UI;
 [RequireComponent(typeof(RectTransform))]
 public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
 {
+    [Header("Progress")]
+    [SerializeField] private string progressId;
+
     [Header("Cutting")]
     [SerializeField] private ItemDefinition acceptedTool;
     [SerializeField] private Sprite finalSprite;
@@ -44,6 +47,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     private bool isComplete;
     private Sprite initialSprite;
 
+    public string ProgressId => string.IsNullOrWhiteSpace(progressId) ? name : progressId;
     public bool IsComplete => isComplete;
     public bool HasPlacedFabric => FindPlacedFabric() != null;
     public event Action<RepairCutTarget> CutCompleted;
