@@ -165,14 +165,48 @@ public readonly struct PuzzleStateChangedEvent
     public PuzzleState CurrentState { get; }
 }
 
+
 public readonly struct DialogueStartRequestedEvent
 {
     public DialogueStartRequestedEvent(DialogueGroupAsset group)
+        : this(group, DialogueRequestPolicy.Queue)
+    {
+    }
+
+    public DialogueStartRequestedEvent(DialogueGroupAsset group, DialogueRequestPolicy policy)
     {
         Group = group;
+        Policy = policy;
     }
 
     public DialogueGroupAsset Group { get; }
+    public DialogueRequestPolicy Policy { get; }
+}
+
+public readonly struct DialogueStartedEvent
+{
+    public DialogueStartedEvent(int sessionId, DialogueGroupAsset group)
+    {
+        SessionId = sessionId;
+        Group = group;
+    }
+
+    public int SessionId { get; }
+    public DialogueGroupAsset Group { get; }
+}
+
+public readonly struct DialogueEndedEvent
+{
+    public DialogueEndedEvent(int sessionId, DialogueGroupAsset group, DialogueEndReason reason)
+    {
+        SessionId = sessionId;
+        Group = group;
+        Reason = reason;
+    }
+
+    public int SessionId { get; }
+    public DialogueGroupAsset Group { get; }
+    public DialogueEndReason Reason { get; }
 }
 
 public readonly struct DialogueFinishedEvent

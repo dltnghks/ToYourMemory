@@ -1,10 +1,291 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
+[RequireComponent(typeof(RectTransform))]
+[RequireComponent(typeof(CanvasGroup))]
+[RequireComponent(typeof(UIPresentation))]
 public abstract class DialoguePresenterBase : MonoBehaviour
 {
-    public abstract bool IsVisible { get; }
+    private const float SlowCharactersPerSecond = 28f;
+    private const float NormalCharactersPerSecond = 52f;
+    private const float FastCharactersPerSecond = 88f;
 
-    public abstract void ShowLine(DialogueLineDefinition line, string text);
+    [SerializeField] private RectTransform root;
+    [SerializeField] private CanvasGroup canvasGroup;
+    [SerializeField] private TMP_Text speakerText;
+    [SerializeField] private TMP_Text dialogueText;
+    [SerializeField] private Button advanceButton;
+    [SerializeField] private UIPresentation presentation;
 
-    public abstract void Hide();
+    private readonly DialogueTypewriter typewriter = new DialogueTypewriter();
+    private GameObject presenterObject;
+    private bool isVisible;
+
+    public bool IsVisible => isVisible;
+    public bool IsTyping => typewriter.IsRevealing;
+
+    protected RectTransform Root => root;
+
+    protected virtual void Awake()
+    {
+        EnsureView();
+        HideImmediately();
+    }
+
+    protected virtual void Update()
+    {
+        UpdateTypewriter();
+    }
+
+    public void ShowLine(DialogueLineDefinition line, string text)
+    {
+        EnsureView();
+        if (line == null || dialogueText == null || canvasGroup == null || presenterObject == null)
+        {
+            return;
+        }
+
+        bool wasVisible = isVisible;
+        isVisible = true;
+        presenterObject.SetActive(true);
+        presenterObject.transform.SetAsLastSibling();
+        canvasGroup.blocksRaycasts = true;
+        canvasGroup.interactable = true;
+
+        if (speakerText != null)
+        {
+            speakerText.text = line.SpeakerId;
+        }
+
+        OnBeforeShowLine(line);
+        dialogueText.text = text ?? string.Empty;
+        dialogueText.ForceMeshUpdate();
+        typewriter.Begin(dialogueText.textInfo.characterCount);
+        ApplyVisibleCharacterCount();
+
+        if (!wasVisible)
+        {
+            if (presentation != null)
+            {
+                presentation.PlayEnter(canvasGroup, null);
+            }
+            else
+            {
+                canvasGroup.alpha = 1f;
+            }
+        }
+        else
+        {
+            canvasGroup.alpha = 1f;
+        }
+    }
+
+    public bool TryCompleteCurrentLine()
+    {
+        if (!typewriter.IsRevealing)
+        {
+            return false;
+        }
+
+        typewriter.Complete();
+        ApplyVisibleCharacterCount();
+        return true;
+    }
+
+    public void Hide()
+    {
+        EnsureView();
+        if (canvasGroup == null || presenterObject == null)
+        {
+            return;
+        }
+
+        isVisible = false;
+        typewriter.Complete();
+        canvasGroup.blocksRaycasts = false;
+        canvasGroup.interactable = false;
+
+        if (!presenterObject.activeSelf)
+        {
+            return;
+        }
+
+        if (presentation != null)
+        {
+            presentation.PlayExit(canvasGroup, DeactivatePresenterObject);
+            return;
+        }
+
+        canvasGroup.alpha = 0f;
+        DeactivatePresenterObject();
+    }
+
+    protected virtual void OnBeforeShowLine(DialogueLineDefinition line)
+    {
+    }
+
+    private void UpdateTypewriter()
+    {
+        if (!isVisible || dialogueText == null || !typewriter.IsRevealing)
+        {
+            return;
+        }
+
+        typewriter.Tick(Time.unscaledDeltaTime, GetCharactersPerSecond());
+        ApplyVisibleCharacterCount();
+    }
+
+    private float GetCharactersPerSecond()
+    {
+        SettingsManager settingsManager = GameServices.Settings;
+        DialogueSpeed speed = settingsManager != null
+            ? settingsManager.Current.Game.DialogueSpeed
+            : DialogueSpeed.Normal;
+
+        switch (speed)
+        {
+            case DialogueSpeed.Slow:
+                return SlowCharactersPerSecond;
+            case DialogueSpeed.Fast:
+                return FastCharactersPerSecond;
+            default:
+                return NormalCharactersPerSecond;
+        }
+    }
+
+    private void ApplyVisibleCharacterCount()
+    {
+        if (dialogueText != null)
+        {
+            dialogueText.maxVisibleCharacters = typewriter.VisibleCharacterCount;
+        }
+    }
+
+    private void EnsureView()
+    {
+        if (presenterObject != null)
+        {
+            return;
+        }
+
+        root = root != null ? root : GetComponent<RectTransform>();
+        if (root == null)
+        {
+            Debug.LogError("Dialogue UI root is missing.", this);
+            return;
+        }
+
+        presenterObject = root.gameObject;
+        canvasGroup = canvasGroup != null ? canvasGroup : root.GetComponent<CanvasGroup>();
+        if (canvasGroup == null)
+        {
+            canvasGroup = root.gameObject.AddComponent<CanvasGroup>();
+        }
+
+        presentation = presentation != null ? presentation : root.GetComponent<UIPresentation>();
+        speakerText = speakerText != null ? speakerText : FindText("SpeakerNameText", "SpeakerNameText ");
+        dialogueText = dialogueText != null ? dialogueText : FindText("DialogueText");
+
+        if (advanceButton == null)
+        {
+            Transform panel = root.Find("Panel");
+            if (panel != null)
+            {
+                advanceButton = panel.GetComponent<Button>();
+                if (advanceButton == null)
+                {
+                    advanceButton = panel.gameObject.AddComponent<Button>();
+                }
+
+                Image background = panel.GetComponent<Image>();
+                if (background != null)
+                {
+                    advanceButton.targetGraphic = background;
+                }
+            }
+        }
+
+        if (advanceButton != null)
+        {
+            advanceButton.onClick.RemoveListener(HandleAdvanceClicked);
+            advanceButton.onClick.AddListener(HandleAdvanceClicked);
+        }
+    }
+
+    private void HideImmediately()
+    {
+        if (canvasGroup == null || presenterObject == null)
+        {
+            return;
+        }
+
+        isVisible = false;
+        typewriter.Complete();
+        canvasGroup.alpha = 0f;
+        canvasGroup.blocksRaycasts = false;
+        canvasGroup.interactable = false;
+
+        if (presentation != null)
+        {
+            presentation.Stop();
+            presentation.RestoreRestingPose();
+        }
+
+        presenterObject.SetActive(false);
+    }
+
+    private TMP_Text FindText(params string[] objectNames)
+    {
+        for (int i = 0; i < objectNames.Length; i++)
+        {
+            Transform child = FindChildByName(root, objectNames[i]);
+            if (child != null && child.TryGetComponent(out TMP_Text text))
+            {
+                return text;
+            }
+        }
+
+        return null;
+    }
+
+    private static Transform FindChildByName(Transform parent, string objectName)
+    {
+        if (parent == null)
+        {
+            return null;
+        }
+
+        if (parent.name == objectName)
+        {
+            return parent;
+        }
+
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            Transform child = FindChildByName(parent.GetChild(i), objectName);
+            if (child != null)
+            {
+                return child;
+            }
+        }
+
+        return null;
+    }
+
+    private void DeactivatePresenterObject()
+    {
+        if (presenterObject != null && !isVisible)
+        {
+            presenterObject.SetActive(false);
+        }
+    }
+
+    private void HandleAdvanceClicked()
+    {
+        if (DialogueManager.Instance != null)
+        {
+            DialogueManager.Instance.Advance();
+        }
+    }
 }

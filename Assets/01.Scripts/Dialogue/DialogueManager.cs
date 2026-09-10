@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,21 +6,34 @@ using UnityEngine.InputSystem;
 public sealed class DialogueManager : MonoBehaviour
 {
     private const string DefaultDatabaseResourcesPath = "Data/Dialogue/DialogueDatabase";
-
-    public static DialogueManager Instance { get; private set; }
+    private const string DialogueActionMapName = "Dialogue";
+    private const string DialogueAdvanceActionName = "Advance";
 
     [SerializeField] private DialogueDatabase database;
     [SerializeField] private FixedDialoguePresenter fixedPresenter;
     [SerializeField] private BubbleDialoguePresenter bubblePresenter;
 
+    private readonly Queue<DialogueSession> queuedSessions = new Queue<DialogueSession>();
+
     private DialoguePresenterBase activePresenter;
     private DialogueGroupAsset currentGroup;
+    private PlayerInput dialoguePlayerInput;
+    private InputAction dialogueAdvanceAction;
+    private string actionMapBeforeDialogue;
     private int currentLineIndex = -1;
+    private int nextSessionId = 1;
     private GameState stateBeforePause;
     private bool pausedByDialogue;
+    private bool isEndingSession;
+    private bool isAdvancing;
+    private bool loggedMissingDialogueAction;
+    private DialogueSession currentSession;
+
+    public static DialogueManager Instance { get; private set; }
 
     public bool IsPlaying => currentGroup != null;
     public DialogueGroupAsset CurrentGroup => currentGroup;
+    public int CurrentSessionId => IsPlaying ? currentSession.Id : 0;
     public DialogueLineDefinition CurrentLine => IsPlaying && currentLineIndex >= 0 && currentLineIndex < currentGroup.Lines.Count
         ? currentGroup.Lines[currentLineIndex]
         : null;
@@ -45,80 +58,152 @@ public sealed class DialogueManager : MonoBehaviour
     private void OnDisable()
     {
         EventBus.Unsubscribe<DialogueStartRequestedEvent>(HandleDialogueStartRequested);
-    }
-
-    private void HandleDialogueStartRequested(DialogueStartRequestedEvent eventData)
-    {
-        Play(eventData.Group);
-    }
-
-    private void Update()
-    {
-        if (!IsPlaying || activePresenter == null || !activePresenter.IsVisible || Keyboard.current == null)
-        {
-            return;
-        }
-
-        if (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            Advance();
-        }
+        StopAll(DialogueEndReason.Cancelled);
     }
 
     private void OnDestroy()
     {
+        UnbindDialogueInput();
+
         if (Instance == this)
         {
             Instance = null;
         }
     }
 
-    private void EnsureDatabase()
+    private void Update()
     {
-        if (database != null)
+        if (IsPlaying && dialoguePlayerInput == null)
         {
-            return;
-        }
-
-        database = Resources.Load<DialogueDatabase>(DefaultDatabaseResourcesPath);
-        if (database == null)
-        {
-            Debug.LogError($"DialogueDatabase could not be loaded from Resources: {DefaultDatabaseResourcesPath}", this);
+            TryBindDialogueInput();
         }
     }
+
     public bool Play(string groupId)
+    {
+        return RequestPlay(groupId, DialogueRequestPolicy.Queue).IsAccepted;
+    }
+
+    public bool Play(DialogueGroupAsset group)
+    {
+        return RequestPlay(group, DialogueRequestPolicy.Queue).IsAccepted;
+    }
+
+    public DialoguePlayResult RequestPlay(string groupId, DialogueRequestPolicy policy = DialogueRequestPolicy.Queue)
     {
         if (string.IsNullOrWhiteSpace(groupId))
         {
             Debug.LogWarning("Cannot play dialogue with an empty GroupId.", this);
-            return false;
+            return new DialoguePlayResult(0, DialoguePlayStatus.Rejected);
         }
 
         if (database == null)
         {
             Debug.LogError("DialogueDatabase is not assigned.", this);
-            return false;
+            return new DialoguePlayResult(0, DialoguePlayStatus.Rejected);
         }
 
-        DialogueGroupAsset group = database.FindGroup(groupId);
-        return Play(group);
+        return RequestPlay(database.FindGroup(groupId), policy);
     }
 
-    public bool Play(DialogueGroupAsset group)
+    public DialoguePlayResult RequestPlay(DialogueGroupAsset group, DialogueRequestPolicy policy = DialogueRequestPolicy.Queue)
     {
         if (group == null || group.Lines == null || group.Lines.Count == 0)
         {
             Debug.LogWarning("Cannot play a null or empty dialogue group.", this);
-            return false;
+            return new DialoguePlayResult(0, DialoguePlayStatus.Rejected);
         }
 
-        StopCurrentDialogue(false);
-        currentGroup = group;
-        currentLineIndex = -1;
-        EnsurePresenter();
-        ApplyPauseState(true);
-        Advance();
-        return true;
+        if (IsPlaying || isEndingSession)
+        {
+            if (policy == DialogueRequestPolicy.IgnoreIfPlaying)
+            {
+                return new DialoguePlayResult(0, DialoguePlayStatus.Rejected);
+            }
+
+            DialogueSession queuedSession = CreateSession(group);
+            if (policy == DialogueRequestPolicy.Interrupt && IsPlaying && !isEndingSession)
+            {
+                EndCurrentSession(DialogueEndReason.Interrupted, false);
+                BeginSession(queuedSession);
+                return new DialoguePlayResult(queuedSession.Id, DialoguePlayStatus.Started);
+            }
+
+            queuedSessions.Enqueue(queuedSession);
+            return new DialoguePlayResult(queuedSession.Id, DialoguePlayStatus.Queued);
+        }
+
+        DialogueSession session = CreateSession(group);
+        BeginSession(session);
+        return new DialoguePlayResult(session.Id, DialoguePlayStatus.Started);
+    }
+
+    public void Advance()
+    {
+        if (!IsPlaying || isAdvancing)
+        {
+            return;
+        }
+
+        if (activePresenter != null && activePresenter.TryCompleteCurrentLine())
+        {
+            return;
+        }
+
+        isAdvancing = true;
+        int advancingSessionId = currentSession.Id;
+
+        try
+        {
+            DialogueLineDefinition previousLine = CurrentLine;
+            if (previousLine != null)
+            {
+                PublishEvent(previousLine, DialogueEventTiming.After);
+            }
+
+            if (!IsCurrentSession(advancingSessionId))
+            {
+                return;
+            }
+
+            currentLineIndex++;
+            if (currentLineIndex >= currentGroup.Lines.Count)
+            {
+                EndCurrentSession(DialogueEndReason.Completed, true);
+                return;
+            }
+
+            DialogueLineDefinition line = CurrentLine;
+            PublishEvent(line, DialogueEventTiming.Before);
+            if (!IsCurrentSession(advancingSessionId))
+            {
+                return;
+            }
+
+            if (activePresenter == null)
+            {
+                Debug.LogError("Dialogue presenter is not assigned.", this);
+                EndCurrentSession(DialogueEndReason.Cancelled, true);
+                return;
+            }
+
+            if (activePresenter is BubbleDialoguePresenter bubbleDialoguePresenter)
+            {
+                DialogueAnchor anchor = DialogueAnchorResolver.Resolve(line.AnchorDefinition);
+                bubbleDialoguePresenter.SetAnchor(anchor);
+            }
+
+            activePresenter.ShowLine(line, line.Text);
+        }
+        finally
+        {
+            isAdvancing = false;
+        }
+    }
+
+    public void Stop()
+    {
+        StopAll(DialogueEndReason.Cancelled);
     }
 
     public void SetDatabase(DialogueDatabase dialogueDatabase)
@@ -136,58 +221,47 @@ public sealed class DialogueManager : MonoBehaviour
         bubblePresenter = presenter;
     }
 
-    public void Advance()
+    private void HandleDialogueStartRequested(DialogueStartRequestedEvent eventData)
     {
-        if (!IsPlaying)
-        {
-            return;
-        }
+        RequestPlay(eventData.Group, eventData.Policy);
+    }
 
-        DialogueLineDefinition previousLine = CurrentLine;
-        if (previousLine != null)
-        {
-            PublishEvent(previousLine, DialogueEventTiming.After);
-        }
-
-        currentLineIndex++;
-        if (currentLineIndex >= currentGroup.Lines.Count)
-        {
-            StopCurrentDialogue(true);
-            return;
-        }
-
-        DialogueLineDefinition line = CurrentLine;
-        PublishEvent(line, DialogueEventTiming.Before);
-
+    private void BeginSession(DialogueSession session)
+    {
+        currentSession = session;
+        currentGroup = session.Group;
+        currentLineIndex = -1;
+        EnsurePresenter();
         if (activePresenter == null)
         {
             Debug.LogError("Dialogue presenter is not assigned.", this);
-            StopCurrentDialogue(false);
+            EndCurrentSession(DialogueEndReason.Cancelled, true);
             return;
         }
 
-        if (activePresenter is BubbleDialoguePresenter bubblePresenter)
+        ApplyPauseState(true);
+        TryBindDialogueInput();
+        EventBus.Publish(new DialogueStartedEvent(session.Id, session.Group));
+
+        if (IsCurrentSession(session.Id))
         {
-            DialogueAnchor anchor = DialogueAnchorResolver.Resolve(line.AnchorDefinition);
-            bubblePresenter.SetAnchor(anchor);
+            Advance();
         }
-
-        activePresenter.ShowLine(line, line.Text);
     }
 
-    public void Stop()
+    private void EndCurrentSession(DialogueEndReason reason, bool startNextSession)
     {
-        StopCurrentDialogue(false);
-    }
-
-    private void StopCurrentDialogue(bool completed)
-    {
-        if (currentGroup == null)
+        if (!IsPlaying)
         {
+            if (startNextSession && !isEndingSession)
+            {
+                StartNextQueuedSession();
+            }
+
             return;
         }
 
-        DialogueGroupAsset finishedGroup = currentGroup;
+        DialogueSession endedSession = currentSession;
         if (activePresenter != null)
         {
             activePresenter.Hide();
@@ -196,12 +270,50 @@ public sealed class DialogueManager : MonoBehaviour
         activePresenter = null;
         currentGroup = null;
         currentLineIndex = -1;
+        currentSession = default;
+        UnbindDialogueInput();
         ApplyPauseState(false);
 
-        if (completed)
+        bool wasEndingSession = isEndingSession;
+        isEndingSession = true;
+        EventBus.Publish(new DialogueEndedEvent(endedSession.Id, endedSession.Group, reason));
+        if (reason == DialogueEndReason.Completed)
         {
-            EventBus.Publish(new DialogueFinishedEvent(finishedGroup));
+            EventBus.Publish(new DialogueFinishedEvent(endedSession.Group));
         }
+
+        isEndingSession = wasEndingSession;
+        if (startNextSession && !isEndingSession)
+        {
+            StartNextQueuedSession();
+        }
+    }
+
+    private void StopAll(DialogueEndReason reason)
+    {
+        bool wasEndingSession = isEndingSession;
+        isEndingSession = true;
+        EndCurrentSession(reason, false);
+
+        int queuedCount = queuedSessions.Count;
+        for (int i = 0; i < queuedCount; i++)
+        {
+            DialogueSession queuedSession = queuedSessions.Dequeue();
+            EventBus.Publish(new DialogueEndedEvent(queuedSession.Id, queuedSession.Group, reason));
+        }
+
+        isEndingSession = wasEndingSession;
+        UnbindDialogueInput();
+    }
+
+    private void StartNextQueuedSession()
+    {
+        if (IsPlaying || isEndingSession || queuedSessions.Count == 0)
+        {
+            return;
+        }
+
+        BeginSession(queuedSessions.Dequeue());
     }
 
     private void PublishEvent(DialogueLineDefinition line, DialogueEventTiming timing)
@@ -218,19 +330,33 @@ public sealed class DialogueManager : MonoBehaviour
             return;
         }
 
-        EventBus.Publish(new DialogueEventTriggeredEvent(gameEvent, line.DialogueId));
+        EventBus.Publish(new DialogueEventTriggeredEvent(
+            gameEvent,
+            currentGroup,
+            line.DialogueId,
+            currentSession.Id,
+            timing));
+    }
+
+    private void EnsureDatabase()
+    {
+        if (database != null)
+        {
+            return;
+        }
+
+        database = Resources.Load<DialogueDatabase>(DefaultDatabaseResourcesPath);
+        if (database == null)
+        {
+            Debug.LogError($"DialogueDatabase could not be loaded from Resources: {DefaultDatabaseResourcesPath}", this);
+        }
     }
 
     private void EnsurePresenter()
     {
-        if (currentGroup != null && currentGroup.PresentationType == DialoguePresentationType.SpeechBubble)
-        {
-            activePresenter = bubblePresenter;
-        }
-        else
-        {
-            activePresenter = fixedPresenter;
-        }
+        activePresenter = currentGroup != null && currentGroup.PresentationType == DialoguePresentationType.SpeechBubble
+            ? bubblePresenter
+            : fixedPresenter;
 
         if (activePresenter != null)
         {
@@ -254,6 +380,90 @@ public sealed class DialogueManager : MonoBehaviour
 
         fixedPresenter = resourceManager.InstantiatePrefab<FixedDialoguePresenter>("UI/Dialogue/FixedDialoguePresenter", uiManager.OverlayRoot);
         activePresenter = fixedPresenter;
+    }
+
+    private void TryBindDialogueInput()
+    {
+        if (!IsPlaying || dialoguePlayerInput != null)
+        {
+            return;
+        }
+
+        PlayerInput playerInput = FindFirstObjectByType<PlayerInput>();
+        if (playerInput == null || playerInput.actions == null)
+        {
+            return;
+        }
+
+        InputActionMap dialogueMap = playerInput.actions.FindActionMap(DialogueActionMapName, false);
+        InputAction advanceAction = dialogueMap != null
+            ? dialogueMap.FindAction(DialogueAdvanceActionName, false)
+            : null;
+        if (advanceAction == null)
+        {
+            if (!loggedMissingDialogueAction)
+            {
+                Debug.LogWarning("Dialogue input action 'Dialogue/Advance' is missing from PlayerInput.", this);
+                loggedMissingDialogueAction = true;
+            }
+
+            return;
+        }
+
+        actionMapBeforeDialogue = playerInput.currentActionMap != null
+            ? playerInput.currentActionMap.name
+            : string.Empty;
+        playerInput.SwitchCurrentActionMap(DialogueActionMapName);
+        dialoguePlayerInput = playerInput;
+        dialogueAdvanceAction = playerInput.currentActionMap != null
+            ? playerInput.currentActionMap.FindAction(DialogueAdvanceActionName, false)
+            : null;
+        if (dialogueAdvanceAction == null)
+        {
+            UnbindDialogueInput();
+            return;
+        }
+
+        dialogueAdvanceAction.performed += HandleDialogueAdvancePerformed;
+    }
+
+    private void UnbindDialogueInput()
+    {
+        if (dialogueAdvanceAction != null)
+        {
+            dialogueAdvanceAction.performed -= HandleDialogueAdvancePerformed;
+        }
+
+        if (dialoguePlayerInput != null &&
+            dialoguePlayerInput.currentActionMap != null &&
+            dialoguePlayerInput.currentActionMap.name == DialogueActionMapName &&
+            !string.IsNullOrWhiteSpace(actionMapBeforeDialogue) &&
+            dialoguePlayerInput.actions != null &&
+            dialoguePlayerInput.actions.FindActionMap(actionMapBeforeDialogue, false) != null)
+        {
+            dialoguePlayerInput.SwitchCurrentActionMap(actionMapBeforeDialogue);
+        }
+
+        dialogueAdvanceAction = null;
+        dialoguePlayerInput = null;
+        actionMapBeforeDialogue = null;
+    }
+
+    private void HandleDialogueAdvancePerformed(InputAction.CallbackContext context)
+    {
+        Advance();
+    }
+
+    private bool IsCurrentSession(int sessionId)
+    {
+        return IsPlaying && currentSession.Id == sessionId;
+    }
+
+    private DialogueSession CreateSession(DialogueGroupAsset group)
+    {
+        DialogueSession session = new DialogueSession(nextSessionId, group);
+        nextSessionId++;
+        return session;
     }
 
     private void ApplyPauseState(bool shouldPause)
@@ -288,22 +498,44 @@ public sealed class DialogueManager : MonoBehaviour
             pausedByDialogue = false;
         }
     }
+
+    private readonly struct DialogueSession
+    {
+        public DialogueSession(int id, DialogueGroupAsset group)
+        {
+            Id = id;
+            Group = group;
+        }
+
+        public int Id { get; }
+        public DialogueGroupAsset Group { get; }
+    }
 }
 
 public readonly struct DialogueEventTriggeredEvent
 {
     public DialogueEventTriggeredEvent(DialogueEventDefinition gameEvent, string dialogueId)
+        : this(gameEvent, null, dialogueId, 0, DialogueEventTiming.Before)
+    {
+    }
+
+    public DialogueEventTriggeredEvent(
+        DialogueEventDefinition gameEvent,
+        DialogueGroupAsset group,
+        string dialogueId,
+        int sessionId,
+        DialogueEventTiming timing)
     {
         Event = gameEvent;
+        Group = group;
         DialogueId = dialogueId;
+        SessionId = sessionId;
+        Timing = timing;
     }
 
     public DialogueEventDefinition Event { get; }
+    public DialogueGroupAsset Group { get; }
     public string DialogueId { get; }
+    public int SessionId { get; }
+    public DialogueEventTiming Timing { get; }
 }
-
-
-
-
-
-
