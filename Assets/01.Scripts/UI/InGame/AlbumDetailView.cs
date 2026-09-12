@@ -16,6 +16,7 @@ public sealed class AlbumDetailView : MonoBehaviour
     [SerializeField] private Image[] badges;
     [SerializeField] private Image photo;
     [SerializeField] private TMP_Text photoCaption;
+    [SerializeField] private AlbumMemoryIllustrationView photoMemoryView;
 
     public void ShowEntry(AlbumEntryDefinition entry, bool isPhoto)
     {
@@ -24,6 +25,12 @@ public sealed class AlbumDetailView : MonoBehaviour
 
         if (isPhoto)
         {
+            if (photoMemoryView != null)
+            {
+                photoMemoryView.ShowEntry(entry);
+                return;
+            }
+
             SetSprite(photo, entry.Portrait);
             photoCaption.text = entry.DisplayName;
             return;

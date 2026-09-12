@@ -13,7 +13,9 @@ public sealed class AlbumPopup : UIPopupBase
 
     [Header("Views")]
     [SerializeField] private GameObject listRoot;
+    [SerializeField] private GameObject photoListRoot;
     [SerializeField] private AlbumSlotView[] slots;
+    [SerializeField] private AlbumSlotView[] photoSlots;
     [SerializeField] private AlbumDetailView detailView;
 
     [Header("Navigation")]
@@ -37,7 +39,8 @@ public sealed class AlbumPopup : UIPopupBase
     private int pageIndex;
 
     public int PageIndex => pageIndex;
-    public int PageCount => Mathf.Max(1, Mathf.CeilToInt((float)Entries.Length / Mathf.Max(1, slots.Length)));
+    public int PageCount => Mathf.Max(1, Mathf.CeilToInt((float)Entries.Length / Mathf.Max(1, ActiveSlots.Length)));
+    private AlbumSlotView[] ActiveSlots => isPhotoTab && photoSlots != null && photoSlots.Length > 0 ? photoSlots : slots;
     private AlbumEntryDefinition[] Entries => isPhotoTab ? photoEntries : cardEntries;
 
     protected override void Awake()
@@ -167,7 +170,12 @@ public sealed class AlbumPopup : UIPopupBase
             selectedEntry = null;
         }
 
-        listRoot.SetActive(!showDetail);
+        bool showCardList = !showDetail && (!isPhotoTab || photoListRoot == null);
+        listRoot.SetActive(showCardList);
+        if (photoListRoot != null)
+        {
+            photoListRoot.SetActive(!showDetail && isPhotoTab);
+        }
         detailView.gameObject.SetActive(showDetail);
         previousButton.gameObject.SetActive(!showDetail && pageIndex > 0);
         nextButton.gameObject.SetActive(!showDetail && pageIndex < PageCount - 1);
@@ -186,11 +194,12 @@ public sealed class AlbumPopup : UIPopupBase
             return;
         }
 
-        for (int i = 0; i < slots.Length; i++)
+        AlbumSlotView[] activeSlots = ActiveSlots;
+        for (int i = 0; i < activeSlots.Length; i++)
         {
-            int index = pageIndex * slots.Length + i;
+            int index = pageIndex * activeSlots.Length + i;
             AlbumEntryDefinition entry = index < Entries.Length ? Entries[index] : null;
-            slots[i].Bind(entry, collection != null && collection.IsAcquired(entry), OpenEntry);
+            activeSlots[i].Bind(entry, collection != null && collection.IsAcquired(entry), OpenEntry);
         }
     }
 
@@ -223,7 +232,7 @@ public sealed class AlbumPopup : UIPopupBase
 
     private void FocusFirstSlot()
     {
-        foreach (AlbumSlotView slot in slots)
+        foreach (AlbumSlotView slot in ActiveSlots)
         {
             Button button = slot.GetComponent<Button>();
             if (button.interactable)
