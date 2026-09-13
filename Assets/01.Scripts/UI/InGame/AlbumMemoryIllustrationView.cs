@@ -7,23 +7,20 @@ public sealed class AlbumMemoryIllustrationView : MonoBehaviour
 {
     [SerializeField] private Image thumbnail;
     [SerializeField] private Image illustration;
-    [SerializeField] private TMP_Text title;
-    [SerializeField] private TMP_Text description;
+    [SerializeField] private TMP_Text photoTitle;
+    [SerializeField] private TMP_Text currentReflection;
+    [SerializeField] private TMP_Text diary;
+    [SerializeField] private TMP_Text quote;
 
-    public void ShowEntry(AlbumEntryDefinition entry)
+    public void ShowMemory(AlbumMemoryDefinition memory)
     {
-        SetSprite(thumbnail, entry.Thumbnail);
-        SetSprite(illustration, entry.Portrait);
+        SetSprite(thumbnail, memory.Photo);
+        SetSprite(illustration, memory.Photo);
 
-        if (title != null)
-        {
-            title.text = entry.DisplayName;
-        }
-
-        if (description != null)
-        {
-            description.text = entry.Description;
-        }
+        SetText(photoTitle, memory.PhotoTitle);
+        SetText(currentReflection, memory.CurrentReflection);
+        SetText(diary, memory.Diary);
+        SetText(quote, memory.Quote);
     }
 
     private static void SetSprite(Image image, Sprite sprite)
@@ -35,5 +32,13 @@ public sealed class AlbumMemoryIllustrationView : MonoBehaviour
 
         image.sprite = sprite;
         image.enabled = sprite != null;
+    }
+
+    private static void SetText(TMP_Text text, string value)
+    {
+        if (text != null)
+        {
+            text.text = value;
+        }
     }
 }

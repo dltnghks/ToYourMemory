@@ -46,6 +46,7 @@ public static class FeatureTestHubMenu
         SetReferences(serializedCatalog.FindProperty("scenes"), LoadAssets<SceneDefinition>());
         SetReferences(serializedCatalog.FindProperty("items"), LoadAssets<ItemDefinition>());
         SetReferences(serializedCatalog.FindProperty("albumEntries"), LoadAssets<AlbumEntryDefinition>());
+        SetReferences(serializedCatalog.FindProperty("albumMemories"), LoadAssets<AlbumMemoryDefinition>());
         SetReferences(serializedCatalog.FindProperty("puzzles"), LoadAssets<PuzzleDefinition>());
         serializedCatalog.ApplyModifiedPropertiesWithoutUndo();
 

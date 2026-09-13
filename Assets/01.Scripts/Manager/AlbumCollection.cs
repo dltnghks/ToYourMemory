@@ -11,25 +11,24 @@ public sealed class AlbumCollection : MonoBehaviour
 
     public bool IsAcquired(AlbumEntryDefinition entry)
     {
-        return entry != null && !string.IsNullOrWhiteSpace(entry.EntryId) && acquiredIds.Contains(entry.EntryId);
+        return IsAcquired(entry != null ? entry.EntryId : null);
+    }
+
+    public bool IsAcquired(AlbumMemoryDefinition memory)
+    {
+        return IsAcquired(memory != null ? memory.MemoryId : null);
     }
 
     public bool Acquire(AlbumEntryDefinition entry)
     {
-        if (entry == null || string.IsNullOrWhiteSpace(entry.EntryId))
-        {
-            GameDebugger.LogWarning("Album acquisition requires an entry with a stable id.", this);
-            return false;
-        }
-
-        if (!acquiredIds.Add(entry.EntryId))
-        {
-            return false;
-        }
-
-        Changed?.Invoke();
-        return true;
+        return Acquire(entry != null ? entry.EntryId : null, "entry");
     }
+
+    public bool Acquire(AlbumMemoryDefinition memory)
+    {
+        return Acquire(memory != null ? memory.MemoryId : null, "memory");
+    }
+
     public void Clear()
     {
         if (acquiredIds.Count == 0)
@@ -39,5 +38,27 @@ public sealed class AlbumCollection : MonoBehaviour
 
         acquiredIds.Clear();
         Changed?.Invoke();
+    }
+
+    private bool IsAcquired(string collectionId)
+    {
+        return !string.IsNullOrWhiteSpace(collectionId) && acquiredIds.Contains(collectionId);
+    }
+
+    private bool Acquire(string collectionId, string typeName)
+    {
+        if (string.IsNullOrWhiteSpace(collectionId))
+        {
+            GameDebugger.LogWarning($"Album acquisition requires a {typeName} with a stable id.", this);
+            return false;
+        }
+
+        if (!acquiredIds.Add(collectionId))
+        {
+            return false;
+        }
+
+        Changed?.Invoke();
+        return true;
     }
 }

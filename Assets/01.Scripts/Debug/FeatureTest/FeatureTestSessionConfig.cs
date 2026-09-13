@@ -5,11 +5,13 @@ public sealed class FeatureTestSessionConfig
 {
     private readonly Dictionary<ItemDefinition, int> itemQuantities = new Dictionary<ItemDefinition, int>();
     private readonly HashSet<AlbumEntryDefinition> acquiredAlbumEntries = new HashSet<AlbumEntryDefinition>();
+    private readonly HashSet<AlbumMemoryDefinition> acquiredAlbumMemories = new HashSet<AlbumMemoryDefinition>();
     private readonly Dictionary<PuzzleDefinition, PuzzleState> puzzleStates = new Dictionary<PuzzleDefinition, PuzzleState>();
 
     public SceneId TargetScene { get; set; } = SceneId.Chapter01Attic;
     public IReadOnlyDictionary<ItemDefinition, int> ItemQuantities => itemQuantities;
     public IReadOnlyCollection<AlbumEntryDefinition> AcquiredAlbumEntries => acquiredAlbumEntries;
+    public IReadOnlyCollection<AlbumMemoryDefinition> AcquiredAlbumMemories => acquiredAlbumMemories;
     public IReadOnlyDictionary<PuzzleDefinition, PuzzleState> PuzzleStates => puzzleStates;
 
     public int GetItemQuantity(ItemDefinition item)
@@ -56,6 +58,28 @@ public sealed class FeatureTestSessionConfig
         }
     }
 
+    public bool IsAlbumMemoryAcquired(AlbumMemoryDefinition memory)
+    {
+        return memory != null && acquiredAlbumMemories.Contains(memory);
+    }
+
+    public void SetAlbumMemoryAcquired(AlbumMemoryDefinition memory, bool isAcquired)
+    {
+        if (memory == null)
+        {
+            return;
+        }
+
+        if (isAcquired)
+        {
+            acquiredAlbumMemories.Add(memory);
+        }
+        else
+        {
+            acquiredAlbumMemories.Remove(memory);
+        }
+    }
+
     public void SetPuzzleState(PuzzleDefinition puzzle, PuzzleState state)
     {
         if (puzzle != null)
@@ -68,6 +92,7 @@ public sealed class FeatureTestSessionConfig
     {
         itemQuantities.Clear();
         acquiredAlbumEntries.Clear();
+        acquiredAlbumMemories.Clear();
         puzzleStates.Clear();
     }
 
@@ -86,6 +111,11 @@ public sealed class FeatureTestSessionConfig
         foreach (AlbumEntryDefinition entry in acquiredAlbumEntries)
         {
             clone.acquiredAlbumEntries.Add(entry);
+        }
+
+        foreach (AlbumMemoryDefinition memory in acquiredAlbumMemories)
+        {
+            clone.acquiredAlbumMemories.Add(memory);
         }
 
         foreach (KeyValuePair<PuzzleDefinition, PuzzleState> puzzle in puzzleStates)
@@ -118,6 +148,11 @@ public sealed class FeatureTestSessionConfig
             album.Acquire(entry);
         }
 
+        foreach (AlbumMemoryDefinition memory in acquiredAlbumMemories)
+        {
+            album.Acquire(memory);
+        }
+
         foreach (KeyValuePair<PuzzleDefinition, PuzzleState> puzzle in puzzleStates)
         {
             if (puzzle.Key != null && !string.IsNullOrWhiteSpace(puzzle.Key.PuzzleId))
@@ -129,4 +164,3 @@ public sealed class FeatureTestSessionConfig
         return true;
     }
 }
-

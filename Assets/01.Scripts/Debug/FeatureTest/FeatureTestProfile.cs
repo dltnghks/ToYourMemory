@@ -54,6 +54,7 @@ public sealed class FeatureTestProfile : ScriptableObject
     [SerializeField] private string description;
     [SerializeField] private List<FeatureTestItemGrant> itemGrants = new List<FeatureTestItemGrant>();
     [SerializeField] private List<AlbumEntryDefinition> acquiredAlbumEntries = new List<AlbumEntryDefinition>();
+    [SerializeField] private List<AlbumMemoryDefinition> acquiredAlbumMemories = new List<AlbumMemoryDefinition>();
     [SerializeField] private List<FeatureTestPuzzleState> puzzleStates = new List<FeatureTestPuzzleState>();
     [SerializeField] private List<FeatureTestPlacementProgress> placementProgress = new List<FeatureTestPlacementProgress>();
     [SerializeField] private List<FeatureTestScrewProgress> screwProgress = new List<FeatureTestScrewProgress>();
@@ -64,7 +65,7 @@ public sealed class FeatureTestProfile : ScriptableObject
     {
         if (inventory == null || album == null || puzzleProgress == null)
         {
-            Debug.LogError("Feature test state could not be applied because a core state service is missing.", this);
+            Debug.LogError("Feature test state could not be applied because a core state service is missing.");
             return false;
         }
 
@@ -95,6 +96,11 @@ public sealed class FeatureTestProfile : ScriptableObject
         for (int i = 0; i < acquiredAlbumEntries.Count; i++)
         {
             album.Acquire(acquiredAlbumEntries[i]);
+        }
+
+        for (int i = 0; i < acquiredAlbumMemories.Count; i++)
+        {
+            album.Acquire(acquiredAlbumMemories[i]);
         }
     }
 

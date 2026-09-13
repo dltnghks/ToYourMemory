@@ -143,6 +143,21 @@ public sealed class FeatureTestHubStateTests
 
 
     [Test]
+    public void SessionConfigApply_AcquiresAlbumMemory()
+    {
+        AlbumMemoryDefinition memory = CreateAlbumMemory("memory.test");
+        FeatureTestSessionConfig sessionConfig = new FeatureTestSessionConfig();
+
+        sessionConfig.SetAlbumMemoryAcquired(memory, true);
+        bool applied = sessionConfig.ApplyTo(inventory, album, puzzleProgress);
+
+        Assert.That(applied, Is.True);
+        Assert.That(sessionConfig.IsAlbumMemoryAcquired(memory), Is.True);
+        Assert.That(album.IsAcquired(memory), Is.True);
+
+        Object.DestroyImmediate(memory);
+    }
+    [Test]
     public void SessionConfigClone_PreservesSavedCaseWhenWorkingSetupChanges()
     {
         ItemDefinition firstItem = CreateItem("first");
@@ -185,6 +200,14 @@ public sealed class FeatureTestHubStateTests
         return entry;
     }
 
+    private static AlbumMemoryDefinition CreateAlbumMemory(string memoryId)
+    {
+        AlbumMemoryDefinition memory = ScriptableObject.CreateInstance<AlbumMemoryDefinition>();
+        SerializedObject serializedMemory = new SerializedObject(memory);
+        serializedMemory.FindProperty("memoryId").stringValue = memoryId;
+        serializedMemory.ApplyModifiedPropertiesWithoutUndo();
+        return memory;
+    }
     private static PuzzleDefinition CreatePuzzle(string puzzleId)
     {
         PuzzleDefinition puzzle = ScriptableObject.CreateInstance<PuzzleDefinition>();

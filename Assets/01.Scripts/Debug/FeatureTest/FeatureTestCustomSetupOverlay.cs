@@ -11,6 +11,7 @@ public sealed class FeatureTestCustomSetupOverlay : MonoBehaviour
     private readonly List<SceneDefinition> sceneOptions = new List<SceneDefinition>();
     private readonly List<ItemDefinition> itemOptions = new List<ItemDefinition>();
     private readonly List<AlbumEntryDefinition> albumOptions = new List<AlbumEntryDefinition>();
+    private readonly List<AlbumMemoryDefinition> memoryOptions = new List<AlbumMemoryDefinition>();
     private readonly List<PuzzleDefinition> puzzleOptions = new List<PuzzleDefinition>();
     private readonly List<FeatureTestCase> quickCases = new List<FeatureTestCase>();
     private readonly List<FeatureTestSessionCase> customCases = new List<FeatureTestSessionCase>();
@@ -19,11 +20,13 @@ public sealed class FeatureTestCustomSetupOverlay : MonoBehaviour
     private string[] sceneLabels = Array.Empty<string>();
     private string[] itemLabels = Array.Empty<string>();
     private string[] albumLabels = Array.Empty<string>();
+    private string[] memoryLabels = Array.Empty<string>();
     private string[] puzzleLabels = Array.Empty<string>();
     private string[] puzzleStateLabels = Array.Empty<string>();
     private int sceneIndex;
     private int itemIndex;
     private int albumIndex;
+    private int memoryIndex;
     private int puzzleIndex;
     private int puzzleStateIndex = (int)PuzzleState.Available;
     private int customCaseIndex = -1;
@@ -99,6 +102,7 @@ public sealed class FeatureTestCustomSetupOverlay : MonoBehaviour
         DrawTargetScene();
         DrawInventory();
         DrawAlbumEntries();
+        DrawAlbumMemories();
         DrawPuzzleStates();
 
         GUILayout.Space(8f);
@@ -310,6 +314,26 @@ public sealed class FeatureTestCustomSetupOverlay : MonoBehaviour
         }
     }
 
+    private void DrawAlbumMemories()
+    {
+        GUILayout.Space(8f);
+        GUILayout.Label("Album Memories", headerStyle);
+        int selectedIndex = GUILayout.SelectionGrid(memoryIndex, memoryLabels, 1, buttonStyle);
+        if (selectedIndex != memoryIndex && memoryOptions.Count > 0)
+        {
+            memoryIndex = selectedIndex;
+        }
+
+        if (memoryOptions.Count > 0)
+        {
+            AlbumMemoryDefinition memory = memoryOptions[memoryIndex];
+            bool isAcquired = sessionConfig.IsAlbumMemoryAcquired(memory);
+            if (GUILayout.Button(isAcquired ? "Remove Selected Memory" : "Acquire Selected Memory", buttonStyle, GUILayout.Height(36f)))
+            {
+                sessionConfig.SetAlbumMemoryAcquired(memory, !isAcquired);
+            }
+        }
+    }
     private void DrawPuzzleStates()
     {
         GUILayout.Space(8f);
@@ -378,11 +402,13 @@ public sealed class FeatureTestCustomSetupOverlay : MonoBehaviour
         AddPlayableScenes();
         AddOptions(catalog.Items, itemOptions);
         AddOptions(catalog.AlbumEntries, albumOptions);
+        AddOptions(catalog.AlbumMemories, memoryOptions);
         AddOptions(catalog.Puzzles, puzzleOptions);
 
         sceneLabels = BuildSceneLabels();
         itemLabels = BuildItemLabels();
         albumLabels = BuildAlbumLabels();
+        memoryLabels = BuildMemoryLabels();
         puzzleLabels = BuildPuzzleLabels();
         puzzleStateLabels = Enum.GetNames(typeof(PuzzleState));
 
@@ -491,6 +517,16 @@ public sealed class FeatureTestCustomSetupOverlay : MonoBehaviour
         return labels;
     }
 
+    private string[] BuildMemoryLabels()
+    {
+        string[] labels = new string[memoryOptions.Count];
+        for (int i = 0; i < memoryOptions.Count; i++)
+        {
+            labels[i] = GetMemoryLabel(memoryOptions[i]);
+        }
+
+        return labels;
+    }
     private string[] BuildPuzzleLabels()
     {
         string[] labels = new string[puzzleOptions.Count];
@@ -526,6 +562,13 @@ public sealed class FeatureTestCustomSetupOverlay : MonoBehaviour
             builder.AppendLine(GetAlbumLabel(entry));
         }
 
+        builder.Append("Memories: ");
+        builder.AppendLine(sessionConfig.AcquiredAlbumMemories.Count.ToString());
+        foreach (AlbumMemoryDefinition memory in sessionConfig.AcquiredAlbumMemories)
+        {
+            builder.Append("  - ");
+            builder.AppendLine(GetMemoryLabel(memory));
+        }
         builder.Append("Puzzles: ");
         builder.AppendLine(sessionConfig.PuzzleStates.Count.ToString());
         foreach (KeyValuePair<PuzzleDefinition, PuzzleState> puzzle in sessionConfig.PuzzleStates)
@@ -568,6 +611,15 @@ public sealed class FeatureTestCustomSetupOverlay : MonoBehaviour
         }
     }
 
+    private static string GetMemoryLabel(AlbumMemoryDefinition memory)
+    {
+        if (memory == null)
+        {
+            return "No album memories";
+        }
+
+        return string.IsNullOrWhiteSpace(memory.PhotoTitle) ? memory.name : memory.PhotoTitle;
+    }
     private static string GetAlbumLabel(AlbumEntryDefinition entry)
     {
         if (entry == null)
