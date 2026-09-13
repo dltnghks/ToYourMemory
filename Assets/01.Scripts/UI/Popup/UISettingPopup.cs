@@ -16,8 +16,8 @@ public sealed class UISettingPopup : UIPopupBase
     [SerializeField] private SettingCategory defaultCategory = SettingCategory.Game;
 
     [Header("Keyboard Focus")]
-    [SerializeField] private Color keyboardHighlightColor = new Color(0.45f, 1f, 0f, 1f);
-    [SerializeField] private Vector2 keyboardHighlightDistance = new Vector2(4f, -4f);
+    [SerializeField] private Color keyboardHighlightColor = new Color(1f, 134f / 255f, 0f, 1f);
+    [SerializeField] private Vector2 keyboardHighlightDistance = new Vector2(3f, -3f);
 
     [Header("Audio")]
     [SerializeField] private SoundId selectSoundId = SoundId.UiSelect;
@@ -53,11 +53,14 @@ public sealed class UISettingPopup : UIPopupBase
         BindTabs();
         BindButtons();
         ShowCategory(currentCategory);
+        ClearPopupSelection();
+        ClearKeyboardHighlight();
     }
 
     private void OnDisable()
     {
         ClearKeyboardHighlight();
+        ClearPopupSelection();
     }
 
     private void Update()
@@ -67,9 +70,11 @@ public sealed class UISettingPopup : UIPopupBase
             return;
         }
 
-        KeepSelectionInsidePopup();
         HandleKeyboardInput();
-        RefreshKeyboardHighlight();
+        if (IsOpen)
+        {
+            RefreshKeyboardHighlight();
+        }
     }
 
     protected override void OnShow()
@@ -78,11 +83,14 @@ public sealed class UISettingPopup : UIPopupBase
         BindTabs();
         BindButtons();
         ShowCategory(currentCategory);
+        ClearPopupSelection();
+        ClearKeyboardHighlight();
     }
 
     protected override void OnHide()
     {
         ClearKeyboardHighlight();
+        ClearPopupSelection();
     }
 
     private void RebuildReferences()
@@ -143,6 +151,7 @@ public sealed class UISettingPopup : UIPopupBase
 
     private void ShowCategory(SettingCategory category)
     {
+        ClearKeyboardHighlight();
         currentCategory = category;
 
         UpdateTitle(category);
@@ -185,8 +194,6 @@ public sealed class UISettingPopup : UIPopupBase
             return;
         }
 
-        SettingPageView selectedPage = null;
-
         foreach (SettingPageView page in pages)
         {
             if (page == null)
@@ -194,16 +201,8 @@ public sealed class UISettingPopup : UIPopupBase
                 continue;
             }
 
-            bool selected = page.Category == category;
-            page.SetVisible(selected);
-
-            if (selected)
-            {
-                selectedPage = page;
-            }
+            page.SetVisible(page.Category == category);
         }
-
-        SelectFirstPageControl(selectedPage);
     }
 
     private void SelectFirstPageControl(SettingPageView selectedPage)
@@ -220,23 +219,6 @@ public sealed class UISettingPopup : UIPopupBase
         }
 
         EventSystem.current.SetSelectedGameObject(selectable.gameObject);
-    }
-
-    private void KeepSelectionInsidePopup()
-    {
-        EventSystem eventSystem = EventSystem.current;
-        if (eventSystem == null)
-        {
-            return;
-        }
-
-        GameObject selectedObject = eventSystem.currentSelectedGameObject;
-        if (selectedObject != null && selectedObject.transform.IsChildOf(transform))
-        {
-            return;
-        }
-
-        SelectFirstPageControl(GetCurrentPage());
     }
 
     private void HandleKeyboardInput()
@@ -403,16 +385,18 @@ public sealed class UISettingPopup : UIPopupBase
             return;
         }
 
+        Transform optionRoot = FindOptionRoot(selectedObject.transform);
         Graphic highlightGraphic = FindHighlightGraphic(selectedObject);
         if (highlightGraphic == null)
         {
             return;
         }
 
+        optionRoot.SetAsLastSibling();
         currentKeyboardOutline = GetOrCreateKeyboardOutline(highlightGraphic);
         currentKeyboardOutline.effectColor = keyboardHighlightColor;
         currentKeyboardOutline.effectDistance = keyboardHighlightDistance;
-        currentKeyboardOutline.useGraphicAlpha = false;
+        currentKeyboardOutline.useGraphicAlpha = true;
         currentKeyboardOutline.enabled = true;
     }
 
@@ -425,6 +409,21 @@ public sealed class UISettingPopup : UIPopupBase
 
         currentKeyboardOutline = null;
         currentKeyboardSelectedObject = null;
+    }
+
+    private void ClearPopupSelection()
+    {
+        EventSystem eventSystem = EventSystem.current;
+        if (eventSystem == null)
+        {
+            return;
+        }
+
+        GameObject selectedObject = eventSystem.currentSelectedGameObject;
+        if (selectedObject != null && selectedObject.transform.IsChildOf(transform))
+        {
+            eventSystem.SetSelectedGameObject(null);
+        }
     }
 
     private Outline GetOrCreateKeyboardOutline(Graphic graphic)
@@ -441,35 +440,19 @@ public sealed class UISettingPopup : UIPopupBase
 
     private Graphic FindHighlightGraphic(GameObject selectedObject)
     {
-        Transform optionRoot = FindOptionRoot(selectedObject.transform);
-        if (optionRoot != null)
-        {
-            Graphic background = FindChildGraphic(optionRoot, "Background");
-            if (background != null)
-            {
-                return background;
-            }
-
-            Graphic optionGraphic = optionRoot.GetComponent<Graphic>();
-            if (optionGraphic != null)
-            {
-                return optionGraphic;
-            }
-        }
-
-        SettingTabButton tabButton = selectedObject.GetComponentInParent<SettingTabButton>();
-        if (tabButton != null && tabButton.transform.IsChildOf(transform))
+        if (!selectedObject.activeInHierarchy)
         {
             return null;
         }
 
         Selectable selectable = selectedObject.GetComponent<Selectable>();
-        if (selectable != null && selectable.targetGraphic != null)
+        if (selectable == null || !selectable.IsInteractable())
         {
-            return selectable.targetGraphic;
+            return null;
         }
 
-        return selectedObject.GetComponent<Graphic>();
+        Transform optionRoot = FindOptionRoot(selectedObject.transform);
+        return optionRoot != null ? FindChildGraphic(optionRoot, "Background") : null;
     }
 
     private Transform FindOptionRoot(Transform selectedTransform)
