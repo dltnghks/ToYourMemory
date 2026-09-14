@@ -29,6 +29,8 @@ public sealed class UISettingPopup : UIPopupBase
     private bool initialized;
     private GameObject currentKeyboardSelectedObject;
     private Outline currentKeyboardOutline;
+    private SettingsManager settingsManager;
+    private bool isEditingSettings;
 
     protected override void Awake()
     {
@@ -59,6 +61,7 @@ public sealed class UISettingPopup : UIPopupBase
 
     private void OnDisable()
     {
+        CancelSettingsEdit();
         ClearKeyboardHighlight();
         ClearPopupSelection();
     }
@@ -79,6 +82,17 @@ public sealed class UISettingPopup : UIPopupBase
 
     protected override void OnShow()
     {
+        settingsManager = GameServices.Settings;
+        if (settingsManager != null)
+        {
+            settingsManager.BeginEdit();
+            isEditingSettings = true;
+            SettingsPopupBindings.Bind(this, settingsManager.Working);
+        }
+        else
+        {
+            Debug.LogError("SettingsManager is missing. Settings cannot be edited.", this);
+        }
         RebuildReferences();
         BindTabs();
         BindButtons();
@@ -89,6 +103,7 @@ public sealed class UISettingPopup : UIPopupBase
 
     protected override void OnHide()
     {
+        CancelSettingsEdit();
         ClearKeyboardHighlight();
         ClearPopupSelection();
     }
@@ -497,15 +512,32 @@ public sealed class UISettingPopup : UIPopupBase
 
     private void ApplySettings()
     {
-        // TODO: Connect this to SettingsManager when persistent setting data is added.
+        if (!isEditingSettings || settingsManager == null)
+        {
+            return;
+        }
+
+        settingsManager.Apply();
+        isEditingSettings = false;
         PlayUiSound(confirmSoundId);
         Close();
     }
 
     private void CloseWithCancelSound()
     {
+        CancelSettingsEdit();
         PlayUiSound(cancelSoundId);
         Close();
+    }
+
+    private void CancelSettingsEdit()
+    {
+        if (isEditingSettings && settingsManager != null)
+        {
+            settingsManager.Cancel();
+        }
+
+        isEditingSettings = false;
     }
 
     private void PlayUiSound(SoundId soundId)

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 public sealed class SettingsManager : MonoBehaviour
@@ -9,6 +10,7 @@ public sealed class SettingsManager : MonoBehaviour
     private SettingsData currentSettings;
     private SettingsData workingSettings;
     private bool initialized;
+    private Image brightnessOverlay;
 
     public event Action SettingsApplied;
     public event Action WorkingSettingsChanged;
@@ -45,6 +47,11 @@ public sealed class SettingsManager : MonoBehaviour
         Initialize();
     }
 
+    private void Start()
+    {
+        ApplyRuntimeSettings();
+    }
+
     public void Initialize()
     {
         if (initialized)
@@ -71,6 +78,7 @@ public sealed class SettingsManager : MonoBehaviour
         workingSettings.Sanitize();
         currentSettings = workingSettings.Clone();
         Save();
+        ApplyRuntimeSettings();
         SettingsApplied?.Invoke();
     }
 
@@ -93,7 +101,82 @@ public sealed class SettingsManager : MonoBehaviour
         currentSettings = LoadSettings();
         workingSettings = currentSettings.Clone();
         initialized = true;
+        ApplyRuntimeSettings();
+        SettingsApplied?.Invoke();
         WorkingSettingsChanged?.Invoke();
+    }
+
+    public void ApplyRuntimeSettings()
+    {
+        EnsureInitialized();
+        if (!Application.isPlaying)
+        {
+            return;
+        }
+
+        AudioManager audio = GameServices.Audio;
+        if (audio != null)
+        {
+            audio.SetVolume(AudioChannel.Master, currentSettings.Audio.MasterVolume);
+            audio.SetVolume(AudioChannel.Bgm, currentSettings.Audio.BgmVolume);
+            audio.SetVolume(AudioChannel.Sfx, currentSettings.Audio.SfxVolume);
+            audio.SetVolume(AudioChannel.Ui, currentSettings.Audio.SfxVolume);
+            audio.SetVolume(AudioChannel.Ambience, currentSettings.Audio.SfxVolume * currentSettings.Audio.AmbienceVolume);
+        }
+
+        GraphicsSettingsData graphics = currentSettings.Graphics;
+        if (graphics.QualityLevel >= 0)
+        {
+            int qualityLevel = Mathf.Clamp(graphics.QualityLevel, 0, QualitySettings.names.Length - 1);
+            if (QualitySettings.GetQualityLevel() != qualityLevel)
+            {
+                QualitySettings.SetQualityLevel(qualityLevel, true);
+            }
+        }
+
+        // A selected FPS limit must not be overridden by the profile's VSync setting.
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = (int)graphics.FrameRateLimit;
+
+        if (!Application.isEditor)
+        {
+            FullScreenMode mode = graphics.ScreenMode == GameScreenMode.Windowed
+                ? FullScreenMode.Windowed
+                : graphics.ScreenMode == GameScreenMode.BorderlessWindow
+                    ? FullScreenMode.FullScreenWindow : FullScreenMode.ExclusiveFullScreen;
+            Screen.SetResolution(graphics.ResolutionWidth, graphics.ResolutionHeight, mode);
+        }
+
+        ApplyBrightness(graphics.Brightness);
+    }
+
+    private void ApplyBrightness(float brightness)
+    {
+        if (brightnessOverlay == null && brightness < 1f)
+        {
+            GameObject overlay = new GameObject("SettingsBrightness", typeof(RectTransform), typeof(Canvas));
+            overlay.transform.SetParent(transform, false);
+            Canvas canvas = overlay.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = short.MaxValue;
+
+            GameObject panel = new GameObject("Dim", typeof(RectTransform), typeof(Image));
+            panel.transform.SetParent(overlay.transform, false);
+            RectTransform rect = panel.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            brightnessOverlay = panel.GetComponent<Image>();
+            brightnessOverlay.raycastTarget = false;
+        }
+
+        if (brightnessOverlay != null)
+        {
+            // Keep the minimum readable so the player can always restore brightness.
+            brightnessOverlay.color = new Color(0f, 0f, 0f, (1f - Mathf.Clamp01(brightness)) * 0.6f);
+            brightnessOverlay.enabled = brightness < 1f;
+        }
     }
 
     public void DeleteSavedSettings()

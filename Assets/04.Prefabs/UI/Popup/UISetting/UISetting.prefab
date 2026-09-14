@@ -928,6 +928,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 654061698543890397}
+  - component: {fileID: 7586862992945018022}
   m_Layer: 5
   m_Name: "SelectElement - \uAC8C\uC784 \uD328\uB4DC \uCEE4\uC11C \uAC10\uB3C4"
   m_TagString: Untagged
@@ -956,6 +957,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -439}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &7586862992945018022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 414124822115502552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d0cdb1aacc371245be9a0cffb89b12e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingSliderOption
+  optionId: 7
+  definition: {fileID: 11400000, guid: cabb1c004615dd64896e29d81a81b126, type: 2}
+  labelText: {fileID: 4374968996271474442}
+  valueText: {fileID: 0}
+  slider: {fileID: 2907545846948671564}
+  decreaseButton: {fileID: 0}
+  increaseButton: {fileID: 0}
+  step: 0.1
 --- !u!1 &428107539341295529
 GameObject:
   m_ObjectHideFlags: 0
@@ -3435,6 +3456,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7179392912158696860}
+  - component: {fileID: 3771274191426574912}
   m_Layer: 5
   m_Name: "ToggleElement - \uD6A8\uACFC\uC74C"
   m_TagString: Untagged
@@ -3463,6 +3485,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -373}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &3771274191426574912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1078656953490845917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d0cdb1aacc371245be9a0cffb89b12e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingSliderOption
+  optionId: 10
+  definition: {fileID: 11400000, guid: 2b6530c20ba48884e854ba5de6f6a8ac, type: 2}
+  labelText: {fileID: 3156702393448785614}
+  valueText: {fileID: 0}
+  slider: {fileID: 2460935922797074321}
+  decreaseButton: {fileID: 0}
+  increaseButton: {fileID: 0}
+  step: 0.1
 --- !u!1 &1083232815670471451
 GameObject:
   m_ObjectHideFlags: 0
@@ -3609,6 +3651,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7124569637848390217}
+  - component: {fileID: 7314846787161169769}
   m_Layer: 5
   m_Name: "ToggleElement - \uC790\uB3D9 \uD78C\uD2B8"
   m_TagString: Untagged
@@ -3637,6 +3680,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -307}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &7314846787161169769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118569800008863496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 423620791ae7638489f5acbeb7486e13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingToggleOption
+  optionId: 2
+  definition: {fileID: 11400000, guid: 84b12c015576a1e48a39ddb16a20d70d, type: 2}
+  labelText: {fileID: 3076804741401041179}
+  onButton: {fileID: 2846615900828092290}
+  offButton: {fileID: 4409038422879025297}
+  onSelectedObject: {fileID: 0}
+  offSelectedObject: {fileID: 0}
+  value: 0
 --- !u!1 &1120521923088459149
 GameObject:
   m_ObjectHideFlags: 0
@@ -3721,6 +3784,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7105730450598045863}
+  - component: {fileID: 7740308109611927216}
   m_Layer: 5
   m_Name: "SelectElement - \uD504\uB808\uC784 \uC81C\uD55C"
   m_TagString: Untagged
@@ -3749,6 +3813,29 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -439}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &7740308109611927216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1136836931455040998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa359abd16b71c24182c639f15f28332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingChoiceOption
+  optionId: 14
+  definition: {fileID: 11400000, guid: 3cf289c48556fb042aeb934424d1e4ff, type: 2}
+  labelText: {fileID: 3094025689131412469}
+  valueText: {fileID: 8753530882859110086}
+  previousButton: {fileID: 2864879184763188588}
+  nextButton: {fileID: 4427921827346418303}
+  options: []
+  index: 0
+  levelIndicators: []
+  activeLevelSprite: {fileID: 0}
+  inactiveLevelSprite: {fileID: 0}
 --- !u!1 &1138629903477626482
 GameObject:
   m_ObjectHideFlags: 0
@@ -4373,6 +4460,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9204992690685061912}
+  - component: {fileID: 5209342648305819183}
   m_Layer: 5
   m_Name: "SelectElement - \uC5B8\uC5B4"
   m_TagString: Untagged
@@ -4401,6 +4489,29 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -241}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &5209342648305819183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1361440642301378137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa359abd16b71c24182c639f15f28332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingChoiceOption
+  optionId: 1
+  definition: {fileID: 11400000, guid: bcffc180457a1764fbe2e563f6d3ae29, type: 2}
+  labelText: {fileID: 4022343249906067530}
+  valueText: {fileID: 7230773099026812281}
+  previousButton: {fileID: 4242404420642633427}
+  nextButton: {fileID: 2328703326677731776}
+  options: []
+  index: 0
+  levelIndicators: []
+  activeLevelSprite: {fileID: 0}
+  inactiveLevelSprite: {fileID: 0}
 --- !u!1 &1365649903669808022
 GameObject:
   m_ObjectHideFlags: 0
@@ -5430,6 +5541,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8785653002956275585}
+  - component: {fileID: 4400905245912246122}
   m_Layer: 5
   m_Name: "SelectElement - \uB300\uC0AC \uC18D\uB3C4"
   m_TagString: Untagged
@@ -5458,6 +5570,32 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -373}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &4400905245912246122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492542794704874176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa359abd16b71c24182c639f15f28332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingChoiceOption
+  optionId: 3
+  definition: {fileID: 11400000, guid: a37140d4959ec2c43aa2d08e80d6cd01, type: 2}
+  labelText: {fileID: 3566964228764187859}
+  valueText: {fileID: 7064600924280674784}
+  previousButton: {fileID: 4373646808281752138}
+  nextButton: {fileID: 2739151303055859033}
+  options: []
+  index: 0
+  levelIndicators:
+  - {fileID: 8234796936749424653}
+  - {fileID: 6581808054397699056}
+  - {fileID: 1742437188373215995}
+  activeLevelSprite: {fileID: 21300000, guid: 4350ec00e573ad04fa38ef5fbe718128, type: 3}
+  inactiveLevelSprite: {fileID: 21300000, guid: 87f7ecdcf8c5dd749a2fd342422a9ed0, type: 3}
 --- !u!1 &1494545733067112495
 GameObject:
   m_ObjectHideFlags: 0
@@ -8615,6 +8753,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5740976456646281949}
+  - component: {fileID: 4709716762647585862}
   m_Layer: 5
   m_Name: "ToggleElement - \uC74C\uD5A5 \uD6A8\uACFC \uC2DC\uAC01\uD654"
   m_TagString: Untagged
@@ -8643,6 +8782,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -373}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &4709716762647585862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2519324958098120604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 423620791ae7638489f5acbeb7486e13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingToggleOption
+  optionId: 17
+  definition: {fileID: 11400000, guid: 4600a22fd604b76458b6b4433d027249, type: 2}
+  labelText: {fileID: 558591907102886287}
+  onButton: {fileID: 788890700197566230}
+  offButton: {fileID: 1171930862220240901}
+  onSelectedObject: {fileID: 0}
+  offSelectedObject: {fileID: 0}
+  value: 0
 --- !u!1 &2523760694293218394
 GameObject:
   m_ObjectHideFlags: 0
@@ -13527,6 +13686,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6695199251252820026}
+  - component: {fileID: 5557422396385376678}
   m_Layer: 5
   m_Name: "ToggleElement - \uC804\uCCB4 \uC74C\uB7C9"
   m_TagString: Untagged
@@ -13555,6 +13715,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -241}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &5557422396385376678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3580461926890351995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d0cdb1aacc371245be9a0cffb89b12e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingSliderOption
+  optionId: 8
+  definition: {fileID: 11400000, guid: 37651be8b457fb448a447503e353e178, type: 2}
+  labelText: {fileID: 1479062997936405352}
+  valueText: {fileID: 0}
+  slider: {fileID: 5226714846843428277}
+  decreaseButton: {fileID: 0}
+  increaseButton: {fileID: 0}
+  step: 0.1
 --- !u!1 &3607637083339144126
 GameObject:
   m_ObjectHideFlags: 0
@@ -14403,6 +14583,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6422394192698351254}
+  - component: {fileID: 7112110920456886022}
   m_Layer: 5
   m_Name: "SelectElement - \uAE00\uC790 \uD06C\uAE30"
   m_TagString: Untagged
@@ -14431,6 +14612,32 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -307}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &7112110920456886022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3781500200421395415}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa359abd16b71c24182c639f15f28332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingChoiceOption
+  optionId: 16
+  definition: {fileID: 11400000, guid: 4c2a08806cb8a3f4baae54adb6c03ff1, type: 2}
+  labelText: {fileID: 1246479736878652868}
+  valueText: {fileID: 4811679188135786743}
+  previousButton: {fileID: 2053172210456839005}
+  nextButton: {fileID: 490732100244028494}
+  options: []
+  index: 0
+  levelIndicators:
+  - {fileID: 6528400695551787477}
+  - {fileID: 2767553907030927751}
+  - {fileID: 6155019475290221098}
+  activeLevelSprite: {fileID: 21300000, guid: 4350ec00e573ad04fa38ef5fbe718128, type: 3}
+  inactiveLevelSprite: {fileID: 21300000, guid: 87f7ecdcf8c5dd749a2fd342422a9ed0, type: 3}
 --- !u!1 &3783741444661546295
 GameObject:
   m_ObjectHideFlags: 0
@@ -15715,6 +15922,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5853320485709755305}
+  - component: {fileID: 5239575394200646319}
   m_Layer: 5
   m_Name: "SelectElement - \uD654\uBA74 \uD615\uC2DD"
   m_TagString: Untagged
@@ -15743,6 +15951,29 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -241}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &5239575394200646319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4350847638963332840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa359abd16b71c24182c639f15f28332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingChoiceOption
+  optionId: 11
+  definition: {fileID: 11400000, guid: d7d446e284cc2c34a87504f5f481fb16, type: 2}
+  labelText: {fileID: 1826108712540041467}
+  valueText: {fileID: 5394540771063305672}
+  previousButton: {fileID: 1469743284079685218}
+  nextButton: {fileID: 1068664534291648881}
+  options: []
+  index: 0
+  levelIndicators: []
+  activeLevelSprite: {fileID: 0}
+  inactiveLevelSprite: {fileID: 0}
 --- !u!1 &4353417671995870215
 GameObject:
   m_ObjectHideFlags: 0
@@ -16689,6 +16920,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3237967781338816641}
+  - component: {fileID: 7016811269598695010}
   m_Layer: 5
   m_Name: "SelectElement - \uCE74\uBA54\uB77C \uC90C \uC18D\uB3C4"
   m_TagString: Untagged
@@ -16717,6 +16949,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -307}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &7016811269598695010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4734947399269791168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d0cdb1aacc371245be9a0cffb89b12e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingSliderOption
+  optionId: 5
+  definition: {fileID: 11400000, guid: 29409a5b644e1f343aa6b0ce315528a0, type: 2}
+  labelText: {fileID: 7242664788467311571}
+  valueText: {fileID: 0}
+  slider: {fileID: 4135388114341072683}
+  decreaseButton: {fileID: 0}
+  increaseButton: {fileID: 0}
+  step: 0.1
 --- !u!1 &4761362243259982722
 GameObject:
   m_ObjectHideFlags: 0
@@ -17773,6 +18025,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2923491957399149715}
+  - component: {fileID: 928450208585858610}
   m_Layer: 5
   m_Name: "ToggleElement - \uC9C4\uD589 \uACBD\uB85C \uD45C\uC2DC"
   m_TagString: Untagged
@@ -17801,6 +18054,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -241}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &928450208585858610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5028321116859550162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 423620791ae7638489f5acbeb7486e13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingToggleOption
+  optionId: 15
+  definition: {fileID: 11400000, guid: 0fc66be5ef3147446b3ddb42cf6194c3, type: 2}
+  labelText: {fileID: 6989265259197505473}
+  onButton: {fileID: 7911958339739058520}
+  offButton: {fileID: 8610274669225901643}
+  onSelectedObject: {fileID: 0}
+  offSelectedObject: {fileID: 0}
+  value: 0
 --- !u!1 &5030574228104282651
 GameObject:
   m_ObjectHideFlags: 0
@@ -21945,6 +22218,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3804080802000319713}
+  - component: {fileID: 6573665132751751483}
   m_Layer: 5
   m_Name: "ToggleElement - \uBC30\uACBD \uC74C\uC545"
   m_TagString: Untagged
@@ -21973,6 +22247,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -307}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &6573665132751751483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6453856511769846176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d0cdb1aacc371245be9a0cffb89b12e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingSliderOption
+  optionId: 9
+  definition: {fileID: 11400000, guid: 66f1e92f6bb503143821ca465d36ed8a, type: 2}
+  labelText: {fileID: 8981937560545818547}
+  valueText: {fileID: 0}
+  slider: {fileID: 4546834088378051585}
+  decreaseButton: {fileID: 0}
+  increaseButton: {fileID: 0}
+  step: 0.1
 --- !u!1 &6470783566338886815
 GameObject:
   m_ObjectHideFlags: 0
@@ -23670,6 +23964,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3679095757459552203}
+  - component: {fileID: 9144515617655527014}
   m_Layer: 5
   m_Name: "ToggleElement - \uCEE8\uD2B8\uB864\uB7EC \uC124\uC815"
   m_TagString: Untagged
@@ -23698,6 +23993,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -373}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &9144515617655527014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6797265550901469834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 423620791ae7638489f5acbeb7486e13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingToggleOption
+  optionId: 6
+  definition: {fileID: 11400000, guid: 7cbcbc8bac2d59147a55043ffd9dc4e5, type: 2}
+  labelText: {fileID: 8890749787537355929}
+  onButton: {fileID: 8525453026665638400}
+  offButton: {fileID: 7845628279439086867}
+  onSelectedObject: {fileID: 0}
+  offSelectedObject: {fileID: 0}
+  value: 0
 --- !u!1 &6814635950799000347
 GameObject:
   m_ObjectHideFlags: 0
@@ -25328,6 +25643,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 713524953443026963}
+  - component: {fileID: 4012678901625602665}
   m_Layer: 5
   m_Name: "SelectElement - \uD654\uBA74 \uBC1D\uAE30"
   m_TagString: Untagged
@@ -25356,6 +25672,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -373}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &4012678901625602665
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7258826448401063250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d0cdb1aacc371245be9a0cffb89b12e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingSliderOption
+  optionId: 13
+  definition: {fileID: 11400000, guid: 4289961daf94ccd43ad0fc3bf3b2229a, type: 2}
+  labelText: {fileID: 4722724464848505665}
+  valueText: {fileID: 0}
+  slider: {fileID: 5296768012134975418}
+  decreaseButton: {fileID: 0}
+  increaseButton: {fileID: 0}
+  step: 0.1
 --- !u!1 &7358825105352148774
 GameObject:
   m_ObjectHideFlags: 0
@@ -26960,6 +27296,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2216134436796496871}
+  - component: {fileID: 5943653400008855444}
   m_Layer: 5
   m_Name: "SelectElement - \uB9C8\uC6B0\uC2A4 \uAC10\uB3C4"
   m_TagString: Untagged
@@ -26988,6 +27325,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -241}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &5943653400008855444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8330306496277343910}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d0cdb1aacc371245be9a0cffb89b12e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingSliderOption
+  optionId: 4
+  definition: {fileID: 11400000, guid: eb93980ee0108fd499484b711d2d25e1, type: 2}
+  labelText: {fileID: 6245865195031050421}
+  valueText: {fileID: 0}
+  slider: {fileID: 8370784776103475788}
+  decreaseButton: {fileID: 0}
+  increaseButton: {fileID: 0}
+  step: 0.1
 --- !u!1 &8376002665482204475
 GameObject:
   m_ObjectHideFlags: 0
@@ -27706,6 +28063,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1904555705829022999}
+  - component: {fileID: 4530011474888495061}
   m_Layer: 5
   m_Name: "ToggleElement - \uD30C\uD2F0\uD074 \uD6A8\uACFC"
   m_TagString: Untagged
@@ -27734,6 +28092,26 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -439}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &4530011474888495061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8589539089259120726}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 423620791ae7638489f5acbeb7486e13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingToggleOption
+  optionId: 18
+  definition: {fileID: 11400000, guid: b70301eab17df864aa2f58fa45f6e67d, type: 2}
+  labelText: {fileID: 5909523808476143173}
+  onButton: {fileID: 6859245085444997340}
+  offButton: {fileID: 5008517433067962319}
+  onSelectedObject: {fileID: 0}
+  offSelectedObject: {fileID: 0}
+  value: 0
 --- !u!1 &8600634874373045016
 GameObject:
   m_ObjectHideFlags: 0
@@ -28502,6 +28880,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6774647536915404473}
+  - component: {fileID: 4296910766472674045}
   m_Layer: 5
   m_Name: "SelectElement - \uADF8\uB798\uD53D \uD488\uC9C8"
   m_TagString: Untagged
@@ -28530,6 +28909,32 @@ RectTransform:
   m_AnchoredPosition: {x: 218, y: -307}
   m_SizeDelta: {x: 798, y: 77}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &4296910766472674045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8721963482884038354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa359abd16b71c24182c639f15f28332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingChoiceOption
+  optionId: 12
+  definition: {fileID: 11400000, guid: 938e6e70666a4384bbc83f506354bb0a, type: 2}
+  labelText: {fileID: 4654234907588558616}
+  valueText: {fileID: 6119834494428850074}
+  previousButton: {fileID: 2514951581173348446}
+  nextButton: {fileID: 6342473818912557935}
+  options: []
+  index: 0
+  levelIndicators:
+  - {fileID: 7601712517563841593}
+  - {fileID: 813386046748526566}
+  - {fileID: 6941296234020098069}
+  activeLevelSprite: {fileID: 21300000, guid: 4350ec00e573ad04fa38ef5fbe718128, type: 3}
+  inactiveLevelSprite: {fileID: 21300000, guid: 87f7ecdcf8c5dd749a2fd342422a9ed0, type: 3}
 --- !u!1 &8753196227153682319
 GameObject:
   m_ObjectHideFlags: 0

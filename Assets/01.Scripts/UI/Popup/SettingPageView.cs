@@ -15,11 +15,19 @@ public sealed class SettingPageView : MonoBehaviour
 
     public Selectable GetFirstSelectable()
     {
-        if (firstSelectable != null)
+        if (firstSelectable != null && firstSelectable.gameObject.activeInHierarchy && firstSelectable.IsInteractable())
         {
             return firstSelectable;
         }
 
-        return GetComponentInChildren<Selectable>(true);
+        foreach (Selectable selectable in GetComponentsInChildren<Selectable>())
+        {
+            if (selectable.IsInteractable())
+            {
+                return selectable;
+            }
+        }
+
+        return null;
     }
 }

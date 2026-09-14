@@ -238,6 +238,11 @@ public bool IsRespawning { get; set; } = false;
     if (_input.look.sqrMagnitude >= _threshold && !LockCameraPosition)
     {
         float deltaTimeMultiplier = IsCurrentDeviceMouse ? 1.0f : Time.deltaTime;
+        SettingsManager settings = GameServices.Settings;
+        if (IsCurrentDeviceMouse && settings != null)
+        {
+            deltaTimeMultiplier *= Mathf.Lerp(0.1f, 1f, settings.Current.Control.MouseSensitivity);
+        }
 
         _cinemachineTargetYaw += _input.look.x * deltaTimeMultiplier * LookSensitivity.x;
         _cinemachineTargetPitch += _input.look.y * deltaTimeMultiplier * LookSensitivity.y;

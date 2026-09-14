@@ -26,6 +26,7 @@ public sealed class AudioManager : MonoBehaviour
 
     private readonly Dictionary<SoundId, SoundDefinition> definitionById = new Dictionary<SoundId, SoundDefinition>();
     private readonly List<AudioSource> pooledSources = new List<AudioSource>();
+    private readonly Dictionary<AudioSource, SourceVolume> sourceVolumes = new Dictionary<AudioSource, SourceVolume>();
     private Coroutine bgmFadeRoutine;
     private Coroutine ambienceFadeRoutine;
 
@@ -121,10 +122,13 @@ public sealed class AudioManager : MonoBehaviour
             return;
         }
 
-        AudioSource source = GetDefaultSource(channel);
+        AudioSource source = GetAvailablePooledSource();
         source.pitch = 1f;
         source.spatialBlend = 0f;
-        source.PlayOneShot(clip, Mathf.Clamp01(volume) * GetChannelVolume(channel));
+        source.clip = clip;
+        source.loop = false;
+        SetSourceVolume(source, channel, Mathf.Clamp01(volume));
+        source.Play();
     }
 
     public void PlayClipAt(AudioClip clip, Vector3 position, AudioChannel channel = AudioChannel.Sfx, float volume = 1f, float spatialBlend = 1f)
@@ -140,7 +144,7 @@ public sealed class AudioManager : MonoBehaviour
         source.loop = false;
         source.pitch = 1f;
         source.spatialBlend = Mathf.Clamp01(spatialBlend);
-        source.volume = Mathf.Clamp01(volume) * GetChannelVolume(channel);
+        SetSourceVolume(source, channel, Mathf.Clamp01(volume));
         source.Play();
     }
 
@@ -238,23 +242,15 @@ public sealed class AudioManager : MonoBehaviour
             return;
         }
 
-        AudioSource source = position.HasValue ? GetAvailablePooledSource() : GetDefaultSource(definition.Channel);
+        AudioSource source = GetAvailablePooledSource();
         source.transform.position = position ?? transform.position;
         source.pitch = definition.GetPitch();
         source.spatialBlend = position.HasValue ? Mathf.Clamp01(definition.SpatialBlend) : 0f;
         source.loop = false;
 
-        float volume = definition.Volume * Mathf.Clamp01(volumeScale) * GetChannelVolume(definition.Channel);
-        if (position.HasValue)
-        {
-            source.clip = clip;
-            source.volume = volume;
-            source.Play();
-        }
-        else
-        {
-            source.PlayOneShot(clip, volume);
-        }
+        source.clip = clip;
+        SetSourceVolume(source, definition.Channel, definition.Volume * Mathf.Clamp01(volumeScale));
+        source.Play();
     }
 
     private void PlayPersistent(SoundId soundId, AudioSource source, AudioChannel channel, float fadeSeconds, ref Coroutine fadeRoutine)
@@ -300,19 +296,19 @@ public sealed class AudioManager : MonoBehaviour
             yield break;
         }
 
-        float startVolume = source.isPlaying ? source.volume : 0f;
-        float targetVolume = clipVolume * GetChannelVolume(channel);
+        float startVolume = source.isPlaying && sourceVolumes.TryGetValue(source, out SourceVolume previous)
+            ? previous.Gain : 0f;
         source.clip = clip;
         source.loop = true;
-        source.volume = startVolume;
+        SetSourceVolume(source, channel, startVolume);
         source.Play();
 
-        yield return FadeVolumeRoutine(source, startVolume, targetVolume, fadeSeconds);
+        yield return FadeVolumeRoutine(source, startVolume, clipVolume, fadeSeconds);
     }
 
     private IEnumerator StopPersistentRoutine(AudioSource source, float fadeSeconds)
     {
-        float startVolume = source.volume;
+        float startVolume = sourceVolumes.TryGetValue(source, out SourceVolume volume) ? volume.Gain : 0f;
         yield return FadeVolumeRoutine(source, startVolume, 0f, fadeSeconds);
         source.Stop();
         source.clip = null;
@@ -320,9 +316,11 @@ public sealed class AudioManager : MonoBehaviour
 
     private IEnumerator FadeVolumeRoutine(AudioSource source, float startVolume, float targetVolume, float fadeSeconds)
     {
+        AudioChannel channel = sourceVolumes.TryGetValue(source, out SourceVolume volume)
+            ? volume.Channel : AudioChannel.Sfx;
         if (fadeSeconds <= 0f)
         {
-            source.volume = targetVolume;
+            SetSourceVolume(source, channel, targetVolume);
             yield break;
         }
 
@@ -330,11 +328,11 @@ public sealed class AudioManager : MonoBehaviour
         while (elapsed < fadeSeconds)
         {
             elapsed += Time.unscaledDeltaTime;
-            source.volume = Mathf.Lerp(startVolume, targetVolume, elapsed / fadeSeconds);
+            SetSourceVolume(source, channel, Mathf.Lerp(startVolume, targetVolume, elapsed / fadeSeconds));
             yield return null;
         }
 
-        source.volume = targetVolume;
+        SetSourceVolume(source, channel, targetVolume);
     }
 
     private AudioSource GetDefaultSource(AudioChannel channel)
@@ -394,14 +392,30 @@ public sealed class AudioManager : MonoBehaviour
 
     private void ApplyPersistentSourceVolumes()
     {
-        if (bgmSource != null)
+        foreach (KeyValuePair<AudioSource, SourceVolume> entry in sourceVolumes)
         {
-            bgmSource.volume = bgmVolume * masterVolume;
+            if (entry.Key != null)
+            {
+                entry.Key.volume = entry.Value.Gain * GetChannelVolume(entry.Value.Channel);
+            }
+        }
+    }
+
+    private void SetSourceVolume(AudioSource source, AudioChannel channel, float gain)
+    {
+        sourceVolumes[source] = new SourceVolume(channel, gain);
+        source.volume = gain * GetChannelVolume(channel);
+    }
+
+    private readonly struct SourceVolume
+    {
+        public SourceVolume(AudioChannel channel, float gain)
+        {
+            Channel = channel;
+            Gain = gain;
         }
 
-        if (ambienceSource != null)
-        {
-            ambienceSource.volume = ambienceVolume * masterVolume;
-        }
+        public AudioChannel Channel { get; }
+        public float Gain { get; }
     }
 }

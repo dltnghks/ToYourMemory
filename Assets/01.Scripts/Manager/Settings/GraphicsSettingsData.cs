@@ -10,6 +10,7 @@ public sealed class GraphicsSettingsData
     [SerializeField] private float brightness = 1f;
     [SerializeField] private FrameRateLimit frameRateLimit = FrameRateLimit.Fps60;
     [SerializeField] private bool vSync = true;
+    [SerializeField] private int qualityLevel = -1;
     [SerializeField] private GraphicsQualityLevel shadowQuality = GraphicsQualityLevel.High;
     [SerializeField] private GraphicsQualityLevel particleQuality = GraphicsQualityLevel.High;
 
@@ -47,6 +48,12 @@ public sealed class GraphicsSettingsData
     {
         get => vSync;
         set => vSync = value;
+    }
+
+    public int QualityLevel
+    {
+        get => qualityLevel;
+        set => qualityLevel = Mathf.Max(-1, value);
     }
 
     public GraphicsQualityLevel ShadowQuality

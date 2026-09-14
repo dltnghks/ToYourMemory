@@ -21,6 +21,9 @@ public abstract class DialoguePresenterBase : MonoBehaviour
     private readonly DialogueTypewriter typewriter = new DialogueTypewriter();
     private GameObject presenterObject;
     private bool isVisible;
+    private float defaultDialogueFontSize;
+    private float defaultSpeakerFontSize;
+    private FontSizeLevel appliedFontSize = (FontSizeLevel)(-1);
 
     public bool IsVisible => isVisible;
     public bool IsTyping => typewriter.IsRevealing;
@@ -35,6 +38,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
 
     protected virtual void Update()
     {
+        ApplyFontSize();
         UpdateTypewriter();
     }
 
@@ -59,6 +63,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
         }
 
         OnBeforeShowLine(line);
+        ApplyFontSize();
         dialogueText.text = text ?? string.Empty;
         dialogueText.ForceMeshUpdate();
         typewriter.Begin(dialogueText.textInfo.characterCount);
@@ -154,6 +159,26 @@ public abstract class DialoguePresenterBase : MonoBehaviour
         }
     }
 
+    private void ApplyFontSize()
+    {
+        SettingsManager settings = GameServices.Settings;
+        FontSizeLevel level = settings != null ? settings.Current.Accessibility.FontSize : FontSizeLevel.Normal;
+        if (dialogueText == null || level == appliedFontSize)
+        {
+            return;
+        }
+
+        appliedFontSize = level;
+        float scale = level == FontSizeLevel.Small ? 0.85f : level == FontSizeLevel.Large ? 1.2f : 1f;
+        dialogueText.enableAutoSizing = false;
+        dialogueText.fontSize = defaultDialogueFontSize * scale;
+        if (speakerText != null)
+        {
+            speakerText.enableAutoSizing = false;
+            speakerText.fontSize = defaultSpeakerFontSize * scale;
+        }
+    }
+
     private void ApplyVisibleCharacterCount()
     {
         if (dialogueText != null)
@@ -186,6 +211,8 @@ public abstract class DialoguePresenterBase : MonoBehaviour
         presentation = presentation != null ? presentation : root.GetComponent<UIPresentation>();
         speakerText = speakerText != null ? speakerText : FindText("SpeakerNameText", "SpeakerNameText ");
         dialogueText = dialogueText != null ? dialogueText : FindText("DialogueText");
+        defaultDialogueFontSize = dialogueText != null ? dialogueText.fontSize : 0f;
+        defaultSpeakerFontSize = speakerText != null ? speakerText.fontSize : 0f;
 
         if (advanceButton == null)
         {

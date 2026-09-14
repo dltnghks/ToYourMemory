@@ -5,15 +5,22 @@ using UnityEngine.UI;
 
 public sealed class SettingChoiceOption : MonoBehaviour
 {
+    [SerializeField, HideInInspector] private SettingOptionId optionId;
+    [SerializeField] private ChoiceSettingOptionDefinition definition;
     [SerializeField] private TMP_Text labelText;
     [SerializeField] private TMP_Text valueText;
     [SerializeField] private Button previousButton;
     [SerializeField] private Button nextButton;
     [SerializeField] private string[] options;
     [SerializeField] private int index;
+    [SerializeField] private Image[] levelIndicators;
+    [SerializeField] private Sprite activeLevelSprite;
+    [SerializeField] private Sprite inactiveLevelSprite;
 
     private Action<int, string> onValueChanged;
 
+    public ChoiceSettingOptionDefinition Definition => definition;
+    public SettingOptionId OptionId => definition != null ? definition.OptionId : optionId;
     public int Index => index;
     public string Value => HasOptions ? options[index] : string.Empty;
 
@@ -46,6 +53,15 @@ public sealed class SettingChoiceOption : MonoBehaviour
         SetIndex(initialIndex, false);
     }
 
+    public void SetDefinition(ChoiceSettingOptionDefinition optionDefinition)
+    {
+        definition = optionDefinition;
+        if (definition != null)
+        {
+            optionId = definition.OptionId;
+        }
+    }
+
     public void SelectPrevious()
     {
         SetIndex(index - 1, true);
@@ -76,6 +92,32 @@ public sealed class SettingChoiceOption : MonoBehaviour
 
     private void Refresh()
     {
+        if (levelIndicators != null)
+        {
+            for (int i = 0; i < levelIndicators.Length; i++)
+            {
+                if (levelIndicators[i] == null)
+                {
+                    continue;
+                }
+
+                bool isVisible = HasOptions && i < options.Length;
+                levelIndicators[i].gameObject.SetActive(isVisible);
+                if (!isVisible)
+                {
+                    continue;
+                }
+
+                Sprite levelSprite = i == index ? activeLevelSprite : inactiveLevelSprite;
+                if (levelSprite != null)
+                {
+                    levelIndicators[i].sprite = levelSprite;
+                }
+
+                levelIndicators[i].color = Color.white;
+            }
+        }
+
         if (valueText == null)
         {
             return;
