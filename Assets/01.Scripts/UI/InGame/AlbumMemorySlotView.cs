@@ -36,6 +36,10 @@ public sealed class AlbumMemorySlotView : MonoBehaviour
         button.interactable = memory != null;
         artwork.sprite = memory != null ? memory.Photo : null;
         artwork.enabled = artwork.sprite != null;
+
+        Color color = artwork.color;
+        color.a = artwork.sprite != null ? 1f : 0f;
+        artwork.color = color;
     }
 
     private void HandleClick()
