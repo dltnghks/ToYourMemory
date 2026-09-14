@@ -82,16 +82,22 @@ public sealed class SceneFlowManager : MonoBehaviour
         LoadScene(SceneManager.GetActiveScene().name, gameManager != null ? gameManager.CurrentState : GameState.Playing);
     }
 
-    private void LoadScene(SceneId sceneId, GameState stateAfterLoad)
+    public bool LoadScene(SceneId sceneId, GameState stateAfterLoad)
     {
         string sceneName = GameServices.Data.GetSceneLoadName(sceneId);
         if (string.IsNullOrWhiteSpace(sceneName))
         {
             Debug.LogError($"Scene definition not found or empty: {sceneId}");
-            return;
+            return false;
+        }
+
+        if (IsLoading)
+        {
+            return false;
         }
 
         LoadScene(sceneName, stateAfterLoad);
+        return true;
     }
 
     private void LoadScene(string sceneName, GameState stateAfterLoad)

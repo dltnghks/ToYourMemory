@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 100002}
   - component: {fileID: 100003}
   - component: {fileID: 4609914444262755736}
+  - component: {fileID: -7874329776566869505}
   m_Layer: 5
   m_Name: WinderPuzzlePopup
   m_TagString: Untagged
@@ -61,11 +62,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8b2d4f6a1c3e47a9b5d7f0e2c6a91438, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::WinderPuzzlePopup
   hideOnAwake: 0
   canvasGroup: {fileID: 100002}
+  presentation: {fileID: -7874329776566869505}
   pauseWhileOpen: 0
+  backdropPrefab: {fileID: 0}
   titleText: {fileID: 0}
   closeButton: {fileID: 7780312584747357125}
   showInventory: 1
@@ -93,11 +96,28 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f7a9c2e6b1d48f0a3c5e7d9b2f61480, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleItemUseController
   previewRoot: {fileID: 0}
   previewImage: {fileID: 0}
   itemUseAnimator: {fileID: 0}
+  pointerIndicatorColor: {r: 1, g: 1, b: 1, a: 0.5}
+  pointerIndicatorSize: 36
+  pointerIndicatorLineWidth: 3
+--- !u!114 &-7874329776566869505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2220fda1022c8cc40b492731cf6312bc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIPresentation
+  preset: {fileID: 11400000, guid: 927170f9eebd86a4eba169e98f422488, type: 2}
+  motionTarget: {fileID: 7780312584747089351}
 --- !u!1 &300000
 GameObject:
   m_ObjectHideFlags: 0
@@ -145,7 +165,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -228,7 +248,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -334,6 +354,7 @@ GameObject:
   - component: {fileID: 2884235853355846928}
   - component: {fileID: 3388737531740617545}
   - component: {fileID: 3359420834805761981}
+  - component: {fileID: -9006556468470980630}
   m_Layer: 5
   m_Name: LeftButton
   m_TagString: Untagged
@@ -378,7 +399,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -408,7 +429,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -442,6 +463,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &-9006556468470980630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3878848435933142214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
+  motionTarget: {fileID: 3762354185849546307}
 --- !u!1 &5831527485882712268
 GameObject:
   m_ObjectHideFlags: 0
@@ -498,7 +533,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -528,7 +563,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9d3c7a1e5b6248f0a6d2c9e7b1435f80, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::WinderHandleTarget
   acceptedItem: {fileID: 11400000, guid: 63bf05c174d6bcb49b644075bf194f61, type: 2}
 --- !u!1 &7218640243384300153
@@ -543,6 +578,7 @@ GameObject:
   - component: {fileID: 8660951608908666268}
   - component: {fileID: 5958198442247047947}
   - component: {fileID: 2603597175491334523}
+  - component: {fileID: 8441383812437268120}
   m_Layer: 5
   m_Name: RightButton
   m_TagString: Untagged
@@ -587,7 +623,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -617,7 +653,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -651,6 +687,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8441383812437268120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7218640243384300153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
+  motionTarget: {fileID: 8109977015115737461}
 --- !u!1001 &7780312584746990438
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -879,7 +929,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 310001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7062164950592543446}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 420000, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -2348076257550623755}
   m_SourcePrefab: {fileID: 100100000, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
 --- !u!224 &7780312584747089351 stripped
 RectTransform:
@@ -896,9 +949,33 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 420003, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
   m_PrefabInstance: {fileID: 7780312584746990438}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 7780312584747357126}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::Button
+--- !u!1 &7780312584747357126 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 420000, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
+  m_PrefabInstance: {fileID: 7780312584746990438}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &-2348076257550623755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7780312584747357126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
+  motionTarget: {fileID: 7780312584747357127}
+--- !u!224 &7780312584747357127 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 420001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
+  m_PrefabInstance: {fileID: 7780312584746990438}
+  m_PrefabAsset: {fileID: 0}

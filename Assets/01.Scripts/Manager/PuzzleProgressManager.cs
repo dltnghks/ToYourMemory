@@ -78,6 +78,23 @@ public sealed class PuzzleProgressManager : MonoBehaviour
             progress.TightenedScrewIds.Contains(screwId);
     }
 
+    public void SaveCutProgress(string puzzleId, string cutTargetId)
+    {
+        if (string.IsNullOrWhiteSpace(puzzleId) || string.IsNullOrWhiteSpace(cutTargetId))
+        {
+            return;
+        }
+
+        GetOrCreateProgress(puzzleId).CompletedCutTargetIds.Add(cutTargetId);
+    }
+
+    public bool IsCutCompleted(string puzzleId, string cutTargetId)
+    {
+        return TryGetProgress(puzzleId, out PuzzleProgressData progress) &&
+            !string.IsNullOrWhiteSpace(cutTargetId) &&
+            progress.CompletedCutTargetIds.Contains(cutTargetId);
+    }
+
     public bool TryGetPlacement(string puzzleId, string pieceId, out string slotId)
     {
         if (TryGetProgress(puzzleId, out PuzzleProgressData progress))
@@ -113,6 +130,19 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         }
     }
 
+    public void ClearCutProgress(string puzzleId)
+    {
+        if (TryGetProgress(puzzleId, out PuzzleProgressData progress))
+        {
+            progress.CompletedCutTargetIds.Clear();
+        }
+    }
+
+    public void ClearAll()
+    {
+        progressByPuzzle.Clear();
+    }
+
     private bool TryGetProgress(string puzzleId, out PuzzleProgressData progress)
     {
         if (!string.IsNullOrWhiteSpace(puzzleId) && progressByPuzzle.TryGetValue(puzzleId, out progress))
@@ -140,5 +170,6 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         public PuzzleState State;
         public readonly Dictionary<string, string> PlacementByPiece = new Dictionary<string, string>();
         public readonly HashSet<string> TightenedScrewIds = new HashSet<string>();
+        public readonly HashSet<string> CompletedCutTargetIds = new HashSet<string>();
     }
 }

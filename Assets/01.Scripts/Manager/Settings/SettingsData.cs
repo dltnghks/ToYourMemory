@@ -62,6 +62,23 @@ public sealed class SettingsData
         graphics.ResolutionWidth = graphics.ResolutionWidth;
         graphics.ResolutionHeight = graphics.ResolutionHeight;
         graphics.Brightness = graphics.Brightness;
+        graphics.QualityLevel = graphics.QualityLevel;
+        if (!Enum.IsDefined(typeof(GameScreenMode), graphics.ScreenMode))
+        {
+            graphics.ScreenMode = GameScreenMode.Fullscreen;
+        }
+        if (!Enum.IsDefined(typeof(FrameRateLimit), graphics.FrameRateLimit))
+        {
+            graphics.FrameRateLimit = FrameRateLimit.Fps60;
+        }
+        if (!Enum.IsDefined(typeof(DialogueSpeed), game.DialogueSpeed))
+        {
+            game.DialogueSpeed = DialogueSpeed.Normal;
+        }
+        if (!Enum.IsDefined(typeof(FontSizeLevel), accessibility.FontSize))
+        {
+            accessibility.FontSize = FontSizeLevel.Normal;
+        }
         audio.MasterVolume = audio.MasterVolume;
         audio.BgmVolume = audio.BgmVolume;
         audio.SfxVolume = audio.SfxVolume;

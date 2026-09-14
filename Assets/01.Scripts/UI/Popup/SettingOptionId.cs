@@ -1,0 +1,22 @@
+public enum SettingOptionId
+{
+    None,
+    Language,
+    AutoHint,
+    DialogueSpeed,
+    MouseSensitivity,
+    CameraZoomSpeed,
+    GamepadEnabled,
+    GamepadCursorSensitivity,
+    MasterVolume,
+    BgmVolume,
+    SfxVolume,
+    ScreenMode,
+    QualityLevel,
+    Brightness,
+    FrameRateLimit,
+    Subtitles,
+    FontSize,
+    SoundEffectVisualization,
+    ReduceFlashingEffects
+}

@@ -9,11 +9,13 @@ public sealed class AlbumPopup : UIPopupBase
 {
     [Header("Entries (null entries keep an empty slot)")]
     [SerializeField] private AlbumEntryDefinition[] cardEntries = new AlbumEntryDefinition[8];
-    [SerializeField] private AlbumEntryDefinition[] photoEntries = new AlbumEntryDefinition[0];
+    [SerializeField] private AlbumMemoryDefinition[] memoryEntries = new AlbumMemoryDefinition[0];
 
     [Header("Views")]
     [SerializeField] private GameObject listRoot;
+    [SerializeField] private GameObject photoListRoot;
     [SerializeField] private AlbumSlotView[] slots;
+    [SerializeField] private AlbumMemorySlotView[] photoSlots;
     [SerializeField] private AlbumDetailView detailView;
 
     [Header("Navigation")]
@@ -30,15 +32,18 @@ public sealed class AlbumPopup : UIPopupBase
     [SerializeField] private float selectedTabOffset = -18f;
 
     private AlbumCollection collection;
-    private AlbumEntryDefinition selectedEntry;
+    private AlbumEntryDefinition selectedCardEntry;
+    private AlbumMemoryDefinition selectedMemory;
     private Vector2 cardsPosition;
     private Vector2 photosPosition;
     private bool isPhotoTab;
     private int pageIndex;
 
     public int PageIndex => pageIndex;
-    public int PageCount => Mathf.Max(1, Mathf.CeilToInt((float)Entries.Length / Mathf.Max(1, slots.Length)));
-    private AlbumEntryDefinition[] Entries => isPhotoTab ? photoEntries : cardEntries;
+    public int PageCount => Mathf.Max(1, Mathf.CeilToInt((float)ActiveEntryCount / Mathf.Max(1, ActiveSlotCount)));
+
+    private int ActiveEntryCount => isPhotoTab ? memoryEntries.Length : cardEntries.Length;
+    private int ActiveSlotCount => isPhotoTab ? photoSlots.Length : slots.Length;
 
     protected override void Awake()
     {
@@ -114,7 +119,7 @@ public sealed class AlbumPopup : UIPopupBase
 
     public override bool HandleBack()
     {
-        if (selectedEntry != null)
+        if (HasSelectedEntry())
         {
             ReturnToList();
         }
@@ -140,14 +145,14 @@ public sealed class AlbumPopup : UIPopupBase
     {
         isPhotoTab = photos;
         pageIndex = 0;
-        selectedEntry = null;
+        ClearSelection();
         Refresh();
         FocusFirstSlot();
     }
 
     private void ChangePage(int targetPage)
     {
-        if (selectedEntry != null || targetPage < 0 || targetPage >= PageCount || targetPage == pageIndex)
+        if (HasSelectedEntry() || targetPage < 0 || targetPage >= PageCount || targetPage == pageIndex)
         {
             return;
         }
@@ -161,13 +166,19 @@ public sealed class AlbumPopup : UIPopupBase
     private void Refresh()
     {
         pageIndex = Mathf.Clamp(pageIndex, 0, PageCount - 1);
-        bool showDetail = selectedEntry != null && collection != null && collection.IsAcquired(selectedEntry);
+        bool showDetail = IsSelectedEntryAcquired();
         if (!showDetail)
         {
-            selectedEntry = null;
+            ClearSelection();
         }
 
-        listRoot.SetActive(!showDetail);
+        bool showCardList = !showDetail && !isPhotoTab;
+        listRoot.SetActive(showCardList);
+        if (photoListRoot != null)
+        {
+            photoListRoot.SetActive(!showDetail && isPhotoTab);
+        }
+
         detailView.gameObject.SetActive(showDetail);
         previousButton.gameObject.SetActive(!showDetail && pageIndex > 0);
         nextButton.gameObject.SetActive(!showDetail && pageIndex < PageCount - 1);
@@ -182,26 +193,71 @@ public sealed class AlbumPopup : UIPopupBase
 
         if (showDetail)
         {
-            detailView.ShowEntry(selectedEntry, isPhotoTab);
+            if (isPhotoTab)
+            {
+                detailView.ShowMemory(selectedMemory);
+            }
+            else
+            {
+                detailView.ShowCard(selectedCardEntry);
+            }
+
             return;
         }
 
-        for (int i = 0; i < slots.Length; i++)
+        if (isPhotoTab)
         {
-            int index = pageIndex * slots.Length + i;
-            AlbumEntryDefinition entry = index < Entries.Length ? Entries[index] : null;
-            slots[i].Bind(entry, collection != null && collection.IsAcquired(entry), OpenEntry);
+            RefreshMemorySlots();
+        }
+        else
+        {
+            RefreshCardSlots();
         }
     }
 
-    private void OpenEntry(AlbumEntryDefinition entry)
+    private void RefreshCardSlots()
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            int index = pageIndex * slots.Length + i;
+            AlbumEntryDefinition entry = index < cardEntries.Length ? cardEntries[index] : null;
+            slots[i].Bind(entry, collection != null && collection.IsAcquired(entry), OpenCardEntry);
+        }
+    }
+
+    private void RefreshMemorySlots()
+    {
+        for (int i = 0; i < photoSlots.Length; i++)
+        {
+            int index = pageIndex * photoSlots.Length + i;
+            AlbumMemoryDefinition memory = index < memoryEntries.Length ? memoryEntries[index] : null;
+            photoSlots[i].Bind(memory, collection != null && collection.IsAcquired(memory), OpenMemory);
+        }
+    }
+
+    private void OpenCardEntry(AlbumEntryDefinition entry)
     {
         if (entry == null || collection == null || !collection.IsAcquired(entry))
         {
             return;
         }
 
-        selectedEntry = entry;
+        selectedCardEntry = entry;
+        selectedMemory = null;
+        Refresh();
+        Focus(returnButton);
+        PlaySound(SoundId.UiConfirm);
+    }
+
+    private void OpenMemory(AlbumMemoryDefinition memory)
+    {
+        if (memory == null || collection == null || !collection.IsAcquired(memory))
+        {
+            return;
+        }
+
+        selectedCardEntry = null;
+        selectedMemory = memory;
         Refresh();
         Focus(returnButton);
         PlaySound(SoundId.UiConfirm);
@@ -209,7 +265,7 @@ public sealed class AlbumPopup : UIPopupBase
 
     private void ReturnToList()
     {
-        selectedEntry = null;
+        ClearSelection();
         Refresh();
         FocusFirstSlot();
         PlaySound(SoundId.UiCancel);
@@ -223,17 +279,55 @@ public sealed class AlbumPopup : UIPopupBase
 
     private void FocusFirstSlot()
     {
-        foreach (AlbumSlotView slot in slots)
+        if (isPhotoTab)
         {
-            Button button = slot.GetComponent<Button>();
-            if (button.interactable)
+            foreach (AlbumMemorySlotView slot in photoSlots)
             {
-                Focus(button);
-                return;
+                Button button = slot.GetComponent<Button>();
+                if (button.interactable)
+                {
+                    Focus(button);
+                    return;
+                }
+            }
+        }
+        else
+        {
+            foreach (AlbumSlotView slot in slots)
+            {
+                Button button = slot.GetComponent<Button>();
+                if (button.interactable)
+                {
+                    Focus(button);
+                    return;
+                }
             }
         }
 
         Focus(closeButton);
+    }
+
+    private bool HasSelectedEntry()
+    {
+        return selectedCardEntry != null || selectedMemory != null;
+    }
+
+    private bool IsSelectedEntryAcquired()
+    {
+        if (collection == null)
+        {
+            return false;
+        }
+
+        return isPhotoTab
+            ? selectedMemory != null && collection.IsAcquired(selectedMemory)
+            : selectedCardEntry != null && collection.IsAcquired(selectedCardEntry);
+    }
+
+    private void ClearSelection()
+    {
+        selectedCardEntry = null;
+        selectedMemory = null;
     }
 
     private static void Bind(Button button, UnityAction action)

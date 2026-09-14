@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 100002}
   - component: {fileID: 100003}
   - component: {fileID: 100004}
+  - component: {fileID: 4853249284011538259}
   m_Layer: 5
   m_Name: TestPlacementPuzzlePopup
   m_TagString: Untagged
@@ -32,6 +33,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 200001}
+  - {fileID: 700001}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -65,9 +67,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePopup
   hideOnAwake: 0
   canvasGroup: {fileID: 100002}
+  presentation: {fileID: 4853249284011538259}
   pauseWhileOpen: 0
+  backdropPrefab: {fileID: 0}
   titleText: {fileID: 0}
   closeButton: {fileID: 0}
+  showInventory: 0
+  inventoryRoot: {fileID: 0}
   dragRoot: {fileID: 200001}
   pieces:
   - {fileID: 500004}
@@ -75,8 +81,11 @@ MonoBehaviour:
   slots:
   - {fileID: 300003}
   - {fileID: 400003}
+  initialPoints: []
+  initialPlacements: []
   restoreOnWrongDrop: 1
   allowReplacement: 0
+  boardRect: {fileID: 0}
 --- !u!114 &100004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -90,81 +99,20 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInventoryIndexHost
   indexPrefab: {fileID: 820003, guid: a7b8c9d0e1f24356a7b8c9d0e1f20314, type: 3}
---- !u!1 &700000
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 700001}
-  - component: {fileID: 700002}
-  - component: {fileID: 700003}
-  m_Layer: 5
-  m_Name: InventoryIndexContent
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &700001
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 700000}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 100001}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 24, y: 0}
-  m_SizeDelta: {x: 220, y: 720}
-  m_Pivot: {x: 0, y: 0.5}
---- !u!222 &700002
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 700000}
-  m_CullTransparentMesh: 1
---- !u!114 &700003
+--- !u!114 &4853249284011538259
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 700000}
+  m_GameObject: {fileID: 100000}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Script: {fileID: 11500000, guid: 2220fda1022c8cc40b492731cf6312bc, type: 3}
   m_Name:
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.055, g: 0.07, b: 0.1, a: 0.82}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_EditorClassIdentifier: Assembly-CSharp::UIPresentation
+  preset: {fileID: 11400000, guid: 927170f9eebd86a4eba169e98f422488, type: 2}
+  motionTarget: {fileID: 200001}
 --- !u!1 &200000
 GameObject:
   m_ObjectHideFlags: 0
@@ -175,6 +123,7 @@ GameObject:
   m_Component:
   - component: {fileID: 200001}
   - component: {fileID: 200002}
+  - component: {fileID: 2946506442347033179}
   m_Layer: 5
   m_Name: Board
   m_TagString: Untagged
@@ -235,6 +184,14 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!222 &2946506442347033179
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200000}
+  m_CullTransparentMesh: 1
 --- !u!1 &300000
 GameObject:
   m_ObjectHideFlags: 0
@@ -246,6 +203,7 @@ GameObject:
   - component: {fileID: 300001}
   - component: {fileID: 300002}
   - component: {fileID: 300003}
+  - component: {fileID: 4559331232253663604}
   m_Layer: 5
   m_Name: Slot_A
   m_TagString: Untagged
@@ -315,11 +273,21 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: piece_a
+  acceptedGroupId:
   snapTarget: {fileID: 0}
   feedbackImage: {fileID: 0}
+  useFeedbackImage: 1
   normalColor: {r: 0.3, g: 0.45, b: 0.65, a: 0.55}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 1}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 1}
+--- !u!222 &4559331232253663604
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 300000}
+  m_CullTransparentMesh: 1
 --- !u!1 &400000
 GameObject:
   m_ObjectHideFlags: 0
@@ -331,6 +299,7 @@ GameObject:
   - component: {fileID: 400001}
   - component: {fileID: 400002}
   - component: {fileID: 400003}
+  - component: {fileID: 7714834165662925985}
   m_Layer: 5
   m_Name: Slot_B
   m_TagString: Untagged
@@ -400,11 +369,21 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzleSlot
   acceptedPlacementId: piece_b
+  acceptedGroupId:
   snapTarget: {fileID: 0}
   feedbackImage: {fileID: 0}
+  useFeedbackImage: 1
   normalColor: {r: 0.3, g: 0.45, b: 0.65, a: 0.55}
   hoverColor: {r: 0.45, g: 0.85, b: 1, a: 1}
   occupiedColor: {r: 0.45, g: 1, b: 0.55, a: 1}
+--- !u!222 &7714834165662925985
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 400000}
+  m_CullTransparentMesh: 1
 --- !u!1 &500000
 GameObject:
   m_ObjectHideFlags: 0
@@ -417,6 +396,7 @@ GameObject:
   - component: {fileID: 500002}
   - component: {fileID: 500003}
   - component: {fileID: 500004}
+  - component: {fileID: 2201457621908901118}
   m_Layer: 5
   m_Name: Piece_A
   m_TagString: Untagged
@@ -498,6 +478,17 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: piece_a
+  placementGroupId:
+  fabricType: 0
+  requiredForCompletion: 1
+--- !u!222 &2201457621908901118
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 500000}
+  m_CullTransparentMesh: 1
 --- !u!1 &600000
 GameObject:
   m_ObjectHideFlags: 0
@@ -510,6 +501,7 @@ GameObject:
   - component: {fileID: 600002}
   - component: {fileID: 600003}
   - component: {fileID: 600004}
+  - component: {fileID: 2765071065385204573}
   m_Layer: 5
   m_Name: Piece_B
   m_TagString: Untagged
@@ -548,6 +540,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
   m_Color: {r: 0.45, g: 0.75, b: 0.95, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -569,6 +562,8 @@ MonoBehaviour:
 CanvasGroup:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 600000}
   m_Enabled: 1
   m_Alpha: 1
@@ -588,3 +583,89 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlacementPuzzlePiece
   placementId: piece_b
+  placementGroupId:
+  fabricType: 0
+  requiredForCompletion: 1
+--- !u!222 &2765071065385204573
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 600000}
+  m_CullTransparentMesh: 1
+--- !u!1 &700000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 700001}
+  - component: {fileID: 700002}
+  - component: {fileID: 700003}
+  m_Layer: 5
+  m_Name: InventoryIndexContent
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &700001
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 100001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 24, y: 0}
+  m_SizeDelta: {x: 220, y: 720}
+  m_Pivot: {x: 0, y: 0.5}
+--- !u!222 &700002
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700000}
+  m_CullTransparentMesh: 1
+--- !u!114 &700003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.055, g: 0.07, b: 0.1, a: 0.82}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1

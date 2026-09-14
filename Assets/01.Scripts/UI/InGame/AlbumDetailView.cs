@@ -14,20 +14,12 @@ public sealed class AlbumDetailView : MonoBehaviour
     [SerializeField] private Image decoration;
     [SerializeField] private Image doodle;
     [SerializeField] private Image[] badges;
-    [SerializeField] private Image photo;
-    [SerializeField] private TMP_Text photoCaption;
+    [SerializeField] private AlbumMemoryIllustrationView photoMemoryView;
 
-    public void ShowEntry(AlbumEntryDefinition entry, bool isPhoto)
+    public void ShowCard(AlbumEntryDefinition entry)
     {
-        cardLayout.SetActive(!isPhoto);
-        photoLayout.SetActive(isPhoto);
-
-        if (isPhoto)
-        {
-            SetSprite(photo, entry.Portrait);
-            photoCaption.text = entry.DisplayName;
-            return;
-        }
+        cardLayout.SetActive(true);
+        photoLayout.SetActive(false);
 
         englishName.text = entry.EnglishName;
         displayName.text = entry.DisplayName;
@@ -39,6 +31,17 @@ public sealed class AlbumDetailView : MonoBehaviour
         for (int i = 0; i < badges.Length; i++)
         {
             SetSprite(badges[i], entry.Badges != null && i < entry.Badges.Count ? entry.Badges[i] : null);
+        }
+    }
+
+    public void ShowMemory(AlbumMemoryDefinition memory)
+    {
+        cardLayout.SetActive(false);
+        photoLayout.SetActive(true);
+
+        if (photoMemoryView != null)
+        {
+            photoMemoryView.ShowMemory(memory);
         }
     }
 

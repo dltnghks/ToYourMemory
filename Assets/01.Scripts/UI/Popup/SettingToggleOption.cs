@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public sealed class SettingToggleOption : MonoBehaviour
 {
+    [SerializeField, HideInInspector] private SettingOptionId optionId;
+    [SerializeField] private ToggleSettingOptionDefinition definition;
     [SerializeField] private TMP_Text labelText;
     [SerializeField] private Button onButton;
     [SerializeField] private Button offButton;
@@ -14,6 +16,8 @@ public sealed class SettingToggleOption : MonoBehaviour
 
     private Action<bool> onValueChanged;
 
+    public ToggleSettingOptionDefinition Definition => definition;
+    public SettingOptionId OptionId => definition != null ? definition.OptionId : optionId;
     public bool Value => value;
 
     private void Awake()
@@ -40,6 +44,15 @@ public sealed class SettingToggleOption : MonoBehaviour
 
         onValueChanged = valueChanged;
         SetValue(initialValue, false);
+    }
+
+    public void SetDefinition(ToggleSettingOptionDefinition optionDefinition)
+    {
+        definition = optionDefinition;
+        if (definition != null)
+        {
+            optionId = definition.OptionId;
+        }
     }
 
     public void SetValue(bool newValue)

@@ -4,6 +4,7 @@ using UnityEngine;
 public sealed class DialogueStartEventTrigger : MonoBehaviour
 {
     [SerializeField] private DialogueGroupAsset dialogueGroup;
+    [SerializeField] private DialogueRequestPolicy requestPolicy = DialogueRequestPolicy.Queue;
     [SerializeField] private bool triggerOnStart;
 
     public DialogueGroupAsset DialogueGroup => dialogueGroup;
@@ -24,6 +25,6 @@ public sealed class DialogueStartEventTrigger : MonoBehaviour
             return;
         }
 
-        EventBus.Publish(new DialogueStartRequestedEvent(dialogueGroup));
+        EventBus.Publish(new DialogueStartRequestedEvent(dialogueGroup, requestPolicy));
     }
 }

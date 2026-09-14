@@ -110,6 +110,18 @@ public sealed class InventoryManager : MonoBehaviour
         return RemoveItem(item, quantity);
     }
 
+    public void Clear()
+    {
+        if (quantities.Count == 0)
+        {
+            return;
+        }
+
+        quantities.Clear();
+        RebuildSnapshot();
+        EventBus.Publish(new InventoryChangedEvent(this));
+    }
+
     public bool HasRequirements(IReadOnlyList<InventoryRequirement> requirements)
     {
         if (requirements == null)

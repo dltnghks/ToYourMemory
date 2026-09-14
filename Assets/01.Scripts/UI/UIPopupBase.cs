@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[RequireComponent(typeof(UIPresentation))]
 public abstract class UIPopupBase : UIBase
 {
     [SerializeField] private bool pauseWhileOpen;

@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public sealed class SettingSliderOption : MonoBehaviour
 {
+    [SerializeField, HideInInspector] private SettingOptionId optionId;
+    [SerializeField] private SliderSettingOptionDefinition definition;
     [SerializeField] private TMP_Text labelText;
     [SerializeField] private TMP_Text valueText;
     [SerializeField] private Slider slider;
@@ -14,6 +16,8 @@ public sealed class SettingSliderOption : MonoBehaviour
 
     private Action<float> onValueChanged;
 
+    public SliderSettingOptionDefinition Definition => definition;
+    public SettingOptionId OptionId => definition != null ? definition.OptionId : optionId;
     public float Value => slider != null ? slider.value : 0f;
 
     private void Awake()
@@ -45,6 +49,27 @@ public sealed class SettingSliderOption : MonoBehaviour
 
         onValueChanged = valueChanged;
         SetValue(initialValue, false);
+    }
+
+    public void SetDefinition(SliderSettingOptionDefinition optionDefinition)
+    {
+        definition = optionDefinition;
+        if (definition != null)
+        {
+            optionId = definition.OptionId;
+        }
+    }
+
+    public void SetRange(float minimumValue, float maximumValue, float valueStep)
+    {
+        step = Mathf.Max(0.01f, valueStep);
+        if (slider == null)
+        {
+            return;
+        }
+
+        slider.minValue = minimumValue;
+        slider.maxValue = Mathf.Max(minimumValue, maximumValue);
     }
 
     public void SetValue(float newValue)

@@ -43,6 +43,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         }
 
         ResetCutTargets();
+        RestoreCompletedCutTargets();
         RefreshCuttingTargets();
     }
 
@@ -102,6 +103,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
     {
         GameDebugger.Log("[RepairPuzzlePopup] ResetPuzzle");
         isCutting = false;
+        Controller?.ClearCutProgress();
         base.ResetPuzzle();
         ResetCutTargets();
         RefreshCuttingTargets();
@@ -168,6 +170,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         }
 
         target.CompleteCut();
+        Controller?.SaveCutProgress(target.ProgressId);
         RefreshCuttingTargets();
         for (int i = 0; i < cutTargets.Length; i++)
         {
@@ -201,6 +204,23 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         if (cutTargets == null || cutTargets.Length == 0)
         {
             cutTargets = GetComponentsInChildren<RepairCutTarget>(true);
+        }
+    }
+
+    private void RestoreCompletedCutTargets()
+    {
+        if (Controller == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < cutTargets.Length; i++)
+        {
+            RepairCutTarget target = cutTargets[i];
+            if (target != null && Controller.IsCutCompleted(target.ProgressId))
+            {
+                target.ShowCompleted();
+            }
         }
     }
 

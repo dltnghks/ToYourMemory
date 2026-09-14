@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class DialogueSequenceStep : SequenceStepAsset
 {
     [SerializeField] private DialogueGroupAsset dialogueGroup;
+    [SerializeField] private DialogueRequestPolicy requestPolicy = DialogueRequestPolicy.Queue;
 
     public DialogueGroupAsset DialogueGroup => dialogueGroup;
 
@@ -16,20 +17,34 @@ public sealed class DialogueSequenceStep : SequenceStepAsset
             return;
         }
 
-        EventBus.Subscribe<DialogueFinishedEvent>(HandleDialogueFinished);
-        EventBus.Publish(new DialogueStartRequestedEvent(dialogueGroup));
-
-        void HandleDialogueFinished(DialogueFinishedEvent eventData)
+        DialogueManager dialogueManager = GameServices.Dialogue;
+        if (dialogueManager == null)
         {
-            if (eventData.Group != dialogueGroup)
+            onCompleted?.Invoke();
+            return;
+        }
+
+        int expectedSessionId = 0;
+        EventBus.Subscribe<DialogueEndedEvent>(HandleDialogueEnded);
+        DialoguePlayResult playResult = dialogueManager.RequestPlay(dialogueGroup, requestPolicy);
+        if (!playResult.IsAccepted)
+        {
+            EventBus.Unsubscribe<DialogueEndedEvent>(HandleDialogueEnded);
+            onCompleted?.Invoke();
+            return;
+        }
+
+        expectedSessionId = playResult.SessionId;
+
+        void HandleDialogueEnded(DialogueEndedEvent eventData)
+        {
+            if (eventData.SessionId != expectedSessionId)
             {
                 return;
             }
 
-            EventBus.Unsubscribe<DialogueFinishedEvent>(HandleDialogueFinished);
+            EventBus.Unsubscribe<DialogueEndedEvent>(HandleDialogueEnded);
             onCompleted?.Invoke();
         }
     }
 }
-
-
