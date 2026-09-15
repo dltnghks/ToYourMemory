@@ -83,7 +83,10 @@ namespace StarterAssets
         [Tooltip("External multiplier applied to the resolved movement speed. Used by push and chapter effects.")]
         public float SpeedMultiplier { get; private set; } = 1.0f;
         public bool LockMoveRotation { get; private set; }
+        public PlayerMovementProfile MovementProfile => movementProfile;
         public float CurrentMoveSpeed => ResolvedMoveSpeed * SpeedMultiplier;
+        public float CurrentJumpHeight => ResolvedJumpHeight;
+        public float CurrentGravity => ResolvedGravity;
 
         private bool hasMoveAxisConstraint;
         private Vector3 moveAxisConstraint;
@@ -406,6 +409,11 @@ public bool IsRespawning { get; set; } = false;
         public void ResetVerticalVelocity()
         {
             _verticalVelocity = 0.0f;
+        }
+
+        public void SetMovementProfile(PlayerMovementProfile profile)
+        {
+            movementProfile = profile;
         }
 
         public void ApplyGrabMovementConstraint(float speedMultiplier, Vector3 axis, float inputThreshold)

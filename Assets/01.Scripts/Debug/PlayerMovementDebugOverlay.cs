@@ -49,8 +49,9 @@ public sealed class PlayerMovementDebugOverlay : MonoBehaviour
         GUILayout.Label($"Input: {moveInput:F2}");
         GUILayout.Label($"Horizontal Speed: {horizontalSpeed:F2} m/s");
         GUILayout.Label($"Vertical Speed: {velocity.y:F2} m/s");
-        GUILayout.Label($"Move / Jump: {movementController.MoveSpeed:F2} / {movementController.JumpHeight:F2}");
-        GUILayout.Label($"Gravity: {movementController.Gravity:F2}");
+        GUILayout.Label($"Profile: {movementController.MovementProfile?.name ?? "Legacy"}");
+        GUILayout.Label($"Move / Jump: {movementController.CurrentMoveSpeed:F2} / {movementController.CurrentJumpHeight:F2}");
+        GUILayout.Label($"Gravity: {movementController.CurrentGravity:F2}");
         GUILayout.EndArea();
     }
 #endif
