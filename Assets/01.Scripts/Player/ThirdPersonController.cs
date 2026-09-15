@@ -79,9 +79,11 @@ namespace StarterAssets
         public Vector2  LookSensitivity = new Vector2(7.5f, 5.0f);
 
         [Header("ToYourMemory Movement")]
+        [SerializeField] private PlayerMovementProfile movementProfile;
         [Tooltip("External multiplier applied to the resolved movement speed. Used by push and chapter effects.")]
-        public float SpeedMultiplier = 1.0f;
-        public bool LockMoveRotation { get; set; }
+        public float SpeedMultiplier { get; private set; } = 1.0f;
+        public bool LockMoveRotation { get; private set; }
+        public float CurrentMoveSpeed => ResolvedMoveSpeed * SpeedMultiplier;
 
         private bool hasMoveAxisConstraint;
         private Vector3 moveAxisConstraint;
@@ -112,6 +114,8 @@ public bool IsRespawning { get; set; } = false;
         // timeout deltatime
         private float _jumpTimeoutDelta;
         private float _fallTimeoutDelta;
+        private float _jumpBufferDelta;
+        private float _coyoteTimeDelta;
 
         // animation IDs
         private int _animIDSpeed;
@@ -132,6 +136,20 @@ public bool IsRespawning { get; set; } = false;
         private const float _threshold = 0.01f;
 
         private bool _hasAnimator;
+
+        private float ResolvedMoveSpeed => movementProfile != null ? movementProfile.MoveSpeed : MoveSpeed;
+        private float ResolvedSpeedChangeRate => movementProfile != null ? movementProfile.SpeedChangeRate : SpeedChangeRate;
+        private float ResolvedRotationSmoothTime => movementProfile != null ? movementProfile.RotationSmoothTime : RotationSmoothTime;
+        private float ResolvedJumpHeight => movementProfile != null ? movementProfile.JumpHeight : JumpHeight;
+        private float ResolvedGravity => movementProfile != null ? movementProfile.Gravity : Gravity;
+        private float ResolvedJumpTimeout => movementProfile != null ? movementProfile.JumpTimeout : JumpTimeout;
+        private float ResolvedFallTimeout => movementProfile != null ? movementProfile.FallTimeout : FallTimeout;
+        private float ResolvedCoyoteTime => movementProfile != null ? movementProfile.CoyoteTime : 0.0f;
+        private float ResolvedJumpBufferTime => movementProfile != null ? movementProfile.JumpBufferTime : 0.0f;
+        private float ResolvedTerminalVelocity => movementProfile != null ? movementProfile.TerminalVelocity : _terminalVelocity;
+        private float ResolvedGroundedOffset => movementProfile != null ? movementProfile.GroundedOffset : GroundedOffset;
+        private float ResolvedGroundedRadius => movementProfile != null ? movementProfile.GroundedRadius : GroundedRadius;
+        private LayerMask ResolvedGroundLayers => movementProfile != null ? movementProfile.GroundLayers : GroundLayers;
 
         private bool IsCurrentDeviceMouse
         {
@@ -176,16 +194,17 @@ public bool IsRespawning { get; set; } = false;
     _cameraStartingRotation = CinemachineCameraTarget.transform.rotation;
 
     // reset our timeouts on start
-    _jumpTimeoutDelta = JumpTimeout;
-    _fallTimeoutDelta = FallTimeout;
+    _jumpTimeoutDelta = ResolvedJumpTimeout;
+    _fallTimeoutDelta = ResolvedFallTimeout;
 }
 
         private void Update()
         {
             _hasAnimator = TryGetComponent(out _animator);
 
-            JumpAndGravity();
             GroundedCheck();
+            UpdateJumpAssistance();
+            JumpAndGravity();
             Move();
         }
 
@@ -205,17 +224,29 @@ public bool IsRespawning { get; set; } = false;
 
         private void GroundedCheck()
         {
-            // set sphere position, with offset
-            Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset,
-                transform.position.z);
-            Grounded = Physics.CheckSphere(spherePosition, GroundedRadius, GroundLayers,
-                QueryTriggerInteraction.Ignore);
+            float probeRadius = Mathf.Max(0.01f, ResolvedGroundedRadius);
+            float probeDistance = probeRadius + Mathf.Abs(ResolvedGroundedOffset);
+            Vector3 probeOrigin = transform.position + Vector3.up * probeRadius;
+            float minimumGroundNormalY = Mathf.Cos(GetGroundedSlopeLimit() * Mathf.Deg2Rad);
+
+            Grounded = Physics.Raycast(
+                probeOrigin,
+                Vector3.down,
+                out RaycastHit hit,
+                probeDistance,
+                ResolvedGroundLayers,
+                QueryTriggerInteraction.Ignore) && hit.normal.y >= minimumGroundNormalY;
 
             // update animator if using character
             if (_hasAnimator)
             {
                 _animator.SetBool(_animIDGrounded, Grounded);
             }
+        }
+
+        private float GetGroundedSlopeLimit()
+        {
+            return _controller != null ? _controller.slopeLimit : 45.0f;
         }
 
         private void CameraRotation()
@@ -261,7 +292,7 @@ public bool IsRespawning { get; set; } = false;
         private void Move()
         {
             // SHIFT is reserved for grab-move interactions in ToYourMemory, so base locomotion uses MoveSpeed.
-            float targetSpeed = MoveSpeed * Mathf.Max(0.0f, SpeedMultiplier);
+            float targetSpeed = ResolvedMoveSpeed * Mathf.Max(0.0f, SpeedMultiplier);
             bool movementInputBlocked = IsMovementInputBlocked();
             Vector2 moveInput = movementInputBlocked ? Vector2.zero : _input.move;
             Vector3 inputDirection = new Vector3(moveInput.x, 0.0f, moveInput.y).normalized;
@@ -285,6 +316,7 @@ public bool IsRespawning { get; set; } = false;
                     _animator.SetFloat(_animIDMotionSpeed, 0.0f);
                 }
 
+                _controller.Move(new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
                 return;
             }
 
@@ -299,7 +331,7 @@ public bool IsRespawning { get; set; } = false;
                 {
                     _targetRotation = targetRotation;
                     float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
-                        RotationSmoothTime);
+                        ResolvedRotationSmoothTime);
 
                     // rotate to face input direction relative to camera position
                     transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
@@ -341,7 +373,7 @@ public bool IsRespawning { get; set; } = false;
                 // creates curved result rather than a linear one giving a more organic speed change
                 // note T in Lerp is clamped, so we don't need to clamp our speed
                 _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude,
-                    Time.deltaTime * SpeedChangeRate);
+                    Time.deltaTime * ResolvedSpeedChangeRate);
 
                 // round speed to 3 decimal places
                 _speed = Mathf.Round(_speed * 1000f) / 1000f;
@@ -351,7 +383,7 @@ public bool IsRespawning { get; set; } = false;
                 _speed = targetSpeed;
             }
 
-            _animationBlend = Mathf.Lerp(_animationBlend, targetSpeed, Time.deltaTime * SpeedChangeRate);
+            _animationBlend = Mathf.Lerp(_animationBlend, targetSpeed, Time.deltaTime * ResolvedSpeedChangeRate);
             if (_animationBlend < 0.01f) _animationBlend = 0f;
 
             // move the player
@@ -371,7 +403,26 @@ public bool IsRespawning { get; set; } = false;
             }
         }
 
-        public void SetMoveAxisConstraint(Vector3 axis, float inputThreshold)
+        public void ResetVerticalVelocity()
+        {
+            _verticalVelocity = 0.0f;
+        }
+
+        public void ApplyGrabMovementConstraint(float speedMultiplier, Vector3 axis, float inputThreshold)
+        {
+            SpeedMultiplier = Mathf.Max(0.0f, speedMultiplier);
+            LockMoveRotation = true;
+            SetMoveAxisConstraint(axis, inputThreshold);
+        }
+
+        public void ClearGrabMovementConstraint()
+        {
+            SpeedMultiplier = 1.0f;
+            LockMoveRotation = false;
+            ClearMoveAxisConstraint();
+        }
+
+        private void SetMoveAxisConstraint(Vector3 axis, float inputThreshold)
         {
             axis.y = 0.0f;
             if (axis.sqrMagnitude <= 0.0001f)
@@ -385,7 +436,7 @@ public bool IsRespawning { get; set; } = false;
             hasMoveAxisConstraint = true;
         }
 
-        public void ClearMoveAxisConstraint()
+        private void ClearMoveAxisConstraint()
         {
             moveAxisConstraint = Vector3.zero;
             moveAxisInputThreshold = 0.0f;
@@ -426,7 +477,7 @@ public bool IsRespawning { get; set; } = false;
             if (Grounded)
             {
                 // reset the fall timeout timer
-                _fallTimeoutDelta = FallTimeout;
+                _fallTimeoutDelta = ResolvedFallTimeout;
 
                 // update animator if using character
                 if (_hasAnimator)
@@ -441,19 +492,6 @@ public bool IsRespawning { get; set; } = false;
                     _verticalVelocity = -2f;
                 }
 
-                // Jump
-                if (!movementInputBlocked && _input.jump && _jumpTimeoutDelta <= 0.0f)
-                {
-                    // the square root of H * -2 * G = how much velocity needed to reach desired height
-                    _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
-
-                    // update animator if using character
-                    if (_hasAnimator)
-                    {
-                        _animator.SetBool(_animIDJump, true);
-                    }
-                }
-
                 // jump timeout
                 if (_jumpTimeoutDelta >= 0.0f)
                 {
@@ -463,7 +501,7 @@ public bool IsRespawning { get; set; } = false;
             else
             {
                 // reset the jump timeout timer
-                _jumpTimeoutDelta = JumpTimeout;
+                _jumpTimeoutDelta = ResolvedJumpTimeout;
 
                 // fall timeout
                 if (_fallTimeoutDelta >= 0.0f)
@@ -479,14 +517,52 @@ public bool IsRespawning { get; set; } = false;
                     }
                 }
 
-                // if we are not grounded, do not jump
-                _input.jump = false;
             }
 
-            // apply gravity over time if under terminal (multiply by delta time twice to linearly speed up over time)
-            if (_verticalVelocity < _terminalVelocity)
+            TryStartJump(movementInputBlocked);
+
+            float terminalVelocity = Mathf.Max(0.01f, Mathf.Abs(ResolvedTerminalVelocity));
+            _verticalVelocity = Mathf.Max(
+                _verticalVelocity + ResolvedGravity * Time.deltaTime,
+                -terminalVelocity);
+        }
+
+        private void UpdateJumpAssistance()
+        {
+            if (_input != null && _input.jump)
             {
-                _verticalVelocity += Gravity * Time.deltaTime;
+                _jumpBufferDelta = ResolvedJumpBufferTime;
+                _input.jump = false;
+            }
+            else
+            {
+                _jumpBufferDelta = Mathf.Max(0.0f, _jumpBufferDelta - Time.deltaTime);
+            }
+
+            if (Grounded)
+            {
+                _coyoteTimeDelta = ResolvedCoyoteTime;
+            }
+            else
+            {
+                _coyoteTimeDelta = Mathf.Max(0.0f, _coyoteTimeDelta - Time.deltaTime);
+            }
+        }
+
+        private void TryStartJump(bool movementInputBlocked)
+        {
+            if (movementInputBlocked || _jumpBufferDelta <= 0.0f || _coyoteTimeDelta <= 0.0f || _jumpTimeoutDelta > 0.0f)
+            {
+                return;
+            }
+
+            _verticalVelocity = Mathf.Sqrt(ResolvedJumpHeight * -2.0f * ResolvedGravity);
+            _jumpBufferDelta = 0.0f;
+            _coyoteTimeDelta = 0.0f;
+
+            if (_hasAnimator)
+            {
+                _animator.SetBool(_animIDJump, true);
             }
         }
 
@@ -516,10 +592,12 @@ public bool IsRespawning { get; set; } = false;
             if (Grounded) Gizmos.color = transparentGreen;
             else Gizmos.color = transparentRed;
 
-            // when selected, draw a gizmo in the position of, and matching radius of, the grounded collider
-            Gizmos.DrawSphere(
-                new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z),
-                GroundedRadius);
+            float probeRadius = Mathf.Max(0.01f, ResolvedGroundedRadius);
+            float probeDistance = probeRadius + Mathf.Abs(ResolvedGroundedOffset);
+            Vector3 probeOrigin = transform.position + Vector3.up * probeRadius;
+
+            Gizmos.DrawLine(probeOrigin, probeOrigin + Vector3.down * probeDistance);
+            Gizmos.DrawWireSphere(probeOrigin + Vector3.down * probeDistance, 0.03f);
         }
 
         public void OnFootstep(AnimationEvent animationEvent)

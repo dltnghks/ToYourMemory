@@ -105,7 +105,6 @@ public sealed class ForwardInteractionController : MonoBehaviour
             ClearGrabDirectionLock();
         }
 
-        movementController.SpeedMultiplier = IsGrabbing ? GrabbedMoveSpeedMultiplier : 1.0f;
         ConfigureGrabMovement();
         UpdatePlayerStateOverride();
 
@@ -131,9 +130,7 @@ public sealed class ForwardInteractionController : MonoBehaviour
 
         if (movementController != null)
         {
-            movementController.SpeedMultiplier = 1.0f;
-            movementController.LockMoveRotation = false;
-            movementController.ClearMoveAxisConstraint();
+            movementController.ClearGrabMovementConstraint();
         }
 
         if (stateController != null)
@@ -399,14 +396,16 @@ public sealed class ForwardInteractionController : MonoBehaviour
             return;
         }
 
-        movementController.LockMoveRotation = IsGrabbing;
         if (!IsGrabbing)
         {
-            movementController.ClearMoveAxisConstraint();
+            movementController.ClearGrabMovementConstraint();
             return;
         }
 
-        movementController.SetMoveAxisConstraint(GetGrabAxisDirection(), MoveAxisInputThreshold);
+        movementController.ApplyGrabMovementConstraint(
+            GrabbedMoveSpeedMultiplier,
+            GetGrabAxisDirection(),
+            MoveAxisInputThreshold);
     }
 
     private void LockGrabDirectionToTarget()
@@ -470,9 +469,7 @@ public sealed class ForwardInteractionController : MonoBehaviour
 
         if (movementController != null)
         {
-            movementController.SpeedMultiplier = 1.0f;
-            movementController.LockMoveRotation = false;
-            movementController.ClearMoveAxisConstraint();
+            movementController.ClearGrabMovementConstraint();
         }
     }
 
@@ -721,7 +718,7 @@ public sealed class ForwardInteractionController : MonoBehaviour
         float targetSpeed = 0f;
         if (movementController != null)
         {
-            targetSpeed = movementController.MoveSpeed * Mathf.Max(0f, movementController.SpeedMultiplier);
+            targetSpeed = movementController.CurrentMoveSpeed;
         }
 
         float actualSpeed = 0f;
