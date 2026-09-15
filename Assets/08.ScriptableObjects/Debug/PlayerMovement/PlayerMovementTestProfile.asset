@@ -15,11 +15,13 @@ MonoBehaviour:
   moveSpeed: 3
   speedChangeRate: 10
   rotationSmoothTime: 0.12
-  jumpHeight: 0.2
+  jumpHeight: 0.5
   gravity: -15
   jumpTimeout: 0.3
   fallTimeout: 0.15
   terminalVelocity: 53
+  coyoteTime: 0.1
+  jumpBufferTime: 0.1
   groundedOffset: -0.14
   groundedRadius: 0.28
   groundLayers:
