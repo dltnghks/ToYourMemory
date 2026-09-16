@@ -3,6 +3,7 @@ Shader "ToYourMemory/MirrorGlass"
     Properties
     {
         [MainTexture] _BaseMap ("Reflection", 2D) = "white" {}
+        _StainMap ("Fixed Glass Markings", 2D) = "black" {}
         _GlassTint ("Glass Tint", Color) = (0.55, 0.76, 0.73, 1)
         _TintStrength ("Tint Strength", Range(0, 1)) = 0.12
         _SheenColor ("Sheen Color", Color) = (0.83, 0.95, 0.91, 1)
@@ -27,6 +28,8 @@ Shader "ToYourMemory/MirrorGlass"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_StainMap);
+            SAMPLER(sampler_StainMap);
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 half4 _GlassTint;
@@ -79,6 +82,10 @@ Shader "ToYourMemory/MirrorGlass"
                 float distanceToEdge = min(min(edge.x, edge.y), diagonal);
                 float border = 1 - smoothstep(0, _EdgeWidth, distanceToEdge);
                 color *= 1 - border * _EdgeStrength;
+                // Map glass UVs into the original illustration's glass rectangle.
+                float2 stainUV = input.uv * float2(0.746, 0.529) + float2(0.128, 0.238);
+                half4 stain = SAMPLE_TEXTURE2D(_StainMap, sampler_StainMap, stainUV);
+                color = lerp(color, stain.rgb, stain.a);
                 return half4(color, 1);
             }
             ENDHLSL

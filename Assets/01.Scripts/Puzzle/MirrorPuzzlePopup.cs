@@ -171,6 +171,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     private void HandleStainCleaned(MirrorStainTarget _)
     {
         UpdateStainClearedState();
+        RenderStage();
     }
 
     private void UpdateStainClearedState()
