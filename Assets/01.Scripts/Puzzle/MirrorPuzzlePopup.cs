@@ -7,6 +7,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 {
     private const int MirrorLayer = 2;
     private const int StageLayer = 0;
+    private const string Ch1MirrorModelName = "CH01_PROP_Mirror_01_v01";
     private static readonly Vector3 RuntimeStagePosition = new Vector3(10000f, -10000f, 10000f);
 
     [Header("Legacy UI")]
@@ -16,15 +17,17 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     [SerializeField] private float minimumYaw = -45f;
     [SerializeField] private float maximumYaw = 45f;
     [SerializeField] private float initialYaw = 0f;
-    [SerializeField] private float targetYaw = 0f;
     [SerializeField] private float degreesPerDragPixel = 0.35f;
 
     [Header("3D Presentation")]
     [SerializeField] private GameObject stageRoot;
+    [SerializeField] private GameObject fixedStagePrefab;
+    [SerializeField] private Transform fixedStageAnchor;
     [SerializeField] private RawImage stageView;
     [SerializeField] private Transform mirrorPivot;
     [SerializeField] private Camera stageCamera;
     [SerializeField] private Camera reflectionCamera;
+    [SerializeField, Range(1f, 60f)] private float reflectionFieldOfView = 16f;
     [SerializeField] private Renderer frameRenderer;
     [SerializeField] private Renderer mirrorRenderer;
     [SerializeField] private Material frameMaterial;
@@ -35,6 +38,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     private float currentYaw;
     private bool isSolved;
     private bool isStainCleared;
+    private GameObject fixedStageInstance;
 
     public bool HasStainRemaining
     {
@@ -93,7 +97,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         }
 
         UpdateStainClearedState();
-        SetYaw(isCompleted ? GetClampedTargetYaw() : initialYaw);
+        SetYaw(initialYaw);
         RenderStage();
     }
 
@@ -120,6 +124,11 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
     private void OnDestroy()
     {
+        if (stageRoot != null)
+        {
+            Destroy(stageRoot);
+        }
+
         if (stains == null)
         {
             return;
@@ -192,15 +201,52 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
             return;
         }
 
-        stageRoot.transform.position = RuntimeStagePosition;
+        stageRoot.transform.SetParent(null, false);
+        stageRoot.transform.SetPositionAndRotation(RuntimeStagePosition, Quaternion.identity);
+        stageRoot.transform.localScale = Vector3.one;
+        BuildFixedStage();
 
-        ConfigureCamera(stageCamera, (1 << StageLayer) | (1 << MirrorLayer));
+        ConfigureCamera(stageCamera, 1 << MirrorLayer);
         ConfigureCamera(reflectionCamera, 1 << StageLayer);
+        reflectionCamera.fieldOfView = reflectionFieldOfView;
+    }
+
+    private void BuildFixedStage()
+    {
+        if (fixedStageInstance != null)
+        {
+            return;
+        }
+
+        fixedStageInstance = Instantiate(fixedStagePrefab, fixedStageAnchor, false);
+        fixedStageInstance.name = "CH1 Fixed Mirror Stage";
+        SetStageLayer(fixedStageInstance.transform);
+        HideSourceMirror(fixedStageInstance.transform);
+    }
+
+    private static void SetStageLayer(Transform root)
+    {
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+        {
+            child.gameObject.layer = StageLayer;
+        }
+    }
+
+    private static void HideSourceMirror(Transform root)
+    {
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name == Ch1MirrorModelName)
+            {
+                child.gameObject.SetActive(false);
+                return;
+            }
+        }
     }
 
     private bool HasStageReferences()
     {
-        if (stageRoot != null && stageView != null && mirrorPivot != null && stageCamera != null &&
+        if (stageRoot != null && fixedStagePrefab != null && fixedStageAnchor != null && stageView != null && mirrorPivot != null && stageCamera != null &&
             reflectionCamera != null && frameRenderer != null && mirrorRenderer != null &&
             frameMaterial != null && mirrorMaterial != null && stageRenderTexture != null &&
             reflectionRenderTexture != null)
@@ -228,11 +274,6 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         }
     }
 
-    private float GetClampedTargetYaw()
-    {
-        return Mathf.Clamp(targetYaw, minimumYaw, maximumYaw);
-    }
-
     private bool CanRotate()
     {
         return !isSolved && isStainCleared && Controller != null && Controller.State == PuzzleState.InProgress;
@@ -252,11 +293,21 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
     private void UpdateReflectionCameraPose()
     {
-        GetReflectionCameraPose(currentYaw, out Vector3 position, out Quaternion rotation);
+        GetReflectionCameraPose(out Vector3 position, out Quaternion rotation);
         reflectionCamera.transform.SetPositionAndRotation(position, rotation);
+        // Clip geometry behind the mirror where the virtual camera is located.
+        reflectionCamera.ResetProjectionMatrix();
+        Vector3 normal = -mirrorPivot.forward;
+        Vector3 planePoint = mirrorPivot.position + normal * 0.02f;
+        Matrix4x4 view = reflectionCamera.worldToCameraMatrix;
+        Vector3 cameraPoint = view.MultiplyPoint(planePoint);
+        Vector3 cameraNormal = view.MultiplyVector(normal).normalized;
+        Vector4 clipPlane = new Vector4(cameraNormal.x, cameraNormal.y, cameraNormal.z,
+            -Vector3.Dot(cameraPoint, cameraNormal));
+        reflectionCamera.projectionMatrix = reflectionCamera.CalculateObliqueMatrix(clipPlane);
     }
 
-    private void GetReflectionCameraPose(float yaw, out Vector3 position, out Quaternion rotation)
+    private void GetReflectionCameraPose(out Vector3 position, out Quaternion rotation)
     {
         if (stageCamera == null || mirrorPivot == null)
         {
@@ -265,7 +316,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
             return;
         }
 
-        Vector3 mirrorNormal = Quaternion.Euler(0f, yaw, 0f) * Vector3.back;
+        Vector3 mirrorNormal = -mirrorPivot.forward;
         Vector3 cameraOffset = stageCamera.transform.position - mirrorPivot.position;
         position = mirrorPivot.position + Vector3.Reflect(cameraOffset, mirrorNormal);
 
