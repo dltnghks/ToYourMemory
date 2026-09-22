@@ -132,6 +132,7 @@ public bool IsRespawning { get; set; } = false;
 #endif
         private Animator _animator;
         private CharacterController _controller;
+        private float groundedStepOffset;
         private StarterAssetsInputs _input;
         private PlayerStateController stateController;
         private GameObject _mainCamera;
@@ -169,6 +170,9 @@ public bool IsRespawning { get; set; } = false;
 
         private void Awake()
         {
+            _controller = GetComponent<CharacterController>();
+            groundedStepOffset = _controller.stepOffset;
+
             // get a reference to our main camera
             if (_mainCamera == null)
             {
@@ -227,23 +231,80 @@ public bool IsRespawning { get; set; } = false;
 
         private void GroundedCheck()
         {
-            float probeRadius = Mathf.Max(0.01f, ResolvedGroundedRadius);
-            float probeDistance = probeRadius + Mathf.Abs(ResolvedGroundedOffset);
-            Vector3 probeOrigin = transform.position + Vector3.up * probeRadius;
+            GetGroundProbe(out Vector3 probeOrigin, out float probeDistance);
             float minimumGroundNormalY = Mathf.Cos(GetGroundedSlopeLimit() * Mathf.Deg2Rad);
 
-            Grounded = Physics.Raycast(
-                probeOrigin,
-                Vector3.down,
-                out RaycastHit hit,
-                probeDistance,
-                ResolvedGroundLayers,
-                QueryTriggerInteraction.Ignore) && hit.normal.y >= minimumGroundNormalY;
+            Grounded = _verticalVelocity <= 0.0f &&
+                HasWalkableSupport(probeOrigin, probeDistance, minimumGroundNormalY);
+
+            // A capsule may rest on a rim while its centre ray misses the top.
+            // Require physical support AND an upward-facing surface within the foot footprint.
+            if (!Grounded && _verticalVelocity <= 0.0f &&
+                (_controller.collisionFlags & CollisionFlags.Below) != 0)
+            {
+                float radius = _controller.radius * Mathf.Max(
+                    Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.z));
+                for (int i = 0; i < 8 && !Grounded; i++)
+                {
+                    float angle = i * Mathf.PI * 0.25f;
+                    Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+                    Grounded = HasWalkableSupport(probeOrigin + offset, probeDistance, minimumGroundNormalY);
+                }
+            }
 
             // update animator if using character
             if (_hasAnimator)
             {
                 _animator.SetBool(_animIDGrounded, Grounded);
+            }
+        }
+
+        private bool HasWalkableSupport(Vector3 origin, float distance, float minimumNormalY)
+        {
+            return Physics.Raycast(origin, Vector3.down, out RaycastHit hit, distance,
+                ResolvedGroundLayers, QueryTriggerInteraction.Ignore) &&
+                !hit.transform.IsChildOf(transform) && hit.normal.y >= minimumNormalY;
+        }
+
+        private void GetGroundProbe(out Vector3 origin, out float distance)
+        {
+            CharacterController controller = _controller != null ? _controller : GetComponent<CharacterController>();
+            Vector3 scale = transform.lossyScale;
+            float verticalScale = Mathf.Abs(scale.y);
+            float radius = controller.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+            float lift = Mathf.Max(0.01f, radius * 0.5f);
+            // CharacterController keeps its skin gap even on scaled characters.
+            // Scale only the extra probe allowance, not the contact skin.
+            float tolerance = Mathf.Max(0.001f, controller.skinWidth)
+                + Mathf.Min(Mathf.Abs(ResolvedGroundedOffset) * verticalScale, radius * 0.1f);
+            Bounds bounds = controller.bounds;
+            origin = new Vector3(bounds.center.x, bounds.min.y + lift, bounds.center.z);
+            distance = lift + tolerance;
+        }
+
+        private void MoveCharacter(Vector3 displacement)
+        {
+            _controller.stepOffset = Grounded && _verticalVelocity <= 0.0f ? groundedStepOffset : 0.0f;
+            CollisionFlags collisions = _controller.Move(displacement);
+            if ((collisions & CollisionFlags.Above) != 0 && _verticalVelocity > 0.0f)
+            {
+                _verticalVelocity = 0.0f;
+            }
+
+            // A blocked downward move must not accumulate an invisible falling velocity.
+            if ((collisions & CollisionFlags.Below) != 0 && _verticalVelocity < 0.0f)
+            {
+                _verticalVelocity = -2f;
+            }
+
+            GroundedCheck();
+        }
+
+        private void OnDisable()
+        {
+            if (_controller != null)
+            {
+                _controller.stepOffset = groundedStepOffset;
             }
         }
 
@@ -319,7 +380,11 @@ public bool IsRespawning { get; set; } = false;
                     _animator.SetFloat(_animIDMotionSpeed, 0.0f);
                 }
 
-                _controller.Move(new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+                MoveCharacter(new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+                if (stateController != null)
+                {
+                    stateController.SetBaseState(Grounded, false);
+                }
                 return;
             }
 
@@ -360,37 +425,13 @@ public bool IsRespawning { get; set; } = false;
                 }
             }
 
-            // a reference to the players current horizontal velocity
-            float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
-
-            float speedOffset = 0.1f;
-
-            // accelerate or decelerate to target speed
-            if (targetSpeed <= 0.0001f)
-            {
-                _speed = 0.0f;
-            }
-            else if (currentHorizontalSpeed < targetSpeed - speedOffset ||
-                currentHorizontalSpeed > targetSpeed + speedOffset)
-            {
-                // creates curved result rather than a linear one giving a more organic speed change
-                // note T in Lerp is clamped, so we don't need to clamp our speed
-                _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude,
-                    Time.deltaTime * ResolvedSpeedChangeRate);
-
-                // round speed to 3 decimal places
-                _speed = Mathf.Round(_speed * 1000f) / 1000f;
-            }
-            else
-            {
-                _speed = targetSpeed;
-            }
+            UpdateDesiredSpeed(targetSpeed * inputMagnitude, Time.deltaTime);
 
             _animationBlend = Mathf.Lerp(_animationBlend, targetSpeed, Time.deltaTime * ResolvedSpeedChangeRate);
             if (_animationBlend < 0.01f) _animationBlend = 0f;
 
             // move the player
-            _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
+            MoveCharacter(targetDirection.normalized * (_speed * Time.deltaTime) +
                              new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
 
             if (stateController != null)
@@ -404,6 +445,14 @@ public bool IsRespawning { get; set; } = false;
                 _animator.SetFloat(_animIDSpeed, _animationBlend);
                 _animator.SetFloat(_animIDMotionSpeed, inputMagnitude);
             }
+        }
+
+        private void UpdateDesiredSpeed(float targetSpeed, float deltaTime)
+        {
+            // Collisions constrain displacement, not the player's intended acceleration.
+            // Keep immediate stopping when input is released.
+            _speed = targetSpeed <= 0.0001f ? 0f :
+                Mathf.Lerp(_speed, targetSpeed, 1f - Mathf.Exp(-ResolvedSpeedChangeRate * deltaTime));
         }
 
         public void ResetVerticalVelocity()
@@ -481,6 +530,7 @@ public bool IsRespawning { get; set; } = false;
 
         private void JumpAndGravity()
         {
+            UpdateJumpCooldown(Time.deltaTime);
             bool movementInputBlocked = IsMovementInputBlocked();
             if (Grounded)
             {
@@ -500,17 +550,9 @@ public bool IsRespawning { get; set; } = false;
                     _verticalVelocity = -2f;
                 }
 
-                // jump timeout
-                if (_jumpTimeoutDelta >= 0.0f)
-                {
-                    _jumpTimeoutDelta -= Time.deltaTime;
-                }
             }
             else
             {
-                // reset the jump timeout timer
-                _jumpTimeoutDelta = ResolvedJumpTimeout;
-
                 // fall timeout
                 if (_fallTimeoutDelta >= 0.0f)
                 {
@@ -533,6 +575,11 @@ public bool IsRespawning { get; set; } = false;
             _verticalVelocity = Mathf.Max(
                 _verticalVelocity + ResolvedGravity * Time.deltaTime,
                 -terminalVelocity);
+        }
+
+        private void UpdateJumpCooldown(float deltaTime)
+        {
+            _jumpTimeoutDelta = Mathf.Max(0f, _jumpTimeoutDelta - deltaTime);
         }
 
         private void UpdateJumpAssistance()
@@ -565,6 +612,8 @@ public bool IsRespawning { get; set; } = false;
             }
 
             _verticalVelocity = Mathf.Sqrt(ResolvedJumpHeight * -2.0f * ResolvedGravity);
+            _jumpTimeoutDelta = ResolvedJumpTimeout;
+            Grounded = false;
             _jumpBufferDelta = 0.0f;
             _coyoteTimeDelta = 0.0f;
 
@@ -600,9 +649,7 @@ public bool IsRespawning { get; set; } = false;
             if (Grounded) Gizmos.color = transparentGreen;
             else Gizmos.color = transparentRed;
 
-            float probeRadius = Mathf.Max(0.01f, ResolvedGroundedRadius);
-            float probeDistance = probeRadius + Mathf.Abs(ResolvedGroundedOffset);
-            Vector3 probeOrigin = transform.position + Vector3.up * probeRadius;
+            GetGroundProbe(out Vector3 probeOrigin, out float probeDistance);
 
             Gizmos.DrawLine(probeOrigin, probeOrigin + Vector3.down * probeDistance);
             Gizmos.DrawWireSphere(probeOrigin + Vector3.down * probeDistance, 0.03f);
