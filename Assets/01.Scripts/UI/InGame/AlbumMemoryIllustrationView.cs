@@ -8,6 +8,7 @@ public sealed class AlbumMemoryIllustrationView : MonoBehaviour
     [SerializeField] private Image thumbnail;
     [SerializeField] private Image illustration;
     [SerializeField] private TMP_Text photoTitle;
+    [SerializeField] private TMP_Text photoDate;
     [SerializeField] private TMP_Text currentReflection;
     [SerializeField] private TMP_Text diary;
     [SerializeField] private TMP_Text quote;
@@ -18,6 +19,7 @@ public sealed class AlbumMemoryIllustrationView : MonoBehaviour
         SetSprite(illustration, memory.Photo);
 
         SetText(photoTitle, memory.PhotoTitle);
+        SetText(photoDate, memory.PhotoDate);
         SetText(currentReflection, memory.CurrentReflection);
         SetText(diary, memory.Diary);
         SetText(quote, memory.Quote);

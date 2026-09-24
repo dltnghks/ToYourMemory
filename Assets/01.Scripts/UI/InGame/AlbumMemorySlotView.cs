@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public sealed class AlbumMemorySlotView : MonoBehaviour
 {
     [SerializeField] private Image artwork;
+    [SerializeField] private TMPro.TMP_Text photoDate;
 
     private Button button;
     private AlbumMemoryDefinition memory;
@@ -40,6 +41,10 @@ public sealed class AlbumMemorySlotView : MonoBehaviour
         Color color = artwork.color;
         color.a = artwork.sprite != null ? 1f : 0f;
         artwork.color = color;
+        if (photoDate != null)
+        {
+            photoDate.text = memory != null ? memory.PhotoDate : string.Empty;
+        }
     }
 
     private void HandleClick()
