@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 100002}
   - component: {fileID: 100003}
   - component: {fileID: 6769561100308840503}
-  - component: {fileID: 1002389412350142237}
   m_Layer: 5
   m_Name: CurtainPuzzlePopup
   m_TagString: Untagged
@@ -101,21 +100,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIPresentation
   preset: {fileID: 11400000, guid: 927170f9eebd86a4eba169e98f422488, type: 2}
   motionTarget: {fileID: 7780312584747089351}
---- !u!114 &1002389412350142237
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100000}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17d2b7ae797d47be88a11c4c4c5f8038, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DialogueStartEventTrigger
-  dialogueGroup: {fileID: 11400000, guid: c98fd82814d948c41bc8e9ee1d5889ca, type: 2}
-  requestPolicy: 1
-  triggerOnStart: 1
 --- !u!1 &300000
 GameObject:
   m_ObjectHideFlags: 0

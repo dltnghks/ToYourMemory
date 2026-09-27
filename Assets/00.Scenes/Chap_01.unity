@@ -962,7 +962,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8098169881513260187, guid: 529c2429ff2e9904b9e97c081fbbe9af, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3447742079981357586, guid: 529c2429ff2e9904b9e97c081fbbe9af, type: 3}
       propertyPath: m_LocalScale.x
@@ -1023,7 +1023,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: -8098169881513260187, guid: 529c2429ff2e9904b9e97c081fbbe9af, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1576116799}
+    - targetCorrespondingSourceObject: {fileID: -8098169881513260187, guid: 529c2429ff2e9904b9e97c081fbbe9af, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1576116800}
   m_SourcePrefab: {fileID: 3150474306388093854, guid: 529c2429ff2e9904b9e97c081fbbe9af, type: 3}
 --- !u!1 &983938334
 GameObject:
@@ -1672,6 +1678,44 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &1576116796 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8098169881513260187, guid: 529c2429ff2e9904b9e97c081fbbe9af, type: 3}
+  m_PrefabInstance: {fileID: 968705364}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &1576116799
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1576116796}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 4.5, y: 8, z: 4.5}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1576116800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1576116796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84609a0ad1987a84988bfcec21a91dbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterOneSebastianInteractable
 --- !u!4 &1610429894 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7736108665850884707, guid: 332df604d1fc7fd46ae4013ce9b4a5d6, type: 3}

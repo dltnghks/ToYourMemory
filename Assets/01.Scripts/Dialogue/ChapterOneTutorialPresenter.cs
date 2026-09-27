@@ -27,6 +27,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
     private TutorialPopupView activePopup;
     private GameState stateBeforePause;
     private bool pausedGame;
+    private Action tutorialClosedCallback;
 
     public void Execute(DialogueEffectContext context)
     {
@@ -42,6 +43,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
     {
         StopPopupAnimation();
         RestoreGameState();
+        tutorialClosedCallback = null;
 
         if (overlay != null)
         {
@@ -49,24 +51,24 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
         }
     }
 
-    private void ShowTutorial(string eventId)
+    public bool ShowTutorial(string eventId, Action onClosed = null)
     {
         TutorialDefinition definition = FindTutorial(eventId);
         if (definition == null)
         {
             Debug.LogWarning("[ChapterOneTutorialPresenter] Tutorial definition was not found for event: " + eventId, this);
-            return;
+            return false;
         }
 
         if (!EnsureOverlay())
         {
-            return;
+            return false;
         }
 
         bool hasCustomPrefab = definition.PopupPrefab != null;
         if (!hasCustomPrefab && !EnsureLegacyPopup())
         {
-            return;
+            return false;
         }
 
         StopPopupAnimation();
@@ -76,6 +78,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
             activePopup = null;
         }
 
+        tutorialClosedCallback = onClosed;
         PauseGameIfNeeded();
         overlay.SetActive(true);
         overlay.transform.SetAsLastSibling();
@@ -90,13 +93,14 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
             activePopup = Instantiate(definition.PopupPrefab, overlay.transform, false);
             activePopup.transform.SetAsLastSibling();
             activePopup.Present(CloseTutorial);
-            return;
+            return true;
         }
 
         titleText.text = definition.Title;
         bodyText.text = definition.Body;
         confirmText.text = string.IsNullOrWhiteSpace(definition.ConfirmLabel) ? "확인" : definition.ConfirmLabel;
         PlayPopupEntry();
+        return true;
     }
 
     private TutorialDefinition FindTutorial(string tutorialId)
@@ -376,6 +380,10 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
         }
 
         RestoreGameState();
+
+        Action closed = tutorialClosedCallback;
+        tutorialClosedCallback = null;
+        closed?.Invoke();
     }
 
     private void RestoreGameState()

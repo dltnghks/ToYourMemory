@@ -16,6 +16,7 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour
     private bool hasShownDoorIntroduction;
     private bool hasSebastianAppeared;
     private bool hasReceivedDoorknob;
+    private bool hasStartedSebastianIntroduction;
     private GameObject sebastian;
 
     public bool CanTalkToSebastian
@@ -82,7 +83,6 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour
         }
 
         SetSebastianVisible(true);
-        PlayDialogue(CurtainIntroductionGroupId);
     }
 
     private void HandlePuzzleStateChanged(PuzzleStateChangedEvent eventData)
@@ -100,10 +100,19 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour
 
     private void HandleDialogueFinished(DialogueFinishedEvent eventData)
     {
-        if (eventData.Group != null && eventData.Group.GroupId == CurtainIntroductionGroupId)
+        if (eventData.Group == null || eventData.Group.GroupId != CurtainIntroductionGroupId)
         {
-            PlayDialogue(GuideAfterGroupId);
+            return;
         }
+
+        ChapterOneTutorialPresenter presenter = FindAnyObjectByType<ChapterOneTutorialPresenter>();
+        if (presenter != null &&
+            presenter.ShowTutorial("show_tutorial_action", () => PlayDialogue(GuideAfterGroupId)))
+        {
+            return;
+        }
+
+        PlayDialogue(GuideAfterGroupId);
     }
 
     private void HandleDialogueEventTriggered(DialogueEventTriggeredEvent eventData)
@@ -162,12 +171,33 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour
             return;
         }
 
+        if (!hasStartedSebastianIntroduction && PlayDialogue(CurtainIntroductionGroupId))
+        {
+            hasStartedSebastianIntroduction = true;
+            return;
+        }
+
         ResetRepairPuzzle();
     }
 
     private void ConfigureSebastian()
     {
-        sebastian = GameObject.Find("Sebastian");
+        sebastian = null;
+        Transform[] sceneTransforms = FindObjectsByType<Transform>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None);
+        for (int i = 0; i < sceneTransforms.Length; i++)
+        {
+            Transform candidate = sceneTransforms[i];
+            if (candidate != null &&
+                candidate.name == "Sebastian" &&
+                candidate.gameObject.scene == gameObject.scene)
+            {
+                sebastian = candidate.gameObject;
+                break;
+            }
+        }
+
         if (sebastian == null)
         {
             Debug.LogWarning("[ChapterOneDialogueFlow] Sebastian actor was not found.", this);
@@ -330,12 +360,15 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour
         return null;
     }
 
-    private void PlayDialogue(string groupId)
+    private bool PlayDialogue(string groupId)
     {
         DialogueManager dialogueManager = GameServices.Dialogue;
         if (dialogueManager == null || !dialogueManager.Play(groupId))
         {
             Debug.LogWarning("[ChapterOneDialogueFlow] Could not start dialogue group: " + groupId, this);
+            return false;
         }
+
+        return true;
     }
 }
