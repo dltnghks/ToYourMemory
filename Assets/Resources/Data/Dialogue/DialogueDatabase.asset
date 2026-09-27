@@ -36,40 +36,40 @@ MonoBehaviour:
   - EventId: show_tutorial_move
     EventType: 0
     Parameter: 
-    Description: "\uC774\uB3D9 \uD29C\uD1A0\uB9AC\uC5BC \uD45C\uC2DC"
+    Description: "이동 튜토리얼 표시"
     Note: 
   - EventId: show_tutorial_action
     EventType: 0
     Parameter: 
-    Description: "\uC0C1\uD638\uC791\uC6A9 \uD29C\uD1A0\uB9AC\uC5BC \uD45C\uC2DC"
+    Description: "상호작용 튜토리얼 표시"
     Note: 
   - EventId: show_tutorial_inventory
     EventType: 0
     Parameter: 
-    Description: "\uC778\uBCA4\uD1A0\uB9AC \uD29C\uD1A0\uB9AC\uC5BC \uD45C\uC2DC"
+    Description: "인벤토리 튜토리얼 표시"
     Note: 
   - EventId: get_handkerchief
     EventType: 1
-    Parameter: item.handkerchief
-    Description: "\uC190\uC218\uAC74 \uD68D\uB4DD"
+    Parameter: attic_handkertchief
+    Description: "손수건 획득"
     Note: 
   - EventId: enable_player_move
     EventType: 3
     Parameter: Enable
-    Description: "\uD50C\uB808\uC774\uC5B4 \uC870\uC791 \uD5C8\uC6A9"
+    Description: "플레이어 조작 허용"
     Note: 
   - EventId: play_mouse_animation
     EventType: 6
     Parameter: Mouse_Idle
-    Description: "\uD2B9\uC815 \uC560\uB2C8\uBA54\uC774\uC158 \uC7AC\uC0DD"
+    Description: "특정 애니메이션 재생"
     Note: 
   - EventId: open_chapter_door
     EventType: 10
     Parameter: CH01_AtticDoor
-    Description: "\uCC55\uD130 \uBB38 \uC5F4\uAE30"
+    Description: "챕터 문 열기"
     Note: 
   - EventId: get_doorknob_part
     EventType: 1
-    Parameter: 
-    Description: "\uBB38\uACE0\uB9AC \uD68D\uB4DD"
+    Parameter: attic_doorknob
+    Description: "문고리 획득"
     Note: 

@@ -8,9 +8,11 @@ public sealed class TutorialDefinition : ScriptableObject
     [TextArea(2, 5)]
     [SerializeField] private string body;
     [SerializeField] private string confirmLabel = "확인";
+    [SerializeField] private TutorialPopupView popupPrefab;
 
     public string TutorialId => tutorialId;
     public string Title => title;
     public string Body => body;
     public string ConfirmLabel => confirmLabel;
+    public TutorialPopupView PopupPrefab => popupPrefab;
 }

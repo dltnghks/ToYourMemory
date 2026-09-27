@@ -24,6 +24,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
     private TextMeshProUGUI bodyText;
     private TextMeshProUGUI confirmText;
     private Button confirmButton;
+    private TutorialPopupView activePopup;
     private GameState stateBeforePause;
     private bool pausedGame;
 
@@ -41,6 +42,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
     {
         StopPopupAnimation();
         RestoreGameState();
+
         if (overlay != null)
         {
             Destroy(overlay);
@@ -61,13 +63,39 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
             return;
         }
 
-        titleText.text = definition.Title;
-        bodyText.text = definition.Body;
-        confirmText.text = string.IsNullOrWhiteSpace(definition.ConfirmLabel) ? "확인" : definition.ConfirmLabel;
+        bool hasCustomPrefab = definition.PopupPrefab != null;
+        if (!hasCustomPrefab && !EnsureLegacyPopup())
+        {
+            return;
+        }
+
+        StopPopupAnimation();
+        if (activePopup != null)
+        {
+            Destroy(activePopup.gameObject);
+            activePopup = null;
+        }
 
         PauseGameIfNeeded();
         overlay.SetActive(true);
         overlay.transform.SetAsLastSibling();
+
+        if (tutorialPanel != null)
+        {
+            tutorialPanel.gameObject.SetActive(!hasCustomPrefab);
+        }
+
+        if (hasCustomPrefab)
+        {
+            activePopup = Instantiate(definition.PopupPrefab, overlay.transform, false);
+            activePopup.transform.SetAsLastSibling();
+            activePopup.Present(CloseTutorial);
+            return;
+        }
+
+        titleText.text = definition.Title;
+        bodyText.text = definition.Body;
+        confirmText.text = string.IsNullOrWhiteSpace(definition.ConfirmLabel) ? "확인" : definition.ConfirmLabel;
         PlayPopupEntry();
     }
 
@@ -125,6 +153,22 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
         canvasGroup.interactable = true;
         canvasGroup.blocksRaycasts = true;
 
+        overlay.SetActive(false);
+        return true;
+    }
+
+    private bool EnsureLegacyPopup()
+    {
+        if (tutorialPanel != null)
+        {
+            return true;
+        }
+
+        if (overlay == null)
+        {
+            return false;
+        }
+
         GameObject panel = new GameObject("Panel", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
         RectTransform panelRect = (RectTransform)panel.transform;
         panelRect.SetParent(overlay.transform, false);
@@ -164,7 +208,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
             TextAlignmentOptions.Center);
 
         CreateConfirmButton(panel.transform);
-        overlay.SetActive(false);
+        panel.SetActive(false);
         return true;
     }
 
@@ -314,9 +358,21 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
     private void CloseTutorial()
     {
         StopPopupAnimation();
+
+        if (activePopup != null)
+        {
+            Destroy(activePopup.gameObject);
+            activePopup = null;
+        }
+
         if (overlay != null)
         {
             overlay.SetActive(false);
+        }
+
+        if (tutorialPanel != null)
+        {
+            tutorialPanel.gameObject.SetActive(false);
         }
 
         RestoreGameState();

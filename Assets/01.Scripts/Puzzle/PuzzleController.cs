@@ -206,6 +206,19 @@ public class PuzzleController : MonoBehaviour
         }
     }
 
+    public void ResetProgressToAvailable()
+    {
+        if (activeRunner != null)
+        {
+            ClosePuzzle();
+        }
+
+        ClearPlacementProgress();
+        ClearScrewProgress();
+        ClearCutProgress();
+        SetPuzzleState(PuzzleState.Available);
+    }
+
     internal void SavePlacementProgress(string pieceId, string slotId)
     {
         GameServices.PuzzleProgress?.SavePlacement(PuzzleId, pieceId, slotId);
