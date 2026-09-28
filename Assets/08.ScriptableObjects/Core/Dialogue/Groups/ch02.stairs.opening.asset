@@ -22,9 +22,9 @@ MonoBehaviour:
     Order: 10
     SpeakerId: lolo
     Text: "\uC6B0\uC640...... \uACC4\uB2E8\uC774 \uC774\uB807\uAC8C \uAC70\uB300\uD588\uB098?
-        \n\uAF2D \uAC70\uB300\uD55C \uC0B0\uB9E5\uC744 \uB118\uB294 \uAC83 \uAC19\uC544."
+      \n\uAF2D \uAC70\uB300\uD55C \uC0B0\uB9E5\uC744 \uB118\uB294 \uAC83 \uAC19\uC544."
     Emotion: normal
-    AnchorId: 
+    AnchorDefinition: {fileID: 0}
     EventId: 
     EventTiming: 1
     Note: 
@@ -32,10 +32,10 @@ MonoBehaviour:
     GroupId: ch02.stairs.opening
     Order: 20
     SpeakerId: lolo
-    Text: "\uC5B4? \uC7A0\uAE50, \uC800\uAE30 \uBB54\uAC00\uAC00 \uC788\uB294
-        \uAC83 \uAC19\uC544."
+    Text: "\uC5B4? \uC7A0\uAE50, \uC800\uAE30 \uBB54\uAC00\uAC00 \uC788\uB294 \uAC83
+      \uAC19\uC544."
     Emotion: confused
-    AnchorId: 
+    AnchorDefinition: {fileID: 0}
     EventId: 
     EventTiming: 1
     Note: 
@@ -44,10 +44,10 @@ MonoBehaviour:
     Order: 30
     SpeakerId: Sebastian
     Text: "\uC800\uAC74... \uBCF4\uD589\uAE30\uB85C \uBCF4\uC774\uB294\uAD70\uC694.
-        \n\uACFC\uAC70\uC5D0 \uB3C4\uB828\uB2D8\uAED8\uC11C \uC0AC\uC6A9\uD558\uC2DC\uB358
-        \uAE30\uC5B5\uC774 \uB0A9\uB2C8\uB2E4."
+      \n\uACFC\uAC70\uC5D0 \uB3C4\uB828\uB2D8\uAED8\uC11C \uC0AC\uC6A9\uD558\uC2DC\uB358
+      \uAE30\uC5B5\uC774 \uB0A9\uB2C8\uB2E4."
     Emotion: normal
-    AnchorId: 
+    AnchorDefinition: {fileID: 0}
     EventId: 
     EventTiming: 1
     Note: 
@@ -56,9 +56,9 @@ MonoBehaviour:
     Order: 40
     SpeakerId: unknown(???)
     Text: "\uB538\uB791\uB538\uB791-! \uC624, \uC624\uB79C\uB9CC\uC5D0 \uBCF4\uB294
-        \uC190\uB2D8\uC774\uB124!"
+      \uC190\uB2D8\uC774\uB124!"
     Emotion: normal
-    AnchorId: 
+    AnchorDefinition: {fileID: 0}
     EventId: 
     EventTiming: 1
     Note: 
@@ -66,11 +66,11 @@ MonoBehaviour:
     GroupId: ch02.stairs.opening
     Order: 50
     SpeakerId: walkie
-    Text: "\uB09C \uC6CC\uD0A4\uB77C\uACE0 \uD574! \n\uB9C8\uC77C\uB85C\uC758
-        \uCCAB \uAC78\uC74C\uB9C8\uB97C \uD568\uAED8\uD55C \uCD5C\uACE0\uC758 \uC8FC\uD589
-        \uAE30\uACC4\uC9C0!"
+    Text: "\uB09C \uC6CC\uD0A4\uB77C\uACE0 \uD574! \n\uB9C8\uC77C\uB85C\uC758 \uCCAB
+      \uAC78\uC74C\uB9C8\uB97C \uD568\uAED8\uD55C \uCD5C\uACE0\uC758 \uC8FC\uD589
+      \uAE30\uACC4\uC9C0!"
     Emotion: normal
-    AnchorId: 
+    AnchorDefinition: {fileID: 0}
     EventId: 
     EventTiming: 1
     Note: 
@@ -79,11 +79,11 @@ MonoBehaviour:
     Order: 60
     SpeakerId: walkie
     Text: "\uC544\uB798\uCE35\uC73C\uB85C \uB0B4\uB824\uAC00\uB824\uB294 \uAC70\uC9C0?
-        \uB098\uB3C4 \uB9C8\uC77C\uB85C\uD55C\uD14C \uAC00\uACE0 \uC2F6\uC740\uB370......
-        \n\uBC14\uD034\uAC00 \uBE7D\uBE7D\uD558\uAC8C \uAD73\uC5B4\uC11C 1cm\uB3C4
-        \uC6C0\uC9C1\uC77C \uC218\uAC00 \uC5C6\uC5B4."
+      \uB098\uB3C4 \uB9C8\uC77C\uB85C\uD55C\uD14C \uAC00\uACE0 \uC2F6\uC740\uB370......
+      \n\uBC14\uD034\uAC00 \uBE7D\uBE7D\uD558\uAC8C \uAD73\uC5B4\uC11C 1cm\uB3C4
+      \uC6C0\uC9C1\uC77C \uC218\uAC00 \uC5C6\uC5B4."
     Emotion: sad
-    AnchorId: 
+    AnchorDefinition: {fileID: 0}
     EventId: 
     EventTiming: 1
     Note: 
@@ -93,7 +93,7 @@ MonoBehaviour:
     SpeakerId: walkie
     Text: "\uC544\uC544, \uB0B4 \uC8FC\uD589 \uBCF8\uB2A5\uC774 \uB053\uB294\uB370!"
     Emotion: angry
-    AnchorId: 
+    AnchorDefinition: {fileID: 0}
     EventId: 
     EventTiming: 1
     Note: 
@@ -102,11 +102,11 @@ MonoBehaviour:
     Order: 80
     SpeakerId: lolo
     Text: "\uBC14\uD034\uAC00 \uAD73\uC740 \uAC70\uB77C\uBA74 \uAE30\uB984\uC744
-        \uC880 \uCE60\uD558\uBA74 \uB418\uC9C0 \uC54A\uC744\uAE4C? \n\uB0B4\uAC00
-        \uACC4\uB2E8 \uC8FC\uBCC0\uC5D0\uC11C \uBD80\uB4DC\uB7FD\uAC8C \uB9CC\uB4E4\uC5B4\uC904
-        \uBB3C\uAC74\uC744 \uCC3E\uC544\uBCFC\uAC8C!"
+      \uC880 \uCE60\uD558\uBA74 \uB418\uC9C0 \uC54A\uC744\uAE4C? \n\uB0B4\uAC00 \uACC4\uB2E8
+      \uC8FC\uBCC0\uC5D0\uC11C \uBD80\uB4DC\uB7FD\uAC8C \uB9CC\uB4E4\uC5B4\uC904
+      \uBB3C\uAC74\uC744 \uCC3E\uC544\uBCFC\uAC8C!"
     Emotion: normal
-    AnchorId: 
+    AnchorDefinition: {fileID: 0}
     EventId: enable_player_move
     EventTiming: 1
     Note: "\uB300\uD654 \uC885\uB8CC \uD6C4 \uC774\uB3D9 \uD5C8\uC6A9"
