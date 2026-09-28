@@ -57,6 +57,8 @@ public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
 
         activePopup.SetItem(acquiredEvent.Item, acquiredEvent.Quantity);
         Manager.OpenPopup(activePopup);
+        activePopup.transform.SetParent(Manager.RootCanvas.transform, false);
+        activePopup.transform.SetAsLastSibling();
         popupWaitRoutine = StartCoroutine(WaitForPopupClose(activePopup));
     }
 
