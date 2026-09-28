@@ -150,7 +150,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
         overlayRect.offsetMax = Vector2.zero;
 
         Image dimmer = overlay.GetComponent<Image>();
-        dimmer.color = new Color(0f, 0f, 0f, 0.62f);
+        dimmer.color = Color.clear;
         dimmer.raycastTarget = true;
 
         CanvasGroup canvasGroup = overlay.GetComponent<CanvasGroup>();
