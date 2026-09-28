@@ -263,11 +263,16 @@ public sealed class UITitleScene : UISceneBase
     {
         PlayUiSound(cancelSoundId);
 
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
+        UIManager uiManager = GameServices.UI;
+        if (uiManager == null)
+        {
+            Debug.LogError("UITitleScene requires UIManager.");
+            return;
+        }
+
+        uiManager.OpenPopup<ExitConfirmationPopup>("UI/Popup/System/ExitConfirmationPopup");
+        currentSelectedObject = null;
+        ClearSelection();
     }
 
     private void PlayTitleBgm()

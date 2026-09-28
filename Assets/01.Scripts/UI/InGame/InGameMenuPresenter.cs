@@ -9,6 +9,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
     private const string DefaultProgressMapPopupResourcePath = "UI/Popup/InGame/ProgressMapPopup";
     private const string DefaultAlbumPopupResourcePath = "UI/Popup/InGame/AlbumPopup";
     private const string DefaultInventoryPopupResourcePath = "UI/Popup/UIInventory/InventoryPopup";
+    private const string ExitConfirmationPopupResourcePath = "UI/Popup/System/ExitConfirmationPopup";
 
     [Header("Resources")]
     [SerializeField] private string menuResourcePath = DefaultMenuResourcePath;
@@ -330,11 +331,14 @@ public sealed class InGameMenuPresenter : UIPresenterBase
     {
         PlaySound(cancelSoundId);
 
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
+        UIManager uiManager = GameServices.UI;
+        if (uiManager == null)
+        {
+            Debug.LogError("InGameMenuPresenter requires UIManager.");
+            return;
+        }
+
+        uiManager.OpenPopup<ExitConfirmationPopup>(ExitConfirmationPopupResourcePath);
     }
 
     private void PlaySound(SoundId soundId)
