@@ -137,6 +137,11 @@ public class PuzzleController : MonoBehaviour
             ClaimReward();
         }
 
+        if (definition != null && definition.AutoClosePopupOnComplete)
+        {
+            ClosePuzzle();
+        }
+
         return true;
     }
 
@@ -178,11 +183,7 @@ public class PuzzleController : MonoBehaviour
             enabled = false;
         }
 
-        if (activeRunner != null)
-        {
-            activeRunner.Close(CreateContext(activeActor));
-        }
-        else
+        if (activeRunner == null)
         {
             RestoreGameStateIfNeeded();
         }

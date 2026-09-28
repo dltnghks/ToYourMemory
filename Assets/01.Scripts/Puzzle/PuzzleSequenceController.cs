@@ -47,30 +47,41 @@ public sealed class PuzzleSequenceController : MonoBehaviour
                 continue;
             }
 
-            transitionCoroutine = StartCoroutine(TransitionToNextPuzzle(puzzles[i], puzzles[i + 1]));
+            if (eventData.Puzzle.Definition != null && eventData.Puzzle.Definition.AutoClosePopupOnComplete)
+            {
+                transitionCoroutine = StartCoroutine(TransitionToNextPuzzle(puzzles[i], puzzles[i + 1]));
+            }
+            else
+            {
+                AdvanceToNextPuzzle(puzzles[i + 1]);
+            }
+
             return;
         }
     }
 
     private IEnumerator TransitionToNextPuzzle(PuzzleController completedPuzzle, PuzzleController nextPuzzle)
     {
-        completedPuzzle.ClosePuzzle();
+        yield return null;
 
         while (completedPuzzle.IsPuzzleOpen)
         {
             yield return null;
         }
 
+        AdvanceToNextPuzzle(nextPuzzle);
+        transitionCoroutine = null;
+    }
+
+    private void AdvanceToNextPuzzle(PuzzleController nextPuzzle)
+    {
         if (nextPuzzle.State == PuzzleState.Completed || nextPuzzle.State == PuzzleState.Rewarded)
         {
-            transitionCoroutine = null;
-            yield break;
+            return;
         }
 
         nextPuzzle.SetAvailable();
         puzzleInteractable?.SetPuzzleController(nextPuzzle);
-
-        transitionCoroutine = null;
     }
 
     private void LockFollowingPuzzles()

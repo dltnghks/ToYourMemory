@@ -215,11 +215,6 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
         SetOpenProgress(1f);
         CompletePuzzle();
 
-        if (IsPuzzleCompleted && Controller.IsPuzzleOpen)
-        {
-            Controller.ClosePuzzle();
-        }
-
         UpdateCurtainRaycastTarget();
     }
 

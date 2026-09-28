@@ -12,6 +12,8 @@ public sealed class PuzzleDefinition : ScriptableObject
     [SerializeField] private PuzzleState initialState = PuzzleState.Available;
     [SerializeField] private PuzzlePopupBase popupPrefab;
     [SerializeField] private bool consumeRequirementsOnStart;
+    [Tooltip("Automatically close the puzzle popup after this puzzle is completed.")]
+    [SerializeField] private bool autoClosePopupOnComplete = false;
     [SerializeField] private bool disableControllerAfterReward = true;
 
     [Header("Requirements")]
@@ -27,6 +29,7 @@ public sealed class PuzzleDefinition : ScriptableObject
     public PuzzleState InitialState => initialState;
     public PuzzlePopupBase PopupPrefab => popupPrefab;
     public bool ConsumeRequirementsOnStart => consumeRequirementsOnStart;
+    public bool AutoClosePopupOnComplete => autoClosePopupOnComplete;
     public bool DisableControllerAfterReward => disableControllerAfterReward;
     public IReadOnlyList<InventoryRequirement> StartRequirements => startRequirements;
     public string MissingRequirementsMessage => missingRequirementsMessage;
