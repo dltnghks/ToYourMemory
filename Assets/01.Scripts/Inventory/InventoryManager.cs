@@ -11,6 +11,8 @@ public sealed class InventoryManager : MonoBehaviour
     [SerializeField] private string recipeResourcesPath = "Inventory/Recipes";
 
     private readonly Dictionary<ItemDefinition, int> quantities = new Dictionary<ItemDefinition, int>();
+    private readonly Dictionary<ItemDefinition, IInventoryItemData> itemData =
+        new Dictionary<ItemDefinition, IInventoryItemData>();
     private readonly List<InventoryItemStack> snapshot = new List<InventoryItemStack>();
 
     public IReadOnlyList<InventoryItemStack> Items
@@ -43,6 +45,30 @@ public sealed class InventoryManager : MonoBehaviour
     public bool HasItem(ItemDefinition item, int quantity = 1)
     {
         return item != null && GetQuantity(item) >= Mathf.Max(1, quantity);
+    }
+
+    public bool SetItemData(ItemDefinition item, IInventoryItemData data)
+    {
+        if (!HasItem(item) || data == null)
+        {
+            return false;
+        }
+
+        itemData[item] = data;
+        EventBus.Publish(new InventoryChangedEvent(this));
+        return true;
+    }
+
+    public bool TryGetItemData<T>(ItemDefinition item, out T data) where T : class, IInventoryItemData
+    {
+        if (HasItem(item) && itemData.TryGetValue(item, out IInventoryItemData storedData))
+        {
+            data = storedData as T;
+            return data != null;
+        }
+
+        data = null;
+        return false;
     }
 
     public bool AddItem(ItemDefinition item, int quantity = 1)
@@ -95,6 +121,7 @@ public sealed class InventoryManager : MonoBehaviour
         if (next <= 0)
         {
             quantities.Remove(item);
+            itemData.Remove(item);
         }
         else
         {
@@ -118,6 +145,7 @@ public sealed class InventoryManager : MonoBehaviour
         }
 
         quantities.Clear();
+        itemData.Clear();
         RebuildSnapshot();
         EventBus.Publish(new InventoryChangedEvent(this));
     }

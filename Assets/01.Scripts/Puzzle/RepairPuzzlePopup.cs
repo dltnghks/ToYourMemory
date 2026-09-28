@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -181,8 +182,82 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         }
 
         isCutting = false;
-        CompletePuzzle();
-        RefreshResetButtonState();
+        if (!TryCaptureSuitData(out RepairedSuitFabricData suitData))
+        {
+            Debug.LogError("[RepairPuzzlePopup] Could not capture the completed suit fabrics.", this);
+            return;
+        }
+
+        PuzzleController controller = Controller;
+        InventoryManager inventory = GameServices.Inventory;
+        ItemDefinition suitItem = FindSuitReward(controller);
+        if (controller == null || inventory == null || suitItem == null || !inventory.CanAddItem(suitItem))
+        {
+            Debug.LogError("[RepairPuzzlePopup] The repaired suit reward is unavailable.", this);
+            return;
+        }
+
+        if (controller.CompletePuzzle())
+        {
+            if (!inventory.SetItemData(suitItem, suitData))
+            {
+                Debug.LogError("[RepairPuzzlePopup] Could not store the repaired suit fabrics.", this);
+            }
+
+            if (this != null && isActiveAndEnabled)
+            {
+                RefreshCommonState();
+            }
+        }
+
+        if (this != null && isActiveAndEnabled)
+        {
+            RefreshResetButtonState();
+        }
+    }
+
+    private bool TryCaptureSuitData(out RepairedSuitFabricData suitData)
+    {
+        Dictionary<string, FabricType> fabrics = new Dictionary<string, FabricType>();
+        for (int i = 0; i < cutTargets.Length; i++)
+        {
+            RepairCutTarget target = cutTargets[i];
+            if (target == null || !target.IsComplete || target.AppliedFabricType == FabricType.None ||
+                fabrics.ContainsKey(target.ProgressId))
+            {
+                suitData = null;
+                return false;
+            }
+
+            fabrics.Add(target.ProgressId, target.AppliedFabricType);
+        }
+
+        suitData = new RepairedSuitFabricData(fabrics);
+        return suitData.TryGetFabric(RepairedSuitFabricData.CardiganId, out _) &&
+               suitData.TryGetFabric(RepairedSuitFabricData.NecktieId, out _) &&
+               suitData.TryGetFabric(RepairedSuitFabricData.PantsId, out _);
+    }
+
+    private static ItemDefinition FindSuitReward(PuzzleController controller)
+    {
+        IReadOnlyList<PuzzleReward> rewards = controller != null && controller.Definition != null
+            ? controller.Definition.Rewards
+            : null;
+        if (rewards == null)
+        {
+            return null;
+        }
+
+        for (int i = 0; i < rewards.Count; i++)
+        {
+            ItemDefinition item = rewards[i]?.Item;
+            if (item != null && item.ItemId == "attic_repaired_suit")
+            {
+                return item;
+            }
+        }
+
+        return null;
     }
 
     internal void FailCut(RepairCutTarget target, string reason)

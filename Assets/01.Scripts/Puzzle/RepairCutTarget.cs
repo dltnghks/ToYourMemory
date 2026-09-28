@@ -50,6 +50,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     public string ProgressId => string.IsNullOrWhiteSpace(progressId) ? name : progressId;
     public bool IsComplete => isComplete;
     public bool HasPlacedFabric => FindPlacedFabric() != null;
+    public FabricType AppliedFabricType => FindPlacedFabric()?.FabricType ?? FabricType.None;
     public event Action<RepairCutTarget> CutCompleted;
 
     private void OnDrawGizmos()

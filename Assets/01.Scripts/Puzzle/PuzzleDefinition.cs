@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "ToYourMemory/Puzzle/Puzzle Definition", fileName = "PuzzleDefinition")]
-public sealed class PuzzleDefinition : ScriptableObject
+public class PuzzleDefinition : ScriptableObject
 {
     [Header("Identity")]
     [SerializeField] private string puzzleId;

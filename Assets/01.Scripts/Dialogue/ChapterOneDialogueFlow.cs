@@ -10,6 +10,7 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour
     private const string CurtainIntroductionGroupId = "ch01.room.curtain";
     private const string GuideAfterGroupId = "ch01.room.guide_after";
     private const string RepairSuccessGroupId = "ch01.room.repair_suit";
+    private const string RepairFailureGroupId = "ch01.room.repair_suit_fail";
     private const string RepairedSuitItemId = "attic_repaired_suit";
     private const string DoorknobItemId = "attic_doorknob";
 
@@ -165,19 +166,38 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour
             return;
         }
 
-        if (HasItem(RepairedSuitItemId))
+        ItemDefinition suitItem = FindItemDefinition(RepairedSuitItemId);
+        InventoryManager inventory = GameServices.Inventory;
+        if (suitItem != null && inventory != null && inventory.HasItem(suitItem))
         {
-            PlayDialogue(RepairSuccessGroupId);
+            PuzzleController repairPuzzle = FindPuzzle(RepairPuzzleId);
+            RepairPuzzleDefinition repairDefinition = repairPuzzle != null
+                ? repairPuzzle.Definition as RepairPuzzleDefinition
+                : null;
+            if (repairDefinition == null)
+            {
+                Debug.LogError("[ChapterOneDialogueFlow] Repair puzzle definition is missing.", this);
+                return;
+            }
+
+            if (inventory.TryGetItemData(suitItem, out RepairedSuitFabricData suitData) &&
+                repairDefinition.IsCorrect(suitData))
+            {
+                PlayDialogue(RepairSuccessGroupId);
+            }
+            else
+            {
+                PlayDialogue(RepairFailureGroupId);
+                ResetRepairPuzzle();
+            }
+
             return;
         }
 
         if (!hasStartedSebastianIntroduction && PlayDialogue(CurtainIntroductionGroupId))
         {
             hasStartedSebastianIntroduction = true;
-            return;
         }
-
-        ResetRepairPuzzle();
     }
 
     private void ConfigureSebastian()
@@ -289,6 +309,13 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour
         {
             Debug.LogWarning("[ChapterOneDialogueFlow] Repair puzzle controller was not found.", this);
             return;
+        }
+
+        ItemDefinition suitItem = FindItemDefinition(RepairedSuitItemId);
+        InventoryManager inventory = GameServices.Inventory;
+        if (suitItem != null && inventory != null && inventory.HasItem(suitItem))
+        {
+            inventory.RemoveItem(suitItem);
         }
 
         repairPuzzle.ResetProgressToAvailable();
