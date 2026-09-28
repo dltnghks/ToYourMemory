@@ -1,11 +1,30 @@
+using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 public sealed class BubbleDialoguePresenter : DialoguePresenterBase
 {
     [SerializeField] private Vector2 defaultAnchoredPosition = new Vector2(0f, -100f);
+    [SerializeField] private Image bubbleBackground;
+    [SerializeField] private Sprite playerBubbleSprite;
+    [SerializeField] private Sprite characterBubbleSprite;
 
     private DialogueAnchor anchor;
+
+    protected override void Awake()
+    {
+        base.Awake();
+
+        if (bubbleBackground == null)
+        {
+            Transform background = transform.Find("Dialogue/BG");
+            if (background != null)
+            {
+                bubbleBackground = background.GetComponent<Image>();
+            }
+        }
+    }
 
     protected override void Update()
     {
@@ -25,6 +44,20 @@ public sealed class BubbleDialoguePresenter : DialoguePresenterBase
     protected override void OnBeforeShowLine(DialogueLineDefinition line)
     {
         UpdateAnchorPosition();
+
+        if (bubbleBackground == null || line == null)
+        {
+            return;
+        }
+
+        bool isPlayerSpeaker = string.Equals(line.SpeakerId, "lolo", StringComparison.OrdinalIgnoreCase);
+        Sprite bubbleSprite = isPlayerSpeaker ? playerBubbleSprite : characterBubbleSprite;
+        if (bubbleSprite != null)
+        {
+            bubbleBackground.sprite = bubbleSprite;
+            bubbleBackground.color = Color.white;
+            bubbleBackground.raycastTarget = false;
+        }
     }
 
     private void UpdateAnchorPosition()

@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -63,6 +64,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
         }
 
         OnBeforeShowLine(line);
+        UpdateEmotionIndicators(line.Emotion);
         ApplyFontSize();
         dialogueText.text = text ?? string.Empty;
         dialogueText.ForceMeshUpdate();
@@ -128,6 +130,24 @@ public abstract class DialoguePresenterBase : MonoBehaviour
 
     protected virtual void OnBeforeShowLine(DialogueLineDefinition line)
     {
+    }
+
+    private void UpdateEmotionIndicators(string emotion)
+    {
+        Transform questionIndicator = FindChildByName(root, "EmotionQuestionBubble");
+        Transform exclamationIndicator = FindChildByName(root, "EmotionExclamationBubble");
+        bool showQuestion = string.Equals(emotion, "confused", StringComparison.OrdinalIgnoreCase);
+        bool showExclamation = string.Equals(emotion, "angry", StringComparison.OrdinalIgnoreCase);
+
+        if (questionIndicator != null)
+        {
+            questionIndicator.gameObject.SetActive(showQuestion);
+        }
+
+        if (exclamationIndicator != null)
+        {
+            exclamationIndicator.gameObject.SetActive(showExclamation);
+        }
     }
 
     private void UpdateTypewriter()
