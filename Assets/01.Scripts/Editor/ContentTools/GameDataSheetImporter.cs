@@ -173,8 +173,9 @@ public sealed class GameDataSheetImporter : EditorWindow
             "preview_scale_x", "preview_scale_y", "preview_rotation_z", "pointer_offset_x", "pointer_offset_y", "preview_alpha");
         puzzles.RequireHeaders(
             "puzzle_id", "chapter_id", "display_name", "initial_state", "popup_prefab_path",
-            "consume_requirements_on_start", "disable_controller_after_reward",
-            "missing_requirements_message", "reward_blocked_message");
+            "consume_requirements_on_start", "auto_close_popup_on_complete", "disable_controller_after_reward",
+            "missing_requirements_message", "reward_blocked_message",
+            "repair_cardigan_answer", "repair_necktie_answer", "repair_pants_answer");
         requirements.RequireHeaders("puzzle_id", "item_id", "quantity", "consume_on_use");
         rewards.RequireHeaders("puzzle_id", "item_id", "quantity");
         items.RemoveTemplateRows("item_id", "chapter_id", "display_name");
@@ -183,6 +184,7 @@ public sealed class GameDataSheetImporter : EditorWindow
         rewards.RemoveTemplateRows("puzzle_id", "item_id");
 
         Dictionary<string, ItemDefinition> itemsById = FindAssetsById<ItemDefinition>(item => item.ItemId, "ItemDefinition");
+        Dictionary<string, PuzzleDefinition> puzzlesById = FindAssetsById<PuzzleDefinition>(puzzle => puzzle.PuzzleId, "PuzzleDefinition");
         HashSet<string> itemIds = new HashSet<string>(StringComparer.Ordinal);
         HashSet<string> puzzleIds = new HashSet<string>(StringComparer.Ordinal);
 
@@ -208,12 +210,46 @@ public sealed class GameDataSheetImporter : EditorWindow
             ValidateChapter(row.Required("chapter_id"), "PuzzleData", row.Number);
             ParseInitialState(row.Required("initial_state"), row.Number);
             ParseBool(row.Required("consume_requirements_on_start"), "PuzzleData", row.Number, "consume_requirements_on_start");
+            ParseBool(row.Required("auto_close_popup_on_complete"), "PuzzleData", row.Number, "auto_close_popup_on_complete");
             ParseBool(row.Required("disable_controller_after_reward"), "PuzzleData", row.Number, "disable_controller_after_reward");
+            ValidateRepairAnswers(row, puzzlesById);
             LoadPopup(row.Required("popup_prefab_path"), row.Number);
         }
 
         ValidateRelations(requirements, "PuzzleRequirementData", puzzleIds, itemIds, itemsById, true);
         ValidateRelations(rewards, "PuzzleRewardData", puzzleIds, itemIds, itemsById, false);
+    }
+
+    private static void ValidateRepairAnswers(Row row, Dictionary<string, PuzzleDefinition> puzzlesById)
+    {
+        string puzzleId = row.Required("puzzle_id");
+        bool hasRepairAnswers = HasRepairAnswers(row);
+        puzzlesById.TryGetValue(puzzleId, out PuzzleDefinition existingPuzzle);
+        if (existingPuzzle is RepairPuzzleDefinition && !hasRepairAnswers)
+        {
+            throw new InvalidOperationException(string.Format("PuzzleData row {0}: 수선 퍼즐의 정답 원단이 필요합니다.", row.Number));
+        }
+
+        if (existingPuzzle != null && !(existingPuzzle is RepairPuzzleDefinition) && hasRepairAnswers)
+        {
+            throw new InvalidOperationException(string.Format("PuzzleData row {0}: 수선 정답이 있지만 '{1}' 에셋은 RepairPuzzleDefinition이 아닙니다.", row.Number, puzzleId));
+        }
+
+        if (!hasRepairAnswers)
+        {
+            return;
+        }
+
+        ParseFabricType(row.Required("repair_cardigan_answer"), row.Number, "repair_cardigan_answer");
+        ParseFabricType(row.Required("repair_necktie_answer"), row.Number, "repair_necktie_answer");
+        ParseFabricType(row.Required("repair_pants_answer"), row.Number, "repair_pants_answer");
+    }
+
+    private static bool HasRepairAnswers(Row row)
+    {
+        return !string.IsNullOrWhiteSpace(row.Optional("repair_cardigan_answer")) ||
+            !string.IsNullOrWhiteSpace(row.Optional("repair_necktie_answer")) ||
+            !string.IsNullOrWhiteSpace(row.Optional("repair_pants_answer"));
     }
 
     private static void ValidateRelations(
@@ -345,7 +381,14 @@ public sealed class GameDataSheetImporter : EditorWindow
         Property(serializedObject, "initialState").enumValueIndex = (int)ParseInitialState(row.Required("initial_state"), row.Number);
         Property(serializedObject, "popupPrefab").objectReferenceValue = LoadPopup(row.Required("popup_prefab_path"), row.Number);
         Property(serializedObject, "consumeRequirementsOnStart").boolValue = ParseBool(row.Required("consume_requirements_on_start"), "PuzzleData", row.Number, "consume_requirements_on_start");
+        Property(serializedObject, "autoClosePopupOnComplete").boolValue = ParseBool(row.Required("auto_close_popup_on_complete"), "PuzzleData", row.Number, "auto_close_popup_on_complete");
         Property(serializedObject, "disableControllerAfterReward").boolValue = ParseBool(row.Required("disable_controller_after_reward"), "PuzzleData", row.Number, "disable_controller_after_reward");
+        if (target is RepairPuzzleDefinition)
+        {
+            Property(serializedObject, "cardiganAnswer").enumValueIndex = (int)ParseFabricType(row.Required("repair_cardigan_answer"), row.Number, "repair_cardigan_answer");
+            Property(serializedObject, "necktieAnswer").enumValueIndex = (int)ParseFabricType(row.Required("repair_necktie_answer"), row.Number, "repair_necktie_answer");
+            Property(serializedObject, "pantsAnswer").enumValueIndex = (int)ParseFabricType(row.Required("repair_pants_answer"), row.Number, "repair_pants_answer");
+        }
         Property(serializedObject, "missingRequirementsMessage").stringValue = row.Optional("missing_requirements_message");
         Property(serializedObject, "rewardBlockedMessage").stringValue = row.Optional("reward_blocked_message");
         ApplyRequirements(Property(serializedObject, "startRequirements"), requirements, itemsById);
@@ -443,7 +486,9 @@ public sealed class GameDataSheetImporter : EditorWindow
             }
 
             ChapterDefinition chapter = FindChapter(row.Required("chapter_id"), "PuzzleData", row.Number);
-            PuzzleDefinition puzzle = ScriptableObject.CreateInstance<PuzzleDefinition>();
+            PuzzleDefinition puzzle = HasRepairAnswers(row)
+                ? ScriptableObject.CreateInstance<RepairPuzzleDefinition>()
+                : ScriptableObject.CreateInstance<PuzzleDefinition>();
             InitializeIdentity(puzzle, "puzzleId", puzzleId);
             AssetDatabase.CreateAsset(puzzle, CreateContentAssetPath(chapter.ChapterId, "Puzzle", puzzleId));
             Undo.RegisterCreatedObjectUndo(puzzle, "Create Puzzle Definition");
@@ -659,6 +704,21 @@ public sealed class GameDataSheetImporter : EditorWindow
                 return PuzzleState.Rewarded;
             default:
                 throw new InvalidOperationException(string.Format("PuzzleData row {0}: initial_state '{1}'가 유효하지 않습니다.", rowNumber, value));
+        }
+    }
+
+    private static FabricType ParseFabricType(string value, int rowNumber, string columnName)
+    {
+        switch (value.Trim().ToLowerInvariant())
+        {
+            case "striped":
+                return FabricType.Striped;
+            case "dot":
+                return FabricType.Dot;
+            case "check":
+                return FabricType.Check;
+            default:
+                throw new InvalidOperationException(string.Format("PuzzleData row {0}: {1} '{2}'가 유효하지 않습니다. Striped, Dot, Check 중 하나여야 합니다.", rowNumber, columnName, value));
         }
     }
 
