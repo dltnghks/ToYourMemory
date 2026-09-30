@@ -1,34 +1,36 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
 public sealed class FlowDefinitionEditorWindow : EditorWindow
 {
     private const float ToolbarHeight = 24f;
-    private const float NodeWidth = 320f;
-    private const float NodeGap = 35f;
-    private const float TriggerHeight = 165f;
-    private const float ConditionsHeight = 360f;
-    private const float ActionsHeight = 280f;
-    private const float ActionBranchGap = 35f;
-    private const float NodeHeaderHeight = 26f;
-    private const float MinZoom = 0.5f;
-    private const float MaxZoom = 2f;
+    private const float SidebarWidth = 240f;
+    private const float DetailWidth = 350f;
+    private const float CardWidth = 310f;
+    private const float CardHeight = 148f;
+    private const float CardGapX = 36f;
+    private const float CardGapY = 32f;
+    private const float MinZoom = 0.1f;
+    private const float MaxZoom = 1.6f;
 
     private FlowDefinition definition;
     private SerializedObject serializedDefinition;
     private SerializedProperty rulesProperty;
     private Vector2 pan;
     private Vector2 lastMousePosition;
-    private bool isPanning;
-    private int draggingRuleIndex = -1;
+    private Vector2 listScroll;
+    private Vector2 detailScroll;
     private Vector2 dragOffset;
+    private bool isPanning;
+    private bool frameAllPending = true;
+    private int draggingRuleIndex = -1;
+    private int selectedRuleIndex;
+    private int focusRuleIndex = -1;
     private float zoom = 1f;
-    private readonly HashSet<string> collapsedNodes = new HashSet<string>();
-    private readonly HashSet<int> collapsedRules = new HashSet<int>();
+    private string filter = string.Empty;
 
     [MenuItem("ToYourMemory/Flow/Flow Editor")]
     private static void OpenWindow()
@@ -39,10 +41,14 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
 
     private void OnEnable()
     {
-        RefreshIdCatalog();
+        minSize = new Vector2(1100f, 550f);
         if (Selection.activeObject is FlowDefinition selectedDefinition)
         {
             SetDefinition(selectedDefinition);
+        }
+        else if (definition != null)
+        {
+            SetDefinition(definition);
         }
     }
 
@@ -53,344 +59,666 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             SetDefinition(selectedDefinition);
         }
 
-        DrawToolbar();
-
-        if (definition == null)
-        {
-            EditorGUILayout.HelpBox("FlowDefinition을 선택하거나 위의 ObjectField에 지정하세요.", MessageType.Info);
-            return;
-        }
-
-        if (serializedDefinition == null || serializedDefinition.targetObject != definition)
+        if (definition != null && (serializedDefinition == null || serializedDefinition.targetObject != definition))
         {
             SetDefinition(definition);
         }
 
-        serializedDefinition.Update();
-        DrawGraph();
-        serializedDefinition.ApplyModifiedProperties();
-    }
+        serializedDefinition?.Update();
+        DrawToolbar();
 
-    private void OnFocus()
-    {
-        if (definition == null && Selection.activeObject is FlowDefinition selectedDefinition)
+        if (definition == null)
         {
-            SetDefinition(selectedDefinition);
+            EditorGUILayout.HelpBox("Select a FlowDefinition asset to inspect its rules.", MessageType.Info);
+            return;
         }
+
+        serializedDefinition.Update();
+        if (rulesProperty.arraySize > 0)
+        {
+            selectedRuleIndex = Mathf.Max(0, Mathf.Min(selectedRuleIndex, rulesProperty.arraySize - 1));
+        }
+
+        EditorGUILayout.BeginHorizontal();
+        DrawRuleList();
+        DrawGraph();
+        DrawRuleDetails();
+        EditorGUILayout.EndHorizontal();
+        serializedDefinition.ApplyModifiedProperties();
     }
 
     private void DrawToolbar()
     {
         EditorGUILayout.BeginHorizontal(EditorStyles.toolbar, GUILayout.Height(ToolbarHeight));
-
         EditorGUI.BeginChangeCheck();
         FlowDefinition selected = (FlowDefinition)EditorGUILayout.ObjectField(
-            definition,
-            typeof(FlowDefinition),
-            false,
-            GUILayout.Width(250f));
+            definition, typeof(FlowDefinition), false, GUILayout.Width(225f));
         if (EditorGUI.EndChangeCheck())
         {
             SetDefinition(selected);
         }
 
-        if (GUILayout.Button("Refresh IDs", EditorStyles.toolbarButton, GUILayout.Width(90f)))
+        using (new EditorGUI.DisabledGroupScope(definition == null))
         {
-            RefreshIdCatalog();
-        }
+            if (GUILayout.Button("Add Rule", EditorStyles.toolbarButton, GUILayout.Width(72f)))
+            {
+                AddRule();
+            }
 
-        if (GUILayout.Button("Add Rule", EditorStyles.toolbarButton, GUILayout.Width(70f)))
-        {
-            AddRule();
-        }
+            if (GUILayout.Button("Auto Layout", EditorStyles.toolbarButton, GUILayout.Width(82f)))
+            {
+                AutoLayout();
+            }
 
-        if (GUILayout.Button("Frame All", EditorStyles.toolbarButton, GUILayout.Width(70f)))
-        {
-            pan = Vector2.zero;
+            if (GUILayout.Button("Frame All", EditorStyles.toolbarButton, GUILayout.Width(74f)))
+            {
+                frameAllPending = true;
+            }
         }
-
-        if (GUILayout.Button("Expand Nodes", EditorStyles.toolbarButton, GUILayout.Width(90f)))
-        {
-            collapsedNodes.Clear();
-            collapsedRules.Clear();
-        }
-
-        GUILayout.Label($"Zoom {zoom:0.00}x", EditorStyles.miniLabel, GUILayout.Width(75f));
 
         GUILayout.FlexibleSpace();
+        GUILayout.Label("Zoom " + zoom.ToString("0.00") + "x", EditorStyles.miniLabel, GUILayout.Width(76f));
         EditorGUILayout.EndHorizontal();
     }
 
-    private void DrawGraph()
+    private void DrawRuleList()
     {
-        Rect canvas = GUILayoutUtility.GetRect(0f, 10000f, 0f, 10000f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
-        GUI.Box(canvas, GUIContent.none, EditorStyles.helpBox);
-
-        Event currentEvent = Event.current;
-        HandleCanvasPan(canvas, currentEvent);
-        HandleCanvasZoom(canvas, currentEvent);
-
-        DrawRulePanels(canvas);
-
-        Handles.BeginGUI();
-        DrawConnections(canvas);
-        Handles.EndGUI();
+        EditorGUILayout.BeginVertical(EditorStyles.helpBox, GUILayout.Width(SidebarWidth), GUILayout.ExpandHeight(true));
+        EditorGUILayout.LabelField("Rules in evaluation order (" + rulesProperty.arraySize + ")", EditorStyles.boldLabel);
+        filter = EditorGUILayout.TextField("Search", filter);
+        listScroll = EditorGUILayout.BeginScrollView(listScroll, GUILayout.ExpandHeight(true));
 
         for (int i = 0; i < rulesProperty.arraySize; i++)
         {
-            DrawRuleNodes(canvas, i);
-        }
-    }
-
-    private void DrawConnections(Rect canvas)
-    {
-        for (int i = 0; i < rulesProperty.arraySize; i++)
-        {
-            if (collapsedRules.Contains(i))
+            SerializedProperty rule = rulesProperty.GetArrayElementAtIndex(i);
+            string id = rule.FindPropertyRelative("ruleId").stringValue;
+            string trigger = GetTriggerSummary(rule);
+            string actions = GetActionSummary(rule.FindPropertyRelative("successActions"));
+            string displayName = rule.FindPropertyRelative("displayName").stringValue;
+            string searchable = id + " " + displayName + " " + trigger + " " + actions;
+            if (!string.IsNullOrWhiteSpace(filter) &&
+                searchable.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0)
             {
                 continue;
             }
 
-            SerializedProperty rule = rulesProperty.GetArrayElementAtIndex(i);
-            Vector2 position = canvas.position + pan + rule.FindPropertyRelative("editorPosition").vector2Value * zoom;
+            Color previous = GUI.backgroundColor;
+            if (i == selectedRuleIndex)
+            {
+                GUI.backgroundColor = new Color(0.55f, 0.77f, 1f);
+            }
 
-            Rect triggerRect = new Rect(position, GetNodeSize(i, "trigger", TriggerHeight));
-            Rect conditionsRect = new Rect(
-                position + new Vector2((NodeWidth + NodeGap) * zoom, 0f),
-                GetNodeSize(i, "conditions", ConditionsHeight));
-            Rect successActionsRect = new Rect(
-                position + new Vector2((NodeWidth + NodeGap) * 2f * zoom, 0f),
-                GetNodeSize(i, "successActions", ActionsHeight));
-            Rect failureActionsRect = new Rect(
-                position + new Vector2((NodeWidth + NodeGap) * 2f * zoom, (ActionsHeight + ActionBranchGap) * zoom),
-                GetNodeSize(i, "failureActions", ActionsHeight));
+            string title = (i + 1).ToString("00") + "  " +
+                (string.IsNullOrWhiteSpace(displayName) ? trigger : displayName);
+            if (GetRuleWarnings(i).Count > 0)
+            {
+                title += "  (!)";
+            }
 
-            DrawConnection(triggerRect, conditionsRect);
-            DrawConnection(conditionsRect, successActionsRect);
-            DrawConnection(conditionsRect, failureActionsRect);
+            if (GUILayout.Button(new GUIContent(title + "\n" + id), GUILayout.Height(46f)))
+            {
+                selectedRuleIndex = i;
+                focusRuleIndex = i;
+                detailScroll = Vector2.zero;
+            }
+
+            GUI.backgroundColor = previous;
+        }
+
+        EditorGUILayout.EndScrollView();
+        EditorGUILayout.LabelField("Click a rule to focus it in the graph.", EditorStyles.wordWrappedMiniLabel);
+        EditorGUILayout.EndVertical();
+    }
+
+    private void DrawGraph()
+    {
+        EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+        Rect canvas = GUILayoutUtility.GetRect(
+            100f, 10000f, 200f, 10000f,
+            GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+        GUI.Box(canvas, GUIContent.none, EditorStyles.helpBox);
+
+        if (Event.current.type == EventType.Repaint && canvas.width > 100f && canvas.height > 100f)
+        {
+            if (frameAllPending)
+            {
+                FrameAll(canvas.size);
+                frameAllPending = false;
+                Repaint();
+            }
+
+            if (focusRuleIndex >= 0 && focusRuleIndex < rulesProperty.arraySize)
+            {
+                FocusRule(focusRuleIndex, canvas.size);
+                focusRuleIndex = -1;
+                Repaint();
+            }
+        }
+
+        HandleCanvasPan(canvas, Event.current);
+        HandleCanvasZoom(canvas, Event.current);
+
+        Vector2 localMouse = Event.current.mousePosition - canvas.position;
+        GUI.BeginGroup(canvas);
+        Rect localCanvas = new Rect(Vector2.zero, canvas.size);
+        Handles.BeginGUI();
+        DrawDialogueLinks();
+        Handles.EndGUI();
+
+        for (int i = 0; i < rulesProperty.arraySize; i++)
+        {
+            Rect card = GetCardRect(i);
+            if (!card.Overlaps(localCanvas))
+            {
+                if (draggingRuleIndex == i)
+                {
+                    HandleCardInput(i, card, localMouse);
+                }
+
+                continue;
+            }
+
+            HandleCardInput(i, card, localMouse);
+            DrawRuleCard(i, card);
+        }
+
+        GUI.EndGroup();
+        EditorGUILayout.LabelField(
+            "Middle/Alt drag: pan  |  Wheel: zoom  |  Drag card title: move  |  Blue/Orange: dialogue links",
+            EditorStyles.wordWrappedMiniLabel);
+        EditorGUILayout.EndVertical();
+    }
+
+    private void DrawDialogueLinks()
+    {
+        for (int sourceIndex = 0; sourceIndex < rulesProperty.arraySize; sourceIndex++)
+        {
+            SerializedProperty source = rulesProperty.GetArrayElementAtIndex(sourceIndex);
+            DrawDialogueLinksForBranch(sourceIndex, source.FindPropertyRelative("successActions"), false);
+            DrawDialogueLinksForBranch(sourceIndex, source.FindPropertyRelative("failureActions"), true);
         }
     }
 
-    private static void DrawConnection(Rect from, Rect to)
+    private void DrawDialogueLinksForBranch(int sourceIndex, SerializedProperty actions, bool isFailure)
     {
-        Vector3 start = new Vector3(from.xMax, from.center.y, 0f);
-        Vector3 end = new Vector3(to.xMin, to.center.y, 0f);
-        Vector3 tangent = new Vector3((end.x - start.x) * 0.45f, 0f, 0f);
-        Handles.color = new Color(0.25f, 0.65f, 1f, 0.9f);
-        Handles.DrawBezier(start, end, start + tangent, end - tangent, Handles.color, null, 2f);
-        Handles.color = Color.white;
+        for (int actionIndex = 0; actionIndex < actions.arraySize; actionIndex++)
+        {
+            SerializedProperty action = actions.GetArrayElementAtIndex(actionIndex);
+            FlowActionType type = (FlowActionType)action.FindPropertyRelative("type").enumValueIndex;
+            DialogueGroupAsset dialogue = null;
+            if (type == FlowActionType.StartDialogue)
+            {
+                dialogue = action.FindPropertyRelative("dialogueGroup").objectReferenceValue as DialogueGroupAsset;
+            }
+            else if (type == FlowActionType.ShowTutorialThenDialogue)
+            {
+                dialogue = action.FindPropertyRelative("followupDialogueGroup").objectReferenceValue as DialogueGroupAsset;
+            }
+
+            if (dialogue == null)
+            {
+                continue;
+            }
+
+            for (int targetIndex = 0; targetIndex < rulesProperty.arraySize; targetIndex++)
+            {
+                SerializedProperty target = rulesProperty.GetArrayElementAtIndex(targetIndex);
+                SerializedProperty trigger = target.FindPropertyRelative("trigger");
+                FlowTriggerType triggerType = (FlowTriggerType)trigger.FindPropertyRelative("type").enumValueIndex;
+                if (triggerType != FlowTriggerType.DialogueFinished ||
+                    trigger.FindPropertyRelative("dialogueGroup").objectReferenceValue != dialogue)
+                {
+                    continue;
+                }
+
+                Rect sourceRect = GetCardRect(sourceIndex);
+                Rect targetRect = GetCardRect(targetIndex);
+                Vector3 start = new Vector3(sourceRect.xMax, sourceRect.center.y, 0f);
+                Vector3 end = new Vector3(targetRect.xMin, targetRect.center.y, 0f);
+                float bend = Mathf.Max(55f, Mathf.Abs(end.x - start.x) * 0.4f);
+                Color previous = Handles.color;
+                Handles.color = isFailure
+                    ? new Color(1f, 0.63f, 0.28f, 0.85f)
+                    : new Color(0.25f, 0.68f, 1f, 0.9f);
+                Handles.DrawBezier(start, end,
+                    start + Vector3.right * bend, end + Vector3.left * bend,
+                    Handles.color, null, 2f);
+                Handles.DrawAAConvexPolygon(end,
+                    end + Vector3.left * 9f + Vector3.up * 5f,
+                    end + Vector3.left * 9f + Vector3.down * 5f);
+                Handles.color = previous;
+            }
+        }
     }
 
-    private void DrawRuleNodes(Rect canvas, int index)
+    private void DrawRuleCard(int index, Rect scaledRect)
     {
-        if (collapsedRules.Contains(index))
+        SerializedProperty rule = rulesProperty.GetArrayElementAtIndex(index);
+        Matrix4x4 previousMatrix = GUI.matrix;
+        Color previousColor = GUI.color;
+        GUI.matrix = previousMatrix * Matrix4x4.TRS(
+            scaledRect.position, Quaternion.identity, new Vector3(zoom, zoom, 1f));
+
+        Rect body = new Rect(0f, 0f, CardWidth, CardHeight);
+        GUI.Box(body, GUIContent.none, EditorStyles.helpBox);
+        EditorGUI.DrawRect(new Rect(0f, 0f, 5f, CardHeight),
+            index == selectedRuleIndex
+                ? new Color(0.25f, 0.68f, 1f)
+                : new Color(0.38f, 0.43f, 0.49f));
+
+        string id = rule.FindPropertyRelative("ruleId").stringValue;
+        string displayName = rule.FindPropertyRelative("displayName").stringValue;
+        string title = (index + 1).ToString("00") + "  " +
+            (string.IsNullOrWhiteSpace(displayName) ? id : displayName);
+        GUI.Label(new Rect(12f, 7f, CardWidth - 24f, 20f), title, EditorStyles.boldLabel);
+        GUI.Label(new Rect(12f, 28f, CardWidth - 24f, 17f),
+            GetTriggerSummary(rule), EditorStyles.miniLabel);
+        GUI.Label(new Rect(12f, 51f, CardWidth - 24f, 18f),
+            "IF  " + GetConditionSummary(rule.FindPropertyRelative("conditions")), EditorStyles.miniLabel);
+
+        GUI.color = new Color(0.55f, 0.85f, 0.65f);
+        GUI.Label(new Rect(12f, 74f, CardWidth - 24f, 18f),
+            "THEN  " + GetActionSummary(rule.FindPropertyRelative("successActions")), EditorStyles.miniLabel);
+        GUI.color = new Color(1f, 0.74f, 0.45f);
+        GUI.Label(new Rect(12f, 96f, CardWidth - 24f, 18f),
+            "ELSE  " + GetActionSummary(rule.FindPropertyRelative("failureActions")), EditorStyles.miniLabel);
+        GUI.color = previousColor;
+
+        FlowExecutionPolicy policy = (FlowExecutionPolicy)rule.FindPropertyRelative("executionPolicy").enumValueIndex;
+        int warningCount = GetRuleWarnings(index).Count;
+        string footer = policy.ToString();
+        if (warningCount > 0)
         {
+            footer += "    " + warningCount + " issue(s)";
+        }
+
+        GUI.Label(new Rect(12f, 124f, CardWidth - 24f, 18f), footer, EditorStyles.miniLabel);
+        GUI.matrix = previousMatrix;
+    }
+
+    private void HandleCardInput(int index, Rect card, Vector2 mousePosition)
+    {
+        Event currentEvent = Event.current;
+        if (currentEvent.type == EventType.MouseDown && currentEvent.button == 0 &&
+            !currentEvent.alt && card.Contains(mousePosition))
+        {
+            selectedRuleIndex = index;
+            detailScroll = Vector2.zero;
+            if (mousePosition.y <= card.y + 26f * zoom)
+            {
+                draggingRuleIndex = index;
+                Vector2 position = rulesProperty.GetArrayElementAtIndex(index)
+                    .FindPropertyRelative("editorPosition").vector2Value;
+                dragOffset = (mousePosition - pan) / zoom - position;
+            }
+
+            currentEvent.Use();
+            Repaint();
+        }
+        else if (currentEvent.type == EventType.MouseDrag && currentEvent.button == 0 &&
+                 draggingRuleIndex == index)
+        {
+            Vector2 position = (mousePosition - pan) / zoom - dragOffset;
+            rulesProperty.GetArrayElementAtIndex(index)
+                .FindPropertyRelative("editorPosition").vector2Value = position;
+            currentEvent.Use();
+            Repaint();
+        }
+        else if (currentEvent.type == EventType.MouseUp && currentEvent.button == 0 &&
+                 draggingRuleIndex == index)
+        {
+            draggingRuleIndex = -1;
+            currentEvent.Use();
+        }
+    }
+
+    private Rect GetCardRect(int index)
+    {
+        SerializedProperty position = rulesProperty.GetArrayElementAtIndex(index)
+            .FindPropertyRelative("editorPosition");
+        return new Rect(pan + position.vector2Value * zoom,
+            new Vector2(CardWidth * zoom, CardHeight * zoom));
+    }
+
+    private void FrameAll(Vector2 canvasSize)
+    {
+        if (rulesProperty.arraySize == 0)
+        {
+            pan = Vector2.zero;
+            zoom = 1f;
             return;
         }
 
-        SerializedProperty rule = rulesProperty.GetArrayElementAtIndex(index);
-        SerializedProperty positionProperty = rule.FindPropertyRelative("editorPosition");
-        Vector2 position = canvas.position + pan + positionProperty.vector2Value * zoom;
-
-        Rect triggerRect = new Rect(position, GetNodeSize(index, "trigger", TriggerHeight));
-        Rect conditionsRect = new Rect(
-            position + new Vector2((NodeWidth + NodeGap) * zoom, 0f),
-            GetNodeSize(index, "conditions", ConditionsHeight));
-        Rect successActionsRect = new Rect(
-            position + new Vector2((NodeWidth + NodeGap) * 2f * zoom, 0f),
-            GetNodeSize(index, "successActions", ActionsHeight));
-        Rect failureActionsRect = new Rect(
-            position + new Vector2((NodeWidth + NodeGap) * 2f * zoom, (ActionsHeight + ActionBranchGap) * zoom),
-            GetNodeSize(index, "failureActions", ActionsHeight));
-
-        HandleNodeDrag(canvas, index, triggerRect);
-
-        DrawNodeArea(triggerRect, TriggerHeight, $"Trigger · {index + 1}", $"{index}.trigger", () => DrawTriggerNode(index, rule));
-        DrawNodeArea(conditionsRect, ConditionsHeight, "Conditions", $"{index}.conditions", () => DrawConditionsNode(index, rule));
-        DrawNodeArea(successActionsRect, ActionsHeight, "Success Actions", $"{index}.successActions", () => DrawActionsNode(index, rule, "successActions"));
-        DrawNodeArea(failureActionsRect, ActionsHeight, "Failure Actions", $"{index}.failureActions", () => DrawActionsNode(index, rule, "failureActions"));
-
-    }
-
-    private void DrawRulePanels(Rect canvas)
-    {
+        Vector2 minimum = new Vector2(float.MaxValue, float.MaxValue);
+        Vector2 maximum = new Vector2(float.MinValue, float.MinValue);
         for (int i = 0; i < rulesProperty.arraySize; i++)
         {
-            SerializedProperty rule = rulesProperty.GetArrayElementAtIndex(i);
-            SerializedProperty positionProperty = rule.FindPropertyRelative("editorPosition");
-            Vector2 position = canvas.position + pan + positionProperty.vector2Value * zoom;
-            string ruleId = rule.FindPropertyRelative("ruleId").stringValue;
-            bool isCollapsed = collapsedRules.Contains(i);
-
-            float expandedHeight = Mathf.Max(
-                GetNodeBaseHeight(i, "trigger", TriggerHeight),
-                Mathf.Max(
-                    GetNodeBaseHeight(i, "conditions", ConditionsHeight),
-                    GetNodeBaseHeight(i, "successActions", ActionsHeight) +
-                    ActionBranchGap +
-                    GetNodeBaseHeight(i, "failureActions", ActionsHeight)));
-            float panelWidth = NodeWidth * 3f + NodeGap * 2f + 24f;
-            float panelHeight = isCollapsed ? NodeHeaderHeight : expandedHeight + 46f;
-            Vector2 panelPosition = position - new Vector2(12f * zoom, 36f * zoom);
-            Rect panelRect = new Rect(panelPosition, new Vector2(panelWidth * zoom, panelHeight * zoom));
-
-            HandleRulePanelDrag(canvas, i, panelRect);
-            DrawRulePanel(panelRect, i, ruleId, isCollapsed, panelWidth, panelHeight);
+            Vector2 position = rulesProperty.GetArrayElementAtIndex(i)
+                .FindPropertyRelative("editorPosition").vector2Value;
+            minimum = Vector2.Min(minimum, position);
+            maximum = Vector2.Max(maximum, position + new Vector2(CardWidth, CardHeight));
         }
+
+        Vector2 extent = maximum - minimum + new Vector2(72f, 72f);
+        zoom = Mathf.Clamp(
+            Mathf.Min(canvasSize.x / extent.x, canvasSize.y / extent.y),
+            MinZoom, MaxZoom);
+        pan = canvasSize * 0.5f - (minimum + maximum) * 0.5f * zoom;
     }
 
-    private void HandleRulePanelDrag(Rect canvas, int index, Rect panelRect)
+    private void FocusRule(int index, Vector2 canvasSize)
     {
-        Rect headerRect = new Rect(panelRect.x, panelRect.y, panelRect.width - 28f * zoom, NodeHeaderHeight * zoom);
-        Event currentEvent = Event.current;
-
-        if (currentEvent.type == EventType.MouseDown && currentEvent.button == 0 && headerRect.Contains(currentEvent.mousePosition))
-        {
-            draggingRuleIndex = index;
-            Vector2 graphPosition = rulesProperty.GetArrayElementAtIndex(index).FindPropertyRelative("editorPosition").vector2Value;
-            Vector2 mouseGraphPosition = (currentEvent.mousePosition - canvas.position - pan) / zoom;
-            dragOffset = mouseGraphPosition - graphPosition;
-            currentEvent.Use();
-        }
-        else if (currentEvent.type == EventType.MouseDrag && currentEvent.button == 0 && draggingRuleIndex == index)
-        {
-            SerializedProperty rule = rulesProperty.GetArrayElementAtIndex(index);
-            Vector2 nextPosition = (currentEvent.mousePosition - canvas.position - pan) / zoom - dragOffset;
-            rule.FindPropertyRelative("editorPosition").vector2Value = nextPosition;
-            Repaint();
-            currentEvent.Use();
-        }
-        else if (currentEvent.type == EventType.MouseUp && currentEvent.button == 0 && draggingRuleIndex == index)
-        {
-            draggingRuleIndex = -1;
-            currentEvent.Use();
-        }
+        Vector2 position = rulesProperty.GetArrayElementAtIndex(index)
+            .FindPropertyRelative("editorPosition").vector2Value;
+        zoom = Mathf.Max(zoom, 0.8f);
+        pan = canvasSize * 0.5f -
+            (position + new Vector2(CardWidth, CardHeight) * 0.5f) * zoom;
     }
 
-    private void DrawRulePanel(Rect scaledRect, int index, string ruleId, bool isCollapsed, float baseWidth, float baseHeight)
+    private void DrawRuleDetails()
     {
-        Matrix4x4 previousMatrix = GUI.matrix;
-        GUI.matrix = Matrix4x4.TRS(
-            scaledRect.position,
-            Quaternion.identity,
-            new Vector3(zoom, zoom, 1f));
+        EditorGUILayout.BeginVertical(EditorStyles.helpBox,
+            GUILayout.Width(DetailWidth), GUILayout.ExpandHeight(true));
+        if (rulesProperty.arraySize == 0)
+        {
+            EditorGUILayout.HelpBox("Add a rule to begin.", MessageType.Info);
+            EditorGUILayout.EndVertical();
+            return;
+        }
 
-        Rect logicalRect = new Rect(0f, 0f, baseWidth, baseHeight);
-        GUI.Box(logicalRect, GUIContent.none, EditorStyles.toolbarButton);
-        GUILayout.BeginArea(logicalRect);
+        SerializedProperty rule = rulesProperty.GetArrayElementAtIndex(selectedRuleIndex);
+        EditorGUILayout.LabelField("Rule " + (selectedRuleIndex + 1).ToString("00"),
+            EditorStyles.boldLabel);
         EditorGUILayout.BeginHorizontal();
-        EditorGUILayout.LabelField("Rule ID", EditorStyles.boldLabel, GUILayout.Width(55f));
-        EditorGUILayout.LabelField(ruleId, EditorStyles.miniLabel);
-        if (GUILayout.Button(isCollapsed ? "+" : "−", EditorStyles.miniButton, GUILayout.Width(22f)))
+        using (new EditorGUI.DisabledGroupScope(selectedRuleIndex == 0))
         {
-            if (isCollapsed)
+            if (GUILayout.Button("Move Up"))
             {
-                collapsedRules.Remove(index);
+                MoveRule(-1);
             }
-            else
-            {
-                collapsedRules.Add(index);
-            }
+        }
 
-            Repaint();
+        using (new EditorGUI.DisabledGroupScope(selectedRuleIndex == rulesProperty.arraySize - 1))
+        {
+            if (GUILayout.Button("Move Down"))
+            {
+                MoveRule(1);
+            }
         }
 
         EditorGUILayout.EndHorizontal();
-        GUILayout.EndArea();
-        GUI.matrix = previousMatrix;
-    }
 
-    private Vector2 GetNodeSize(int ruleIndex, string nodeKey, float expandedHeight)
-    {
-        float height = GetNodeBaseHeight(ruleIndex, nodeKey, expandedHeight);
-        return new Vector2(NodeWidth * zoom, height * zoom);
-    }
-
-    private float GetNodeBaseHeight(int ruleIndex, string nodeKey, float expandedHeight)
-    {
-        return collapsedNodes.Contains($"{ruleIndex}.{nodeKey}") ? NodeHeaderHeight : expandedHeight;
-    }
-
-    private void DrawNodeArea(Rect scaledRect, float expandedHeight, string title, string nodeKey, Action drawContent)
-    {
-        bool isCollapsed = collapsedNodes.Contains(nodeKey);
-
-        Matrix4x4 previousMatrix = GUI.matrix;
-        GUI.matrix = Matrix4x4.TRS(
-            scaledRect.position,
-            Quaternion.identity,
-            new Vector3(zoom, zoom, 1f));
-
-        Rect logicalRect = new Rect(0f, 0f, NodeWidth, isCollapsed ? NodeHeaderHeight : expandedHeight);
-        GUI.Box(logicalRect, GUIContent.none, EditorStyles.helpBox);
-        GUILayout.BeginArea(logicalRect);
-        EditorGUILayout.BeginHorizontal();
-        EditorGUILayout.LabelField(title, EditorStyles.boldLabel);
-        if (GUILayout.Button(isCollapsed ? "+" : "−", EditorStyles.miniButton, GUILayout.Width(22f)))
+        detailScroll = EditorGUILayout.BeginScrollView(detailScroll, GUILayout.ExpandHeight(true));
+        List<string> warnings = GetRuleWarnings(selectedRuleIndex);
+        for (int i = 0; i < warnings.Count; i++)
         {
-            if (isCollapsed)
+            EditorGUILayout.HelpBox(warnings[i], MessageType.Warning);
+        }
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Trigger", EditorStyles.boldLabel);
+        DrawTriggerNode(rule);
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Conditions (all required)", EditorStyles.boldLabel);
+        DrawConditionsNode(rule);
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Success actions", EditorStyles.boldLabel);
+        DrawActionsNode(rule, "successActions");
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Failure actions", EditorStyles.boldLabel);
+        DrawActionsNode(rule, "failureActions");
+        EditorGUILayout.EndScrollView();
+
+        if (GUILayout.Button("Delete Rule"))
+        {
+            rulesProperty.DeleteArrayElementAtIndex(selectedRuleIndex);
+            selectedRuleIndex = Mathf.Max(0, Mathf.Min(selectedRuleIndex, rulesProperty.arraySize - 1));
+            serializedDefinition.ApplyModifiedProperties();
+            GUIUtility.ExitGUI();
+        }
+
+        EditorGUILayout.EndVertical();
+    }
+
+    private static string GetTriggerSummary(SerializedProperty rule)
+    {
+        SerializedProperty trigger = rule.FindPropertyRelative("trigger");
+        FlowTriggerType type = (FlowTriggerType)trigger.FindPropertyRelative("type").enumValueIndex;
+        switch (type)
+        {
+            case FlowTriggerType.SceneStarted:
+                return "Scene started";
+            case FlowTriggerType.ObjectInteracted:
+                string interaction = ((FlowInteractionType)trigger.FindPropertyRelative("interactionType").enumValueIndex).ToString();
+                if (trigger.FindPropertyRelative("matchAnyObject").boolValue)
+                {
+                    SerializedProperty excluded = trigger.FindPropertyRelative("excludedObjectDefinition");
+                    return interaction + ": Any object" +
+                        (excluded.objectReferenceValue != null ? " except " + GetReferenceName(excluded) : "");
+                }
+
+                return interaction + ": " + GetReferenceName(trigger.FindPropertyRelative("objectDefinition"));
+            case FlowTriggerType.PuzzleStarted:
+                return "Puzzle started: " + GetReferenceName(trigger.FindPropertyRelative("puzzleDefinition"));
+            case FlowTriggerType.PuzzleCompleted:
+                return "Puzzle completed: " + GetReferenceName(trigger.FindPropertyRelative("puzzleDefinition"));
+            case FlowTriggerType.PuzzleStateChanged:
+                return "Puzzle state: " + GetReferenceName(trigger.FindPropertyRelative("puzzleDefinition")) +
+                    " (" + ((PuzzleState)trigger.FindPropertyRelative("previousPuzzleState").enumValueIndex) +
+                    " -> " + ((PuzzleState)trigger.FindPropertyRelative("currentPuzzleState").enumValueIndex) + ")";
+            case FlowTriggerType.DialogueFinished:
+                return "Dialogue finished: " + GetReferenceName(trigger.FindPropertyRelative("dialogueGroup"));
+            default:
+                return type.ToString();
+        }
+    }
+
+    private static string GetConditionSummary(SerializedProperty conditions)
+    {
+        if (conditions.arraySize == 0)
+        {
+            return "Always";
+        }
+
+        SerializedProperty first = conditions.GetArrayElementAtIndex(0);
+        FlowConditionType type = (FlowConditionType)first.FindPropertyRelative("type").enumValueIndex;
+        string summary = type.ToString();
+        if (type == FlowConditionType.ItemOwned)
+        {
+            summary = "Own " + GetReferenceName(first.FindPropertyRelative("itemDefinition")) +
+                " x" + first.FindPropertyRelative("itemQuantity").intValue;
+        }
+        else if (type == FlowConditionType.PuzzleState || type == FlowConditionType.PuzzleCompleted)
+        {
+            summary = GetReferenceName(first.FindPropertyRelative("puzzleDefinition")) + " " + type;
+        }
+        else if (type == FlowConditionType.Custom)
+        {
+            summary = GetReferenceName(first.FindPropertyRelative("conditionKey"));
+        }
+        else if (type == FlowConditionType.FlagValue)
+        {
+            summary = GetReferenceName(first.FindPropertyRelative("flagKey"));
+        }
+
+        if (first.FindPropertyRelative("invert").boolValue)
+        {
+            summary = "NOT " + summary;
+        }
+
+        return conditions.arraySize == 1 ? summary : summary + "  (+" + (conditions.arraySize - 1) + ")";
+    }
+
+    private static string GetActionSummary(SerializedProperty actions)
+    {
+        if (actions.arraySize == 0)
+        {
+            return "None";
+        }
+
+        SerializedProperty first = actions.GetArrayElementAtIndex(0);
+        FlowActionType type = (FlowActionType)first.FindPropertyRelative("type").enumValueIndex;
+        string summary = type.ToString();
+        if (type == FlowActionType.StartDialogue)
+        {
+            summary = "Dialogue: " + GetReferenceName(first.FindPropertyRelative("dialogueGroup"));
+        }
+        else if (type == FlowActionType.PlaySequence)
+        {
+            summary = "Sequence: " + GetReferenceName(first.FindPropertyRelative("sequence"));
+        }
+        else if (type == FlowActionType.Invoke)
+        {
+            summary = "Invoke: " + GetReferenceName(first.FindPropertyRelative("actionKey"));
+        }
+        else if (type == FlowActionType.ShowTutorialThenDialogue)
+        {
+            summary = "Tutorial: " + GetReferenceName(first.FindPropertyRelative("tutorialDefinition"));
+        }
+        else if (type == FlowActionType.SetFlag)
+        {
+            summary = "Set flag: " + GetReferenceName(first.FindPropertyRelative("flagKey"));
+        }
+        else if (type == FlowActionType.ShowFeedback)
+        {
+            summary = "Feedback: " + first.FindPropertyRelative("message").stringValue
+                .Replace('\r', ' ').Replace('\n', ' ');
+        }
+
+        return actions.arraySize == 1 ? summary : summary + "  (+" + (actions.arraySize - 1) + ")";
+    }
+
+    private static string GetReferenceName(SerializedProperty property)
+    {
+        UnityEngine.Object reference = property.objectReferenceValue;
+        return reference != null ? reference.name : "(missing)";
+    }
+
+    private List<string> GetRuleWarnings(int index)
+    {
+        List<string> warnings = new List<string>();
+        SerializedProperty rule = rulesProperty.GetArrayElementAtIndex(index);
+        string id = rule.FindPropertyRelative("ruleId").stringValue;
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            warnings.Add("Rule ID is empty.");
+        }
+        else
+        {
+            for (int i = 0; i < rulesProperty.arraySize; i++)
             {
-                collapsedNodes.Remove(nodeKey);
+                if (i != index &&
+                    rulesProperty.GetArrayElementAtIndex(i).FindPropertyRelative("ruleId").stringValue == id)
+                {
+                    warnings.Add("Rule ID is duplicated: " + id);
+                    break;
+                }
             }
-            else
+        }
+
+        SerializedProperty trigger = rule.FindPropertyRelative("trigger");
+        FlowTriggerType triggerType = (FlowTriggerType)trigger.FindPropertyRelative("type").enumValueIndex;
+        if (triggerType == FlowTriggerType.ObjectInteracted &&
+            !trigger.FindPropertyRelative("matchAnyObject").boolValue &&
+            trigger.FindPropertyRelative("objectDefinition").objectReferenceValue == null)
+        {
+            warnings.Add("Trigger object is missing.");
+        }
+        else if ((triggerType == FlowTriggerType.PuzzleStarted ||
+                  triggerType == FlowTriggerType.PuzzleCompleted ||
+                  triggerType == FlowTriggerType.PuzzleStateChanged) &&
+                 trigger.FindPropertyRelative("puzzleDefinition").objectReferenceValue == null)
+        {
+            warnings.Add("Trigger puzzle is missing.");
+        }
+        else if (triggerType == FlowTriggerType.DialogueFinished &&
+                 trigger.FindPropertyRelative("dialogueGroup").objectReferenceValue == null)
+        {
+            warnings.Add("Trigger dialogue is missing.");
+        }
+
+        SerializedProperty conditions = rule.FindPropertyRelative("conditions");
+        for (int i = 0; i < conditions.arraySize; i++)
+        {
+            SerializedProperty condition = conditions.GetArrayElementAtIndex(i);
+            FlowConditionType type = (FlowConditionType)condition.FindPropertyRelative("type").enumValueIndex;
+            if (((type == FlowConditionType.PuzzleState || type == FlowConditionType.PuzzleCompleted) &&
+                 condition.FindPropertyRelative("puzzleDefinition").objectReferenceValue == null) ||
+                (type == FlowConditionType.ItemOwned &&
+                 condition.FindPropertyRelative("itemDefinition").objectReferenceValue == null) ||
+                (type == FlowConditionType.Custom &&
+                 condition.FindPropertyRelative("conditionKey").objectReferenceValue == null) ||
+                (type == FlowConditionType.FlagValue &&
+                 condition.FindPropertyRelative("flagKey").objectReferenceValue == null))
             {
-                collapsedNodes.Add(nodeKey);
+                warnings.Add("Condition " + (i + 1) + " has a missing reference.");
             }
-
-            Repaint();
         }
 
-        EditorGUILayout.EndHorizontal();
-        if (!isCollapsed)
+        if (rule.FindPropertyRelative("successActions").arraySize == 0)
         {
-            drawContent?.Invoke();
+            warnings.Add("This rule has no success actions.");
         }
 
-        GUILayout.EndArea();
-        GUI.matrix = previousMatrix;
+        AddActionWarnings(rule.FindPropertyRelative("successActions"), "Success", warnings);
+        AddActionWarnings(rule.FindPropertyRelative("failureActions"), "Failure", warnings);
+        return warnings;
     }
 
-    private void HandleNodeDrag(Rect canvas, int index, Rect triggerRect)
+    private static void AddActionWarnings(SerializedProperty actions, string branch, List<string> warnings)
     {
-        Rect headerRect = new Rect(triggerRect.x, triggerRect.y, triggerRect.width - 28f * zoom, 24f * zoom);
-        Event currentEvent = Event.current;
-
-        if (currentEvent.type == EventType.MouseDown && currentEvent.button == 0 && headerRect.Contains(currentEvent.mousePosition))
+        for (int i = 0; i < actions.arraySize; i++)
         {
-            draggingRuleIndex = index;
-            Vector2 graphPosition = rulesProperty.GetArrayElementAtIndex(index).FindPropertyRelative("editorPosition").vector2Value;
-            Vector2 mouseGraphPosition = (currentEvent.mousePosition - canvas.position - pan) / zoom;
-            dragOffset = mouseGraphPosition - graphPosition;
-            currentEvent.Use();
-        }
-        else if (currentEvent.type == EventType.MouseDrag && currentEvent.button == 0 && draggingRuleIndex == index)
-        {
-            SerializedProperty rule = rulesProperty.GetArrayElementAtIndex(index);
-            Vector2 nextPosition = (currentEvent.mousePosition - canvas.position - pan) / zoom - dragOffset;
-            rule.FindPropertyRelative("editorPosition").vector2Value = nextPosition;
-            Repaint();
-            currentEvent.Use();
-        }
-        else if (currentEvent.type == EventType.MouseUp && currentEvent.button == 0 && draggingRuleIndex == index)
-        {
-            draggingRuleIndex = -1;
-            currentEvent.Use();
+            SerializedProperty action = actions.GetArrayElementAtIndex(i);
+            FlowActionType type = (FlowActionType)action.FindPropertyRelative("type").enumValueIndex;
+            bool invalid = (type == FlowActionType.StartDialogue &&
+                            action.FindPropertyRelative("dialogueGroup").objectReferenceValue == null) ||
+                           (type == FlowActionType.PlaySequence &&
+                            action.FindPropertyRelative("sequence").objectReferenceValue == null) ||
+                           (type == FlowActionType.SetFlag &&
+                            action.FindPropertyRelative("flagKey").objectReferenceValue == null) ||
+                           (type == FlowActionType.Invoke &&
+                            action.FindPropertyRelative("actionKey").objectReferenceValue == null) ||
+                           (type == FlowActionType.ShowFeedback &&
+                            string.IsNullOrWhiteSpace(action.FindPropertyRelative("message").stringValue)) ||
+                           (type == FlowActionType.ShowTutorialThenDialogue &&
+                            (action.FindPropertyRelative("tutorialDefinition").objectReferenceValue == null ||
+                             action.FindPropertyRelative("followupDialogueGroup").objectReferenceValue == null));
+            if (invalid)
+            {
+                warnings.Add(branch + " action " + (i + 1) + " has a missing reference.");
+            }
         }
     }
 
-    private void DrawTriggerNode(int index, SerializedProperty rule)
+    private void DrawTriggerNode(SerializedProperty rule)
     {
         SerializedProperty ruleId = rule.FindPropertyRelative("ruleId");
         SerializedProperty trigger = rule.FindPropertyRelative("trigger");
 
-        ruleId.stringValue = EditorGUILayout.TextField("Rule ID", ruleId.stringValue);
+        EditorGUILayout.PropertyField(rule.FindPropertyRelative("displayName"), new GUIContent("Name"));
+        using (new EditorGUI.DisabledGroupScope(true))
+        {
+            EditorGUILayout.TextField("Rule ID", ruleId.stringValue);
+        }
+
         EditorGUILayout.PropertyField(trigger.FindPropertyRelative("type"), new GUIContent("Type"));
 
         FlowTriggerType triggerType = (FlowTriggerType)trigger.FindPropertyRelative("type").enumValueIndex;
         switch (triggerType)
         {
             case FlowTriggerType.ObjectInteracted:
-                EditorGUILayout.PropertyField(trigger.FindPropertyRelative("objectDefinition"), new GUIContent("Object"));
+                SerializedProperty matchAnyObject = trigger.FindPropertyRelative("matchAnyObject");
+                EditorGUILayout.PropertyField(matchAnyObject, new GUIContent("Any Object"));
+                if (matchAnyObject.boolValue)
+                {
+                    EditorGUILayout.PropertyField(trigger.FindPropertyRelative("excludedObjectDefinition"), new GUIContent("Except"));
+                }
+                else
+                {
+                    EditorGUILayout.PropertyField(trigger.FindPropertyRelative("objectDefinition"), new GUIContent("Object"));
+                }
+
                 EditorGUILayout.PropertyField(trigger.FindPropertyRelative("interactionType"), new GUIContent("Interaction"));
                 EditorGUILayout.PropertyField(trigger.FindPropertyRelative("interactionTiming"), new GUIContent("Timing"));
                 break;
@@ -398,23 +726,20 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             case FlowTriggerType.PuzzleCompleted:
                 EditorGUILayout.PropertyField(trigger.FindPropertyRelative("puzzleDefinition"), new GUIContent("Puzzle"));
                 break;
+            case FlowTriggerType.PuzzleStateChanged:
+                EditorGUILayout.PropertyField(trigger.FindPropertyRelative("puzzleDefinition"), new GUIContent("Puzzle"));
+                EditorGUILayout.PropertyField(trigger.FindPropertyRelative("previousPuzzleState"), new GUIContent("From"));
+                EditorGUILayout.PropertyField(trigger.FindPropertyRelative("currentPuzzleState"), new GUIContent("To"));
+                break;
             case FlowTriggerType.DialogueFinished:
                 EditorGUILayout.PropertyField(trigger.FindPropertyRelative("dialogueGroup"), new GUIContent("Dialogue"));
                 break;
         }
 
         EditorGUILayout.PropertyField(rule.FindPropertyRelative("executionPolicy"), new GUIContent("Execute"));
-        if (GUILayout.Button("Delete Rule"))
-        {
-            rulesProperty.DeleteArrayElementAtIndex(index);
-            serializedDefinition.ApplyModifiedProperties();
-            Repaint();
-            GUIUtility.ExitGUI();
-        }
-
     }
 
-    private void DrawConditionsNode(int index, SerializedProperty rule)
+    private void DrawConditionsNode(SerializedProperty rule)
     {
         SerializedProperty conditions = rule.FindPropertyRelative("conditions");
         EditorGUILayout.HelpBox("모든 조건을 AND로 평가합니다.", MessageType.None);
@@ -431,9 +756,22 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
                 EditorGUILayout.PropertyField(condition.FindPropertyRelative("puzzleDefinition"), new GUIContent("Puzzle"));
                 EditorGUILayout.PropertyField(condition.FindPropertyRelative("puzzleState"), new GUIContent("State"));
             }
+            else if (type == FlowConditionType.PuzzleCompleted)
+            {
+                EditorGUILayout.PropertyField(condition.FindPropertyRelative("puzzleDefinition"), new GUIContent("Puzzle"));
+            }
+            else if (type == FlowConditionType.ItemOwned)
+            {
+                EditorGUILayout.PropertyField(condition.FindPropertyRelative("itemDefinition"), new GUIContent("Item"));
+                EditorGUILayout.PropertyField(condition.FindPropertyRelative("itemQuantity"), new GUIContent("Quantity"));
+            }
+            else if (type == FlowConditionType.Custom)
+            {
+                EditorGUILayout.PropertyField(condition.FindPropertyRelative("conditionKey"), new GUIContent("Condition Key"));
+            }
             else if (type == FlowConditionType.FlagValue)
             {
-                EditorGUILayout.PropertyField(condition.FindPropertyRelative("flagId"), new GUIContent("Flag"));
+                EditorGUILayout.PropertyField(condition.FindPropertyRelative("flagKey"), new GUIContent("Flag"));
                 EditorGUILayout.PropertyField(condition.FindPropertyRelative("flagValue"), new GUIContent("Value"));
             }
 
@@ -451,11 +789,13 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
 
         if (GUILayout.Button("Add Condition"))
         {
-            conditions.InsertArrayElementAtIndex(conditions.arraySize);
+            int indexToAdd = conditions.arraySize;
+            conditions.InsertArrayElementAtIndex(indexToAdd);
+            ResetCondition(conditions.GetArrayElementAtIndex(indexToAdd));
         }
     }
 
-    private void DrawActionsNode(int index, SerializedProperty rule, string propertyName)
+    private void DrawActionsNode(SerializedProperty rule, string propertyName)
     {
         SerializedProperty actions = rule.FindPropertyRelative(propertyName);
 
@@ -476,8 +816,24 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             }
             else if (type == FlowActionType.SetFlag)
             {
-                EditorGUILayout.PropertyField(action.FindPropertyRelative("flagId"), new GUIContent("Flag"));
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("flagKey"), new GUIContent("Flag"));
                 EditorGUILayout.PropertyField(action.FindPropertyRelative("flagValue"), new GUIContent("Value"));
+            }
+            else if (type == FlowActionType.ShowFeedback)
+            {
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("message"), new GUIContent("Message"));
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("blockInteraction"), new GUIContent("Block Interaction"));
+            }
+            else if (type == FlowActionType.Invoke)
+            {
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("actionKey"), new GUIContent("Action Key"));
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("blockInteraction"), new GUIContent("Block Interaction"));
+            }
+            else if (type == FlowActionType.ShowTutorialThenDialogue)
+            {
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("tutorialDefinition"), new GUIContent("Tutorial"));
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("followupDialogueGroup"), new GUIContent("Followup Dialogue"));
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("blockInteraction"), new GUIContent("Block Interaction"));
             }
 
             if (GUILayout.Button("Remove Action"))
@@ -493,31 +849,9 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
 
         if (GUILayout.Button("Add Action"))
         {
-            actions.InsertArrayElementAtIndex(actions.arraySize);
-        }
-    }
-
-    private void DrawPopupProperty(SerializedProperty property, string label, string[] values)
-    {
-        if (values == null || values.Length == 0)
-        {
-            EditorGUILayout.PropertyField(property, new GUIContent(label));
-            return;
-        }
-
-        int index = Array.IndexOf(values, property.stringValue);
-        if (index < 0)
-        {
-            List<string> options = values.ToList();
-            options.Insert(0, property.stringValue);
-            values = options.ToArray();
-            index = 0;
-        }
-
-        int selected = EditorGUILayout.Popup(label, index, values);
-        if (selected >= 0 && selected < values.Length)
-        {
-            property.stringValue = values[selected];
+            int indexToAdd = actions.arraySize;
+            actions.InsertArrayElementAtIndex(indexToAdd);
+            ResetAction(actions.GetArrayElementAtIndex(indexToAdd));
         }
     }
 
@@ -528,48 +862,132 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             return;
         }
 
+        Vector2 position = new Vector2(40f, 40f);
+        for (int i = 0; i < rulesProperty.arraySize; i++)
+        {
+            Vector2 existing = rulesProperty.GetArrayElementAtIndex(i)
+                .FindPropertyRelative("editorPosition").vector2Value;
+            position.y = Mathf.Max(position.y, existing.y + CardHeight + CardGapY);
+        }
+
         int index = rulesProperty.arraySize;
         rulesProperty.InsertArrayElementAtIndex(index);
         SerializedProperty rule = rulesProperty.GetArrayElementAtIndex(index);
-        rule.FindPropertyRelative("ruleId").stringValue = $"flow.rule.{index + 1:00}";
-        rule.FindPropertyRelative("editorPosition").vector2Value = new Vector2(80f + index * 30f, 80f + index * 30f);
+        ResetRule(rule);
+        rule.FindPropertyRelative("ruleId").stringValue = "flow.rule." + Guid.NewGuid().ToString("N");
+        rule.FindPropertyRelative("displayName").stringValue = "New Rule";
+        rule.FindPropertyRelative("editorPosition").vector2Value = position;
         serializedDefinition.ApplyModifiedProperties();
+        selectedRuleIndex = index;
+        focusRuleIndex = index;
+        Repaint();
+    }
+
+    private static void ResetRule(SerializedProperty rule)
+    {
+        SerializedProperty trigger = rule.FindPropertyRelative("trigger");
+        trigger.FindPropertyRelative("type").enumValueIndex = (int)FlowTriggerType.ObjectInteracted;
+        trigger.FindPropertyRelative("interactionTiming").enumValueIndex = (int)FlowInteractionTiming.AfterInteraction;
+        trigger.FindPropertyRelative("objectDefinition").objectReferenceValue = null;
+        trigger.FindPropertyRelative("matchAnyObject").boolValue = false;
+        trigger.FindPropertyRelative("excludedObjectDefinition").objectReferenceValue = null;
+        trigger.FindPropertyRelative("interactionType").enumValueIndex = (int)FlowInteractionType.Interact;
+        trigger.FindPropertyRelative("puzzleDefinition").objectReferenceValue = null;
+        trigger.FindPropertyRelative("dialogueGroup").objectReferenceValue = null;
+        trigger.FindPropertyRelative("previousPuzzleState").enumValueIndex = (int)PuzzleState.InProgress;
+        trigger.FindPropertyRelative("currentPuzzleState").enumValueIndex = (int)PuzzleState.Available;
+        rule.FindPropertyRelative("conditions").ClearArray();
+        rule.FindPropertyRelative("successActions").ClearArray();
+        rule.FindPropertyRelative("failureActions").ClearArray();
+        rule.FindPropertyRelative("executionPolicy").enumValueIndex = (int)FlowExecutionPolicy.Once;
+    }
+
+    private static void ResetCondition(SerializedProperty condition)
+    {
+        condition.FindPropertyRelative("type").enumValueIndex = (int)FlowConditionType.PuzzleState;
+        condition.FindPropertyRelative("puzzleDefinition").objectReferenceValue = null;
+        condition.FindPropertyRelative("puzzleState").enumValueIndex = (int)PuzzleState.Completed;
+        condition.FindPropertyRelative("itemDefinition").objectReferenceValue = null;
+        condition.FindPropertyRelative("itemQuantity").intValue = 1;
+        condition.FindPropertyRelative("conditionKey").objectReferenceValue = null;
+        condition.FindPropertyRelative("invert").boolValue = false;
+        condition.FindPropertyRelative("flagKey").objectReferenceValue = null;
+        condition.FindPropertyRelative("flagValue").boolValue = true;
+    }
+
+    private static void ResetAction(SerializedProperty action)
+    {
+        action.FindPropertyRelative("type").enumValueIndex = (int)FlowActionType.StartDialogue;
+        action.FindPropertyRelative("dialogueGroup").objectReferenceValue = null;
+        action.FindPropertyRelative("followupDialogueGroup").objectReferenceValue = null;
+        action.FindPropertyRelative("sequence").objectReferenceValue = null;
+        action.FindPropertyRelative("tutorialDefinition").objectReferenceValue = null;
+        action.FindPropertyRelative("actionKey").objectReferenceValue = null;
+        action.FindPropertyRelative("message").stringValue = string.Empty;
+        action.FindPropertyRelative("blockInteraction").boolValue = false;
+        action.FindPropertyRelative("flagKey").objectReferenceValue = null;
+        action.FindPropertyRelative("flagValue").boolValue = true;
+    }
+
+    private void AutoLayout()
+    {
+        if (rulesProperty == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < rulesProperty.arraySize; i++)
+        {
+            int column = i % 2;
+            int row = i / 2;
+            rulesProperty.GetArrayElementAtIndex(i)
+                .FindPropertyRelative("editorPosition").vector2Value =
+                new Vector2(40f + column * (CardWidth + CardGapX),
+                    40f + row * (CardHeight + CardGapY));
+        }
+
+        serializedDefinition.ApplyModifiedProperties();
+        frameAllPending = true;
+        Repaint();
+    }
+
+    private void MoveRule(int offset)
+    {
+        int nextIndex = selectedRuleIndex + offset;
+        rulesProperty.MoveArrayElement(selectedRuleIndex, nextIndex);
+        selectedRuleIndex = nextIndex;
+        serializedDefinition.ApplyModifiedProperties();
+        Repaint();
+        GUIUtility.ExitGUI();
     }
 
     public void SetDefinition(FlowDefinition target)
     {
+        if (definition == target && serializedDefinition != null)
+        {
+            return;
+        }
+
         definition = target;
         serializedDefinition = definition != null ? new SerializedObject(definition) : null;
         rulesProperty = serializedDefinition != null ? serializedDefinition.FindProperty("rules") : null;
+        selectedRuleIndex = 0;
+        focusRuleIndex = -1;
+        pan = Vector2.zero;
+        zoom = 1f;
+        frameAllPending = true;
+        listScroll = Vector2.zero;
+        detailScroll = Vector2.zero;
+        filter = string.Empty;
         Repaint();
-    }
-
-    private void RefreshIdCatalog()
-    {
-
-    }
-
-    private static string[] FindAssetIds<T>(Func<T, string> getId) where T : UnityEngine.Object
-    {
-        HashSet<string> ids = new HashSet<string>(StringComparer.Ordinal);
-        string[] guids = AssetDatabase.FindAssets($"t:{typeof(T).Name}");
-        for (int i = 0; i < guids.Length; i++)
-        {
-            string path = AssetDatabase.GUIDToAssetPath(guids[i]);
-            T asset = AssetDatabase.LoadAssetAtPath<T>(path);
-            string id = asset != null ? getId(asset) : null;
-            if (!string.IsNullOrWhiteSpace(id))
-            {
-                ids.Add(id);
-            }
-        }
-
-        return ids.OrderBy(id => id, StringComparer.Ordinal).ToArray();
     }
 
     private void HandleCanvasPan(Rect canvas, Event currentEvent)
     {
-        if (currentEvent.type == EventType.MouseDown && currentEvent.button == 2 && canvas.Contains(currentEvent.mousePosition))
+        bool panButton = currentEvent.button == 2 ||
+            (currentEvent.button == 0 && currentEvent.alt);
+        if (currentEvent.type == EventType.MouseDown && panButton &&
+            canvas.Contains(currentEvent.mousePosition))
         {
             isPanning = true;
             lastMousePosition = currentEvent.mousePosition;
@@ -582,7 +1000,7 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             Repaint();
             currentEvent.Use();
         }
-        else if (currentEvent.type == EventType.MouseUp && currentEvent.button == 2)
+        else if (currentEvent.type == EventType.MouseUp && isPanning)
         {
             isPanning = false;
             currentEvent.Use();
@@ -591,14 +1009,17 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
 
     private void HandleCanvasZoom(Rect canvas, Event currentEvent)
     {
-        if (currentEvent.type != EventType.ScrollWheel || !canvas.Contains(currentEvent.mousePosition))
+        if (currentEvent.type != EventType.ScrollWheel ||
+            !canvas.Contains(currentEvent.mousePosition))
         {
             return;
         }
 
-        Vector2 mouseGraphPosition = (currentEvent.mousePosition - canvas.position - pan) / zoom;
-        float nextZoom = Mathf.Clamp(zoom * (1f - currentEvent.delta.y * 0.08f), MinZoom, MaxZoom);
-        pan = currentEvent.mousePosition - canvas.position - mouseGraphPosition * nextZoom;
+        Vector2 localMouse = currentEvent.mousePosition - canvas.position;
+        Vector2 graphPosition = (localMouse - pan) / zoom;
+        float nextZoom = Mathf.Clamp(zoom * (1f - currentEvent.delta.y * 0.08f),
+            MinZoom, MaxZoom);
+        pan = localMouse - graphPosition * nextZoom;
         zoom = nextZoom;
         Repaint();
         currentEvent.Use();
@@ -610,7 +1031,9 @@ public sealed class FlowDefinitionInspector : Editor
 {
     public override void OnInspectorGUI()
     {
-        DrawDefaultInspector();
+        FlowDefinition flowDefinition = (FlowDefinition)target;
+        EditorGUILayout.LabelField("Rules", flowDefinition.Rules.Count.ToString());
+        EditorGUILayout.HelpBox("Edit rules in the Flow Editor.", MessageType.Info);
 
         if (GUILayout.Button("Open Flow Editor"))
         {
