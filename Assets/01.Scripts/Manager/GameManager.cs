@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+[DefaultExecutionOrder(-10000)]
 [DisallowMultipleComponent]
 public sealed class GameManager : MonoBehaviour
 {
@@ -49,16 +50,6 @@ public sealed class GameManager : MonoBehaviour
 
         if (activeSceneId == SceneId.DevelopBoot)
         {
-            yield break;
-        }
-
-        if (activeSceneId == SceneId.Boot)
-        {
-            if (loadTitleOnStart)
-            {
-                sceneFlow.LoadTitle();
-            }
-
             yield break;
         }
 

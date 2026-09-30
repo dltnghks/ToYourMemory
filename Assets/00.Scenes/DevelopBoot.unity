@@ -222,7 +222,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
   m_RenderShadows: 1
   m_RequiresDepthTextureOption: 2
@@ -364,7 +364,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -429,57 +429,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 866b57f8f42398747a9dd4503908bd30, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   initialState: 0
-  sceneFlowManager: {fileID: 2100000012}
-  dataRegistry: {fileID: 2100000015}
-  uiManager: {fileID: 0}
-  cursorManager: {fileID: 2100000018}
   loadTitleOnStart: 0
---- !u!114 &2100000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2100000010}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3adbe0ed5fb74f36ad8cf628a9ab19a1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  titleScene: 2
-  chapterSelectScene: 3
-  endingScene: 9
---- !u!114 &2100000004
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2100000013}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 69e0853ec3b14fadb06800a02bcf0eca, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  scenes:
-  - {fileID: 11400000, guid: 6c2d3bdbb1764f94a3f11125639a8596, type: 2}
-  - {fileID: 11400000, guid: ff87795b2e524eadb3a0776c68adface, type: 2}
-  - {fileID: 11400000, guid: 4074f43828124c0e976282f493ceeb1d, type: 2}
-  - {fileID: 11400000, guid: de4adb1f1e154d23b4536e5658f4368d, type: 2}
-  - {fileID: 11400000, guid: c642179368ed47ebb0f4b5e6a6f0be19, type: 2}
-  - {fileID: 11400000, guid: 787067346cd94e63a350e2081e30bea9, type: 2}
-  - {fileID: 11400000, guid: d4fcf04cbb3040a2a69077a82c5b00c0, type: 2}
-  - {fileID: 11400000, guid: 43101733a3e044128333f9d40ee3f66a, type: 2}
-  - {fileID: 11400000, guid: 18752608a9b84d798094cee558b94aa1, type: 2}
-  chapters:
-  - {fileID: 11400000, guid: f1b5512900264defa42308c75d607c10, type: 2}
-  - {fileID: 11400000, guid: 13f743d55ca745afa3de3554e2c6eb21, type: 2}
-  - {fileID: 11400000, guid: 209a02b794b54f34973bbd56ad9a35a0, type: 2}
-  - {fileID: 11400000, guid: bdce44817e4a47438aefc2f45f4990ae, type: 2}
-  - {fileID: 11400000, guid: b73b61862d4841c697b1109817ddde8b, type: 2}
 --- !u!114 &2100000005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -490,28 +443,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e2cf7ef7b8b94c7cba317898d7b0d484, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   startMode: 0
   developmentChapter: 1
   developmentEndingId: normal
---- !u!114 &2100000006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2100000016}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 394e9fa7988d40c79413ea893dedfe57, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  defaultCursor: {fileID: 2800000, guid: f51955c51d8c132498299409cf3f7bb3, type: 3}
-  pressedCursor: {fileID: 2800000, guid: d5e57d4bd291db8418c9b5afe14996f8, type: 3}
-  hotspot: {x: 0, y: 0}
-  cursorMode: 0
-  forceVisible: 1
 --- !u!1 &2100000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -559,6 +495,13 @@ MonoBehaviour:
   titleScene: 2
   chapterSelectScene: 3
   endingScene: 9
+  introVideoClip: {fileID: 0}
+  firstChapter: 1
+  loadChapterSelectAfterIntro: 0
+  chapterBgmSoundId: 2
+  chapterAmbienceSoundId: 3
+  fadeDuration: 0.35
+  fadeColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &2100000013
 GameObject:
   m_ObjectHideFlags: 0
@@ -604,7 +547,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   scenes:
-  - {fileID: 11400000, guid: 6c2d3bdbb1764f94a3f11125639a8596, type: 2}
   - {fileID: 11400000, guid: ff87795b2e524eadb3a0776c68adface, type: 2}
   - {fileID: 11400000, guid: 4074f43828124c0e976282f493ceeb1d, type: 2}
   - {fileID: 11400000, guid: de4adb1f1e154d23b4536e5658f4368d, type: 2}
