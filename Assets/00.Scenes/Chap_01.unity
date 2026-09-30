@@ -2391,9 +2391,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1993851684}
-  - component: {fileID: 1993851685}
   - component: {fileID: 1993851686}
   - component: {fileID: 1993851687}
+  - component: {fileID: 1993851689}
+  - component: {fileID: 1993851688}
   m_Layer: 0
   m_Name: Chapter1_DialogueFlow
   m_TagString: Untagged
@@ -2419,21 +2420,6 @@ Transform:
   - {fileID: 944182944}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1993851685
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1993851683}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17d2b7ae797d47be88a11c4c4c5f8038, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DialogueStartEventTrigger
-  dialogueGroup: {fileID: 11400000, guid: 0a148bbd309b2d943a9a579cce9bf8fc, type: 2}
-  requestPolicy: 1
-  triggerOnStart: 1
 --- !u!114 &1993851686
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2446,6 +2432,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c45373d3b39590418bb17e8d3c4d79d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChapterOneDialogueFlow
+  sebastianFlowObject: {fileID: 11400000, guid: 5d53156f6583c884a8d0595715c77d7c, type: 2}
+  curtainPuzzleDefinition: {fileID: 11400000, guid: 245dbcaaf32541a41b55968b0f9b630f, type: 2}
+  repairPuzzleDefinition: {fileID: 11400000, guid: 270e019cd8acb6a47871120570f71bb4, type: 2}
+  repairedSuitItem: {fileID: 11400000, guid: 619fc7c1b907e8b4193295e50712fe9c, type: 2}
+  doorknobItem: {fileID: 11400000, guid: 9672a2bc714586d40ad2a274080f1b2c, type: 2}
+  repairSuitCorrectCondition: {fileID: 11400000, guid: ca50c960c13e490d9e86fd76b29cc895, type: 2}
+  repairSuitIncorrectCondition: {fileID: 11400000, guid: bc34565095c04d52845d0896681473f8, type: 2}
+  showSebastianAction: {fileID: 11400000, guid: 79074e42c44b4dbc87110bf25224555e, type: 2}
+  resetRepairAction: {fileID: 11400000, guid: b120d425893c406e98c0dc361b9b0270, type: 2}
 --- !u!114 &1993851687
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2459,6 +2454,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChapterOneTutorialPresenter
   fontAsset: {fileID: 11400000, guid: b0c2a28feea867d42b2b19d75b58e610, type: 2}
+--- !u!114 &1993851688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1993851683}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 217b54f13e503704a8bc4b2596401371, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueItemRewardReceiver
+--- !u!114 &1993851689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1993851683}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 567b83355b5e18d4ab9379ddd819f719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlowSystem
+  definition: {fileID: 11400000, guid: 2fa1100a79092d048b99d7200694859c, type: 2}
+  extensionBehaviour: {fileID: 1993851686}
 --- !u!1 &2028697252
 GameObject:
   m_ObjectHideFlags: 0

@@ -119,6 +119,9 @@ public sealed class SceneFlowManager : MonoBehaviour
     private IEnumerator StartNewGameRoutine()
     {
         isStartingNewGame = true;
+        GameServices.PuzzleProgress?.ClearAll();
+        GameServices.FlowProgress?.ClearAll();
+        GameServices.Inventory?.Clear();
         UIManager uiManager = GameServices.UI;
         GameServices.Manager.SetState(GameState.Cutscene);
         StopTitleAudio();

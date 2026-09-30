@@ -10,7 +10,7 @@ public sealed class InventoryUIController : MonoBehaviour
     [SerializeField] private InventoryManager inventory;
     [SerializeField] private InventoryPopup inventoryPopupPrefab;
     [SerializeField] private string popupResourcePath = DefaultPopupResourcePath;
-    [SerializeField] private Key openKey = Key.I;
+    [SerializeField] private Key openKey = Key.R;
     [SerializeField] private bool allowKeyboardToggle = true;
 
     private InventoryPopup popup;

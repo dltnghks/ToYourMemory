@@ -22,7 +22,19 @@ public sealed class PuzzleInteractable : FlowInteractableBase, IPointerInteracta
 
     public bool CanPointerInteract(GameObject actor)
     {
-        return puzzleController != null && puzzleController.CanOpenPuzzle(actor);
+        if (puzzleController == null)
+        {
+            return false;
+        }
+
+        if (puzzleController.CanOpenPuzzle(actor))
+        {
+            return true;
+        }
+
+        FlowSystem flowSystem = GameServices.Flow;
+        return flowSystem != null &&
+            flowSystem.HasBeforeInteractionResponse(FlowObjectDefinition, FlowInteractionType.OpenPuzzle);
     }
 
     public void PointerInteract(GameObject actor)

@@ -20,6 +20,6 @@ public sealed class ChapterOneSebastianInteractable : MonoBehaviour, IPointerInt
 
     public void PointerInteract(GameObject actor)
     {
-        dialogueFlow?.TalkToSebastian();
+        dialogueFlow?.TalkToSebastian(actor);
     }
 }

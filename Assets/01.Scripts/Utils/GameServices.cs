@@ -15,6 +15,7 @@ public static class GameServices
     private static SequenceRunner sequence;
     private static SettingsManager settings;
     private static FlowSystem flow;
+    private static FlowProgressManager flowProgress;
 
     public static GameManager Manager => GameManager.Instance;
 
@@ -31,6 +32,7 @@ public static class GameServices
     public static SequenceRunner Sequence => Resolve(ref sequence);
     public static SettingsManager Settings => Resolve(ref settings);
     public static FlowSystem Flow => Resolve(ref flow);
+    public static FlowProgressManager FlowProgress => Resolve(ref flowProgress);
 
     public static void ValidateCoreServices()
     {
@@ -43,6 +45,7 @@ public static class GameServices
         Validate(Inventory, "InventoryManager");
         Validate(Album, "AlbumCollection");
         Validate(PuzzleProgress, "PuzzleProgressManager");
+        Validate(FlowProgress, "FlowProgressManager");
         Validate(Dialogue, "DialogueManager");
         Validate(Sequence, "SequenceRunner");
         Validate(Settings, "SettingsManager");

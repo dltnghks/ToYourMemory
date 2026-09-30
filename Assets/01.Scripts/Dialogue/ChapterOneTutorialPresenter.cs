@@ -60,6 +60,17 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
             return false;
         }
 
+        return ShowTutorial(definition, onClosed);
+    }
+
+    public bool ShowTutorial(TutorialDefinition definition, Action onClosed = null)
+    {
+        if (definition == null)
+        {
+            Debug.LogWarning("[ChapterOneTutorialPresenter] Tutorial definition is missing.", this);
+            return false;
+        }
+
         if (!EnsureOverlay())
         {
             return false;

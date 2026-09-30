@@ -72,6 +72,7 @@ public static class CoreBootstrapper
         EnsureComponent<InventoryManager>(core, "Inventory");
         EnsureComponent<AlbumCollection>(core, "Album");
         EnsureComponent<PuzzleProgressManager>(core, "Progress");
+        EnsureComponent<FlowProgressManager>(core, "Progress");
         EnsureComponent<DialogueManager>(core, "Dialogue");
         EnsureComponent<SequenceRunner>(core, "Sequence");
         EnsureComponent<SettingsManager>(core, "Settings");

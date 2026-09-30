@@ -1,23 +1,21 @@
-using System.Collections.Generic;
+using System;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class ChapterOneDialogueFlow : MonoBehaviour
+public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
 {
-    private const string CurtainPuzzleId = "attic_curtains";
-    private const string DoorPuzzleId = "attic_door";
-    private const string RepairPuzzleId = "attic_repair";
-    private const string CurtainIntroductionGroupId = "ch01.room.curtain";
-    private const string GuideAfterGroupId = "ch01.room.guide_after";
-    private const string RepairSuccessGroupId = "ch01.room.repair_suit";
-    private const string RepairFailureGroupId = "ch01.room.repair_suit_fail";
-    private const string RepairedSuitItemId = "attic_repaired_suit";
-    private const string DoorknobItemId = "attic_doorknob";
+    [SerializeField] private FlowObjectDefinition sebastianFlowObject;
+    [SerializeField] private PuzzleDefinition curtainPuzzleDefinition;
+    [SerializeField] private RepairPuzzleDefinition repairPuzzleDefinition;
+    [SerializeField] private ItemDefinition repairedSuitItem;
+    [SerializeField] private ItemDefinition doorknobItem;
+    [SerializeField] private FlowConditionKey repairSuitCorrectCondition;
+    [SerializeField] private FlowConditionKey repairSuitIncorrectCondition;
+    [SerializeField] private FlowActionKey showSebastianAction;
+    [SerializeField] private FlowActionKey resetRepairAction;
 
-    private bool hasShownDoorIntroduction;
     private bool hasSebastianAppeared;
     private bool hasReceivedDoorknob;
-    private bool hasStartedSebastianIntroduction;
     private GameObject sebastian;
 
     public bool CanTalkToSebastian
@@ -26,178 +24,161 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour
         {
             DialogueManager dialogueManager = GameServices.Dialogue;
             return hasSebastianAppeared &&
-                   sebastian != null &&
-                   sebastian.activeInHierarchy &&
-                   !hasReceivedDoorknob &&
-                   dialogueManager != null &&
-                   !dialogueManager.IsPlaying;
+                sebastian != null &&
+                sebastian.activeInHierarchy &&
+                !hasReceivedDoorknob &&
+                GameServices.Flow != null &&
+                sebastianFlowObject != null &&
+                dialogueManager != null &&
+                !dialogueManager.IsPlaying;
         }
     }
 
     private void OnEnable()
     {
-        EventBus.Subscribe<PuzzleStartedEvent>(HandlePuzzleStarted);
-        EventBus.Subscribe<PuzzleCompletedEvent>(HandlePuzzleCompleted);
-        EventBus.Subscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
-        EventBus.Subscribe<DialogueFinishedEvent>(HandleDialogueFinished);
-        EventBus.Subscribe<DialogueEventTriggeredEvent>(HandleDialogueEventTriggered);
+        EventBus.Subscribe<ItemAcquiredEvent>(HandleItemAcquired);
     }
 
     private void OnDisable()
     {
-        EventBus.Unsubscribe<PuzzleStartedEvent>(HandlePuzzleStarted);
-        EventBus.Unsubscribe<PuzzleCompletedEvent>(HandlePuzzleCompleted);
-        EventBus.Unsubscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
-        EventBus.Unsubscribe<DialogueFinishedEvent>(HandleDialogueFinished);
-        EventBus.Unsubscribe<DialogueEventTriggeredEvent>(HandleDialogueEventTriggered);
+        EventBus.Unsubscribe<ItemAcquiredEvent>(HandleItemAcquired);
     }
 
     private void Start()
     {
         ConfigureSebastian();
-        hasReceivedDoorknob = HasItem(DoorknobItemId);
 
-        PuzzleController curtainPuzzle = FindPuzzle(CurtainPuzzleId);
+        InventoryManager inventory = GameServices.Inventory;
+        hasReceivedDoorknob = inventory != null &&
+            doorknobItem != null && inventory.HasItem(doorknobItem);
+
+        PuzzleController curtainPuzzle = FindPuzzle(curtainPuzzleDefinition);
         if (curtainPuzzle != null &&
-            (curtainPuzzle.State == PuzzleState.Completed || curtainPuzzle.State == PuzzleState.Rewarded))
+            (curtainPuzzle.State == PuzzleState.Completed ||
+             curtainPuzzle.State == PuzzleState.Rewarded))
         {
             SetSebastianVisible(true);
         }
     }
 
-    private void HandlePuzzleStarted(PuzzleStartedEvent eventData)
-    {
-        if (eventData.PuzzleId != DoorPuzzleId || hasShownDoorIntroduction)
-        {
-            return;
-        }
-
-        hasShownDoorIntroduction = true;
-        PlayDialogue("ch01.room.door");
-    }
-
-    private void HandlePuzzleCompleted(PuzzleCompletedEvent eventData)
-    {
-        if (eventData.PuzzleId != CurtainPuzzleId)
-        {
-            return;
-        }
-
-        SetSebastianVisible(true);
-    }
-
-    private void HandlePuzzleStateChanged(PuzzleStateChangedEvent eventData)
-    {
-        if (eventData.Puzzle == null ||
-            eventData.Puzzle.PuzzleId != DoorPuzzleId ||
-            eventData.PreviousState != PuzzleState.InProgress ||
-            eventData.CurrentState != PuzzleState.Available)
-        {
-            return;
-        }
-
-        PlayDialogue("ch01.room.door_miss");
-    }
-
-    private void HandleDialogueFinished(DialogueFinishedEvent eventData)
-    {
-        if (eventData.Group == null || eventData.Group.GroupId != CurtainIntroductionGroupId)
-        {
-            return;
-        }
-
-        ChapterOneTutorialPresenter presenter = FindAnyObjectByType<ChapterOneTutorialPresenter>();
-        if (presenter != null &&
-            presenter.ShowTutorial("show_tutorial_action", () => PlayDialogue(GuideAfterGroupId)))
-        {
-            return;
-        }
-
-        PlayDialogue(GuideAfterGroupId);
-    }
-
-    private void HandleDialogueEventTriggered(DialogueEventTriggeredEvent eventData)
-    {
-        if (eventData.Event == null || eventData.Event.EventType != DialogueEventType.AcquireItem)
-        {
-            return;
-        }
-
-        string itemId = eventData.Event.Parameter;
-        ItemDefinition item = FindItemDefinition(itemId);
-        InventoryManager inventory = GameServices.Inventory;
-
-        if (item == null || inventory == null)
-        {
-            Debug.LogWarning(
-                "[ChapterOneDialogueFlow] Could not resolve dialogue reward item: " + itemId,
-                this);
-            return;
-        }
-
-        if (inventory.HasItem(item))
-        {
-            if (item.ItemId == DoorknobItemId)
-            {
-                hasReceivedDoorknob = true;
-            }
-
-            return;
-        }
-
-        if (!inventory.AddItem(item))
-        {
-            Debug.LogWarning(
-                "[ChapterOneDialogueFlow] Could not add dialogue reward item: " + itemId,
-                this);
-            return;
-        }
-
-        if (item.ItemId == DoorknobItemId)
-        {
-            hasReceivedDoorknob = true;
-        }
-    }
-
-    public void TalkToSebastian()
+    public void TalkToSebastian(GameObject actor)
     {
         if (!CanTalkToSebastian)
         {
             return;
         }
 
-        ItemDefinition suitItem = FindItemDefinition(RepairedSuitItemId);
+        GameServices.Flow.TryCheckInteraction(
+            sebastianFlowObject,
+            FlowInteractionType.Interact,
+            sebastian,
+            actor);
+    }
+
+    public bool EvaluateCondition(FlowConditionKey conditionKey)
+    {
+        if (conditionKey == null)
+        {
+            return false;
+        }
+
+        if (conditionKey == repairSuitCorrectCondition)
+        {
+            return IsRepairSuitCorrect();
+        }
+
+        if (conditionKey == repairSuitIncorrectCondition)
+        {
+            return !IsRepairSuitCorrect();
+        }
+
+        Debug.LogWarning("[ChapterOneDialogueFlow] Unknown flow condition: " + conditionKey.name, this);
+        return false;
+    }
+
+    public bool ExecuteAction(FlowActionKey actionKey)
+    {
+        if (actionKey == null)
+        {
+            return false;
+        }
+
+        if (actionKey == showSebastianAction)
+        {
+            SetSebastianVisible(true);
+            return sebastian != null;
+        }
+
+        if (actionKey == resetRepairAction)
+        {
+            return ResetRepairPuzzle();
+        }
+
+        Debug.LogWarning("[ChapterOneDialogueFlow] Unknown flow action: " + actionKey.name, this);
+        return false;
+    }
+
+    public bool ShowTutorial(TutorialDefinition tutorialDefinition, Action onClosed)
+    {
+        ChapterOneTutorialPresenter presenter = FindAnyObjectByType<ChapterOneTutorialPresenter>();
+        return presenter != null && presenter.ShowTutorial(tutorialDefinition, onClosed);
+    }
+
+    private void HandleItemAcquired(ItemAcquiredEvent eventData)
+    {
+        if (eventData.Item == doorknobItem)
+        {
+            hasReceivedDoorknob = true;
+        }
+    }
+
+    private bool IsRepairSuitCorrect()
+    {
         InventoryManager inventory = GameServices.Inventory;
-        if (suitItem != null && inventory != null && inventory.HasItem(suitItem))
+        return repairPuzzleDefinition != null &&
+            repairedSuitItem != null &&
+            inventory != null &&
+            inventory.TryGetItemData(repairedSuitItem, out RepairedSuitFabricData suitData) &&
+            repairPuzzleDefinition.IsCorrect(suitData);
+    }
+
+    private bool ResetRepairPuzzle()
+    {
+        PuzzleController repairPuzzle = FindPuzzle(repairPuzzleDefinition);
+        if (repairPuzzle == null)
         {
-            PuzzleController repairPuzzle = FindPuzzle(RepairPuzzleId);
-            RepairPuzzleDefinition repairDefinition = repairPuzzle != null
-                ? repairPuzzle.Definition as RepairPuzzleDefinition
-                : null;
-            if (repairDefinition == null)
-            {
-                Debug.LogError("[ChapterOneDialogueFlow] Repair puzzle definition is missing.", this);
-                return;
-            }
-
-            if (inventory.TryGetItemData(suitItem, out RepairedSuitFabricData suitData) &&
-                repairDefinition.IsCorrect(suitData))
-            {
-                PlayDialogue(RepairSuccessGroupId);
-            }
-            else
-            {
-                PlayDialogue(RepairFailureGroupId);
-                ResetRepairPuzzle();
-            }
-
-            return;
+            Debug.LogWarning("[ChapterOneDialogueFlow] Repair puzzle controller was not found.", this);
+            return false;
         }
 
-        if (!hasStartedSebastianIntroduction && PlayDialogue(CurtainIntroductionGroupId))
+        InventoryManager inventory = GameServices.Inventory;
+        if (repairedSuitItem != null && inventory != null && inventory.HasItem(repairedSuitItem))
         {
-            hasStartedSebastianIntroduction = true;
+            inventory.RemoveItem(repairedSuitItem);
         }
+
+        repairPuzzle.ResetProgressToAvailable();
+        return true;
+    }
+
+    private PuzzleController FindPuzzle(PuzzleDefinition definition)
+    {
+        if (definition == null)
+        {
+            return null;
+        }
+
+        PuzzleController[] controllers = FindObjectsByType<PuzzleController>(FindObjectsSortMode.None);
+        for (int i = 0; i < controllers.Length; i++)
+        {
+            PuzzleController controller = controllers[i];
+            if (controller != null && controller.Definition == definition)
+            {
+                return controller;
+            }
+        }
+
+        return null;
     }
 
     private void ConfigureSebastian()
@@ -300,102 +281,5 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour
     private static float DivideByScale(float value, float scale)
     {
         return value / Mathf.Max(Mathf.Abs(scale), 0.0001f);
-    }
-
-    private void ResetRepairPuzzle()
-    {
-        PuzzleController repairPuzzle = FindPuzzle(RepairPuzzleId);
-        if (repairPuzzle == null)
-        {
-            Debug.LogWarning("[ChapterOneDialogueFlow] Repair puzzle controller was not found.", this);
-            return;
-        }
-
-        ItemDefinition suitItem = FindItemDefinition(RepairedSuitItemId);
-        InventoryManager inventory = GameServices.Inventory;
-        if (suitItem != null && inventory != null && inventory.HasItem(suitItem))
-        {
-            inventory.RemoveItem(suitItem);
-        }
-
-        repairPuzzle.ResetProgressToAvailable();
-    }
-
-    private bool HasItem(string itemId)
-    {
-        ItemDefinition item = FindItemDefinition(itemId);
-        InventoryManager inventory = GameServices.Inventory;
-        return item != null && inventory != null && inventory.HasItem(item);
-    }
-
-    private ItemDefinition FindItemDefinition(string itemId)
-    {
-        if (string.IsNullOrWhiteSpace(itemId))
-        {
-            return null;
-        }
-
-        DataRegistry dataRegistry = GameServices.Data;
-        if (dataRegistry != null)
-        {
-            IReadOnlyList<ChapterDefinition> chapters = dataRegistry.Chapters;
-            for (int i = 0; i < chapters.Count; i++)
-            {
-                ChapterDefinition chapter = chapters[i];
-                if (chapter == null)
-                {
-                    continue;
-                }
-
-                IReadOnlyList<ItemDefinition> items = chapter.Items;
-                for (int j = 0; j < items.Count; j++)
-                {
-                    ItemDefinition item = items[j];
-                    if (item != null && item.ItemId == itemId)
-                    {
-                        return item;
-                    }
-                }
-            }
-        }
-
-        ItemDefinition[] loadedItems = Resources.FindObjectsOfTypeAll<ItemDefinition>();
-        for (int i = 0; i < loadedItems.Length; i++)
-        {
-            ItemDefinition item = loadedItems[i];
-            if (item != null && item.ItemId == itemId)
-            {
-                return item;
-            }
-        }
-
-        return null;
-    }
-
-    private PuzzleController FindPuzzle(string puzzleId)
-    {
-        PuzzleController[] controllers = FindObjectsByType<PuzzleController>();
-        for (int i = 0; i < controllers.Length; i++)
-        {
-            PuzzleController controller = controllers[i];
-            if (controller != null && controller.PuzzleId == puzzleId)
-            {
-                return controller;
-            }
-        }
-
-        return null;
-    }
-
-    private bool PlayDialogue(string groupId)
-    {
-        DialogueManager dialogueManager = GameServices.Dialogue;
-        if (dialogueManager == null || !dialogueManager.Play(groupId))
-        {
-            Debug.LogWarning("[ChapterOneDialogueFlow] Could not start dialogue group: " + groupId, this);
-            return false;
-        }
-
-        return true;
     }
 }

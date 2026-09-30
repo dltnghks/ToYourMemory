@@ -12,4 +12,342 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c52a67c29ce23e48aa9c526aa75f690, type: 3}
   m_Name: Chapter1FlowDefinition
   m_EditorClassIdentifier: Assembly-CSharp::FlowDefinition
-  rules: []
+  rules:
+  - ruleId: ch01.scene.dark
+    displayName: Chapter start
+    editorPosition: {x: 40, y: 40}
+    trigger:
+      type: 5
+      interactionTiming: 0
+      objectDefinition: {fileID: 0}
+      interactionType: 0
+      puzzleDefinition: {fileID: 0}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 0
+      currentPuzzleState: 0
+    conditions: []
+    successActions:
+    - type: 0
+      dialogueGroup: {fileID: 11400000, guid: c231c6683ef903b4290e2f92c0553cf9, type: 2}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      message: 
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    failureActions: []
+    executionPolicy: 0
+  - ruleId: ch01.room.dark.before_curtain
+    displayName: Dark room puzzle hint
+    editorPosition: {x: 40, y: 760}
+    trigger:
+      type: 0
+      interactionTiming: 0
+      objectDefinition: {fileID: 0}
+      matchAnyObject: 1
+      excludedObjectDefinition: {fileID: 11400000, guid: aabbccddeeff00112233445566778899, type: 2}
+      interactionType: 1
+      puzzleDefinition: {fileID: 0}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 0
+      currentPuzzleState: 0
+    conditions:
+    - type: 2
+      puzzleDefinition: {fileID: 11400000, guid: 245dbcaaf32541a41b55968b0f9b630f, type: 2}
+      puzzleState: 3
+      itemDefinition: {fileID: 0}
+      itemQuantity: 0
+      conditionKey: {fileID: 0}
+      invert: 1
+      flagKey: {fileID: 0}
+      flagValue: 0
+    successActions:
+    - type: 0
+      dialogueGroup: {fileID: 11400000, guid: c231c6683ef903b4290e2f92c0553cf9, type: 2}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      message:
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    failureActions: []
+    executionPolicy: 1
+  - ruleId: ch01.curtain.show_sebastian
+    displayName: Show Sebastian
+    editorPosition: {x: 386, y: 40}
+    trigger:
+      type: 2
+      interactionTiming: 0
+      objectDefinition: {fileID: 0}
+      interactionType: 0
+      puzzleDefinition: {fileID: 11400000, guid: 245dbcaaf32541a41b55968b0f9b630f, type: 2}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 0
+      currentPuzzleState: 0
+    conditions: []
+    successActions:
+    - type: 4
+      dialogueGroup: {fileID: 0}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 11400000, guid: 79074e42c44b4dbc87110bf25224555e, type: 2}
+      message: 
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    failureActions: []
+    executionPolicy: 0
+  - ruleId: ch01.sebastian.repair_success
+    displayName: Repair suit accepted
+    editorPosition: {x: 40, y: 220}
+    trigger:
+      type: 0
+      interactionTiming: 0
+      objectDefinition: {fileID: 11400000, guid: 5d53156f6583c884a8d0595715c77d7c, type: 2}
+      interactionType: 0
+      puzzleDefinition: {fileID: 0}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 0
+      currentPuzzleState: 0
+    conditions:
+    - type: 3
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 0
+      itemDefinition: {fileID: 11400000, guid: 619fc7c1b907e8b4193295e50712fe9c, type: 2}
+      itemQuantity: 1
+      conditionKey: {fileID: 0}
+      invert: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    - type: 4
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 0
+      itemDefinition: {fileID: 0}
+      itemQuantity: 0
+      conditionKey: {fileID: 11400000, guid: ca50c960c13e490d9e86fd76b29cc895, type: 2}
+      invert: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    successActions:
+    - type: 0
+      dialogueGroup: {fileID: 11400000, guid: efdbf61378e1efb4fac0ce3506a72380, type: 2}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      message: 
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    failureActions: []
+    executionPolicy: 1
+  - ruleId: ch01.sebastian.repair_failure
+    displayName: Repair suit rejected
+    editorPosition: {x: 386, y: 220}
+    trigger:
+      type: 0
+      interactionTiming: 0
+      objectDefinition: {fileID: 11400000, guid: 5d53156f6583c884a8d0595715c77d7c, type: 2}
+      interactionType: 0
+      puzzleDefinition: {fileID: 0}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 0
+      currentPuzzleState: 0
+    conditions:
+    - type: 3
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 0
+      itemDefinition: {fileID: 11400000, guid: 619fc7c1b907e8b4193295e50712fe9c, type: 2}
+      itemQuantity: 1
+      conditionKey: {fileID: 0}
+      invert: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    - type: 4
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 0
+      itemDefinition: {fileID: 0}
+      itemQuantity: 0
+      conditionKey: {fileID: 11400000, guid: bc34565095c04d52845d0896681473f8, type: 2}
+      invert: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    successActions:
+    - type: 0
+      dialogueGroup: {fileID: 11400000, guid: 669e211a07dd7b640a6b638e2e01a175, type: 2}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      message: 
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    - type: 4
+      dialogueGroup: {fileID: 0}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 11400000, guid: b120d425893c406e98c0dc361b9b0270, type: 2}
+      message: 
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    failureActions: []
+    executionPolicy: 1
+  - ruleId: ch01.sebastian.introduction
+    displayName: Meet Sebastian
+    editorPosition: {x: 40, y: 400}
+    trigger:
+      type: 0
+      interactionTiming: 0
+      objectDefinition: {fileID: 11400000, guid: 5d53156f6583c884a8d0595715c77d7c, type: 2}
+      interactionType: 0
+      puzzleDefinition: {fileID: 0}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 0
+      currentPuzzleState: 0
+    conditions:
+    - type: 3
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 0
+      itemDefinition: {fileID: 11400000, guid: 619fc7c1b907e8b4193295e50712fe9c, type: 2}
+      itemQuantity: 1
+      conditionKey: {fileID: 0}
+      invert: 1
+      flagKey: {fileID: 0}
+      flagValue: 0
+    successActions:
+    - type: 0
+      dialogueGroup: {fileID: 11400000, guid: c98fd82814d948c41bc8e9ee1d5889ca, type: 2}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      message: 
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    failureActions: []
+    executionPolicy: 0
+  - ruleId: ch01.curtain.guide_after
+    displayName: Show controls tutorial
+    editorPosition: {x: 386, y: 400}
+    trigger:
+      type: 3
+      interactionTiming: 0
+      objectDefinition: {fileID: 0}
+      interactionType: 0
+      puzzleDefinition: {fileID: 0}
+      dialogueGroup: {fileID: 11400000, guid: c98fd82814d948c41bc8e9ee1d5889ca, type: 2}
+      previousPuzzleState: 0
+      currentPuzzleState: 0
+    conditions: []
+    successActions:
+    - type: 5
+      dialogueGroup: {fileID: 0}
+      followupDialogueGroup: {fileID: 11400000, guid: 80957c9ff8f40d6438f3167dd3da09a5, type: 2}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 11400000, guid: a8cbc56082bdc6e4f99bd10793a3d7ed, type: 2}
+      actionKey: {fileID: 0}
+      message: 
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    failureActions: []
+    executionPolicy: 0
+  - ruleId: ch01.door.introduction
+    displayName: Open door
+    editorPosition: {x: 40, y: 580}
+    trigger:
+      type: 0
+      interactionTiming: 0
+      objectDefinition: {fileID: 11400000, guid: 43445566778899aabbccddeeff001122, type: 2}
+      interactionType: 1
+      puzzleDefinition: {fileID: 0}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 0
+      currentPuzzleState: 0
+    conditions:
+    - type: 2
+      puzzleDefinition: {fileID: 11400000, guid: 270e019cd8acb6a47871120570f71bb4, type: 2}
+      puzzleState: 0
+      itemDefinition: {fileID: 0}
+      itemQuantity: 0
+      conditionKey: {fileID: 0}
+      invert: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    - type: 3
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 0
+      itemDefinition: {fileID: 11400000, guid: 9672a2bc714586d40ad2a274080f1b2c, type: 2}
+      itemQuantity: 1
+      conditionKey: {fileID: 0}
+      invert: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    - type: 3
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 0
+      itemDefinition: {fileID: 11400000, guid: b225b5d814153814b852dcaa38cbef1b, type: 2}
+      itemQuantity: 1
+      conditionKey: {fileID: 0}
+      invert: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    successActions:
+    - type: 0
+      dialogueGroup: {fileID: 11400000, guid: c1c1cf69613ee8241a38d9f99420d1b4, type: 2}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      message: 
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    failureActions:
+    - type: 3
+      dialogueGroup: {fileID: 0}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      message: "\uC218\uC120\uC744 \uB9C8\uCE58\uACE0 \uBB38\uC190\uC7A1\uC774\uC640
+        \uC0AC\uB2E4\uB9AC\uB97C \uC900\uBE44\uD558\uC790."
+      blockInteraction: 1
+      flagKey: {fileID: 0}
+      flagValue: 0
+    executionPolicy: 0
+  - ruleId: ch01.door.miss
+    displayName: Door attempt failed
+    editorPosition: {x: 386, y: 580}
+    trigger:
+      type: 4
+      interactionTiming: 0
+      objectDefinition: {fileID: 0}
+      interactionType: 0
+      puzzleDefinition: {fileID: 11400000, guid: c9c6bc40cc5fbff49a2cdb9a5266ee4e, type: 2}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 2
+      currentPuzzleState: 1
+    conditions: []
+    successActions:
+    - type: 0
+      dialogueGroup: {fileID: 11400000, guid: a6848b90c83123b42b6dc672fe2f3466, type: 2}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      message: 
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    failureActions: []
+    executionPolicy: 1

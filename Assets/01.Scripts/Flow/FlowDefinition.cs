@@ -15,7 +15,9 @@ public enum FlowTriggerType
     ObjectInteracted,
     PuzzleStarted,
     PuzzleCompleted,
-    DialogueFinished
+    DialogueFinished,
+    PuzzleStateChanged,
+    SceneStarted
 }
 
 public enum FlowInteractionTiming
@@ -33,14 +35,20 @@ public enum FlowCheckResult
 public enum FlowConditionType
 {
     PuzzleState,
-    FlagValue
+    FlagValue,
+    PuzzleCompleted,
+    ItemOwned,
+    Custom
 }
 
 public enum FlowActionType
 {
     StartDialogue,
     SetFlag,
-    PlaySequence
+    PlaySequence,
+    ShowFeedback,
+    Invoke,
+    ShowTutorialThenDialogue
 }
 
 public enum FlowExecutionPolicy
@@ -61,6 +69,7 @@ public sealed class FlowDefinition : ScriptableObject
 public sealed class FlowRule
 {
     [SerializeField] private string ruleId;
+    [SerializeField] private string displayName;
     [SerializeField] private Vector2 editorPosition = new Vector2(80f, 80f);
     [SerializeField] private FlowTrigger trigger = new FlowTrigger();
     [SerializeField] private List<FlowCondition> conditions = new List<FlowCondition>();
@@ -69,6 +78,7 @@ public sealed class FlowRule
     [SerializeField] private FlowExecutionPolicy executionPolicy = FlowExecutionPolicy.Once;
 
     public string RuleId => ruleId;
+    public string DisplayName => displayName;
     public FlowTrigger Trigger => trigger;
     public IReadOnlyList<FlowCondition> Conditions => conditions;
     public IReadOnlyList<FlowAction> SuccessActions => successActions;
@@ -82,16 +92,24 @@ public sealed class FlowTrigger
     [SerializeField] private FlowTriggerType type;
     [SerializeField] private FlowInteractionTiming interactionTiming = FlowInteractionTiming.AfterInteraction;
     [SerializeField] private FlowObjectDefinition objectDefinition;
+    [SerializeField] private bool matchAnyObject;
+    [SerializeField] private FlowObjectDefinition excludedObjectDefinition;
     [SerializeField] private FlowInteractionType interactionType;
     [SerializeField] private PuzzleDefinition puzzleDefinition;
     [SerializeField] private DialogueGroupAsset dialogueGroup;
+    [SerializeField] private PuzzleState previousPuzzleState = PuzzleState.InProgress;
+    [SerializeField] private PuzzleState currentPuzzleState = PuzzleState.Available;
 
     public FlowTriggerType Type => type;
     public FlowInteractionTiming InteractionTiming => interactionTiming;
     public FlowObjectDefinition ObjectDefinition => objectDefinition;
+    public bool MatchAnyObject => matchAnyObject;
+    public FlowObjectDefinition ExcludedObjectDefinition => excludedObjectDefinition;
     public FlowInteractionType InteractionType => interactionType;
     public PuzzleDefinition PuzzleDefinition => puzzleDefinition;
     public DialogueGroupAsset DialogueGroup => dialogueGroup;
+    public PuzzleState PreviousPuzzleState => previousPuzzleState;
+    public PuzzleState CurrentPuzzleState => currentPuzzleState;
 }
 
 [Serializable]
@@ -100,15 +118,21 @@ public sealed class FlowCondition
     [SerializeField] private FlowConditionType type;
     [SerializeField] private PuzzleDefinition puzzleDefinition;
     [SerializeField] private PuzzleState puzzleState = PuzzleState.Completed;
+    [SerializeField] private ItemDefinition itemDefinition;
+    [Min(1)] [SerializeField] private int itemQuantity = 1;
+    [SerializeField] private FlowConditionKey conditionKey;
     [SerializeField] private bool invert;
-    [SerializeField] private string flagId;
+    [SerializeField] private FlowFlagKey flagKey;
     [SerializeField] private bool flagValue = true;
 
     public FlowConditionType Type => type;
     public PuzzleDefinition PuzzleDefinition => puzzleDefinition;
     public PuzzleState PuzzleState => puzzleState;
+    public ItemDefinition ItemDefinition => itemDefinition;
+    public int ItemQuantity => Mathf.Max(1, itemQuantity);
+    public FlowConditionKey ConditionKey => conditionKey;
     public bool Invert => invert;
-    public string FlagId => flagId;
+    public FlowFlagKey FlagKey => flagKey;
     public bool FlagValue => flagValue;
 }
 
@@ -117,13 +141,23 @@ public sealed class FlowAction
 {
     [SerializeField] private FlowActionType type;
     [SerializeField] private DialogueGroupAsset dialogueGroup;
+    [SerializeField] private DialogueGroupAsset followupDialogueGroup;
     [SerializeField] private EventSequenceAsset sequence;
-    [SerializeField] private string flagId;
+    [SerializeField] private TutorialDefinition tutorialDefinition;
+    [SerializeField] private FlowActionKey actionKey;
+    [TextArea] [SerializeField] private string message;
+    [SerializeField] private bool blockInteraction;
+    [SerializeField] private FlowFlagKey flagKey;
     [SerializeField] private bool flagValue = true;
 
     public FlowActionType Type => type;
     public DialogueGroupAsset DialogueGroup => dialogueGroup;
+    public DialogueGroupAsset FollowupDialogueGroup => followupDialogueGroup;
     public EventSequenceAsset Sequence => sequence;
-    public string FlagId => flagId;
+    public TutorialDefinition TutorialDefinition => tutorialDefinition;
+    public FlowActionKey ActionKey => actionKey;
+    public string Message => message;
+    public bool BlockInteraction => blockInteraction;
+    public FlowFlagKey FlagKey => flagKey;
     public bool FlagValue => flagValue;
 }
