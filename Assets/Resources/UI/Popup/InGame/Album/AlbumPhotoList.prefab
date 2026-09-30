@@ -1365,6 +1365,8 @@ GameObject:
   - component: {fileID: 968964060292839963}
   - component: {fileID: 5990449160360332764}
   - component: {fileID: 2238616427067144142}
+  - component: {fileID: 7700000000000000007}
+  - component: {fileID: 7700000000000000008}
   m_Layer: 0
   m_Name: MemorySlot04
   m_TagString: Untagged
@@ -1493,6 +1495,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AlbumMemorySlotView
   artwork: {fileID: 1182466656422631915}
   photoDate: {fileID: 2525500330527226747}
+--- !u!114 &7700000000000000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4567708647011739687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
+  image: {fileID: 968964060292839963}
+  rawImage: {fileID: 0}
+  defaultSprite: {fileID: 21300000, guid: 0af8cf9696e10eb41adabf2331fd04fb, type: 3}
+  hoverSprite: {fileID: 0}
+  pressedSprite: {fileID: 0}
+  selectedSprite: {fileID: 0}
+  disabledSprite: {fileID: 0}
+  defaultTexture: {fileID: 0}
+  hoverTexture: {fileID: 0}
+  pressedTexture: {fileID: 0}
+  selectedTexture: {fileID: 0}
+  disabledTexture: {fileID: 0}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  hoverColor: {r: 1, g: 0.95, b: 0.88, a: 1}
+  pressedColor: {r: 0.9, g: 0.85, b: 0.78, a: 1}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &7700000000000000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4567708647011739687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: a5ebc618037848f1a373f5303bf55dd6, type: 2}
+  motionTarget: {fileID: 4553629908021830214}
+  bringToFrontOnHover: 1
 --- !u!1 &4824604720289912614
 GameObject:
   m_ObjectHideFlags: 0
@@ -1581,6 +1627,8 @@ GameObject:
   - component: {fileID: 7344545505617532689}
   - component: {fileID: 981672488916588901}
   - component: {fileID: 2997836338719563208}
+  - component: {fileID: 7700000000000000001}
+  - component: {fileID: 7700000000000000002}
   m_Layer: 0
   m_Name: MemorySlot01
   m_TagString: Untagged
@@ -1709,6 +1757,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AlbumMemorySlotView
   artwork: {fileID: 7120197424271081531}
   photoDate: {fileID: 8790222356777277898}
+--- !u!114 &7700000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5723509939500554643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
+  image: {fileID: 7344545505617532689}
+  rawImage: {fileID: 0}
+  defaultSprite: {fileID: 21300000, guid: 0af8cf9696e10eb41adabf2331fd04fb, type: 3}
+  hoverSprite: {fileID: 0}
+  pressedSprite: {fileID: 0}
+  selectedSprite: {fileID: 0}
+  disabledSprite: {fileID: 0}
+  defaultTexture: {fileID: 0}
+  hoverTexture: {fileID: 0}
+  pressedTexture: {fileID: 0}
+  selectedTexture: {fileID: 0}
+  disabledTexture: {fileID: 0}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  hoverColor: {r: 1, g: 0.95, b: 0.88, a: 1}
+  pressedColor: {r: 0.9, g: 0.85, b: 0.78, a: 1}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &7700000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5723509939500554643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: a5ebc618037848f1a373f5303bf55dd6, type: 2}
+  motionTarget: {fileID: 3555907231872108697}
+  bringToFrontOnHover: 1
 --- !u!1 &5855491991053937883
 GameObject:
   m_ObjectHideFlags: 0
@@ -2459,6 +2551,8 @@ GameObject:
   - component: {fileID: 3023916820719935383}
   - component: {fileID: 6102252414041528095}
   - component: {fileID: 2483379332627023648}
+  - component: {fileID: 7700000000000000003}
+  - component: {fileID: 7700000000000000004}
   m_Layer: 0
   m_Name: MemorySlot02
   m_TagString: Untagged
@@ -2587,6 +2681,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AlbumMemorySlotView
   artwork: {fileID: 7652981183825700936}
   photoDate: {fileID: 7798648002190660873}
+--- !u!114 &7700000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8333298572737799106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
+  image: {fileID: 3023916820719935383}
+  rawImage: {fileID: 0}
+  defaultSprite: {fileID: 21300000, guid: 0af8cf9696e10eb41adabf2331fd04fb, type: 3}
+  hoverSprite: {fileID: 0}
+  pressedSprite: {fileID: 0}
+  selectedSprite: {fileID: 0}
+  disabledSprite: {fileID: 0}
+  defaultTexture: {fileID: 0}
+  hoverTexture: {fileID: 0}
+  pressedTexture: {fileID: 0}
+  selectedTexture: {fileID: 0}
+  disabledTexture: {fileID: 0}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  hoverColor: {r: 1, g: 0.95, b: 0.88, a: 1}
+  pressedColor: {r: 0.9, g: 0.85, b: 0.78, a: 1}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &7700000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8333298572737799106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: a5ebc618037848f1a373f5303bf55dd6, type: 2}
+  motionTarget: {fileID: 6545755356560154991}
+  bringToFrontOnHover: 1
 --- !u!1 &8375332496360575421
 GameObject:
   m_ObjectHideFlags: 0
@@ -2675,6 +2813,8 @@ GameObject:
   - component: {fileID: 7658295506966210177}
   - component: {fileID: 9113093347239136105}
   - component: {fileID: 7653657366379903245}
+  - component: {fileID: 7700000000000000005}
+  - component: {fileID: 7700000000000000006}
   m_Layer: 0
   m_Name: MemorySlot03
   m_TagString: Untagged
@@ -2803,3 +2943,47 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AlbumMemorySlotView
   artwork: {fileID: 8558795607719586391}
   photoDate: {fileID: 3537884632507970231}
+--- !u!114 &7700000000000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8957254896934082869}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
+  image: {fileID: 7658295506966210177}
+  rawImage: {fileID: 0}
+  defaultSprite: {fileID: 21300000, guid: 0af8cf9696e10eb41adabf2331fd04fb, type: 3}
+  hoverSprite: {fileID: 0}
+  pressedSprite: {fileID: 0}
+  selectedSprite: {fileID: 0}
+  disabledSprite: {fileID: 0}
+  defaultTexture: {fileID: 0}
+  hoverTexture: {fileID: 0}
+  pressedTexture: {fileID: 0}
+  selectedTexture: {fileID: 0}
+  disabledTexture: {fileID: 0}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  hoverColor: {r: 1, g: 0.95, b: 0.88, a: 1}
+  pressedColor: {r: 0.9, g: 0.85, b: 0.78, a: 1}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &7700000000000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8957254896934082869}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: a5ebc618037848f1a373f5303bf55dd6, type: 2}
+  motionTarget: {fileID: 3064128409091612602}
+  bringToFrontOnHover: 1

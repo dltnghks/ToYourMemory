@@ -14,12 +14,15 @@ public sealed class UIButtonMotion : MonoBehaviour,
 {
     [SerializeField] private UIButtonMotionPreset preset;
     [SerializeField] private RectTransform motionTarget;
+    [SerializeField] private bool bringToFrontOnHover;
 
     private Button button;
     private Tween activeTween;
     private Vector3 restingScale;
     private bool hasRestingScale;
     private bool isPointerInside;
+    private int originalSiblingIndex = -1;
+    private Transform originalParent;
 
     private void Awake()
     {
@@ -38,6 +41,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
         isPointerInside = false;
         StopTween();
         RestoreRestingScale();
+        RestoreSiblingOrder();
     }
 
     private void OnDestroy()
@@ -53,12 +57,14 @@ public sealed class UIButtonMotion : MonoBehaviour,
         }
 
         isPointerInside = true;
+        BringToFront();
         TweenToScale(preset != null ? preset.HoverScale : 1f);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         isPointerInside = false;
+        RestoreSiblingOrder();
         TweenToScale(1f);
     }
 
@@ -107,6 +113,34 @@ public sealed class UIButtonMotion : MonoBehaviour,
                 audioManager.Play(preset.ClickSoundId);
             }
         }
+    }
+
+    private void BringToFront()
+    {
+        if (!bringToFrontOnHover || originalSiblingIndex >= 0 || transform.parent == null)
+        {
+            return;
+        }
+
+        originalParent = transform.parent;
+        originalSiblingIndex = transform.GetSiblingIndex();
+        transform.SetAsLastSibling();
+    }
+
+    private void RestoreSiblingOrder()
+    {
+        if (originalSiblingIndex < 0)
+        {
+            return;
+        }
+
+        if (transform.parent == originalParent)
+        {
+            transform.SetSiblingIndex(originalSiblingIndex);
+        }
+
+        originalSiblingIndex = -1;
+        originalParent = null;
     }
 
     private void TweenToScale(float multiplier)
