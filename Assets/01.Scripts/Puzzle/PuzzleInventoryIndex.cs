@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
-public sealed class PuzzleInventoryIndex : MonoBehaviour
+public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
 {
     [Header("Inventory Source")]
     [SerializeField] private InventoryManager inventory;
@@ -19,6 +20,9 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
     [SerializeField] private bool showQuantity = true;
     [SerializeField] private int maxItemCount = 6;
 
+    private int firstVisibleItemIndex;
+    private int maxScrollOffset;
+
     private void Awake()
     {
         RebuildReferences();
@@ -26,6 +30,7 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
 
     private void OnEnable()
     {
+        firstVisibleItemIndex = 0;
         EventBus.Subscribe<InventoryChangedEvent>(HandleInventoryChanged);
         Refresh();
     }
@@ -38,7 +43,44 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
     public void SetInventory(InventoryManager targetInventory)
     {
         inventory = targetInventory;
+        firstVisibleItemIndex = 0;
         Refresh();
+    }
+
+    public void OnScroll(PointerEventData eventData)
+    {
+        if (!UseFixedSlots() || Mathf.Approximately(eventData.scrollDelta.y, 0f))
+        {
+            return;
+        }
+
+        if (ScrollBy(eventData.scrollDelta.y < 0f ? 1 : -1))
+        {
+            eventData.Use();
+        }
+    }
+
+    public void ScrollDown()
+    {
+        ScrollBy(1);
+    }
+
+    public void ScrollUp()
+    {
+        ScrollBy(-1);
+    }
+
+    private bool ScrollBy(int direction)
+    {
+        int nextIndex = Mathf.Clamp(firstVisibleItemIndex + direction, 0, maxScrollOffset);
+        if (nextIndex == firstVisibleItemIndex)
+        {
+            return false;
+        }
+
+        firstVisibleItemIndex = nextIndex;
+        Refresh();
+        return true;
     }
 
     public void Refresh()
@@ -49,6 +91,8 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
         InventoryManager source = inventory != null ? inventory : GameServices.Inventory;
         if (source == null)
         {
+            firstVisibleItemIndex = 0;
+            maxScrollOffset = 0;
             SetFixedSlotsEmpty();
             SetVisible(!hideWhenEmpty);
             RefreshSelection();
@@ -239,7 +283,20 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
     {
         PuzzleInventoryIndexItem[] slots = slotRoot.GetComponentsInChildren<PuzzleInventoryIndexItem>(true);
         int slotLimit = Mathf.Min(Mathf.Max(0, maxItemCount), slots.Length);
-        int itemIndex = 0;
+        int itemCount = 0;
+        if (items != null)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i].Item != null)
+                {
+                    itemCount++;
+                }
+            }
+        }
+
+        maxScrollOffset = Mathf.Max(0, itemCount - slotLimit);
+        firstVisibleItemIndex = Mathf.Clamp(firstVisibleItemIndex, 0, maxScrollOffset);
 
         for (int i = 0; i < slots.Length; i++)
         {
@@ -253,12 +310,14 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
             slot.Clear();
         }
 
-        if (!hasItems)
+        if (!hasItems || slotLimit == 0)
         {
             return;
         }
 
-        for (int i = 0; i < items.Count && itemIndex < slotLimit; i++)
+        int itemIndex = 0;
+        int visibleIndex = 0;
+        for (int i = 0; i < items.Count && visibleIndex < slotLimit; i++)
         {
             InventoryItemStack stack = items[i];
             if (stack.Item == null)
@@ -266,8 +325,13 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour
                 continue;
             }
 
-            slots[itemIndex].Set(stack, showQuantity);
-            itemIndex++;
+            if (itemIndex++ < firstVisibleItemIndex)
+            {
+                continue;
+            }
+
+            slots[visibleIndex].Set(stack, showQuantity);
+            visibleIndex++;
         }
     }
 
