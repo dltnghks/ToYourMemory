@@ -20,6 +20,8 @@ MonoBehaviour:
       type: 5
       interactionTiming: 0
       objectDefinition: {fileID: 0}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
       interactionType: 0
       puzzleDefinition: {fileID: 0}
       dialogueGroup: {fileID: 0}
@@ -28,7 +30,7 @@ MonoBehaviour:
     conditions: []
     successActions:
     - type: 0
-      dialogueGroup: {fileID: 11400000, guid: c231c6683ef903b4290e2f92c0553cf9, type: 2}
+      dialogueGroup: {fileID: 11400000, guid: 0a148bbd309b2d943a9a579cce9bf8fc, type: 2}
       followupDialogueGroup: {fileID: 0}
       sequence: {fileID: 0}
       tutorialDefinition: {fileID: 0}
@@ -41,7 +43,7 @@ MonoBehaviour:
     executionPolicy: 0
   - ruleId: ch01.room.dark.before_curtain
     displayName: Dark room puzzle hint
-    editorPosition: {x: 40, y: 760}
+    editorPosition: {x: 38.99034, y: 760}
     trigger:
       type: 0
       interactionTiming: 0
@@ -83,6 +85,8 @@ MonoBehaviour:
       type: 2
       interactionTiming: 0
       objectDefinition: {fileID: 0}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
       interactionType: 0
       puzzleDefinition: {fileID: 11400000, guid: 245dbcaaf32541a41b55968b0f9b630f, type: 2}
       dialogueGroup: {fileID: 0}
@@ -109,6 +113,8 @@ MonoBehaviour:
       type: 0
       interactionTiming: 0
       objectDefinition: {fileID: 11400000, guid: 5d53156f6583c884a8d0595715c77d7c, type: 2}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
       interactionType: 0
       puzzleDefinition: {fileID: 0}
       dialogueGroup: {fileID: 0}
@@ -153,6 +159,8 @@ MonoBehaviour:
       type: 0
       interactionTiming: 0
       objectDefinition: {fileID: 11400000, guid: 5d53156f6583c884a8d0595715c77d7c, type: 2}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
       interactionType: 0
       puzzleDefinition: {fileID: 0}
       dialogueGroup: {fileID: 0}
@@ -207,6 +215,8 @@ MonoBehaviour:
       type: 0
       interactionTiming: 0
       objectDefinition: {fileID: 11400000, guid: 5d53156f6583c884a8d0595715c77d7c, type: 2}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
       interactionType: 0
       puzzleDefinition: {fileID: 0}
       dialogueGroup: {fileID: 0}
@@ -242,6 +252,8 @@ MonoBehaviour:
       type: 3
       interactionTiming: 0
       objectDefinition: {fileID: 0}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
       interactionType: 0
       puzzleDefinition: {fileID: 0}
       dialogueGroup: {fileID: 11400000, guid: c98fd82814d948c41bc8e9ee1d5889ca, type: 2}
@@ -268,6 +280,8 @@ MonoBehaviour:
       type: 0
       interactionTiming: 0
       objectDefinition: {fileID: 11400000, guid: 43445566778899aabbccddeeff001122, type: 2}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
       interactionType: 1
       puzzleDefinition: {fileID: 0}
       dialogueGroup: {fileID: 0}
@@ -327,11 +341,13 @@ MonoBehaviour:
     executionPolicy: 0
   - ruleId: ch01.door.miss
     displayName: Door attempt failed
-    editorPosition: {x: 386, y: 580}
+    editorPosition: {x: 387.0097, y: 580}
     trigger:
       type: 4
       interactionTiming: 0
       objectDefinition: {fileID: 0}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
       interactionType: 0
       puzzleDefinition: {fileID: 11400000, guid: c9c6bc40cc5fbff49a2cdb9a5266ee4e, type: 2}
       dialogueGroup: {fileID: 0}
