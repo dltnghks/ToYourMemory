@@ -1,4 +1,5 @@
 using System;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,6 +21,8 @@ public sealed class InGameMenu : UIBase
     [SerializeField] private TMP_Text chapterNameText;
 
     [Header("Menu")]
+    [SerializeField] private UnityEngine.UI.Button menuIconButton;
+    [SerializeField] private UnityEngine.UI.RawImage menuString;
     [SerializeField] private Button progressMapButton;
     [SerializeField] private Button albumButton;
     [SerializeField] private Button inventoryButton;
@@ -32,14 +35,28 @@ public sealed class InGameMenu : UIBase
     [SerializeField] private UIButtonStateVisual inventoryVisual;
     [SerializeField] private UIButtonStateVisual settingVisual;
 
+    [Header("Menu Animation")]
+    [SerializeField, Min(1f)] private float buttonSlideSpeed = 1200f;
+    [SerializeField, Min(0f)] private float collapsedStringHeight = 160f;
+
     private Action openProgressMap;
     private Action openAlbum;
     private Action openInventory;
     private Action openSettings;
     private Action exitGame;
+    private RectTransform[] menuButtonRects;
+    private CanvasGroup[] menuButtonGroups;
+    private Vector2[] expandedButtonPositions;
+    private Vector2 collapsedButtonPosition;
+    private Rect expandedStringUv;
+    private float expandedStringHeight;
+    private Sequence menuSequence;
+    private bool isExpanded;
 
     protected override void Awake()
     {
+        CacheMenuAnimation();
+        SetMenuExpandedImmediately(false);
         base.Awake();
         BindButtons();
     }
@@ -47,6 +64,12 @@ public sealed class InGameMenu : UIBase
     private void OnEnable()
     {
         BindButtons();
+    }
+
+    private void OnDisable()
+    {
+        StopMenuAnimation();
+        SetMenuExpandedImmediately(false);
     }
 
     public void Configure(
@@ -89,6 +112,7 @@ public sealed class InGameMenu : UIBase
 
     private void BindButtons()
     {
+        BindButton(menuIconButton, ToggleMenu);
         BindButton(progressMapButton, OpenProgressMap);
         BindButton(albumButton, OpenAlbum);
         BindButton(inventoryButton, OpenInventory);
@@ -113,6 +137,184 @@ public sealed class InGameMenu : UIBase
         {
             visual.SetSelected(selected);
         }
+    }
+
+    private void CacheMenuAnimation()
+    {
+        Button[] buttons = { progressMapButton, albumButton, inventoryButton, settingButton, exitButton };
+        menuButtonRects = new RectTransform[buttons.Length];
+        menuButtonGroups = new CanvasGroup[buttons.Length];
+        expandedButtonPositions = new Vector2[buttons.Length];
+
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            if (buttons[i] == null)
+            {
+                continue;
+            }
+
+            menuButtonRects[i] = buttons[i].GetComponent<RectTransform>();
+            menuButtonGroups[i] = buttons[i].GetComponent<CanvasGroup>();
+            expandedButtonPositions[i] = menuButtonRects[i].anchoredPosition;
+        }
+
+        if (menuIconButton != null && menuButtonRects[0] != null)
+        {
+            RectTransform buttonParent = menuButtonRects[0].parent as RectTransform;
+            if (buttonParent != null)
+            {
+                Vector3 iconPosition = buttonParent.InverseTransformPoint(menuIconButton.transform.position);
+                collapsedButtonPosition = new Vector2(expandedButtonPositions[0].x, iconPosition.y);
+            }
+        }
+
+        if (menuString != null)
+        {
+            expandedStringHeight = menuString.rectTransform.sizeDelta.y;
+            expandedStringUv = menuString.uvRect;
+        }
+    }
+
+    private void ToggleMenu()
+    {
+        PlayMenuAnimation(!isExpanded);
+    }
+
+    private void PlayMenuAnimation(bool expand)
+    {
+        bool isReversing = menuSequence != null;
+        StopMenuAnimation();
+        isExpanded = expand;
+        SetButtonInputState(true, false);
+
+        float speed = Mathf.Max(1f, buttonSlideSpeed);
+        float lastDistance = collapsedButtonPosition.y - expandedButtonPositions[menuButtonRects.Length - 1].y;
+        Sequence sequence = DOTween.Sequence()
+            .SetUpdate(true)
+            .SetLink(gameObject, LinkBehaviour.KillOnDisable);
+
+        for (int i = 0; i < menuButtonRects.Length; i++)
+        {
+            RectTransform buttonRect = menuButtonRects[i];
+            if (buttonRect == null)
+            {
+                continue;
+            }
+
+            float distance = collapsedButtonPosition.y - expandedButtonPositions[i].y;
+            float delay = expand
+                ? (i == 0 ? 0f : (collapsedButtonPosition.y - expandedButtonPositions[i - 1].y) / speed)
+                : (lastDistance - distance) / speed;
+            Vector2 target = expand
+                ? expandedButtonPositions[i]
+                : new Vector2(expandedButtonPositions[i].x, collapsedButtonPosition.y);
+            float duration = Mathf.Abs(buttonRect.anchoredPosition.y - target.y) / speed;
+            sequence.Insert(isReversing ? 0f : Mathf.Max(0f, delay),
+                buttonRect.DOAnchorPos(target, duration).SetEase(Ease.Linear));
+        }
+
+        sequence.OnUpdate(UpdateMenuStringFromButtons);
+
+        sequence.OnComplete(() =>
+        {
+            menuSequence = null;
+            UpdateMenuStringFromButtons();
+            SetButtonInputState(expand, expand);
+        });
+        menuSequence = sequence;
+    }
+
+    private void SetMenuExpandedImmediately(bool expand)
+    {
+        isExpanded = expand;
+
+        if (menuButtonRects == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < menuButtonRects.Length; i++)
+        {
+            if (menuButtonRects[i] != null)
+            {
+                menuButtonRects[i].anchoredPosition = expand
+                    ? expandedButtonPositions[i]
+                    : new Vector2(expandedButtonPositions[i].x, collapsedButtonPosition.y);
+            }
+
+            if (menuButtonGroups[i] != null)
+            {
+                menuButtonGroups[i].alpha = 1f;
+            }
+        }
+
+        SetButtonInputState(expand, expand);
+        UpdateMenuStringFromButtons();
+    }
+
+    private void SetButtonInputState(bool interactable, bool blocksRaycasts)
+    {
+        for (int i = 0; i < menuButtonGroups.Length; i++)
+        {
+            CanvasGroup group = menuButtonGroups[i];
+            if (group == null)
+            {
+                continue;
+            }
+
+            group.interactable = interactable;
+            group.blocksRaycasts = blocksRaycasts;
+        }
+    }
+
+    private void UpdateMenuStringFromButtons()
+    {
+        if (menuString == null || menuButtonRects == null || menuButtonRects.Length == 0)
+        {
+            return;
+        }
+
+        float furthestButtonY = collapsedButtonPosition.y;
+        for (int i = 0; i < menuButtonRects.Length; i++)
+        {
+            if (menuButtonRects[i] != null)
+            {
+                furthestButtonY = Mathf.Min(furthestButtonY, menuButtonRects[i].anchoredPosition.y);
+            }
+        }
+
+        float lastButtonY = expandedButtonPositions[menuButtonRects.Length - 1].y;
+        float progress = Mathf.InverseLerp(collapsedButtonPosition.y, lastButtonY, furthestButtonY);
+        float minimumHeight = Mathf.Min(collapsedStringHeight, expandedStringHeight);
+        SetMenuStringHeight(Mathf.Lerp(minimumHeight, expandedStringHeight, progress));
+    }
+
+    private void SetMenuStringHeight(float height)
+    {
+        if (menuString == null || expandedStringHeight <= 0f)
+        {
+            return;
+        }
+
+        RectTransform stringRect = menuString.rectTransform;
+        stringRect.sizeDelta = new Vector2(stringRect.sizeDelta.x, height);
+        float fraction = height / expandedStringHeight;
+        menuString.uvRect = new Rect(
+            expandedStringUv.x,
+            expandedStringUv.y + expandedStringUv.height * (1f - fraction),
+            expandedStringUv.width,
+            expandedStringUv.height * fraction);
+    }
+
+    private void StopMenuAnimation()
+    {
+        if (menuSequence == null)
+        {
+            return;
+        }
+
+        menuSequence.Kill();
+        menuSequence = null;
     }
 
     private void OpenProgressMap()
