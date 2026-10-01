@@ -7,14 +7,12 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffectReceiver
 {
-    private const string TutorialResourcesPath = "Data/Tutorials/CH01";
     private const float PopupDropDurationSeconds = 0.45f;
     private const float PopupTopOffset = 72f;
     private const float PopupTopPadding = 32f;
 
     [SerializeField] private TMP_FontAsset fontAsset;
 
-    private TutorialDefinition[] tutorialDefinitions;
     private GameObject overlay;
     private RectTransform tutorialPanel;
     private CanvasGroup tutorialPanelCanvasGroup;
@@ -36,7 +34,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
             return;
         }
 
-        ShowTutorial(context.Event.EventId);
+        ShowTutorial(context.Event.TutorialDefinition);
     }
 
     private void OnDestroy()
@@ -49,18 +47,6 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
         {
             Destroy(overlay);
         }
-    }
-
-    public bool ShowTutorial(string eventId, Action onClosed = null)
-    {
-        TutorialDefinition definition = FindTutorial(eventId);
-        if (definition == null)
-        {
-            Debug.LogWarning("[ChapterOneTutorialPresenter] Tutorial definition was not found for event: " + eventId, this);
-            return false;
-        }
-
-        return ShowTutorial(definition, onClosed);
     }
 
     public bool ShowTutorial(TutorialDefinition definition, Action onClosed = null)
@@ -112,30 +98,6 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
         confirmText.text = string.IsNullOrWhiteSpace(definition.ConfirmLabel) ? "확인" : definition.ConfirmLabel;
         PlayPopupEntry();
         return true;
-    }
-
-    private TutorialDefinition FindTutorial(string tutorialId)
-    {
-        if (tutorialDefinitions == null || tutorialDefinitions.Length == 0)
-        {
-            tutorialDefinitions = Resources.LoadAll<TutorialDefinition>(TutorialResourcesPath);
-        }
-
-        if (tutorialDefinitions == null)
-        {
-            return null;
-        }
-
-        for (int i = 0; i < tutorialDefinitions.Length; i++)
-        {
-            TutorialDefinition definition = tutorialDefinitions[i];
-            if (definition != null && string.Equals(definition.TutorialId, tutorialId, StringComparison.Ordinal))
-            {
-                return definition;
-            }
-        }
-
-        return null;
     }
 
     private bool EnsureOverlay()

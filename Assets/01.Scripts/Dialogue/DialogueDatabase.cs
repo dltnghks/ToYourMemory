@@ -85,19 +85,8 @@ public sealed class DialogueLineDefinition
     [TextArea] public string Text;
     public string Emotion;
     public DialogueAnchorDefinition AnchorDefinition;
-    public string EventId;
+    public DialogueEventDefinition EventDefinition;
     public DialogueEventTiming EventTiming;
     [TextArea] public string Note;
 }
-
-[Serializable]
-public sealed class DialogueEventDefinition
-{
-    public string EventId;
-    public DialogueEventType EventType;
-    public string Parameter;
-    [TextArea] public string Description;
-    [TextArea] public string Note;
-}
-
 

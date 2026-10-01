@@ -318,17 +318,12 @@ public sealed class DialogueManager : MonoBehaviour
 
     private void PublishEvent(DialogueLineDefinition line, DialogueEventTiming timing)
     {
-        if (line == null || string.IsNullOrWhiteSpace(line.EventId) || line.EventTiming != timing || database == null)
+        if (line == null || line.EventDefinition == null || line.EventTiming != timing)
         {
             return;
         }
 
-        DialogueEventDefinition gameEvent = database.FindEvent(line.EventId);
-        if (gameEvent == null)
-        {
-            Debug.LogWarning($"Dialogue event not found: {line.EventId}", this);
-            return;
-        }
+        DialogueEventDefinition gameEvent = line.EventDefinition;
 
         EventBus.Publish(new DialogueEventTriggeredEvent(
             gameEvent,

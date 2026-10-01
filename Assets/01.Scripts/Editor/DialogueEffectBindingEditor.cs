@@ -15,7 +15,7 @@ public sealed class DialogueEffectBindingEditor : Editor
         }
         else
         {
-            EditorGUILayout.HelpBox("The binding executes when a dialogue line publishes this Event Id.", MessageType.Info);
+            EditorGUILayout.HelpBox("The binding executes when a dialogue line publishes this Event Definition.", MessageType.Info);
         }
     }
 }

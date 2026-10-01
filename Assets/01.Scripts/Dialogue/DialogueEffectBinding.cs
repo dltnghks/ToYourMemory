@@ -4,13 +4,13 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class DialogueEffectBinding : MonoBehaviour
 {
-    [SerializeField] private string eventId;
+    [SerializeField] private DialogueEventDefinition eventDefinition;
     [SerializeField] private MonoBehaviour[] receivers = Array.Empty<MonoBehaviour>();
     [SerializeField] private EventSequenceAsset sequence;
 
     private bool hasLoggedInvalidReceiver;
 
-    public string EventId => eventId;
+    public DialogueEventDefinition EventDefinition => eventDefinition;
     public EventSequenceAsset Sequence => sequence;
 
     private void OnEnable()
@@ -23,18 +23,18 @@ public sealed class DialogueEffectBinding : MonoBehaviour
         EventBus.Unsubscribe<DialogueEventTriggeredEvent>(HandleDialogueEventTriggered);
     }
 
-    public void Configure(string bindingEventId, MonoBehaviour[] effectReceivers, EventSequenceAsset eventSequence = null)
+    public void Configure(DialogueEventDefinition bindingEvent, MonoBehaviour[] effectReceivers, EventSequenceAsset eventSequence = null)
     {
-        eventId = bindingEventId;
+        eventDefinition = bindingEvent;
         receivers = effectReceivers ?? Array.Empty<MonoBehaviour>();
         sequence = eventSequence;
     }
 
     public bool TryGetConfigurationError(out string error)
     {
-        if (string.IsNullOrWhiteSpace(eventId))
+        if (eventDefinition == null)
         {
-            error = "Event Id is required.";
+            error = "Event Definition is required.";
             return true;
         }
 
@@ -83,7 +83,7 @@ public sealed class DialogueEffectBinding : MonoBehaviour
 
     private void HandleDialogueEventTriggered(DialogueEventTriggeredEvent eventData)
     {
-        if (eventData.Event == null || !string.Equals(eventData.Event.EventId, eventId, StringComparison.Ordinal))
+        if (eventDefinition == null || eventData.Event != eventDefinition)
         {
             return;
         }

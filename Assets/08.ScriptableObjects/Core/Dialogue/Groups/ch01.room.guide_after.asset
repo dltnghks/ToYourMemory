@@ -25,7 +25,7 @@ MonoBehaviour:
       \uC900\uBE44\uAC00 \uB41C \uAC83 \uAC19\uAD70\uC694."
     Emotion: normal
     AnchorDefinition: {fileID: 0}
-    EventId: 
+    EventDefinition: {fileID: 0}
     EventTiming: 1
     Note: "\uAC00\uC774\uB4DC \uD31D\uC5C5 \uC885\uB8CC \uD6C4 \uCD9C\uB825"
   - DialogueId: dialogue.ch01.room.guide_after.line002
@@ -36,7 +36,7 @@ MonoBehaviour:
       \uC313\uC778 \uADF8\uBD84\uC758 \uBC29\uC5D0 \uACC4\uC2E4 \uAC81\uB2C8\uB2E4."
     Emotion: normal
     AnchorDefinition: {fileID: 0}
-    EventId: 
+    EventDefinition: {fileID: 0}
     EventTiming: 1
     Note: 
   - DialogueId: dialogue.ch01.room.guide_after.line003
@@ -50,7 +50,7 @@ MonoBehaviour:
       \uAC81\uB2C8\uB2E4."
     Emotion: normal
     AnchorDefinition: {fileID: 0}
-    EventId: get_handkerchief
+    EventDefinition: {fileID: 11400000, guid: 47277fefa7ff46f4a59be39d5a5a34c9, type: 2}
     EventTiming: 1
     Note: "\uC190\uC218\uAC74 \uC544\uC774\uD15C \uD68D\uB4DD"
   - DialogueId: dialogue.ch01.room.guide_after.line004
@@ -62,6 +62,6 @@ MonoBehaviour:
       \uC5B8\uC81C\uB4E0 \uC81C\uAC8C \uCC3E\uC544\uC624\uC2ED\uC2DC\uC624."
     Emotion: normal
     AnchorDefinition: {fileID: 0}
-    EventId: enable_player_move
+    EventDefinition: {fileID: 11400000, guid: cfd5e9ba4a084cf3b8314eb40aa64d2a, type: 2}
     EventTiming: 1
     Note: "\uB300\uD654 \uC885\uB8CC \uD6C4 \uC774\uB3D9 \uD5C8\uC6A9"

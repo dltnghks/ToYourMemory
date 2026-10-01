@@ -7,6 +7,7 @@ public sealed class DialogueEffectBindingTests
     private DialogueEffectBinding binding;
     private DialogueEffectBindingTestReceiver receiver;
     private DialogueGroupAsset group;
+    private DialogueEventDefinition configuredEvent;
 
     [SetUp]
     public void SetUp()
@@ -14,7 +15,10 @@ public sealed class DialogueEffectBindingTests
         bindingObject = new GameObject("DialogueEffectBindingTests.Binding");
         binding = bindingObject.AddComponent<DialogueEffectBinding>();
         receiver = bindingObject.AddComponent<DialogueEffectBindingTestReceiver>();
-        binding.Configure("dialogue.effect.test", new MonoBehaviour[] { receiver });
+        configuredEvent = ScriptableObject.CreateInstance<DialogueEventDefinition>();
+        configuredEvent.ReplaceData("dialogue.effect.test", DialogueEventType.EnableInteraction,
+            null, null, string.Empty, string.Empty, string.Empty);
+        binding.Configure(configuredEvent, new MonoBehaviour[] { receiver });
 
         group = ScriptableObject.CreateInstance<DialogueGroupAsset>();
     }
@@ -31,16 +35,17 @@ public sealed class DialogueEffectBindingTests
         {
             Object.DestroyImmediate(group);
         }
+
+        if (configuredEvent != null)
+        {
+            Object.DestroyImmediate(configuredEvent);
+        }
     }
 
     [Test]
     public void MatchingEvent_ExecutesReceiverWithDialogueContext()
     {
-        DialogueEventDefinition gameEvent = new DialogueEventDefinition
-        {
-            EventId = "dialogue.effect.test",
-            EventType = DialogueEventType.EnableInteraction
-        };
+        DialogueEventDefinition gameEvent = configuredEvent;
 
         EventBus.Publish(new DialogueEventTriggeredEvent(
             gameEvent,
@@ -58,16 +63,20 @@ public sealed class DialogueEffectBindingTests
     }
 
     [Test]
-    public void DifferentEventId_DoesNotExecuteReceiver()
+    public void DifferentEventDefinition_DoesNotExecuteReceiver()
     {
-        DialogueEventDefinition gameEvent = new DialogueEventDefinition
+        DialogueEventDefinition gameEvent = ScriptableObject.CreateInstance<DialogueEventDefinition>();
+        gameEvent.ReplaceData("dialogue.effect.other", DialogueEventType.EnableInteraction,
+            null, null, string.Empty, string.Empty, string.Empty);
+        try
         {
-            EventId = "dialogue.effect.other"
-        };
-
-        EventBus.Publish(new DialogueEventTriggeredEvent(gameEvent, "chapter1.intro.01"));
-
-        Assert.AreEqual(0, receiver.ExecutionCount);
+            EventBus.Publish(new DialogueEventTriggeredEvent(gameEvent, "chapter1.intro.01"));
+            Assert.AreEqual(0, receiver.ExecutionCount);
+        }
+        finally
+        {
+            Object.DestroyImmediate(gameEvent);
+        }
     }
 }
 

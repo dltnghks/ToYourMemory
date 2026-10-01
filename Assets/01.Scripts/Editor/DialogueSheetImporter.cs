@@ -105,10 +105,11 @@ public sealed class DialogueSheetImporter : EditorWindow
 
         DialogueDatabase database = LoadOrCreateDatabase();
         List<DialogueAnchorDefinition> anchors = ConvertAnchors(response.anchors);
+        List<DialogueEventDefinition> events = ConvertEvents(response.events);
         database.ReplaceData(
-            ConvertGroups(response.groups, response.lines, anchors),
+            ConvertGroups(response.groups, response.lines, anchors, events),
             anchors,
-            ConvertEvents(response.events));
+            events);
 
         EditorUtility.SetDirty(database);
         AssetDatabase.SaveAssets();
@@ -139,7 +140,11 @@ public sealed class DialogueSheetImporter : EditorWindow
         return database;
     }
 
-    private List<DialogueGroupAsset> ConvertGroups(DialogueApiGroup[] source, DialogueApiLine[] lineSource, List<DialogueAnchorDefinition> anchors)
+    private List<DialogueGroupAsset> ConvertGroups(
+        DialogueApiGroup[] source,
+        DialogueApiLine[] lineSource,
+        List<DialogueAnchorDefinition> anchors,
+        List<DialogueEventDefinition> events)
     {
         string groupDirectory = "Assets/08.ScriptableObjects/Core/Dialogue/Groups";
         if (!Directory.Exists(groupDirectory))
@@ -161,7 +166,7 @@ public sealed class DialogueSheetImporter : EditorWindow
                 }
 
                 List<DialogueLineDefinition> lines = ConvertLines(
-                    sourceLines.Where(line => line.GroupId == group.GroupId).ToArray(), anchors);
+                    sourceLines.Where(line => line.GroupId == group.GroupId).ToArray(), anchors, events);
                 asset.ReplaceData(
                     group.GroupId,
                     ParseEnum(group.DefaultPresentationType, DialoguePresentationType.FixedPanel),
@@ -173,23 +178,36 @@ public sealed class DialogueSheetImporter : EditorWindow
             }).ToList();
     }
 
-    private static List<DialogueLineDefinition> ConvertLines(DialogueApiLine[] source, List<DialogueAnchorDefinition> anchors)
+    private static List<DialogueLineDefinition> ConvertLines(
+        DialogueApiLine[] source,
+        List<DialogueAnchorDefinition> anchors,
+        List<DialogueEventDefinition> events)
     {
         return (source ?? new DialogueApiLine[0])
             .OrderBy(line => line.GroupId)
             .ThenBy(line => line.Order)
-            .Select(line => new DialogueLineDefinition
+            .Select(line =>
             {
-                DialogueId = line.DialogueId,
-                GroupId = line.GroupId,
-                Order = line.Order,
-                SpeakerId = line.SpeakerId,
-                Text = line.Text,
-                Emotion = string.IsNullOrWhiteSpace(line.Emotion) ? "normal" : line.Emotion,
-                AnchorDefinition = anchors.Find(anchor => anchor != null && anchor.AnchorId == line.AnchorId),
-                EventId = line.EventId,
-                EventTiming = ParseEnum(line.EventTiming, DialogueEventTiming.After),
-                Note = line.Note
+                DialogueEventDefinition eventDefinition = events.Find(
+                    gameEvent => gameEvent != null && gameEvent.EventId == line.EventId);
+                if (!string.IsNullOrWhiteSpace(line.EventId) && eventDefinition == null)
+                {
+                    Debug.LogWarning("Dialogue event not found for line " + line.DialogueId + ": " + line.EventId);
+                }
+
+                return new DialogueLineDefinition
+                {
+                    DialogueId = line.DialogueId,
+                    GroupId = line.GroupId,
+                    Order = line.Order,
+                    SpeakerId = line.SpeakerId,
+                    Text = line.Text,
+                    Emotion = string.IsNullOrWhiteSpace(line.Emotion) ? "normal" : line.Emotion,
+                    AnchorDefinition = anchors.Find(anchor => anchor != null && anchor.AnchorId == line.AnchorId),
+                    EventDefinition = eventDefinition,
+                    EventTiming = ParseEnum(line.EventTiming, DialogueEventTiming.After),
+                    Note = line.Note
+                };
             }).ToList();
     }
 
@@ -225,14 +243,138 @@ public sealed class DialogueSheetImporter : EditorWindow
 
     private static List<DialogueEventDefinition> ConvertEvents(DialogueApiEvent[] source)
     {
-        return (source ?? new DialogueApiEvent[0]).Select(gameEvent => new DialogueEventDefinition
+        const string directory = "Assets/08.ScriptableObjects/Core/Dialogue/Events";
+        if (!Directory.Exists(directory))
         {
-            EventId = gameEvent.EventId,
-            EventType = ParseEnum(gameEvent.EventType, DialogueEventType.StartDialogue),
-            Parameter = gameEvent.Parameter,
-            Description = gameEvent.Description,
-            Note = gameEvent.Note
-        }).ToList();
+            Directory.CreateDirectory(directory);
+            AssetDatabase.Refresh();
+        }
+
+        Dictionary<string, DialogueEventDefinition> existingEvents =
+            new Dictionary<string, DialogueEventDefinition>(StringComparer.Ordinal);
+        foreach (string guid in AssetDatabase.FindAssets("t:DialogueEventDefinition", new[] { directory }))
+        {
+            DialogueEventDefinition existing = AssetDatabase.LoadAssetAtPath<DialogueEventDefinition>(
+                AssetDatabase.GUIDToAssetPath(guid));
+            if (existing != null && !string.IsNullOrWhiteSpace(existing.EventId))
+            {
+                if (existingEvents.ContainsKey(existing.EventId))
+                {
+                    Debug.LogWarning("Duplicate dialogue event asset: " + existing.EventId);
+                }
+                else
+                {
+                    existingEvents.Add(existing.EventId, existing);
+                }
+            }
+        }
+
+        List<DialogueEventDefinition> events = new List<DialogueEventDefinition>();
+        HashSet<string> importedIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (DialogueApiEvent gameEvent in source ?? new DialogueApiEvent[0])
+        {
+            if (string.IsNullOrWhiteSpace(gameEvent.EventId) || !importedIds.Add(gameEvent.EventId))
+            {
+                Debug.LogWarning("Dialogue event has an empty or duplicate EventId: " + gameEvent.EventId);
+                continue;
+            }
+
+            existingEvents.TryGetValue(gameEvent.EventId, out DialogueEventDefinition definition);
+            if (definition == null)
+            {
+                string path = directory + "/" + SanitizeFileName(gameEvent.EventId) + ".asset";
+                if (AssetDatabase.LoadMainAssetAtPath(path) != null)
+                {
+                    Debug.LogError("Dialogue event asset path is already used: " + path);
+                    continue;
+                }
+
+                definition = CreateInstance<DialogueEventDefinition>();
+                AssetDatabase.CreateAsset(definition, path);
+            }
+
+            DialogueEventType type = ParseEnum(gameEvent.EventType, DialogueEventType.StartDialogue);
+            ItemDefinition item = type == DialogueEventType.AcquireItem || type == DialogueEventType.RemoveItem
+                ? definition.ItemDefinition : null;
+            TutorialDefinition tutorial = type == DialogueEventType.ShowTutorial
+                ? definition.TutorialDefinition : null;
+            if (type == DialogueEventType.AcquireItem || type == DialogueEventType.RemoveItem)
+            {
+                ItemDefinition resolvedItem = FindItem(gameEvent.Parameter);
+                if (resolvedItem != null)
+                {
+                    item = resolvedItem;
+                }
+                else
+                {
+                    Debug.LogWarning("Dialogue event item could not be resolved: " +
+                        gameEvent.EventId + " -> " + gameEvent.Parameter);
+                }
+            }
+            else if (type == DialogueEventType.ShowTutorial)
+            {
+                string tutorialId = string.IsNullOrWhiteSpace(gameEvent.Parameter)
+                    ? gameEvent.EventId
+                    : gameEvent.Parameter;
+                TutorialDefinition resolvedTutorial = FindTutorial(tutorialId);
+                if (resolvedTutorial != null)
+                {
+                    tutorial = resolvedTutorial;
+                }
+                else
+                {
+                    Debug.LogWarning("Dialogue tutorial could not be resolved: " +
+                        gameEvent.EventId + " -> " + tutorialId);
+                }
+            }
+
+            definition.ReplaceData(
+                gameEvent.EventId,
+                type,
+                item,
+                tutorial,
+                type == DialogueEventType.AcquireItem || type == DialogueEventType.RemoveItem ||
+                    type == DialogueEventType.ShowTutorial ? string.Empty : gameEvent.Parameter,
+                gameEvent.Description,
+                gameEvent.Note);
+            EditorUtility.SetDirty(definition);
+            events.Add(definition);
+        }
+
+        return events;
+    }
+
+    private static ItemDefinition FindItem(string itemId)
+    {
+        if (string.IsNullOrWhiteSpace(itemId))
+        {
+            return null;
+        }
+
+        foreach (string guid in AssetDatabase.FindAssets("t:ItemDefinition"))
+        {
+            ItemDefinition item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+            if (item != null && item.ItemId == itemId)
+            {
+                return item;
+            }
+        }
+
+        return null;
+    }
+
+    private static TutorialDefinition FindTutorial(string tutorialId)
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:TutorialDefinition"))
+        {
+            TutorialDefinition tutorial = AssetDatabase.LoadAssetAtPath<TutorialDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+            if (tutorial != null && tutorial.TutorialId == tutorialId)
+            {
+                return tutorial;
+            }
+        }
+
+        return null;
     }
 
     private static T ParseEnum<T>(string value, T defaultValue) where T : struct
