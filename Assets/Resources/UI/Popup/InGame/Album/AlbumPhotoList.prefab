@@ -604,7 +604,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3555907231872108697}
+  m_Father: {fileID: 1259728301131017990}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
@@ -794,7 +794,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 101122409203043348}
   m_Father: {fileID: 3555907231872108697}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -944,7 +945,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 8659883890741603322}
   m_Father: {fileID: 3064128409091612602}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1156,7 +1158,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 6252330519312995922}
   m_Father: {fileID: 6545755356560154991}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1232,7 +1235,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3064128409091612602}
+  m_Father: {fileID: 3671216389380920917}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
@@ -1307,7 +1310,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6545755356560154991}
+  m_Father: {fileID: 2104361874389093795}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
@@ -1388,7 +1391,6 @@ RectTransform:
   m_Children:
   - {fileID: 438521125856266823}
   - {fileID: 8548978904650407126}
-  - {fileID: 4286445683708077343}
   - {fileID: 9122892106523103063}
   - {fileID: 4206687167280008305}
   - {fileID: 3989605819481046181}
@@ -1505,7 +1507,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
   image: {fileID: 968964060292839963}
   rawImage: {fileID: 0}
@@ -1534,10 +1536,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
   preset: {fileID: 11400000, guid: a5ebc618037848f1a373f5303bf55dd6, type: 2}
-  motionTarget: {fileID: 4553629908021830214}
+  motionTarget: {fileID: 8548978904650407126}
   bringToFrontOnHover: 1
 --- !u!1 &4824604720289912614
 GameObject:
@@ -1650,7 +1652,6 @@ RectTransform:
   m_Children:
   - {fileID: 4767826299256543528}
   - {fileID: 1259728301131017990}
-  - {fileID: 101122409203043348}
   - {fileID: 8355748368464811635}
   - {fileID: 7010402036677600889}
   - {fileID: 3037272117237874354}
@@ -1767,7 +1768,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
   image: {fileID: 7344545505617532689}
   rawImage: {fileID: 0}
@@ -1796,10 +1797,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
   preset: {fileID: 11400000, guid: a5ebc618037848f1a373f5303bf55dd6, type: 2}
-  motionTarget: {fileID: 3555907231872108697}
+  motionTarget: {fileID: 1259728301131017990}
   bringToFrontOnHover: 1
 --- !u!1 &5855491991053937883
 GameObject:
@@ -1980,7 +1981,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4286445683708077343}
   m_Father: {fileID: 4553629908021830214}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -2338,7 +2340,7 @@ GameObject:
   - component: {fileID: 5516684752392435095}
   - component: {fileID: 8512295617444237246}
   m_Layer: 0
-  m_Name: PhotoFrame
+  m_Name: PhotoFrameBG
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2574,7 +2576,6 @@ RectTransform:
   m_Children:
   - {fileID: 6310078647883877895}
   - {fileID: 2104361874389093795}
-  - {fileID: 6252330519312995922}
   - {fileID: 1486166812143360220}
   - {fileID: 4563302213769658388}
   - {fileID: 7477884919986793420}
@@ -2691,7 +2692,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
   image: {fileID: 3023916820719935383}
   rawImage: {fileID: 0}
@@ -2720,10 +2721,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
   preset: {fileID: 11400000, guid: a5ebc618037848f1a373f5303bf55dd6, type: 2}
-  motionTarget: {fileID: 6545755356560154991}
+  motionTarget: {fileID: 2104361874389093795}
   bringToFrontOnHover: 1
 --- !u!1 &8375332496360575421
 GameObject:
@@ -2755,7 +2756,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4553629908021830214}
+  m_Father: {fileID: 8548978904650407126}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
@@ -2836,7 +2837,6 @@ RectTransform:
   m_Children:
   - {fileID: 3264046870361199797}
   - {fileID: 3671216389380920917}
-  - {fileID: 8659883890741603322}
   - {fileID: 2628414905414262602}
   - {fileID: 2732843107743039683}
   - {fileID: 1710468935460389056}
@@ -2953,7 +2953,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f3a7d8098b14b20a4e5c1d9f4ab8c72, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonStateVisual
   image: {fileID: 7658295506966210177}
   rawImage: {fileID: 0}
@@ -2982,8 +2982,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
   preset: {fileID: 11400000, guid: a5ebc618037848f1a373f5303bf55dd6, type: 2}
-  motionTarget: {fileID: 3064128409091612602}
+  motionTarget: {fileID: 3671216389380920917}
   bringToFrontOnHover: 1

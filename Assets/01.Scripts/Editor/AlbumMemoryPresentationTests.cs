@@ -24,7 +24,7 @@ public sealed class AlbumMemoryPresentationTests
         AlbumMemorySlotView slot = root.transform.Find("MemorySlot01").GetComponent<AlbumMemorySlotView>();
         AlbumMemoryDefinition memory = Memory(1);
         TMP_Text date = slot.transform.Find("PhotoDate").GetComponent<TMP_Text>();
-        UnityEngine.UI.Image artwork = slot.transform.Find("Artwork").GetComponent<UnityEngine.UI.Image>();
+        UnityEngine.UI.Image artwork = slot.transform.Find("PhotoFrame/Artwork").GetComponent<UnityEngine.UI.Image>();
 
         slot.Bind(memory, true, null);
         Assert.AreEqual(memory.PhotoDate, date.text);
