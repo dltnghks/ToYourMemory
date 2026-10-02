@@ -13,10 +13,12 @@ public sealed class AlbumPopup : UIPopupBase
 
     [Header("Views")]
     [SerializeField] private GameObject listRoot;
-    [SerializeField] private GameObject photoListRoot;
     [SerializeField] private AlbumSlotView[] slots;
-    [SerializeField] private AlbumMemorySlotView[] photoSlots;
     [SerializeField] private AlbumDetailView detailView;
+
+    [Header("Photo Pages")]
+    [SerializeField] private AlbumPhotoPageView photoPageView;
+    [Min(1)] [SerializeField] private int photoPageCount = 4;
 
     [Header("Navigation")]
     [SerializeField] private Button closeButton;
@@ -40,14 +42,18 @@ public sealed class AlbumPopup : UIPopupBase
     private int pageIndex;
 
     public int PageIndex => pageIndex;
-    public int PageCount => Mathf.Max(1, Mathf.CeilToInt((float)ActiveEntryCount / Mathf.Max(1, ActiveSlotCount)));
-
-    private int ActiveEntryCount => isPhotoTab ? memoryEntries.Length : cardEntries.Length;
-    private int ActiveSlotCount => isPhotoTab ? photoSlots.Length : slots.Length;
+    public int PageCount => isPhotoTab
+        ? Mathf.Max(1, photoPageCount)
+        : Mathf.Max(1, Mathf.CeilToInt((float)cardEntries.Length / Mathf.Max(1, slots.Length)));
 
     protected override void Awake()
     {
         base.Awake();
+        if (photoPageView == null)
+        {
+            photoPageView = GetComponentInChildren<AlbumPhotoPageView>(true);
+        }
+
         cardsPosition = ((RectTransform)cardsButton.transform).anchoredPosition;
         photosPosition = ((RectTransform)photosButton.transform).anchoredPosition;
         Bind(closeButton, CloseWithSound);
@@ -174,10 +180,7 @@ public sealed class AlbumPopup : UIPopupBase
 
         bool showCardList = !showDetail && !isPhotoTab;
         listRoot.SetActive(showCardList);
-        if (photoListRoot != null)
-        {
-            photoListRoot.SetActive(!showDetail && isPhotoTab);
-        }
+        SetPhotoPagesVisible(!showDetail && isPhotoTab);
 
         detailView.gameObject.SetActive(showDetail);
         previousButton.gameObject.SetActive(!showDetail && pageIndex > 0);
@@ -215,6 +218,14 @@ public sealed class AlbumPopup : UIPopupBase
         }
     }
 
+    private void SetPhotoPagesVisible(bool visible)
+    {
+        if (photoPageView != null)
+        {
+            photoPageView.gameObject.SetActive(visible);
+        }
+    }
+
     private void RefreshCardSlots()
     {
         for (int i = 0; i < slots.Length; i++)
@@ -227,11 +238,10 @@ public sealed class AlbumPopup : UIPopupBase
 
     private void RefreshMemorySlots()
     {
-        for (int i = 0; i < photoSlots.Length; i++)
+        if (photoPageView != null)
         {
-            int index = pageIndex * photoSlots.Length + i;
-            AlbumMemoryDefinition memory = index < memoryEntries.Length ? memoryEntries[index] : null;
-            photoSlots[i].Bind(memory, collection != null && collection.IsAcquired(memory), OpenMemory);
+            photoPageView.ShowDecorations(pageIndex);
+            photoPageView.Bind(memoryEntries, pageIndex * photoPageView.SlotCount, collection, OpenMemory);
         }
     }
 
@@ -281,13 +291,21 @@ public sealed class AlbumPopup : UIPopupBase
     {
         if (isPhotoTab)
         {
-            foreach (AlbumMemorySlotView slot in photoSlots)
+            if (photoPageView != null)
             {
-                Button button = slot.GetComponent<Button>();
-                if (button.interactable)
+                foreach (AlbumMemorySlotView slot in photoPageView.Slots)
                 {
-                    Focus(button);
-                    return;
+                    if (slot == null)
+                    {
+                        continue;
+                    }
+
+                    Button button = slot.GetComponent<Button>();
+                    if (button.interactable)
+                    {
+                        Focus(button);
+                        return;
+                    }
                 }
             }
         }
