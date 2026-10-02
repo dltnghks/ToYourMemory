@@ -527,6 +527,7 @@ GameObject:
   - component: {fileID: 7436590691078995549}
   - component: {fileID: 3908704692658237610}
   - component: {fileID: 294814174104937671}
+  - component: {fileID: 3594222339737728878}
   m_Layer: 0
   m_Name: HeightChartProp
   m_TagString: Untagged
@@ -601,6 +602,22 @@ MonoBehaviour:
   fadeEnabled: 1
   renderers:
   - {fileID: 7489939554833546996}
+--- !u!114 &3594222339737728878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946758692444646976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
+  targetRenderers:
+  - {fileID: 7489939554833546996}
+  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
+  highlightStrength: 0.55
 --- !u!1 &1141966492605256261
 GameObject:
   m_ObjectHideFlags: 0
@@ -614,6 +631,7 @@ GameObject:
   - component: {fileID: 6011468808746120052}
   - component: {fileID: 8731710847024206981}
   - component: {fileID: 3168021051442118117}
+  - component: {fileID: 4165756166830917422}
   m_Layer: 0
   m_Name: TreasureChest_ClutterProp
   m_TagString: Untagged
@@ -707,6 +725,25 @@ MonoBehaviour:
   - {fileID: 7600538557637074477}
   - {fileID: 2405164449451620775}
   - {fileID: 3652128904961338344}
+--- !u!114 &4165756166830917422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1141966492605256261}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
+  targetRenderers:
+  - {fileID: 4716553978340339809}
+  - {fileID: 7600538557637074477}
+  - {fileID: 2405164449451620775}
+  - {fileID: 3652128904961338344}
+  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
+  highlightStrength: 0.55
 --- !u!1 &1194419125383145394
 GameObject:
   m_ObjectHideFlags: 0
@@ -720,6 +757,7 @@ GameObject:
   - component: {fileID: 5288190251476428016}
   - component: {fileID: 8179355399857524515}
   - component: {fileID: 5957872115086548117}
+  - component: {fileID: 4023321014259013332}
   m_Layer: 0
   m_Name: Winder_MusicBoxProp
   m_TagString: Untagged
@@ -820,6 +858,32 @@ MonoBehaviour:
   - {fileID: 3437175937121069814}
   - {fileID: 1065799775293945093}
   - {fileID: 7058569770202143954}
+--- !u!114 &4023321014259013332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1194419125383145394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
+  targetRenderers:
+  - {fileID: 3784638111580204035}
+  - {fileID: 7357525038651126600}
+  - {fileID: 3256268772679107135}
+  - {fileID: 3036635821181476467}
+  - {fileID: 7927907367589387948}
+  - {fileID: 1567062052774434933}
+  - {fileID: 7334951995056382370}
+  - {fileID: 8460724713963796661}
+  - {fileID: 3437175937121069814}
+  - {fileID: 1065799775293945093}
+  - {fileID: 7058569770202143954}
+  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
+  highlightStrength: 0.55
 --- !u!1 &1254039320291323177
 GameObject:
   m_ObjectHideFlags: 0
@@ -1126,6 +1190,7 @@ GameObject:
   - component: {fileID: 108214862058322442}
   - component: {fileID: 3795679004665520182}
   - component: {fileID: 3679973882186838159}
+  - component: {fileID: 4658968920644939974}
   m_Layer: 0
   m_Name: LadderProp
   m_TagString: Untagged
@@ -1200,6 +1265,28 @@ MonoBehaviour:
   fadeEnabled: 1
   renderers:
   - {fileID: 4960200361495963522}
+--- !u!114 &4658968920644939974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137395199653829881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
+  targetRenderers:
+  - {fileID: 4960200361495963522}
+  - {fileID: 3161119407637992614}
+  - {fileID: 4604575775509575958}
+  - {fileID: 8566112538494207552}
+  - {fileID: 1043118831369266886}
+  - {fileID: 6402338677173324911}
+  - {fileID: 3311916817770400632}
+  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
+  highlightStrength: 0.55
 --- !u!1 &2292472771741521069
 GameObject:
   m_ObjectHideFlags: 0
@@ -1980,6 +2067,7 @@ GameObject:
   - component: {fileID: 100940971879369017}
   - component: {fileID: 3163191832510255075}
   - component: {fileID: 8732741503646212471}
+  - component: {fileID: 5350631561850190922}
   m_Layer: 0
   m_Name: CurtainProp
   m_TagString: Untagged
@@ -2054,6 +2142,22 @@ MonoBehaviour:
   fadeEnabled: 1
   renderers:
   - {fileID: 5073592846082653749}
+--- !u!114 &5350631561850190922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3902070001040044274}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
+  targetRenderers:
+  - {fileID: 5073592846082653749}
+  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
+  highlightStrength: 0.55
 --- !u!1 &4242743850731396684
 GameObject:
   m_ObjectHideFlags: 0
@@ -2135,6 +2239,7 @@ GameObject:
   - component: {fileID: 4501718901742645120}
   - component: {fileID: 6957308895143560524}
   - component: {fileID: 3594645154097023050}
+  - component: {fileID: 1457323250622462406}
   m_Layer: 0
   m_Name: RepairProp
   m_TagString: Untagged
@@ -2209,6 +2314,22 @@ MonoBehaviour:
   fadeEnabled: 1
   renderers:
   - {fileID: 3337958665562194682}
+--- !u!114 &1457323250622462406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4537100577368309733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
+  targetRenderers:
+  - {fileID: 3337958665562194682}
+  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
+  highlightStrength: 0.55
 --- !u!1 &4637531559776966473
 GameObject:
   m_ObjectHideFlags: 0
@@ -2221,6 +2342,7 @@ GameObject:
   - component: {fileID: 8172003963116476981}
   - component: {fileID: 2385734248734950279}
   - component: {fileID: 1486895954324830224}
+  - component: {fileID: 4631736216330548551}
   m_Layer: 0
   m_Name: MirrorProp
   m_TagString: Untagged
@@ -2295,6 +2417,22 @@ MonoBehaviour:
   fadeEnabled: 1
   renderers:
   - {fileID: 5495287395097657520}
+--- !u!114 &4631736216330548551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4637531559776966473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
+  targetRenderers:
+  - {fileID: 5495287395097657520}
+  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
+  highlightStrength: 0.55
 --- !u!1 &4929102871328207831
 GameObject:
   m_ObjectHideFlags: 0
@@ -2537,6 +2675,7 @@ GameObject:
   - component: {fileID: 3409861768289769544}
   - component: {fileID: 8857474842075537730}
   - component: {fileID: 5289608336191430541}
+  - component: {fileID: 2107435864789504082}
   m_Layer: 0
   m_Name: DeskLockProp
   m_TagString: Untagged
@@ -2611,6 +2750,67 @@ MonoBehaviour:
   fadeEnabled: 1
   renderers:
   - {fileID: 6465356808149092032}
+--- !u!114 &2107435864789504082
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5995639648119987127}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
+  targetRenderers:
+  - {fileID: 1979038669754938094}
+  - {fileID: 9092323514861905419}
+  - {fileID: 5332102776908727386}
+  - {fileID: 126846628316678290}
+  - {fileID: 4426994732007809201}
+  - {fileID: 9040602468187123953}
+  - {fileID: 4861850594316064039}
+  - {fileID: 1647616497453280050}
+  - {fileID: 4826239888357676423}
+  - {fileID: 7861765685705021612}
+  - {fileID: 4179760005700025897}
+  - {fileID: 1789091300276981835}
+  - {fileID: 5784096023454081148}
+  - {fileID: 929046090234560296}
+  - {fileID: 6410549568537034890}
+  - {fileID: 8813400976748882994}
+  - {fileID: 7764234126979934094}
+  - {fileID: 4006285824661237354}
+  - {fileID: 8161343272001604255}
+  - {fileID: 7362583408726124130}
+  - {fileID: 1855861746270387350}
+  - {fileID: 8563649977655963053}
+  - {fileID: 3467757194159771585}
+  - {fileID: 1612616933674895472}
+  - {fileID: 412962461392067281}
+  - {fileID: 3172339571228769186}
+  - {fileID: 8603390217362980205}
+  - {fileID: 4224873828962956898}
+  - {fileID: 6502945832808193734}
+  - {fileID: 5045981704677536668}
+  - {fileID: 5203633589003806315}
+  - {fileID: 3452786383323351475}
+  - {fileID: 2279883991580291542}
+  - {fileID: 2244256191597581897}
+  - {fileID: 7815230422353586656}
+  - {fileID: 2296237545617196550}
+  - {fileID: 2286307330808658587}
+  - {fileID: 8038952901313510274}
+  - {fileID: 7103263963879056176}
+  - {fileID: 7470459503232975899}
+  - {fileID: 4031439121911437678}
+  - {fileID: 7603717849397011794}
+  - {fileID: 4603211173867730132}
+  - {fileID: 8907948946919556184}
+  - {fileID: 3412314146849162016}
+  - {fileID: 5726183289965542469}
+  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
+  highlightStrength: 0.55
 --- !u!1 &6172593160725894484
 GameObject:
   m_ObjectHideFlags: 0
@@ -2874,6 +3074,7 @@ GameObject:
   - component: {fileID: 2198873163726053021}
   - component: {fileID: 5250544647430688186}
   - component: {fileID: 3464719461233661842}
+  - component: {fileID: 6923242152682645350}
   m_Layer: 0
   m_Name: PolaroidProp
   m_TagString: Untagged
@@ -2948,6 +3149,22 @@ MonoBehaviour:
   fadeEnabled: 1
   renderers:
   - {fileID: 6117185128890739157}
+--- !u!114 &6923242152682645350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7036250377748520581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
+  targetRenderers:
+  - {fileID: 6117185128890739157}
+  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
+  highlightStrength: 0.55
 --- !u!1 &7201839428052789128
 GameObject:
   m_ObjectHideFlags: 0
@@ -3189,6 +3406,7 @@ GameObject:
   - component: {fileID: 6686745398723474027}
   - component: {fileID: 6892862091437915201}
   - component: {fileID: 1698885744152185340}
+  - component: {fileID: 8580283241547520692}
   m_Layer: 0
   m_Name: DoorProp
   m_TagString: Untagged
@@ -3264,6 +3482,22 @@ MonoBehaviour:
   renderers:
   - {fileID: 9119192265794839294}
   - {fileID: 6790475320609075566}
+--- !u!114 &8580283241547520692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7532813153884393294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
+  targetRenderers:
+  - {fileID: 6790475320609075566}
+  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
+  highlightStrength: 0.55
 --- !u!1 &7595347358689746509
 GameObject:
   m_ObjectHideFlags: 0
@@ -3915,6 +4149,11 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 8492038957200456474, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
   m_PrefabInstance: {fileID: 8736255466886349874}
   m_PrefabAsset: {fileID: 0}
+--- !u!23 &1043118831369266886 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8594149035380204276, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
+  m_PrefabInstance: {fileID: 8736255466886349874}
+  m_PrefabAsset: {fileID: 0}
 --- !u!23 &1065799775293945093 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 8644396911018996023, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
@@ -4025,6 +4264,11 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 6010627604510547578, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
   m_PrefabInstance: {fileID: 8736255466886349874}
   m_PrefabAsset: {fileID: 0}
+--- !u!23 &3161119407637992614 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5972871883652616340, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
+  m_PrefabInstance: {fileID: 8736255466886349874}
+  m_PrefabAsset: {fileID: 0}
 --- !u!23 &3172339571228769186 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 6141502547867877264, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
@@ -4038,6 +4282,11 @@ MeshRenderer:
 --- !u!23 &3256268772679107135 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 6056775513298372109, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
+  m_PrefabInstance: {fileID: 8736255466886349874}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &3311916817770400632 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6110013341651668810, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
   m_PrefabInstance: {fileID: 8736255466886349874}
   m_PrefabAsset: {fileID: 0}
 --- !u!23 &3337958665562194682 stripped
@@ -4113,6 +4362,11 @@ MeshRenderer:
 --- !u!23 &4603211173867730132 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 5106112358618362086, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
+  m_PrefabInstance: {fileID: 8736255466886349874}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &4604575775509575958 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5105911319313169700, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
   m_PrefabInstance: {fileID: 8736255466886349874}
   m_PrefabAsset: {fileID: 0}
 --- !u!23 &4716553978340339809 stripped
@@ -4203,6 +4457,11 @@ MeshRenderer:
 --- !u!23 &6117185128890739157 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 3303937306096233959, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
+  m_PrefabInstance: {fileID: 8736255466886349874}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &6402338677173324911 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2442295788307105885, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
   m_PrefabInstance: {fileID: 8736255466886349874}
   m_PrefabAsset: {fileID: 0}
 --- !u!23 &6410549568537034890 stripped
@@ -4378,6 +4637,11 @@ MeshRenderer:
 --- !u!23 &8563649977655963053 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 1145418742875056543, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
+  m_PrefabInstance: {fileID: 8736255466886349874}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &8566112538494207552 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 1143241372160279154, guid: be65c4d152d68c041a5922d7414ee080, type: 3}
   m_PrefabInstance: {fileID: 8736255466886349874}
   m_PrefabAsset: {fileID: 0}
 --- !u!23 &8592223665845257185 stripped

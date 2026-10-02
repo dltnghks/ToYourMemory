@@ -1,6 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
+[RequireComponent(typeof(RendererInteractionHighlight))]
 public sealed class PuzzleInteractable : FlowInteractableBase, IPointerInteractable
 {
     [SerializeField] private PuzzleController puzzleController;
@@ -13,6 +14,10 @@ public sealed class PuzzleInteractable : FlowInteractableBase, IPointerInteracta
     private void Awake()
     {
         puzzleController = puzzleController != null ? puzzleController : GetComponent<PuzzleController>();
+        if (GetComponent<RendererInteractionHighlight>() == null)
+        {
+            gameObject.AddComponent<RendererInteractionHighlight>();
+        }
     }
 
     public void SetPuzzleController(PuzzleController controller)

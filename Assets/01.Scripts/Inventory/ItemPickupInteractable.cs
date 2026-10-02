@@ -1,6 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
+[RequireComponent(typeof(RendererInteractionHighlight))]
 public sealed class ItemPickupInteractable : MonoBehaviour, IPointerInteractable
 {
     [SerializeField] private ItemDefinition item;
@@ -17,6 +18,14 @@ public sealed class ItemPickupInteractable : MonoBehaviour, IPointerInteractable
 
     public string InteractionPrompt => interactionPrompt;
     public Transform InteractionTransform => transform;
+
+    private void Awake()
+    {
+        if (GetComponent<RendererInteractionHighlight>() == null)
+        {
+            gameObject.AddComponent<RendererInteractionHighlight>();
+        }
+    }
 
     public bool CanPointerInteract(GameObject actor)
     {

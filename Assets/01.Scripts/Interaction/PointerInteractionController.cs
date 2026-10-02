@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 #if ENABLE_INPUT_SYSTEM
@@ -20,7 +21,6 @@ public sealed class PointerInteractionController : MonoBehaviour
     [SerializeField] private string lastBlockedMessage;
 
     private IPointerInteractable currentTarget;
-    private IInteractionHighlight currentHighlight;
     private RaycastHit lastHit;
     private bool hasLastHit;
     private bool pointerInteractRequested;
@@ -47,18 +47,26 @@ public sealed class PointerInteractionController : MonoBehaviour
         }
 
         UpdateCursor();
+        RefreshNearbyHighlights();
     }
 
     private void OnDisable()
     {
         pointerInteractRequested = false;
-        SetCurrentHighlight(null);
+        ClearNearbyHighlights();
         SetCursorInteractable(false);
     }
 
     private void OnDrawGizmosSelected()
     {
-        if (!DrawDebugGizmos || !hasLastHit)
+        if (!DrawDebugGizmos)
+        {
+            return;
+        }
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(playerTransform != null ? playerTransform.position : transform.position, PlayerInteractionRange);
+        if (!hasLastHit)
         {
             return;
         }
@@ -158,27 +166,37 @@ public sealed class PointerInteractionController : MonoBehaviour
         {
             return;
         }
-        SetCurrentHighlight(target);
         EventBus.Publish(new InteractionTargetChangedEvent(target, currentPrompt, currentTargetDistance));
     }
 
-    private void SetCurrentHighlight(IPointerInteractable target)
+    private void RefreshNearbyHighlights()
     {
-        if (currentHighlight != null)
+        bool canHighlight = EnableNearbyHighlights && playerTransform != null && CanProcessInteraction() &&
+            (GameServices.Dialogue == null || !GameServices.Dialogue.IsPlaying) &&
+            (GameServices.UI == null || !GameServices.UI.HasOpenPopup);
+        IReadOnlyList<RendererInteractionHighlight> highlights = RendererInteractionHighlight.ActiveHighlights;
+        for (int i = highlights.Count - 1; i >= 0; i--)
         {
-            currentHighlight.SetHighlighted(false);
-            currentHighlight = null;
-        }
+            RendererInteractionHighlight highlight = highlights[i];
+            if (highlight == null)
+            {
+                continue;
+            }
 
-        if (target == null || target.InteractionTransform == null)
-        {
-            return;
+            highlight.SetHighlighted(canHighlight &&
+                highlight.CanHighlight(InteractionActor, playerTransform.position, PlayerInteractionRange, InteractableLayers));
         }
+    }
 
-        currentHighlight = FindHighlight(target.InteractionTransform);
-        if (currentHighlight != null)
+    private void ClearNearbyHighlights()
+    {
+        IReadOnlyList<RendererInteractionHighlight> highlights = RendererInteractionHighlight.ActiveHighlights;
+        for (int i = highlights.Count - 1; i >= 0; i--)
         {
-            currentHighlight.SetHighlighted(true);
+            if (highlights[i] != null)
+            {
+                highlights[i].SetHighlighted(false);
+            }
         }
     }
 
@@ -201,7 +219,7 @@ public sealed class PointerInteractionController : MonoBehaviour
         MonoBehaviour[] behaviours = source.GetComponentsInParent<MonoBehaviour>();
         for (int i = 0; i < behaviours.Length; i++)
         {
-            if (behaviours[i] is IPointerInteractable candidate)
+            if (behaviours[i] != null && behaviours[i].isActiveAndEnabled && behaviours[i] is IPointerInteractable candidate)
             {
                 interactable = candidate;
                 return true;
@@ -210,29 +228,6 @@ public sealed class PointerInteractionController : MonoBehaviour
 
         interactable = null;
         return false;
-    }
-
-    private IInteractionHighlight FindHighlight(Transform targetTransform)
-    {
-        MonoBehaviour[] parentBehaviours = targetTransform.GetComponentsInParent<MonoBehaviour>();
-        for (int i = 0; i < parentBehaviours.Length; i++)
-        {
-            if (parentBehaviours[i] is IInteractionHighlight highlight)
-            {
-                return highlight;
-            }
-        }
-
-        MonoBehaviour[] childBehaviours = targetTransform.GetComponentsInChildren<MonoBehaviour>();
-        for (int i = 0; i < childBehaviours.Length; i++)
-        {
-            if (childBehaviours[i] is IInteractionHighlight highlight)
-            {
-                return highlight;
-            }
-        }
-
-        return null;
     }
 
     private void ResolveCamera()
@@ -334,5 +329,6 @@ public sealed class PointerInteractionController : MonoBehaviour
     private float PlayerInteractionRange => settings != null ? settings.PlayerInteractionRange : 2.5f;
     private bool DrawDebugGizmos => settings == null || settings.DrawDebugGizmos;
     private bool ShowOutOfRangeTarget => settings == null || settings.ShowOutOfRangeTarget;
+    private bool EnableNearbyHighlights => settings == null || settings.EnableNearbyHighlights;
     private string TooFarMessage => settings != null ? settings.TooFarMessage : "\uC870\uAE08 \uB354 \uAC00\uAE4C\uC774 \uB2E4\uAC00\uAC00\uC57C \uD560 \uAC83 \uAC19\uC544.";
 }

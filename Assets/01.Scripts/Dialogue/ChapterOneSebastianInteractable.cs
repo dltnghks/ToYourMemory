@@ -1,6 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
+[RequireComponent(typeof(RendererInteractionHighlight))]
 public sealed class ChapterOneSebastianInteractable : MonoBehaviour, IPointerInteractable
 {
     private ChapterOneDialogueFlow dialogueFlow;
@@ -11,6 +12,10 @@ public sealed class ChapterOneSebastianInteractable : MonoBehaviour, IPointerInt
     public void Configure(ChapterOneDialogueFlow flow)
     {
         dialogueFlow = flow;
+        if (GetComponent<RendererInteractionHighlight>() == null)
+        {
+            gameObject.AddComponent<RendererInteractionHighlight>();
+        }
     }
 
     public bool CanPointerInteract(GameObject actor)
