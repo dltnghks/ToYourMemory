@@ -378,9 +378,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 162, y: -357}
+  m_AnchoredPosition: {x: 359, y: -483.5}
   m_SizeDelta: {x: 394, y: 253}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &793982994238113358
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -519,6 +519,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
   preset: {fileID: 11400000, guid: 41e723d22f604591afa855c9aae6eada, type: 2}
   motionTarget: {fileID: 5390845018744836225}
+  bringToFrontOnHover: 0
 --- !u!1 &6699622088168348895
 GameObject:
   m_ObjectHideFlags: 0
@@ -558,9 +559,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 162, y: -99}
+  m_AnchoredPosition: {x: 359, y: -225.5}
   m_SizeDelta: {x: 394, y: 253}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2581260711841370284
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -699,6 +700,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
   preset: {fileID: 11400000, guid: 41e723d22f604591afa855c9aae6eada, type: 2}
   motionTarget: {fileID: 903247460497471828}
+  bringToFrontOnHover: 0
 --- !u!1 &7023979119272131320
 GameObject:
   m_ObjectHideFlags: 0
@@ -738,9 +740,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 672, y: -101}
+  m_AnchoredPosition: {x: 869, y: -227.5}
   m_SizeDelta: {x: 394, y: 253}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &305513411976576012
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -879,6 +881,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
   preset: {fileID: 11400000, guid: 41e723d22f604591afa855c9aae6eada, type: 2}
   motionTarget: {fileID: 1152777464796088105}
+  bringToFrontOnHover: 0
 --- !u!1 &8209706302643236857
 GameObject:
   m_ObjectHideFlags: 0
@@ -918,9 +921,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 672, y: -359}
+  m_AnchoredPosition: {x: 869, y: -485.5}
   m_SizeDelta: {x: 394, y: 253}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4373355935921151192
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1059,3 +1062,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
   preset: {fileID: 11400000, guid: 41e723d22f604591afa855c9aae6eada, type: 2}
   motionTarget: {fileID: 8820343915397708292}
+  bringToFrontOnHover: 0
