@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -29,6 +30,7 @@ public sealed class SceneFlowManager : MonoBehaviour
     private CanvasGroup fadeCanvasGroup;
     private Image fadeImage;
     private Tween fadeTween;
+    private readonly HashSet<ChapterId> completedChapters = new HashSet<ChapterId>();
 
     public ChapterId CurrentChapterId { get; private set; }
     public bool IsLoading { get; private set; }
@@ -74,6 +76,26 @@ public sealed class SceneFlowManager : MonoBehaviour
     {
         EventBus.Publish(new EndingRequestedEvent(endingId));
         LoadScene(endingScene, GameState.Ending);
+    }
+
+    public bool IsChapterCompleted(ChapterId chapterId)
+    {
+        return completedChapters.Contains(chapterId);
+    }
+
+    public bool CompleteChapter(ChapterId chapterId)
+    {
+        if (chapterId == ChapterId.None)
+        {
+            return false;
+        }
+
+        if (completedChapters.Add(chapterId))
+        {
+            EventBus.Publish(new ChapterCompletedEvent(chapterId));
+        }
+
+        return true;
     }
 
     public void ReloadActiveScene()
@@ -122,6 +144,8 @@ public sealed class SceneFlowManager : MonoBehaviour
         GameServices.PuzzleProgress?.ClearAll();
         GameServices.FlowProgress?.ClearAll();
         GameServices.Inventory?.Clear();
+        GameServices.Album?.Clear();
+        completedChapters.Clear();
         UIManager uiManager = GameServices.UI;
         GameServices.Manager.SetState(GameState.Cutscene);
         StopTitleAudio();

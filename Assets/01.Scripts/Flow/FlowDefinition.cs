@@ -17,7 +17,9 @@ public enum FlowTriggerType
     PuzzleCompleted,
     DialogueFinished,
     PuzzleStateChanged,
-    SceneStarted
+    SceneStarted,
+    TutorialCompleted,
+    ChapterCompleted
 }
 
 public enum FlowInteractionTiming
@@ -48,7 +50,10 @@ public enum FlowActionType
     PlaySequence,
     ShowFeedback,
     Invoke,
-    ShowTutorialThenDialogue
+    ShowTutorialThenDialogue,
+    AcquireAlbumEntry,
+    AcquireAlbumMemory,
+    CompleteChapter
 }
 
 public enum FlowExecutionPolicy
@@ -99,6 +104,8 @@ public sealed class FlowTrigger
     [SerializeField] private DialogueGroupAsset dialogueGroup;
     [SerializeField] private PuzzleState previousPuzzleState = PuzzleState.InProgress;
     [SerializeField] private PuzzleState currentPuzzleState = PuzzleState.Available;
+    [SerializeField] private TutorialDefinition tutorialDefinition;
+    [SerializeField] private ChapterId chapterId;
 
     public FlowTriggerType Type => type;
     public FlowInteractionTiming InteractionTiming => interactionTiming;
@@ -110,6 +117,8 @@ public sealed class FlowTrigger
     public DialogueGroupAsset DialogueGroup => dialogueGroup;
     public PuzzleState PreviousPuzzleState => previousPuzzleState;
     public PuzzleState CurrentPuzzleState => currentPuzzleState;
+    public TutorialDefinition TutorialDefinition => tutorialDefinition;
+    public ChapterId ChapterId => chapterId;
 }
 
 [Serializable]
@@ -145,6 +154,9 @@ public sealed class FlowAction
     [SerializeField] private EventSequenceAsset sequence;
     [SerializeField] private TutorialDefinition tutorialDefinition;
     [SerializeField] private FlowActionKey actionKey;
+    [SerializeField] private AlbumEntryDefinition albumEntry;
+    [SerializeField] private AlbumMemoryDefinition albumMemory;
+    [SerializeField] private ChapterId chapterId;
     [TextArea] [SerializeField] private string message;
     [SerializeField] private bool blockInteraction;
     [SerializeField] private FlowFlagKey flagKey;
@@ -156,6 +168,9 @@ public sealed class FlowAction
     public EventSequenceAsset Sequence => sequence;
     public TutorialDefinition TutorialDefinition => tutorialDefinition;
     public FlowActionKey ActionKey => actionKey;
+    public AlbumEntryDefinition AlbumEntry => albumEntry;
+    public AlbumMemoryDefinition AlbumMemory => albumMemory;
+    public ChapterId ChapterId => chapterId;
     public string Message => message;
     public bool BlockInteraction => blockInteraction;
     public FlowFlagKey FlagKey => flagKey;

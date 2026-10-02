@@ -23,6 +23,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
     private TextMeshProUGUI confirmText;
     private Button confirmButton;
     private TutorialPopupView activePopup;
+    private TutorialDefinition activeTutorialDefinition;
     private GameState stateBeforePause;
     private bool pausedGame;
     private Action tutorialClosedCallback;
@@ -42,6 +43,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
         StopPopupAnimation();
         RestoreGameState();
         tutorialClosedCallback = null;
+        activeTutorialDefinition = null;
 
         if (overlay != null)
         {
@@ -76,6 +78,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
         }
 
         tutorialClosedCallback = onClosed;
+        activeTutorialDefinition = definition;
         PauseGameIfNeeded();
         overlay.SetActive(true);
         overlay.transform.SetAsLastSibling();
@@ -354,8 +357,15 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
 
         RestoreGameState();
 
+        TutorialDefinition completedTutorial = activeTutorialDefinition;
+        activeTutorialDefinition = null;
         Action closed = tutorialClosedCallback;
         tutorialClosedCallback = null;
+        if (completedTutorial != null)
+        {
+            EventBus.Publish(new TutorialCompletedEvent(completedTutorial));
+        }
+
         closed?.Invoke();
     }
 

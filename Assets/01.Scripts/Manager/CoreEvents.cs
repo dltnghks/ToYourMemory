@@ -26,6 +26,16 @@ public readonly struct ChapterLoadRequestedEvent
     public string SceneName { get; }
 }
 
+public readonly struct ChapterCompletedEvent
+{
+    public ChapterCompletedEvent(ChapterId chapterId)
+    {
+        ChapterId = chapterId;
+    }
+
+    public ChapterId ChapterId { get; }
+}
+
 public readonly struct EndingRequestedEvent
 {
     public EndingRequestedEvent(string endingId)
@@ -217,6 +227,16 @@ public readonly struct DialogueFinishedEvent
     }
 
     public DialogueGroupAsset Group { get; }
+}
+
+public readonly struct TutorialCompletedEvent
+{
+    public TutorialCompletedEvent(TutorialDefinition definition)
+    {
+        Definition = definition;
+    }
+
+    public TutorialDefinition Definition { get; }
 }
 
 public readonly struct EventSequenceFinishedEvent

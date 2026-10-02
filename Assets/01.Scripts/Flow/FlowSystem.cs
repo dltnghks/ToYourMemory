@@ -22,6 +22,8 @@ public sealed class FlowSystem : MonoBehaviour
         EventBus.Subscribe<PuzzleCompletedEvent>(HandlePuzzleCompleted);
         EventBus.Subscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
         EventBus.Subscribe<DialogueFinishedEvent>(HandleDialogueFinished);
+        EventBus.Subscribe<TutorialCompletedEvent>(HandleTutorialCompleted);
+        EventBus.Subscribe<ChapterCompletedEvent>(HandleChapterCompleted);
     }
 
     private void Start()
@@ -36,6 +38,8 @@ public sealed class FlowSystem : MonoBehaviour
         EventBus.Unsubscribe<PuzzleCompletedEvent>(HandlePuzzleCompleted);
         EventBus.Unsubscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
         EventBus.Unsubscribe<DialogueFinishedEvent>(HandleDialogueFinished);
+        EventBus.Unsubscribe<TutorialCompletedEvent>(HandleTutorialCompleted);
+        EventBus.Unsubscribe<ChapterCompletedEvent>(HandleChapterCompleted);
     }
 
     public bool HasBeforeInteractionResponse(
@@ -159,6 +163,20 @@ public sealed class FlowSystem : MonoBehaviour
             dialogueGroup: eventData.Group));
     }
 
+    private void HandleTutorialCompleted(TutorialCompletedEvent eventData)
+    {
+        Evaluate(new FlowEventContext(
+            FlowTriggerType.TutorialCompleted,
+            tutorialDefinition: eventData.Definition));
+    }
+
+    private void HandleChapterCompleted(ChapterCompletedEvent eventData)
+    {
+        Evaluate(new FlowEventContext(
+            FlowTriggerType.ChapterCompleted,
+            chapterId: eventData.ChapterId));
+    }
+
     private void Evaluate(FlowEventContext context)
     {
         if (definition == null || definition.Rules == null)
@@ -234,6 +252,11 @@ public sealed class FlowSystem : MonoBehaviour
                     trigger.CurrentPuzzleState == context.CurrentPuzzleState;
             case FlowTriggerType.DialogueFinished:
                 return trigger.DialogueGroup == context.DialogueGroup;
+            case FlowTriggerType.TutorialCompleted:
+                return trigger.TutorialDefinition != null &&
+                    trigger.TutorialDefinition == context.TutorialDefinition;
+            case FlowTriggerType.ChapterCompleted:
+                return trigger.ChapterId != ChapterId.None && trigger.ChapterId == context.ChapterId;
             case FlowTriggerType.SceneStarted:
                 return true;
             default:
@@ -378,6 +401,24 @@ public sealed class FlowSystem : MonoBehaviour
                     succeeded &= ShowTutorialThenDialogue(action);
                     blocksInteraction |= action.BlockInteraction;
                     break;
+                case FlowActionType.AcquireAlbumEntry:
+                {
+                    AlbumCollection album = GameServices.Album;
+                    succeeded &= action.AlbumEntry != null && album != null &&
+                        (album.IsAcquired(action.AlbumEntry) || album.Acquire(action.AlbumEntry));
+                    break;
+                }
+                case FlowActionType.AcquireAlbumMemory:
+                {
+                    AlbumCollection album = GameServices.Album;
+                    succeeded &= action.AlbumMemory != null && album != null &&
+                        (album.IsAcquired(action.AlbumMemory) || album.Acquire(action.AlbumMemory));
+                    break;
+                }
+                case FlowActionType.CompleteChapter:
+                    succeeded &= GameServices.SceneFlow != null &&
+                        GameServices.SceneFlow.CompleteChapter(action.ChapterId);
+                    break;
             }
         }
 
@@ -445,7 +486,9 @@ public sealed class FlowSystem : MonoBehaviour
             PuzzleDefinition puzzleDefinition = null,
             DialogueGroupAsset dialogueGroup = null,
             PuzzleState previousPuzzleState = default,
-            PuzzleState currentPuzzleState = default)
+            PuzzleState currentPuzzleState = default,
+            TutorialDefinition tutorialDefinition = null,
+            ChapterId chapterId = ChapterId.None)
         {
             TriggerType = triggerType;
             ObjectDefinition = objectDefinition;
@@ -454,6 +497,8 @@ public sealed class FlowSystem : MonoBehaviour
             DialogueGroup = dialogueGroup;
             PreviousPuzzleState = previousPuzzleState;
             CurrentPuzzleState = currentPuzzleState;
+            TutorialDefinition = tutorialDefinition;
+            ChapterId = chapterId;
         }
 
         public FlowTriggerType TriggerType { get; }
@@ -463,5 +508,7 @@ public sealed class FlowSystem : MonoBehaviour
         public DialogueGroupAsset DialogueGroup { get; }
         public PuzzleState PreviousPuzzleState { get; }
         public PuzzleState CurrentPuzzleState { get; }
+        public TutorialDefinition TutorialDefinition { get; }
+        public ChapterId ChapterId { get; }
     }
 }

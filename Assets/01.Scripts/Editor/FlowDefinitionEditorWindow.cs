@@ -202,7 +202,7 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
         GUI.BeginGroup(canvas);
         Rect localCanvas = new Rect(Vector2.zero, canvas.size);
         Handles.BeginGUI();
-        DrawDialogueLinks();
+        DrawCompletionLinks();
         Handles.EndGUI();
 
         for (int i = 0; i < rulesProperty.arraySize; i++)
@@ -224,22 +224,22 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
 
         GUI.EndGroup();
         EditorGUILayout.LabelField(
-            "Middle/Alt drag: pan  |  Wheel: zoom  |  Drag card title: move  |  Blue/Orange: dialogue links",
+            "Middle/Alt drag: pan  |  Wheel: zoom  |  Drag card title: move  |  Blue/Orange: completion links",
             EditorStyles.wordWrappedMiniLabel);
         EditorGUILayout.EndVertical();
     }
 
-    private void DrawDialogueLinks()
+    private void DrawCompletionLinks()
     {
         for (int sourceIndex = 0; sourceIndex < rulesProperty.arraySize; sourceIndex++)
         {
             SerializedProperty source = rulesProperty.GetArrayElementAtIndex(sourceIndex);
-            DrawDialogueLinksForBranch(sourceIndex, source.FindPropertyRelative("successActions"), false);
-            DrawDialogueLinksForBranch(sourceIndex, source.FindPropertyRelative("failureActions"), true);
+            DrawCompletionLinksForBranch(sourceIndex, source.FindPropertyRelative("successActions"), false);
+            DrawCompletionLinksForBranch(sourceIndex, source.FindPropertyRelative("failureActions"), true);
         }
     }
 
-    private void DrawDialogueLinksForBranch(int sourceIndex, SerializedProperty actions, bool isFailure)
+    private void DrawCompletionLinksForBranch(int sourceIndex, SerializedProperty actions, bool isFailure)
     {
         for (int actionIndex = 0; actionIndex < actions.arraySize; actionIndex++)
         {
@@ -255,7 +255,13 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
                 dialogue = action.FindPropertyRelative("followupDialogueGroup").objectReferenceValue as DialogueGroupAsset;
             }
 
-            if (dialogue == null)
+            TutorialDefinition tutorial = type == FlowActionType.ShowTutorialThenDialogue
+                ? action.FindPropertyRelative("tutorialDefinition").objectReferenceValue as TutorialDefinition
+                : null;
+            ChapterId chapter = type == FlowActionType.CompleteChapter
+                ? (ChapterId)action.FindPropertyRelative("chapterId").enumValueIndex
+                : ChapterId.None;
+            if (dialogue == null && tutorial == null && chapter == ChapterId.None)
             {
                 continue;
             }
@@ -265,8 +271,13 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
                 SerializedProperty target = rulesProperty.GetArrayElementAtIndex(targetIndex);
                 SerializedProperty trigger = target.FindPropertyRelative("trigger");
                 FlowTriggerType triggerType = (FlowTriggerType)trigger.FindPropertyRelative("type").enumValueIndex;
-                if (triggerType != FlowTriggerType.DialogueFinished ||
-                    trigger.FindPropertyRelative("dialogueGroup").objectReferenceValue != dialogue)
+                bool matches = (dialogue != null && triggerType == FlowTriggerType.DialogueFinished &&
+                    trigger.FindPropertyRelative("dialogueGroup").objectReferenceValue == dialogue) ||
+                    (tutorial != null && triggerType == FlowTriggerType.TutorialCompleted &&
+                     trigger.FindPropertyRelative("tutorialDefinition").objectReferenceValue == tutorial) ||
+                    (chapter != ChapterId.None && triggerType == FlowTriggerType.ChapterCompleted &&
+                     trigger.FindPropertyRelative("chapterId").enumValueIndex == (int)chapter);
+                if (!matches)
                 {
                     continue;
                 }
@@ -508,6 +519,10 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
                     " -> " + ((PuzzleState)trigger.FindPropertyRelative("currentPuzzleState").enumValueIndex) + ")";
             case FlowTriggerType.DialogueFinished:
                 return "Dialogue finished: " + GetReferenceName(trigger.FindPropertyRelative("dialogueGroup"));
+            case FlowTriggerType.TutorialCompleted:
+                return "Tutorial completed: " + GetReferenceName(trigger.FindPropertyRelative("tutorialDefinition"));
+            case FlowTriggerType.ChapterCompleted:
+                return "Chapter completed: " + (ChapterId)trigger.FindPropertyRelative("chapterId").enumValueIndex;
             default:
                 return type.ToString();
         }
@@ -584,6 +599,18 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             summary = "Feedback: " + first.FindPropertyRelative("message").stringValue
                 .Replace('\r', ' ').Replace('\n', ' ');
         }
+        else if (type == FlowActionType.AcquireAlbumEntry)
+        {
+            summary = "Acquire card: " + GetReferenceName(first.FindPropertyRelative("albumEntry"));
+        }
+        else if (type == FlowActionType.AcquireAlbumMemory)
+        {
+            summary = "Acquire photo: " + GetReferenceName(first.FindPropertyRelative("albumMemory"));
+        }
+        else if (type == FlowActionType.CompleteChapter)
+        {
+            summary = "Complete chapter: " + (ChapterId)first.FindPropertyRelative("chapterId").enumValueIndex;
+        }
 
         return actions.arraySize == 1 ? summary : summary + "  (+" + (actions.arraySize - 1) + ")";
     }
@@ -636,6 +663,16 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
         {
             warnings.Add("Trigger dialogue is missing.");
         }
+        else if (triggerType == FlowTriggerType.TutorialCompleted &&
+                 trigger.FindPropertyRelative("tutorialDefinition").objectReferenceValue == null)
+        {
+            warnings.Add("Trigger tutorial is missing.");
+        }
+        else if (triggerType == FlowTriggerType.ChapterCompleted &&
+                 trigger.FindPropertyRelative("chapterId").enumValueIndex == (int)ChapterId.None)
+        {
+            warnings.Add("Trigger chapter is not selected.");
+        }
 
         SerializedProperty conditions = rule.FindPropertyRelative("conditions");
         for (int i = 0; i < conditions.arraySize; i++)
@@ -683,7 +720,13 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
                             string.IsNullOrWhiteSpace(action.FindPropertyRelative("message").stringValue)) ||
                            (type == FlowActionType.ShowTutorialThenDialogue &&
                             (action.FindPropertyRelative("tutorialDefinition").objectReferenceValue == null ||
-                             action.FindPropertyRelative("followupDialogueGroup").objectReferenceValue == null));
+                             action.FindPropertyRelative("followupDialogueGroup").objectReferenceValue == null)) ||
+                           (type == FlowActionType.AcquireAlbumEntry &&
+                            action.FindPropertyRelative("albumEntry").objectReferenceValue == null) ||
+                           (type == FlowActionType.AcquireAlbumMemory &&
+                            action.FindPropertyRelative("albumMemory").objectReferenceValue == null) ||
+                           (type == FlowActionType.CompleteChapter &&
+                            action.FindPropertyRelative("chapterId").enumValueIndex == (int)ChapterId.None);
             if (invalid)
             {
                 warnings.Add(branch + " action " + (i + 1) + " has a missing reference.");
@@ -733,6 +776,12 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
                 break;
             case FlowTriggerType.DialogueFinished:
                 EditorGUILayout.PropertyField(trigger.FindPropertyRelative("dialogueGroup"), new GUIContent("Dialogue"));
+                break;
+            case FlowTriggerType.TutorialCompleted:
+                EditorGUILayout.PropertyField(trigger.FindPropertyRelative("tutorialDefinition"), new GUIContent("Tutorial"));
+                break;
+            case FlowTriggerType.ChapterCompleted:
+                EditorGUILayout.PropertyField(trigger.FindPropertyRelative("chapterId"), new GUIContent("Chapter"));
                 break;
         }
 
@@ -835,6 +884,18 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
                 EditorGUILayout.PropertyField(action.FindPropertyRelative("followupDialogueGroup"), new GUIContent("Followup Dialogue"));
                 EditorGUILayout.PropertyField(action.FindPropertyRelative("blockInteraction"), new GUIContent("Block Interaction"));
             }
+            else if (type == FlowActionType.AcquireAlbumEntry)
+            {
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("albumEntry"), new GUIContent("Card"));
+            }
+            else if (type == FlowActionType.AcquireAlbumMemory)
+            {
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("albumMemory"), new GUIContent("Photo"));
+            }
+            else if (type == FlowActionType.CompleteChapter)
+            {
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("chapterId"), new GUIContent("Chapter"));
+            }
 
             if (GUILayout.Button("Remove Action"))
             {
@@ -894,6 +955,8 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
         trigger.FindPropertyRelative("interactionType").enumValueIndex = (int)FlowInteractionType.Interact;
         trigger.FindPropertyRelative("puzzleDefinition").objectReferenceValue = null;
         trigger.FindPropertyRelative("dialogueGroup").objectReferenceValue = null;
+        trigger.FindPropertyRelative("tutorialDefinition").objectReferenceValue = null;
+        trigger.FindPropertyRelative("chapterId").enumValueIndex = (int)ChapterId.None;
         trigger.FindPropertyRelative("previousPuzzleState").enumValueIndex = (int)PuzzleState.InProgress;
         trigger.FindPropertyRelative("currentPuzzleState").enumValueIndex = (int)PuzzleState.Available;
         rule.FindPropertyRelative("conditions").ClearArray();
@@ -923,6 +986,9 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
         action.FindPropertyRelative("sequence").objectReferenceValue = null;
         action.FindPropertyRelative("tutorialDefinition").objectReferenceValue = null;
         action.FindPropertyRelative("actionKey").objectReferenceValue = null;
+        action.FindPropertyRelative("albumEntry").objectReferenceValue = null;
+        action.FindPropertyRelative("albumMemory").objectReferenceValue = null;
+        action.FindPropertyRelative("chapterId").enumValueIndex = (int)ChapterId.None;
         action.FindPropertyRelative("message").stringValue = string.Empty;
         action.FindPropertyRelative("blockInteraction").boolValue = false;
         action.FindPropertyRelative("flagKey").objectReferenceValue = null;
