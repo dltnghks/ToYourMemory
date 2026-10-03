@@ -38,7 +38,9 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private Vector3 exitPosition;
     private float checkPointProgress;
     private float totalTravelDuration;
+    private float exitTravelDuration;
     private float elapsedTime;
+    private double songStartDspTime;
     private int nextNoteIndex;
     private int mistakeCount;
     private bool isPlaying;
@@ -48,11 +50,22 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private readonly List<RectTransform> frequencyBlocks = new List<RectTransform>();
     [SerializeField] private float[] spectrumData;
 
+    public MusicBoxRhythmChart RhythmChart => rhythmChart;
+    public bool IsRhythmPlaying => isPlaying;
+    public float SongTime => isPlaying ? GetSongTime() : elapsedTime;
+    public int MistakeCount => mistakeCount;
+    public int JudgementCount { get; private set; }
+    public bool LastJudgementSucceeded { get; private set; }
+    public bool LastJudgementWasInput { get; private set; }
+    public float LastJudgementOffsetSeconds { get; private set; } = float.NaN;
+    public float LastJudgementTargetTime { get; private set; } = float.NaN;
+
     private sealed class ActiveNote
     {
         public float HitTime;
         public MusicBoxRhythmNode Node;
         public bool IsRuntimeClone;
+        public bool MissRegistered;
     }
 
     protected override void Awake()
@@ -98,7 +111,8 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     private void Update()
     {
-        if (!isPlaying || Controller == null || Controller.State != PuzzleState.InProgress)
+        if (!isPlaying || Controller == null || Controller.State != PuzzleState.InProgress ||
+            GetSongTime() >= musicSource.clip.length)
         {
             return;
         }
@@ -117,33 +131,49 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             return;
         }
 
+        if (musicSource == null || musicSource.clip == null)
+        {
+            Debug.LogError("Music box rhythm audio clip is missing.", this);
+            return;
+        }
+
         CacheLinePositions();
-        elapsedTime = 0f;
+        songStartDspTime = AudioSettings.dspTime + Mathf.Max(0.1f, travelDuration);
+        elapsedTime = GetSongTime();
         nextNoteIndex = 0;
         mistakeCount = 0;
+        JudgementCount = 0;
+        LastJudgementOffsetSeconds = float.NaN;
+        LastJudgementTargetTime = float.NaN;
         ResetFrequency();
         isPlaying = true;
-        musicSource?.Play();
+        musicSource.PlayScheduled(songStartDspTime);
         playRoutine = StartCoroutine(PlaybackRoutine());
+    }
+
+    private float GetSongTime()
+    {
+        return (float)(AudioSettings.dspTime - songStartDspTime);
     }
 
     private IEnumerator PlaybackRoutine()
     {
         while (isPlaying)
         {
-            elapsedTime += Time.unscaledDeltaTime;
+            elapsedTime = GetSongTime();
+            if (elapsedTime >= musicSource.clip.length)
+            {
+                elapsedTime = musicSource.clip.length;
+                FinishSong();
+                yield break;
+            }
+
             SpawnDueNotes();
             UpdateActiveNotes();
             UpdateFrequency();
 
             if (!isPlaying)
             {
-                yield break;
-            }
-
-            if (nextNoteIndex >= rhythmChart.NoteTimes.Count && activeNotes.Count == 0)
-            {
-                CompleteSequence();
                 yield break;
             }
 
@@ -189,15 +219,29 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
         for (int i = activeNotes.Count - 1; i >= 0; i--)
         {
             ActiveNote activeNote = activeNotes[i];
-            float progress = (elapsedTime - (activeNote.HitTime - travelDuration)) / totalTravelDuration;
-            Vector3 position = Vector3.LerpUnclamped(spawnPosition, exitPosition, progress);
+            float approachProgress = (elapsedTime - (activeNote.HitTime - travelDuration)) /
+                Mathf.Max(0.01f, travelDuration);
+            float exitProgress = (elapsedTime - activeNote.HitTime) / exitTravelDuration;
+            Vector3 position = elapsedTime <= activeNote.HitTime
+                ? Vector3.LerpUnclamped(spawnPosition, checkPointPosition, approachProgress)
+                : Vector3.LerpUnclamped(checkPointPosition, exitPosition, exitProgress);
             activeNote.Node.SetWorldPosition(position);
-            activeNote.Node.SetPassedCheckPoint(progress >= checkPointProgress);
+            activeNote.Node.SetPassedCheckPoint(elapsedTime >= activeNote.HitTime);
 
-            if (progress >= 1f)
+            if (!activeNote.MissRegistered && elapsedTime > activeNote.HitTime + hitWindow)
+            {
+                activeNote.MissRegistered = true;
+                RecordJudgement(activeNote.HitTime, elapsedTime - activeNote.HitTime, false, false);
+                RegisterMistake();
+                if (!isPlaying)
+                {
+                    return;
+                }
+            }
+
+            if (exitProgress >= 1f)
             {
                 RemoveNoteAt(i);
-                RegisterMistake();
             }
         }
     }
@@ -206,23 +250,27 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     {
         ActiveNote bestNote = null;
         float bestOffset = float.MaxValue;
+        float inputTime = GetSongTime();
 
         for (int i = 0; i < activeNotes.Count; i++)
         {
-            float offset = Mathf.Abs(elapsedTime - activeNotes[i].HitTime);
-            if (offset <= hitWindow && offset < bestOffset)
+            float offset = Mathf.Abs(inputTime - activeNotes[i].HitTime);
+            if (offset < bestOffset)
             {
                 bestNote = activeNotes[i];
                 bestOffset = offset;
             }
         }
 
-        if (bestNote == null)
+        if (bestNote == null || bestOffset > hitWindow)
         {
+            RecordJudgement(bestNote != null ? bestNote.HitTime : float.NaN,
+                bestNote != null ? inputTime - bestNote.HitTime : float.NaN, false, true);
             RegisterMistake();
             return;
         }
 
+        RecordJudgement(bestNote.HitTime, inputTime - bestNote.HitTime, true, true);
         int noteIndex = activeNotes.IndexOf(bestNote);
         if (noteIndex >= 0)
         {
@@ -233,10 +281,15 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private void RegisterMistake()
     {
         mistakeCount++;
-        if (mistakeCount >= Mathf.Max(1, maxMistakes))
-        {
-            FailPuzzle();
-        }
+    }
+
+    private void RecordJudgement(float targetTime, float offsetSeconds, bool succeeded, bool wasInput)
+    {
+        JudgementCount++;
+        LastJudgementTargetTime = targetTime;
+        LastJudgementOffsetSeconds = offsetSeconds;
+        LastJudgementSucceeded = succeeded;
+        LastJudgementWasInput = wasInput;
     }
 
     private void UpdateFrequency()
@@ -340,6 +393,36 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     {
         StopPlayback();
         Close();
+    }
+
+    private void FinishSong()
+    {
+        for (int i = 0; i < activeNotes.Count; i++)
+        {
+            ActiveNote activeNote = activeNotes[i];
+            if (activeNote.MissRegistered)
+            {
+                continue;
+            }
+
+            RecordJudgement(activeNote.HitTime, elapsedTime - activeNote.HitTime, false, false);
+            mistakeCount++;
+        }
+
+        for (int i = nextNoteIndex; i < rhythmChart.NoteTimes.Count; i++)
+        {
+            float noteTime = rhythmChart.NoteTimes[i];
+            RecordJudgement(noteTime, elapsedTime - noteTime, false, false);
+            mistakeCount++;
+        }
+
+        if (mistakeCount >= Mathf.Max(1, maxMistakes))
+        {
+            FailPuzzle();
+            return;
+        }
+
+        CompleteSequence();
     }
 
     private void CompleteSequence()
@@ -473,6 +556,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             ? Mathf.Clamp01(Vector3.Dot(checkPointPosition - spawnPosition, path) / pathLengthSquared)
             : 0.5f;
         totalTravelDuration = travelDuration / Mathf.Max(0.01f, checkPointProgress);
+        exitTravelDuration = Mathf.Max(0.01f, totalTravelDuration - travelDuration);
     }
 
     private void RebuildReferences()
@@ -490,9 +574,9 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
         if (musicSource != null)
         {
-            musicSource.clip = musicClip != null
-                ? musicClip
-                : rhythmChart != null ? rhythmChart.MusicClip : null;
+            musicSource.clip = rhythmChart != null && rhythmChart.MusicClip != null
+                ? rhythmChart.MusicClip
+                : musicClip;
             musicSource.playOnAwake = false;
             musicSource.loop = false;
             musicSource.ignoreListenerPause = true;
