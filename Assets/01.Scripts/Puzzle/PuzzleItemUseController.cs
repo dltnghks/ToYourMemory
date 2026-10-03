@@ -186,7 +186,9 @@ public sealed class PuzzleItemUseController : MonoBehaviour
             return;
         }
 
-        Sprite preview = item.Preview != null ? item.Preview : item.Icon;
+        Sprite preview = Inventory != null
+            ? Inventory.GetItemStack(item).Preview
+            : new InventoryItemStack(item, 1).Preview;
         ItemPreviewTransform settings = item.PreviewTransform;
         previewImage.sprite = preview;
         previewImage.color = new Color(1f, 1f, 1f, settings.alpha);

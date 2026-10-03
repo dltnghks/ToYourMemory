@@ -62,8 +62,8 @@ public sealed class InventoryCombinationSlotView : MonoBehaviour, IPointerClickH
         bool hasItem = stack.Item != null;
         if (iconImage != null)
         {
-            iconImage.sprite = hasItem ? stack.Item.Icon : null;
-            iconImage.color = hasItem && stack.Item.Icon != null ? Color.white : emptyIconColor;
+            iconImage.sprite = stack.Icon;
+            iconImage.color = stack.Icon != null ? Color.white : emptyIconColor;
             iconImage.preserveAspect = true;
         }
 

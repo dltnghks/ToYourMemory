@@ -9,13 +9,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4f417c755f574b3fadc07889f11a8204, type: 3}
+  m_Script: {fileID: 11500000, guid: b9cf8622334057a40a85a5ab04982c85, type: 3}
   m_Name: attic_repaired_suit
-  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::RepairedSuitItemDefinition
   itemId: attic_repaired_suit
-  displayName: "\uC218\uC120\uB41C \uC637 \uC138\uD2B8"
-  description: "\uC218\uC120 \uD37C\uC990\uC5D0\uC11C \uBCF5\uAD6C\uD55C \uC138\uBC14\uC2A4\uCC2C\uC758
-    \uC637 \uC138\uD2B8."
+  displayName: "\uC637\uAC00\uC9C0"
+  description: "\uC218\uC120\uB41C \uC637\uC774\uB2E4.\n\uC637\uC758 \uC8FC\uC778\uC740
+    \uB204\uAD6C\uC77C\uAE4C?"
   icon: {fileID: 21300000, guid: 5fa21c1702c3d4941aebcfda659022ba, type: 3}
   preview: {fileID: 0}
   itemUseAnimationClip: {fileID: 0}
@@ -28,3 +28,28 @@ MonoBehaviour:
     alpha: 0.86
   stackable: 0
   maxStack: 1
+  suitIconVariants:
+  - cardigan: 3
+    necktie: 1
+    pants: 2
+    icon: {fileID: 21300000, guid: 5fa21c1702c3d4941aebcfda659022ba, type: 3}
+  - cardigan: 1
+    necktie: 2
+    pants: 3
+    icon: {fileID: 21300000, guid: 0e3ea3a6126d7de40b26cfae81e6dbae, type: 3}
+  - cardigan: 1
+    necktie: 3
+    pants: 2
+    icon: {fileID: 21300000, guid: 202a508507adad74da058412138d8ca5, type: 3}
+  - cardigan: 2
+    necktie: 3
+    pants: 1
+    icon: {fileID: 21300000, guid: 94a70acc7e0187345969a31b6c485767, type: 3}
+  - cardigan: 3
+    necktie: 2
+    pants: 1
+    icon: {fileID: 21300000, guid: d4aff44c31684074fbdf5628859945f7, type: 3}
+  - cardigan: 2
+    necktie: 1
+    pants: 3
+    icon: {fileID: 21300000, guid: 2f39095892bc88342a943c11a9b409a9, type: 3}

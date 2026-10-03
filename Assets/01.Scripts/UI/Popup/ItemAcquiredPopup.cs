@@ -18,6 +18,20 @@ public sealed class ItemAcquiredPopup : UIPopupBase
         base.Awake();
         RebuildReferences();
         BindConfirmButton();
+        EventBus.Subscribe<InventoryChangedEvent>(HandleInventoryChanged);
+    }
+
+    private void OnDestroy()
+    {
+        EventBus.Unsubscribe<InventoryChangedEvent>(HandleInventoryChanged);
+    }
+
+    private void HandleInventoryChanged(InventoryChangedEvent changedEvent)
+    {
+        if (IsOpen && changedEvent.Inventory == GameServices.Inventory)
+        {
+            RefreshView();
+        }
     }
 
     public void SetItem(ItemDefinition nextItem, int nextQuantity)
@@ -39,8 +53,12 @@ public sealed class ItemAcquiredPopup : UIPopupBase
     {
         if (itemIcon != null)
         {
-            itemIcon.sprite = item != null ? item.Icon : null;
-            itemIcon.enabled = item != null && item.Icon != null;
+            InventoryManager inventory = GameServices.Inventory;
+            InventoryItemStack stack = inventory != null && inventory.HasItem(item)
+                ? inventory.GetItemStack(item)
+                : new InventoryItemStack(item, quantity);
+            itemIcon.sprite = stack.Icon;
+            itemIcon.enabled = stack.Icon != null;
         }
 
         if (itemNameText != null)

@@ -239,9 +239,10 @@ public sealed class InventoryPopup : UIPopupBase
 
         if (previewImage != null)
         {
-            Sprite sprite = hasSelection
-                ? selectedItem.Preview != null ? selectedItem.Preview : selectedItem.Icon
-                : null;
+            InventoryItemStack stack = inventory != null
+                ? inventory.GetItemStack(selectedItem)
+                : new InventoryItemStack(selectedItem, selectedQuantity);
+            Sprite sprite = hasSelection ? stack.Preview : null;
             previewImage.sprite = sprite;
             previewImage.color = sprite != null ? Color.white : Color.clear;
             previewImage.preserveAspect = true;

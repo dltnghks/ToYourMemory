@@ -47,6 +47,18 @@ public sealed class InventoryManager : MonoBehaviour
         return item != null && GetQuantity(item) >= Mathf.Max(1, quantity);
     }
 
+    public InventoryItemStack GetItemStack(ItemDefinition item)
+    {
+        int quantity = GetQuantity(item);
+        if (item == null || quantity <= 0)
+        {
+            return default;
+        }
+
+        itemData.TryGetValue(item, out IInventoryItemData data);
+        return new InventoryItemStack(item, quantity, data);
+    }
+
     public bool SetItemData(ItemDefinition item, IInventoryItemData data)
     {
         if (!HasItem(item) || data == null)
@@ -241,7 +253,8 @@ public sealed class InventoryManager : MonoBehaviour
     {
         if (TryFindCombination(first, second, out ItemCombinationRecipe recipe) && recipe.TryApply(this))
         {
-            result = new InventoryItemStack(recipe.OutputItem, recipe.OutputQuantity);
+            InventoryItemStack outputStack = GetItemStack(recipe.OutputItem);
+            result = new InventoryItemStack(recipe.OutputItem, recipe.OutputQuantity, outputStack.Data);
             return true;
         }
 
@@ -276,7 +289,7 @@ public sealed class InventoryManager : MonoBehaviour
         {
             if (pair.Key != null && pair.Value > 0)
             {
-                snapshot.Add(new InventoryItemStack(pair.Key, pair.Value));
+                snapshot.Add(GetItemStack(pair.Key));
             }
         }
     }

@@ -25,7 +25,7 @@ public struct ItemPreviewTransform
 }
 
 [CreateAssetMenu(menuName = "ToYourMemory/Inventory/Item Definition", fileName = "ItemDefinition")]
-public sealed class ItemDefinition : ScriptableObject
+public class ItemDefinition : ScriptableObject
 {
     [Header("Identity")]
     [Tooltip("Stable id used by inventory saves and item lookups.")]
@@ -71,5 +71,15 @@ public sealed class ItemDefinition : ScriptableObject
         : ItemPreviewTransform.Default;
     public bool Stackable => stackable;
     public int MaxStack => stackable ? Mathf.Max(1, maxStack) : 1;
+
+    public virtual Sprite GetIcon(IInventoryItemData data)
+    {
+        return icon;
+    }
+
+    public virtual Sprite GetPreview(IInventoryItemData data)
+    {
+        return preview != null ? preview : GetIcon(data);
+    }
 
 }

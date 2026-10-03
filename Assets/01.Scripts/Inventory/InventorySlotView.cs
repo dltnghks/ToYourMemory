@@ -41,8 +41,8 @@ public sealed class InventorySlotView : MonoBehaviour
         ItemDefinition item = stack.Item;
         if (iconImage != null)
         {
-            iconImage.sprite = item != null ? item.Icon : null;
-            iconImage.color = item != null && item.Icon != null ? Color.white : Color.clear;
+            iconImage.sprite = stack.Icon;
+            iconImage.color = stack.Icon != null ? Color.white : Color.clear;
             iconImage.preserveAspect = true;
         }
 

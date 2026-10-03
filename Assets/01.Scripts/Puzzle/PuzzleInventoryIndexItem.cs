@@ -52,8 +52,8 @@ public sealed class PuzzleInventoryIndexItem : MonoBehaviour, IPointerClickHandl
         if (iconImage != null)
         {
             iconImage.gameObject.SetActive(true);
-            iconImage.sprite = item.Icon;
-            iconImage.color = item.Icon != null ? Color.white : emptyIconColor;
+            iconImage.sprite = stack.Icon;
+            iconImage.color = stack.Icon != null ? Color.white : emptyIconColor;
             iconImage.preserveAspect = true;
         }
 
