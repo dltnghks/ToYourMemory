@@ -12,6 +12,7 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
     [SerializeField] private FlowConditionKey repairSuitCorrectCondition;
     [SerializeField] private FlowConditionKey repairSuitIncorrectCondition;
     [SerializeField] private FlowActionKey showSebastianAction;
+    [SerializeField] private FlowActionKey unlockPuzzlesAction;
     [SerializeField] private FlowActionKey resetRepairAction;
 
     private bool hasSebastianAppeared;
@@ -114,6 +115,11 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
             return ResetRepairPuzzle();
         }
 
+        if (actionKey == unlockPuzzlesAction)
+        {
+            return UnlockScenePuzzles();
+        }
+
         Debug.LogWarning("[ChapterOneDialogueFlow] Unknown flow action: " + actionKey.name, this);
         return false;
     }
@@ -158,6 +164,21 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
         }
 
         repairPuzzle.ResetProgressToAvailable();
+        return true;
+    }
+
+    private bool UnlockScenePuzzles()
+    {
+        GameObject[] roots = gameObject.scene.GetRootGameObjects();
+        for (int i = 0; i < roots.Length; i++)
+        {
+            PuzzleController[] controllers = roots[i].GetComponentsInChildren<PuzzleController>(true);
+            for (int j = 0; j < controllers.Length; j++)
+            {
+                controllers[j].SetAvailable();
+            }
+        }
+
         return true;
     }
 

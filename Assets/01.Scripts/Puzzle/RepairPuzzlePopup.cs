@@ -251,7 +251,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         for (int i = 0; i < rewards.Count; i++)
         {
             ItemDefinition item = rewards[i]?.Item;
-            if (item != null && item.ItemId == "attic_repaired_suit")
+            if (item != null && item.ItemId == "attic_clothes")
             {
                 return item;
             }

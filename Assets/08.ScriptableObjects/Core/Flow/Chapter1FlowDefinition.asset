@@ -89,7 +89,8 @@ MonoBehaviour:
     failureActions: []
     executionPolicy: 1
   - ruleId: ch01.curtain.show_sebastian
-    displayName: Show Sebastian
+    displayName: "\uCEE4\uD2BC \uC644\uB8CC \u2192 \uD37C\uC990 \uC7A0\uAE08 \uD574\uC81C
+      \uBC0F \uC138\uBC14\uC2A4\uCC2C \uB4F1\uC7A5"
     editorPosition: {x: 386, y: 40}
     trigger:
       type: 2
@@ -106,6 +107,19 @@ MonoBehaviour:
       chapterId: 0
     conditions: []
     successActions:
+    - type: 4
+      dialogueGroup: {fileID: 0}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 11400000, guid: a16d96e365e62b649877eb4b9cabf3a6, type: 2}
+      albumEntry: {fileID: 0}
+      albumMemory: {fileID: 0}
+      chapterId: 0
+      message: 
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
     - type: 4
       dialogueGroup: {fileID: 0}
       followupDialogueGroup: {fileID: 0}
@@ -231,7 +245,7 @@ MonoBehaviour:
       albumMemory: {fileID: 0}
       chapterId: 0
       message: 
-      blockInteraction: 0
+      blockInteraction: 1
       flagKey: {fileID: 0}
       flagValue: 0
     failureActions: []
