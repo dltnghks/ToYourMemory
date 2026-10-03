@@ -233,9 +233,15 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         }
 
         suitData = new RepairedSuitFabricData(fabrics);
-        return suitData.TryGetFabric(RepairedSuitFabricData.CardiganId, out _) &&
-               suitData.TryGetFabric(RepairedSuitFabricData.NecktieId, out _) &&
-               suitData.TryGetFabric(RepairedSuitFabricData.PantsId, out _);
+        if (!suitData.TryGetFabric(RepairedSuitFabricData.CardiganId, out _) ||
+            !suitData.TryGetFabric(RepairedSuitFabricData.NecktieId, out _) ||
+            !suitData.TryGetFabric(RepairedSuitFabricData.PantsId, out _))
+        {
+            suitData = null;
+            return false;
+        }
+
+        return true;
     }
 
     private static ItemDefinition FindSuitReward(PuzzleController controller)
@@ -251,7 +257,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         for (int i = 0; i < rewards.Count; i++)
         {
             ItemDefinition item = rewards[i]?.Item;
-            if (item != null && item.ItemId == "attic_clothes")
+            if (item != null && item.ItemId == "attic_repaired_suit")
             {
                 return item;
             }

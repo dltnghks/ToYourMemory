@@ -61,7 +61,7 @@ public sealed class ChapterOneContentTests
                 .Single(c => c.Type == FlowConditionType.ItemOwned).ItemDefinition;
 
             Assert.That(inspectedSuit, Is.Not.Null);
-            Assert.That(inspectedSuit.ItemId, Is.EqualTo("attic_clothes"), "The canonical CH1 repaired clothes item must be attic_clothes.");
+            Assert.That(inspectedSuit.ItemId, Is.EqualTo("attic_repaired_suit"), "The canonical CH1 repaired suit item must be attic_repaired_suit.");
             Assert.That(repair, Is.Not.Null);
             Assert.That(flowSuit, Is.SameAs(inspectedSuit), "Flow and Sebastian must inspect the same suit SO.");
             Assert.That(repair.Rewards.Any(r => r.Item == inspectedSuit), Is.True,

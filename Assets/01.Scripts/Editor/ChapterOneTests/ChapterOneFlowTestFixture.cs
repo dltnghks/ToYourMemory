@@ -227,7 +227,7 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
     public void AttachCorrectSuitDataToReward()
     {
         PuzzleController repair = Puzzle("attic_repair");
-        ItemDefinition reward = repair.Definition.Rewards.Select(r => r.Item).SingleOrDefault(i => i != null && i.ItemId == "attic_clothes");
+        ItemDefinition reward = repair.Definition.Rewards.Select(r => r.Item).SingleOrDefault(i => i != null && i.ItemId == "attic_repaired_suit");
         Assert.That(reward, Is.SameAs(InspectedSuit), "Repair reward and Sebastian's inspected item must use the same SO.");
         Assert.That(Inventory.HasItem(reward), Is.True, "Repair completion must grant the suit.");
         SeedSuit(true);
