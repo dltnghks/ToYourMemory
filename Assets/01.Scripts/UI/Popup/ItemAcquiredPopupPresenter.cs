@@ -5,8 +5,6 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
 {
-    [SerializeField] private ItemAcquiredPopup popupPrefab;
-
     private readonly Queue<ItemAcquiredEvent> pendingAcquisitions = new Queue<ItemAcquiredEvent>();
     private ItemAcquiredPopup activePopup;
     private Coroutine popupWaitRoutine;
@@ -43,13 +41,13 @@ public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
 
     private void TryShowNextPopup()
     {
-        if (Manager == null || popupPrefab == null || activePopup != null || pendingAcquisitions.Count == 0)
+        if (Manager == null || activePopup != null || pendingAcquisitions.Count == 0)
         {
             return;
         }
 
         ItemAcquiredEvent acquiredEvent = pendingAcquisitions.Dequeue();
-        activePopup = Manager.GetPopup(popupPrefab);
+        activePopup = Manager.GetPopup<ItemAcquiredPopup>();
         if (activePopup == null)
         {
             return;

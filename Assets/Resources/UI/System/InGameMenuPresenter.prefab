@@ -28,6 +28,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -41,12 +42,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 864ad6abca384b3d8e857b70c0a3ff78, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InGameMenuPresenter
-  menuResourcePath: UI/InGame/InGameMenu
-  progressMapPopupResourcePath: UI/Popup/InGame/ProgressMapPopup
-  albumPopupResourcePath: UI/Popup/InGame/AlbumPopup
-  inventoryPopupResourcePath: UI/Popup/UIInventory/InventoryPopup
-  settingPopupPrefab: {fileID: 8136733835934526101, guid: 43d5da20d91fdab40af50810a8337b5e, type: 3}
   confirmSoundId: 5
   cancelSoundId: 6

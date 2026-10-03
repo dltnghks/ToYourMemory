@@ -5,11 +5,7 @@ using UnityEngine.InputSystem.Controls;
 [DisallowMultipleComponent]
 public sealed class InventoryUIController : MonoBehaviour
 {
-    private const string DefaultPopupResourcePath = "UI/Popup/UIInventory/InventoryPopup";
-
     [SerializeField] private InventoryManager inventory;
-    [SerializeField] private InventoryPopup inventoryPopupPrefab;
-    [SerializeField] private string popupResourcePath = DefaultPopupResourcePath;
     [SerializeField] private Key openKey = Key.R;
     [SerializeField] private bool allowKeyboardToggle = true;
 
@@ -44,13 +40,7 @@ public sealed class InventoryUIController : MonoBehaviour
 
         if (popup == null)
         {
-            InventoryPopup prefab = ResolvePopupPrefab();
-            if (prefab == null)
-            {
-                return;
-            }
-
-            popup = uiManager.OpenPopup(prefab);
+            popup = uiManager.OpenPopup<InventoryPopup>();
         }
         else
         {
@@ -98,20 +88,4 @@ public sealed class InventoryUIController : MonoBehaviour
         return inventory;
     }
 
-    private InventoryPopup ResolvePopupPrefab()
-    {
-        if (inventoryPopupPrefab != null)
-        {
-            return inventoryPopupPrefab;
-        }
-
-        string path = string.IsNullOrWhiteSpace(popupResourcePath) ? DefaultPopupResourcePath : popupResourcePath;
-        inventoryPopupPrefab = Resources.Load<InventoryPopup>(path);
-        if (inventoryPopupPrefab == null)
-        {
-            Debug.LogError($"Inventory popup prefab not found in Resources: {path}", this);
-        }
-
-        return inventoryPopupPrefab;
-    }
 }

@@ -12,9 +12,6 @@ public sealed class UITitleScene : UISceneBase
     [SerializeField] private Button optionButton;
     [SerializeField] private Button exitButton;
 
-    [Header("Popups")]
-    [SerializeField] private UISettingPopup settingPopupPrefab;
-
     [Header("Audio")]
     [SerializeField] private SoundId titleBgmSoundId = SoundId.TitleBgm;
     [SerializeField] private SoundId selectSoundId = SoundId.UiSelect;
@@ -248,13 +245,7 @@ public sealed class UITitleScene : UISceneBase
             return;
         }
 
-        if (settingPopupPrefab == null)
-        {
-            Debug.LogError("Setting popup prefab is not assigned.");
-            return;
-        }
-
-        uiManager.OpenPopup(settingPopupPrefab);
+        uiManager.OpenPopup<UISettingPopup>();
         currentSelectedObject = null;
         ClearSelection();
     }
@@ -270,7 +261,7 @@ public sealed class UITitleScene : UISceneBase
             return;
         }
 
-        uiManager.OpenPopup<ExitConfirmationPopup>("UI/Popup/System/ExitConfirmationPopup");
+        uiManager.OpenPopup<ExitConfirmationPopup>();
         currentSelectedObject = null;
         ClearSelection();
     }

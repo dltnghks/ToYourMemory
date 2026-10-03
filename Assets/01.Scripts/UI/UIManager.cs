@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,17 +16,14 @@ public sealed class UIManager : MonoBehaviour
     [SerializeField] private RectTransform overlayRoot;
     [SerializeField] private bool dontDestroyOnLoad = true;
 
-    [Header("Loading")]
-    [SerializeField] private string popupResourcesRootPath = "UI/Popup";
+    [Header("Prefabs")]
+    [SerializeField] private UIPrefabCatalog prefabCatalog;
 
     [Header("Loading Overlay")]
     [SerializeField] private UILoadingOverlay loadingOverlay;
-    [SerializeField] private string loadingOverlayResourcePath = "UI/System/UILoadingOverlay";
 
     [Header("Presenters")]
     [SerializeField] private UIPresenterHost presenterHost;
-    [SerializeField] private UIPresenterHost presenterHostPrefab;
-    [SerializeField] private string presenterHostResourcePath = "UI/System/UIPresenterHost";
 
     private readonly List<UIPopupBase> cachedPopups = new List<UIPopupBase>();
     private readonly Dictionary<UIPopupBase, UIPopupBase> popupInstancesByPrefab = new Dictionary<UIPopupBase, UIPopupBase>();
@@ -38,6 +34,7 @@ public sealed class UIManager : MonoBehaviour
     private GameState stateBeforePopupPause;
     private bool pausedByPopup;
 
+    public UIPrefabCatalog PrefabCatalog => prefabCatalog;
     public Canvas RootCanvas => rootCanvas;
     public RectTransform SceneRoot => sceneRoot;
     public RectTransform PopupRoot => popupRoot;
@@ -53,6 +50,7 @@ public sealed class UIManager : MonoBehaviour
         }
 
         Instance = this;
+        ResolvePrefabCatalog();
 
         if (dontDestroyOnLoad)
         {
@@ -105,10 +103,39 @@ public sealed class UIManager : MonoBehaviour
         return GetOrCreate(prefab, popupRoot);
     }
 
-    public T OpenPopup<T>(string resourcesPath) where T : UIPopupBase
+    public T OpenPopup<T>() where T : UIPopupBase
     {
-        T prefab = LoadPopupPrefab<T>(resourcesPath);
-        return OpenPopup(prefab);
+        return OpenPopup(GetPrefab<T>());
+    }
+
+    public T GetPopup<T>() where T : UIPopupBase
+    {
+        return GetPopup(GetPrefab<T>());
+    }
+
+    public T GetPrefab<T>() where T : Component
+    {
+        ResolvePrefabCatalog();
+        return prefabCatalog != null ? prefabCatalog.GetPrefab<T>() : null;
+    }
+
+    public T CreateOverlay<T>() where T : Component
+    {
+        EnsureCanvas();
+        T prefab = GetPrefab<T>();
+        if (prefab == null)
+        {
+            return null;
+        }
+
+        ResourceManager resourceManager = GameServices.Resources;
+        if (resourceManager == null)
+        {
+            Debug.LogError("ResourceManager is missing.", this);
+            return null;
+        }
+
+        return resourceManager.InstantiatePrefab(prefab, overlayRoot);
     }
 
     public void AttachSceneUI(UISceneBase sceneUI)
@@ -353,67 +380,25 @@ public sealed class UIManager : MonoBehaviour
         return instance;
     }
 
-    private T LoadPopupPrefab<T>(string resourcesPath) where T : UIPopupBase
+    private void ResolvePrefabCatalog()
     {
-        string path = string.IsNullOrWhiteSpace(resourcesPath)
-            ? typeof(T).Name
-            : resourcesPath;
-
-        if (!path.StartsWith(popupResourcesRootPath, StringComparison.Ordinal) && !path.Contains("/"))
+        if (prefabCatalog == null)
         {
-            path = $"{popupResourcesRootPath}/{path}";
+            prefabCatalog = UIPrefabCatalog.GetDefault();
         }
-
-        ResourceManager resourceManager = GameServices.Resources;
-        if (resourceManager == null)
-        {
-            Debug.LogError("ResourceManager is missing.", this);
-            return null;
-        }
-
-        T prefab = resourceManager.LoadPrefab<T>(path);
-        if (prefab == null)
-        {
-            Debug.LogError($"Popup prefab not found in Resources: {path}");
-        }
-
-        return prefab;
     }
 
     private UILoadingOverlay GetOrCreateLoadingOverlay()
     {
-        EnsureCanvas();
-
-        if (loadingOverlay != null)
-        {
-            return loadingOverlay;
-        }
-
-        ResourceManager resourceManager = GameServices.Resources;
-        if (resourceManager == null)
-        {
-            Debug.LogError("ResourceManager is missing.", this);
-            return null;
-        }
-
-        string path = string.IsNullOrWhiteSpace(loadingOverlayResourcePath)
-            ? "UI/System/UILoadingOverlay"
-            : loadingOverlayResourcePath;
-
-        UILoadingOverlay prefab = resourceManager.LoadPrefab<UILoadingOverlay>(path);
-        if (prefab == null)
-        {
-            return null;
-        }
-
-        loadingOverlay = resourceManager.InstantiatePrefab(prefab, overlayRoot);
         if (loadingOverlay == null)
         {
-            return null;
+            loadingOverlay = CreateOverlay<UILoadingOverlay>();
+            if (loadingOverlay != null)
+            {
+                loadingOverlay.transform.SetAsLastSibling();
+            }
         }
 
-        loadingOverlay.transform.SetParent(overlayRoot, false);
-        loadingOverlay.transform.SetAsLastSibling();
         return loadingOverlay;
     }
 
@@ -544,10 +529,7 @@ public sealed class UIManager : MonoBehaviour
             return;
         }
 
-        if (presenterHostPrefab == null)
-        {
-            presenterHostPrefab = ResolvePresenterHostPrefab();
-        }
+        UIPresenterHost presenterHostPrefab = GetPrefab<UIPresenterHost>();
 
         if (presenterHostPrefab == null)
         {
@@ -568,28 +550,6 @@ public sealed class UIManager : MonoBehaviour
         }
 
         presenterHost.Initialize(this);
-    }
-
-    private UIPresenterHost ResolvePresenterHostPrefab()
-    {
-        if (presenterHostPrefab != null)
-        {
-            return presenterHostPrefab;
-        }
-
-        string path = string.IsNullOrWhiteSpace(presenterHostResourcePath)
-            ? "UI/System/UIPresenterHost"
-            : presenterHostResourcePath;
-
-        ResourceManager resourceManager = GameServices.Resources;
-        if (resourceManager == null)
-        {
-            Debug.LogError("ResourceManager is missing.", this);
-            return null;
-        }
-
-        presenterHostPrefab = resourceManager.LoadPrefab<UIPresenterHost>(path);
-        return presenterHostPrefab;
     }
 
     private void ApplyPauseState()

@@ -368,12 +368,12 @@ public sealed class DialogueManager : MonoBehaviour
 
         if (currentGroup != null && currentGroup.PresentationType == DialoguePresentationType.SpeechBubble)
         {
-            bubblePresenter = resourceManager.InstantiatePrefab<BubbleDialoguePresenter>("UI/Dialogue/BubbleDialoguePresenter", uiManager.OverlayRoot);
+            bubblePresenter = uiManager.CreateOverlay<BubbleDialoguePresenter>();
             activePresenter = bubblePresenter;
             return;
         }
 
-        fixedPresenter = resourceManager.InstantiatePrefab<FixedDialoguePresenter>("UI/Dialogue/FixedDialoguePresenter", uiManager.OverlayRoot);
+        fixedPresenter = uiManager.CreateOverlay<FixedDialoguePresenter>();
         activePresenter = fixedPresenter;
     }
 

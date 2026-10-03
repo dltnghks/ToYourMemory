@@ -3,11 +3,7 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class InteractionMessagePresenter : UIPresenterBase
 {
-    private const string DefaultMessageViewResourcePath = "UI/System/InteractionMessage";
-
     [SerializeField] private RectTransform overlayRoot;
-    [SerializeField] private InteractionMessageView messageViewPrefab;
-    [SerializeField] private string messageViewResourcePath = DefaultMessageViewResourcePath;
     [SerializeField] private float messageDuration = 1.6f;
     [SerializeField] private float bottomOffset = 180f;
     [SerializeField] private Color backgroundColor = new Color(0f, 0f, 0f, 0.72f);
@@ -90,21 +86,7 @@ public sealed class InteractionMessagePresenter : UIPresenterBase
             return;
         }
 
-        InteractionMessageView prefab = ResolveMessageViewPrefab();
-        if (prefab == null)
-        {
-            Debug.LogError($"Interaction message prefab not found in Resources: {messageViewResourcePath}", this);
-            return;
-        }
-
-        ResourceManager resourceManager = GameServices.Resources;
-        if (resourceManager == null)
-        {
-            Debug.LogError("ResourceManager is missing.", this);
-            return;
-        }
-
-        messageView = resourceManager.InstantiatePrefab(prefab, overlayRoot);
+        messageView = Manager.CreateOverlay<InteractionMessageView>();
         if (messageView == null)
         {
             return;
@@ -124,25 +106,4 @@ public sealed class InteractionMessagePresenter : UIPresenterBase
         messageView.Hide();
     }
 
-    private InteractionMessageView ResolveMessageViewPrefab()
-    {
-        if (messageViewPrefab != null)
-        {
-            return messageViewPrefab;
-        }
-
-        string path = string.IsNullOrWhiteSpace(messageViewResourcePath)
-            ? DefaultMessageViewResourcePath
-            : messageViewResourcePath;
-
-        ResourceManager resourceManager = GameServices.Resources;
-        if (resourceManager == null)
-        {
-            Debug.LogError("ResourceManager is missing.", this);
-            return null;
-        }
-
-        messageViewPrefab = resourceManager.LoadPrefab<InteractionMessageView>(path);
-        return messageViewPrefab;
-    }
 }

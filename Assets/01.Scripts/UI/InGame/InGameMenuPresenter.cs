@@ -5,21 +5,6 @@ using UnityEngine.SceneManagement;
 [DisallowMultipleComponent]
 public sealed class InGameMenuPresenter : UIPresenterBase
 {
-    private const string DefaultMenuResourcePath = "UI/InGame/InGameMenu";
-    private const string DefaultProgressMapPopupResourcePath = "UI/Popup/InGame/ProgressMapPopup";
-    private const string DefaultAlbumPopupResourcePath = "UI/Popup/InGame/AlbumPopup";
-    private const string DefaultInventoryPopupResourcePath = "UI/Popup/UIInventory/InventoryPopup";
-    private const string ExitConfirmationPopupResourcePath = "UI/Popup/System/ExitConfirmationPopup";
-
-    [Header("Resources")]
-    [SerializeField] private string menuResourcePath = DefaultMenuResourcePath;
-    [SerializeField] private string progressMapPopupResourcePath = DefaultProgressMapPopupResourcePath;
-    [SerializeField] private string albumPopupResourcePath = DefaultAlbumPopupResourcePath;
-    [SerializeField] private string inventoryPopupResourcePath = DefaultInventoryPopupResourcePath;
-
-    [Header("Popup References")]
-    [SerializeField] private UISettingPopup settingPopupPrefab;
-
     [Header("Audio")]
     [SerializeField] private SoundId confirmSoundId = SoundId.UiConfirm;
     [SerializeField] private SoundId cancelSoundId = SoundId.UiCancel;
@@ -79,14 +64,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
             return;
         }
 
-        ResourceManager resourceManager = GameServices.Resources;
-        if (resourceManager == null)
-        {
-            Debug.LogError("InGameMenuPresenter requires ResourceManager.", this);
-            return;
-        }
-
-        menu = resourceManager.InstantiatePrefab<InGameMenu>(GetMenuResourcePath(), Manager.OverlayRoot);
+        menu = Manager.CreateOverlay<InGameMenu>();
         if (menu == null)
         {
             return;
@@ -148,7 +126,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
 
     private void OpenProgressMap()
     {
-        OpenInGamePopup(GetProgressMapPopupResourcePath(), InGameMenuSection.ProgressMap);
+        OpenInGamePopup(InGameMenuSection.ProgressMap);
     }
 
     private void OpenAlbum()
@@ -158,7 +136,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
             return;
         }
 
-        AlbumPopup popup = Manager.OpenPopup<AlbumPopup>(GetAlbumPopupResourcePath());
+        AlbumPopup popup = Manager.OpenPopup<AlbumPopup>();
         if (popup != null)
         {
             SelectMenuPopup(popup, InGameMenuSection.Album);
@@ -178,7 +156,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
             return;
         }
 
-        InventoryPopup popup = Manager.OpenPopup<InventoryPopup>(GetInventoryPopupResourcePath());
+        InventoryPopup popup = Manager.OpenPopup<InventoryPopup>();
         if (popup == null)
         {
             return;
@@ -191,9 +169,9 @@ public sealed class InGameMenuPresenter : UIPresenterBase
 
     private void OpenSettings()
     {
-        if (Manager == null || settingPopupPrefab == null)
+        if (Manager == null)
         {
-            Debug.LogError("InGameMenuPresenter requires a setting popup prefab.", this);
+            Debug.LogError("InGameMenuPresenter requires UIManager.", this);
             return;
         }
 
@@ -202,7 +180,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
             return;
         }
 
-        UISettingPopup popup = Manager.OpenPopup(settingPopupPrefab);
+        UISettingPopup popup = Manager.OpenPopup<UISettingPopup>();
         if (popup != null)
         {
             SelectMenuPopup(popup, InGameMenuSection.Settings);
@@ -210,7 +188,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         }
     }
 
-    private void OpenInGamePopup(string resourcesPath, InGameMenuSection section)
+    private void OpenInGamePopup(InGameMenuSection section)
     {
         if (Manager == null)
         {
@@ -222,7 +200,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
             return;
         }
 
-        InGameMenuPopup popup = Manager.OpenPopup<InGameMenuPopup>(resourcesPath);
+        InGameMenuPopup popup = Manager.OpenPopup<InGameMenuPopup>();
         if (popup != null)
         {
             SelectMenuPopup(popup, section);
@@ -338,7 +316,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
             return;
         }
 
-        uiManager.OpenPopup<ExitConfirmationPopup>(ExitConfirmationPopupResourcePath);
+        uiManager.OpenPopup<ExitConfirmationPopup>();
     }
 
     private void PlaySound(SoundId soundId)
@@ -350,27 +328,4 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         }
     }
 
-    private string GetMenuResourcePath()
-    {
-        return string.IsNullOrWhiteSpace(menuResourcePath) ? DefaultMenuResourcePath : menuResourcePath;
-    }
-
-    private string GetProgressMapPopupResourcePath()
-    {
-        return string.IsNullOrWhiteSpace(progressMapPopupResourcePath)
-            ? DefaultProgressMapPopupResourcePath
-            : progressMapPopupResourcePath;
-    }
-
-    private string GetAlbumPopupResourcePath()
-    {
-        return string.IsNullOrWhiteSpace(albumPopupResourcePath) ? DefaultAlbumPopupResourcePath : albumPopupResourcePath;
-    }
-
-    private string GetInventoryPopupResourcePath()
-    {
-        return string.IsNullOrWhiteSpace(inventoryPopupResourcePath)
-            ? DefaultInventoryPopupResourcePath
-            : inventoryPopupResourcePath;
-    }
 }
