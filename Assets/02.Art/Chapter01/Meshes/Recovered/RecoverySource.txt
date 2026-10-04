@@ -1,0 +1,6 @@
+CH01 map mesh recovery
+
+Source commit: c181902
+Source asset: Assets/02.Art/Chapter01/Models/Room_01_0528.fbx
+
+The eight meshes in this folder were copied from the historical FBX. Their original subasset fileIDs exactly matched the broken references in Chap_01.unity. Scene transforms and renderer material assignments were preserved. These standalone Mesh assets are independent of the current room FBX and the temporary import source.
