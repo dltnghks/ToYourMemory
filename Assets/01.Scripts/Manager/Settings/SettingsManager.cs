@@ -120,8 +120,8 @@ public sealed class SettingsManager : MonoBehaviour
             audio.SetVolume(AudioChannel.Master, currentSettings.Audio.MasterVolume);
             audio.SetVolume(AudioChannel.Bgm, currentSettings.Audio.BgmVolume);
             audio.SetVolume(AudioChannel.Sfx, currentSettings.Audio.SfxVolume);
-            audio.SetVolume(AudioChannel.Ui, currentSettings.Audio.SfxVolume);
-            audio.SetVolume(AudioChannel.Ambience, currentSettings.Audio.SfxVolume * currentSettings.Audio.AmbienceVolume);
+            audio.SetVolume(AudioChannel.Ui, 1f);
+            audio.SetVolume(AudioChannel.Ambience, currentSettings.Audio.AmbienceVolume);
         }
 
         GraphicsSettingsData graphics = currentSettings.Graphics;

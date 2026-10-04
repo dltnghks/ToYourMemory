@@ -1,0 +1,206 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+public sealed class AudioManagerMixerTests
+{
+    private static readonly string[] UserVolumeParameters =
+    {
+        AudioMixerConfig.MasterVolumeParameter,
+        AudioMixerConfig.BgmVolumeParameter,
+        AudioMixerConfig.SfxVolumeParameter,
+        AudioMixerConfig.UiVolumeParameter,
+        AudioMixerConfig.AmbienceVolumeParameter,
+        AudioMixerConfig.VoiceVolumeParameter
+    };
+
+    private readonly Dictionary<string, float> originalVolumes = new Dictionary<string, float>();
+    private GameObject root;
+    private AudioManager manager;
+    private AudioMixerConfig config;
+
+    [UnitySetUp]
+    public IEnumerator SetUp()
+    {
+        // The native mixer accepts parameter changes only while audio is running.
+        if (!Application.isPlaying)
+        {
+            yield return new EnterPlayMode();
+        }
+
+        config = Resources.Load<AudioMixerConfig>(AudioMixerConfig.DefaultResourcePath);
+        Assert.IsNotNull(config);
+        Assert.IsNotNull(config.Mixer);
+        originalVolumes.Clear();
+        for (int i = 0; i < UserVolumeParameters.Length; i++)
+        {
+            string parameter = UserVolumeParameters[i];
+            Assert.IsTrue(config.Mixer.GetFloat(parameter, out float originalVolume), parameter);
+            originalVolumes.Add(parameter, originalVolume);
+            Assert.IsTrue(config.Mixer.SetFloat(parameter, 0f), parameter);
+        }
+
+        root = new GameObject("AudioManagerMixerTests");
+        root.SetActive(false);
+        manager = root.AddComponent<AudioManager>();
+        SerializedObject settings = new SerializedObject(manager);
+        settings.FindProperty("resourcesDefinitionPath").stringValue = string.Empty;
+        settings.FindProperty("initialPooledSources").intValue = 1;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        Invoke(manager, "Awake");
+    }
+
+    [UnityTearDown]
+    public IEnumerator TearDown()
+    {
+        if (root != null)
+        {
+            Object.DestroyImmediate(root);
+        }
+
+        if (config != null && config.Mixer != null)
+        {
+            foreach (KeyValuePair<string, float> entry in originalVolumes)
+            {
+                config.Mixer.SetFloat(entry.Key, entry.Value);
+            }
+        }
+
+        if (Application.isPlaying)
+        {
+            yield return new ExitPlayMode();
+        }
+    }
+
+    [Test]
+    public void VolumesReceivedBeforeStart_AreAppliedWhenStartRuns()
+    {
+        manager.SetVolume(AudioChannel.Master, 0.25f);
+        manager.SetVolume(AudioChannel.Sfx, 0.5f);
+
+        Assert.That(manager.MasterVolume, Is.EqualTo(0.25f));
+        Assert.That(manager.SfxVolume, Is.EqualTo(0.5f));
+        AssertMixerVolume(AudioMixerConfig.MasterVolumeParameter, 0f);
+        AssertMixerVolume(AudioMixerConfig.SfxVolumeParameter, 0f);
+
+        Invoke(manager, "Start");
+
+        AssertMixerVolume(AudioMixerConfig.MasterVolumeParameter, -12.0412f);
+        AssertMixerVolume(AudioMixerConfig.SfxVolumeParameter, -6.0206f);
+    }
+
+    [TestCase(AudioChannel.Master, AudioMixerConfig.MasterVolumeParameter)]
+    [TestCase(AudioChannel.Bgm, AudioMixerConfig.BgmVolumeParameter)]
+    [TestCase(AudioChannel.Sfx, AudioMixerConfig.SfxVolumeParameter)]
+    [TestCase(AudioChannel.Ui, AudioMixerConfig.UiVolumeParameter)]
+    [TestCase(AudioChannel.Ambience, AudioMixerConfig.AmbienceVolumeParameter)]
+    [TestCase(AudioChannel.Voice, AudioMixerConfig.VoiceVolumeParameter)]
+    public void HalfVolume_ControlsOnlyTheRequestedMixerParameter(AudioChannel channel, string parameter)
+    {
+        Invoke(manager, "Start");
+
+        manager.SetVolume(channel, 0.5f);
+
+        for (int i = 0; i < UserVolumeParameters.Length; i++)
+        {
+            string currentParameter = UserVolumeParameters[i];
+            AssertMixerVolume(currentParameter, currentParameter == parameter ? -6.0206f : 0f);
+        }
+    }
+
+    [TestCase(-1f, 0f, -80f)]
+    [TestCase(0f, 0f, -80f)]
+    [TestCase(0.000001f, 0.000001f, -80f)]
+    [TestCase(1f, 1f, 0f)]
+    [TestCase(2f, 1f, 0f)]
+    public void VolumeBounds_ClampUserValuesAndKeepFiniteMixerAttenuation(float input, float expectedVolume, float expectedDb)
+    {
+        Invoke(manager, "Start");
+
+        manager.SetVolume(AudioChannel.Master, input);
+
+        Assert.That(manager.MasterVolume, Is.EqualTo(expectedVolume));
+        AssertMixerVolume(AudioMixerConfig.MasterVolumeParameter, expectedDb);
+    }
+
+    [Test]
+    public void UserVolumeChanges_PreserveTheSourceGainAndOutputGroup()
+    {
+        Invoke(manager, "Start");
+        AudioSource source = GetAvailablePooledSource();
+        SetSourceGain(source, AudioChannel.Ui, 0.37f);
+
+        manager.SetVolume(AudioChannel.Master, 0.1f);
+        manager.SetVolume(AudioChannel.Sfx, 0.5f);
+        manager.SetVolume(AudioChannel.Ui, 0.25f);
+
+        Assert.That(source.volume, Is.EqualTo(0.37f).Within(0.0001f));
+        Assert.AreSame(config.UiGroup, source.outputAudioMixerGroup);
+        AssertMixerVolume(AudioMixerConfig.MasterVolumeParameter, -20f);
+        AssertMixerVolume(AudioMixerConfig.SfxVolumeParameter, -6.0206f);
+        AssertMixerVolume(AudioMixerConfig.UiVolumeParameter, -12.0412f);
+    }
+
+    [Test]
+    public void ReusedPoolSource_ChangesOutputForEachChannel()
+    {
+        AudioSource ui = GetAvailablePooledSource();
+        SetSourceGain(ui, AudioChannel.Ui, 0.8f);
+        Assert.AreSame(config.UiGroup, ui.outputAudioMixerGroup);
+
+        AudioSource sfx = GetAvailablePooledSource();
+        SetSourceGain(sfx, AudioChannel.Sfx, 0.6f);
+        Assert.AreSame(ui, sfx);
+        Assert.AreSame(config.SfxGroup, sfx.outputAudioMixerGroup);
+
+        AudioSource voice = GetAvailablePooledSource();
+        SetSourceGain(voice, AudioChannel.Voice, 0.4f);
+        Assert.AreSame(ui, voice);
+        Assert.AreSame(config.VoiceGroup, voice.outputAudioMixerGroup);
+        Assert.That(voice.volume, Is.EqualTo(0.4f).Within(0.0001f));
+    }
+
+    [Test]
+    public void ResourceConfig_RoutesDefaultSourcesToTheirGroups()
+    {
+        Assert.AreSame(config.SceneMusicGroup, GetChildSource("BGM Source").outputAudioMixerGroup);
+        Assert.AreSame(config.AmbienceGroup, GetChildSource("Ambience Source").outputAudioMixerGroup);
+        Assert.AreSame(config.UiGroup, GetChildSource("UI Source").outputAudioMixerGroup);
+        Assert.AreSame(config.SfxGroup, GetChildSource("SFX Source").outputAudioMixerGroup);
+    }
+
+    private void AssertMixerVolume(string parameter, float expected)
+    {
+        Assert.IsTrue(config.Mixer.GetFloat(parameter, out float actual), parameter);
+        Assert.That(actual, Is.EqualTo(expected).Within(0.001f), parameter);
+    }
+
+    private AudioSource GetChildSource(string name)
+    {
+        Transform sourceTransform = root.transform.Find(name);
+        Assert.IsNotNull(sourceTransform, name);
+        return sourceTransform.GetComponent<AudioSource>();
+    }
+
+    private AudioSource GetAvailablePooledSource()
+    {
+        return (AudioSource)Invoke(manager, "GetAvailablePooledSource");
+    }
+
+    private void SetSourceGain(AudioSource source, AudioChannel channel, float gain)
+    {
+        // Prepare a playing source's gain without starting audio in EditMode.
+        Invoke(manager, "SetSourceVolume", source, channel, gain);
+    }
+
+    private static object Invoke(object instance, string method, params object[] args)
+    {
+        MethodInfo target = instance.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(target, method);
+        return target.Invoke(instance, args);
+    }
+}

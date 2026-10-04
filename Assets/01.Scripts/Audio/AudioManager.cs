@@ -1,10 +1,17 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 
 [DisallowMultipleComponent]
 public sealed class AudioManager : MonoBehaviour
 {
+    private const float MinimumMixerVolumeDb = -80f;
+    private const float MinimumLinearVolume = 0.0001f;
+
+    [Header("Mixer")]
+    [SerializeField] private AudioMixerConfig mixerConfig;
+
     [Header("Definitions")]
     [SerializeField] private string resourcesDefinitionPath = "Audio";
     [SerializeField] private List<SoundDefinition> soundDefinitions = new List<SoundDefinition>();
@@ -29,6 +36,8 @@ public sealed class AudioManager : MonoBehaviour
     private readonly Dictionary<AudioSource, SourceVolume> sourceVolumes = new Dictionary<AudioSource, SourceVolume>();
     private Coroutine bgmFadeRoutine;
     private Coroutine ambienceFadeRoutine;
+    private bool hasValidMixerConfig;
+    private bool mixerStarted;
 
     public float MasterVolume => masterVolume;
     public float BgmVolume => bgmVolume;
@@ -39,10 +48,45 @@ public sealed class AudioManager : MonoBehaviour
 
     private void Awake()
     {
+        LoadMixerConfig();
         EnsureSources();
         LoadResourceDefinitions();
         RebuildDefinitions();
-        ApplyPersistentSourceVolumes();
+    }
+
+    private void Start()
+    {
+        mixerStarted = true;
+        ApplyMixerVolumes();
+    }
+
+    private void LoadMixerConfig()
+    {
+        if (mixerConfig == null)
+        {
+            mixerConfig = Resources.Load<AudioMixerConfig>(AudioMixerConfig.DefaultResourcePath);
+        }
+
+        hasValidMixerConfig = mixerConfig != null
+            && mixerConfig.Mixer != null
+            && IsValidMixerGroup(mixerConfig.MasterGroup)
+            && IsValidMixerGroup(mixerConfig.BgmGroup)
+            && IsValidMixerGroup(mixerConfig.SceneMusicGroup)
+            && IsValidMixerGroup(mixerConfig.SfxGroup)
+            && IsValidMixerGroup(mixerConfig.UiGroup)
+            && IsValidMixerGroup(mixerConfig.AmbienceGroup)
+            && IsValidMixerGroup(mixerConfig.VoiceGroup)
+            && IsValidMixerGroup(mixerConfig.CinematicGroup);
+
+        if (!hasValidMixerConfig)
+        {
+            GameDebugger.LogError("Audio mixer config is missing or incomplete. Managed audio is muted.", this);
+        }
+    }
+
+    private bool IsValidMixerGroup(AudioMixerGroup group)
+    {
+        return group != null && group.audioMixer == mixerConfig.Mixer;
     }
 
     private void LoadResourceDefinitions()
@@ -191,9 +235,11 @@ public sealed class AudioManager : MonoBehaviour
             case AudioChannel.Voice:
                 voiceVolume = clampedVolume;
                 break;
+            default:
+                return;
         }
 
-        ApplyPersistentSourceVolumes();
+        ApplyMixerVolume(channel, clampedVolume);
     }
 
     private void EnsureSources()
@@ -207,6 +253,10 @@ public sealed class AudioManager : MonoBehaviour
         ambienceSource.loop = true;
         uiSource.spatialBlend = 0f;
         sfxSource.spatialBlend = 0f;
+        AssignOutputGroup(bgmSource, AudioChannel.Bgm);
+        AssignOutputGroup(ambienceSource, AudioChannel.Ambience);
+        AssignOutputGroup(uiSource, AudioChannel.Ui);
+        AssignOutputGroup(sfxSource, AudioChannel.Sfx);
 
         while (pooledSources.Count < initialPooledSources)
         {
@@ -220,6 +270,7 @@ public sealed class AudioManager : MonoBehaviour
         sourceObject.transform.SetParent(transform, false);
         AudioSource source = sourceObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
+        AssignOutputGroup(source, AudioChannel.Sfx);
         return source;
     }
 
@@ -365,46 +416,96 @@ public sealed class AudioManager : MonoBehaviour
         return source;
     }
 
-    private float GetChannelVolume(AudioChannel channel)
+    private AudioMixerGroup GetOutputGroup(AudioChannel channel)
     {
-        float channelVolume = 1f;
-        switch (channel)
+        if (!hasValidMixerConfig)
         {
-            case AudioChannel.Bgm:
-                channelVolume = bgmVolume;
-                break;
-            case AudioChannel.Ambience:
-                channelVolume = ambienceVolume;
-                break;
-            case AudioChannel.Sfx:
-                channelVolume = sfxVolume;
-                break;
-            case AudioChannel.Ui:
-                channelVolume = uiVolume;
-                break;
-            case AudioChannel.Voice:
-                channelVolume = voiceVolume;
-                break;
+            return null;
         }
 
-        return masterVolume * channelVolume;
+        switch (channel)
+        {
+            case AudioChannel.Master:
+                return mixerConfig.MasterGroup;
+            case AudioChannel.Bgm:
+                return mixerConfig.SceneMusicGroup;
+            case AudioChannel.Ambience:
+                return mixerConfig.AmbienceGroup;
+            case AudioChannel.Sfx:
+                return mixerConfig.SfxGroup;
+            case AudioChannel.Ui:
+                return mixerConfig.UiGroup;
+            case AudioChannel.Voice:
+                return mixerConfig.VoiceGroup;
+            default:
+                return mixerConfig.SfxGroup;
+        }
     }
 
-    private void ApplyPersistentSourceVolumes()
+    private void AssignOutputGroup(AudioSource source, AudioChannel channel)
     {
-        foreach (KeyValuePair<AudioSource, SourceVolume> entry in sourceVolumes)
+        source.outputAudioMixerGroup = GetOutputGroup(channel);
+        if (!hasValidMixerConfig)
         {
-            if (entry.Key != null)
-            {
-                entry.Key.volume = entry.Value.Gain * GetChannelVolume(entry.Value.Channel);
-            }
+            source.volume = 0f;
+        }
+    }
+
+    private void ApplyMixerVolumes()
+    {
+        ApplyMixerVolume(AudioChannel.Master, masterVolume);
+        ApplyMixerVolume(AudioChannel.Bgm, bgmVolume);
+        ApplyMixerVolume(AudioChannel.Sfx, sfxVolume);
+        ApplyMixerVolume(AudioChannel.Ui, uiVolume);
+        ApplyMixerVolume(AudioChannel.Ambience, ambienceVolume);
+        ApplyMixerVolume(AudioChannel.Voice, voiceVolume);
+    }
+
+    private void ApplyMixerVolume(AudioChannel channel, float volume)
+    {
+        // Settings may arrive before Start; apply the cached values once the mixer is ready.
+        if (!mixerStarted || !hasValidMixerConfig)
+        {
+            return;
+        }
+
+        string parameter;
+        switch (channel)
+        {
+            case AudioChannel.Master:
+                parameter = AudioMixerConfig.MasterVolumeParameter;
+                break;
+            case AudioChannel.Bgm:
+                parameter = AudioMixerConfig.BgmVolumeParameter;
+                break;
+            case AudioChannel.Sfx:
+                parameter = AudioMixerConfig.SfxVolumeParameter;
+                break;
+            case AudioChannel.Ui:
+                parameter = AudioMixerConfig.UiVolumeParameter;
+                break;
+            case AudioChannel.Ambience:
+                parameter = AudioMixerConfig.AmbienceVolumeParameter;
+                break;
+            case AudioChannel.Voice:
+                parameter = AudioMixerConfig.VoiceVolumeParameter;
+                break;
+            default:
+                return;
+        }
+
+        float decibels = Mathf.Max(MinimumMixerVolumeDb, 20f * Mathf.Log10(Mathf.Max(MinimumLinearVolume, Mathf.Clamp01(volume))));
+        if (!mixerConfig.Mixer.SetFloat(parameter, decibels))
+        {
+            GameDebugger.LogError($"Audio mixer volume parameter could not be set: {parameter}", this);
         }
     }
 
     private void SetSourceVolume(AudioSource source, AudioChannel channel, float gain)
     {
         sourceVolumes[source] = new SourceVolume(channel, gain);
-        source.volume = gain * GetChannelVolume(channel);
+        AssignOutputGroup(source, channel);
+        source.volume = hasValidMixerConfig ? gain : 0f;
     }
 
     private readonly struct SourceVolume
