@@ -94,13 +94,13 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 1.8
-  m_Radius: 0.28
+  m_Height: 1.2
+  m_Radius: 0.52
   m_SlopeLimit: 45
-  m_StepOffset: 0.25
-  m_SkinWidth: 0.02
+  m_StepOffset: 0.08
+  m_SkinWidth: 0.01
   m_MinMoveDistance: 0
-  m_Center: {x: 0, y: 0.93, z: 0}
+  m_Center: {x: 0, y: 0.6, z: 0}
 --- !u!114 &6313698934847642804
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -125,8 +125,8 @@ MonoBehaviour:
   JumpTimeout: 0.3
   FallTimeout: 0.15
   Grounded: 1
-  GroundedOffset: -0.14
-  GroundedRadius: 0.28
+  GroundedOffset: -0.04
+  GroundedRadius: 0.52
   GroundLayers:
     serializedVersion: 2
     m_Bits: 1
@@ -136,7 +136,7 @@ MonoBehaviour:
   CameraAngleOverride: 15
   LockCameraPosition: 1
   LookSensitivity: {x: 0, y: 0}
-  movementProfile: {fileID: 11400000, guid: be51be13e2e1f794a8ee24ffa3ae2af8, type: 2}
+  movementProfile: {fileID: 11400000, guid: f730e257c36bcd94da21bc34478acacc, type: 2}
 --- !u!114 &1309464965436692904
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -186,7 +186,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58c8d568288948ada31efffeb5200650, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  settings: {fileID: 11400000, guid: 59f333e282764c71a3db85cef34bd29a, type: 2}
+  settings: {fileID: 11400000, guid: c54454f41f7af554bb58929fa98c6712, type: 2}
   debugGrabInputPressed: 0
   debugMoveInput: {x: 0, y: 0}
   debugHasRecentContact: 0
@@ -338,10 +338,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.25
-  m_Height: 1.8427298
+  m_Radius: 0.56
+  m_Height: 1.24
   m_Direction: 1
-  m_Center: {x: 0, y: 0.8953079, z: 0}
+  m_Center: {x: 0, y: 0.62, z: 0}
 --- !u!114 &8686162658379940400
 MonoBehaviour:
   m_ObjectHideFlags: 0

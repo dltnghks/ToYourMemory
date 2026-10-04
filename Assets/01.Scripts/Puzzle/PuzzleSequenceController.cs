@@ -91,19 +91,35 @@ public sealed class PuzzleSequenceController : MonoBehaviour
             return;
         }
 
-        for (int i = 1; i < puzzles.Length; i++)
+        bool previousPuzzlesCompleted = true;
+        for (int i = 0; i < puzzles.Length; i++)
         {
             PuzzleController puzzle = puzzles[i];
-            if (puzzle != null && puzzle.State == PuzzleState.Available)
+            if (puzzle == null)
             {
-                puzzle.SetLocked();
+                previousPuzzlesCompleted = false;
+                continue;
             }
+
+            if (i > 0)
+            {
+                if (previousPuzzlesCompleted)
+                {
+                    puzzle.SetAvailable();
+                }
+                else if (puzzle.State == PuzzleState.Available)
+                {
+                    puzzle.SetLocked();
+                }
+            }
+
+            previousPuzzlesCompleted &= puzzle.State == PuzzleState.Completed || puzzle.State == PuzzleState.Rewarded;
         }
     }
 
     private void AssignCurrentPuzzleInteractable()
     {
-        if (puzzleInteractable == null || puzzles == null)
+        if (puzzleInteractable == null || puzzles == null || puzzles.Length == 0)
         {
             return;
         }
