@@ -50,6 +50,7 @@ public sealed class ForwardInteractionController : MonoBehaviour
     private bool forwardInteractionHeld;
 
     public bool IsGrabbing { get; private set; }
+    public bool IsMovingObject { get; private set; }
     public bool IsPushing => IsGrabbing && currentGrabMode == ForwardInteractionMode.Push;
     public bool IsPulling => IsGrabbing && currentGrabMode == ForwardInteractionMode.Pull;
 
@@ -71,6 +72,7 @@ public sealed class ForwardInteractionController : MonoBehaviour
 
     private void Update()
     {
+        IsMovingObject = false;
         bool grabInputPressed = IsForwardInteractionPressed();
         bool hasMoveInput = HasMoveInput();
         bool wasGrabbing = IsGrabbing;
@@ -123,6 +125,7 @@ public sealed class ForwardInteractionController : MonoBehaviour
     {
         forwardInteractionHeld = false;
         IsGrabbing = false;
+        IsMovingObject = false;
         grabHoldTimer = 0f;
         lastContactTime = float.NegativeInfinity;
         ClearGrabDirectionLock();
@@ -387,6 +390,7 @@ public sealed class ForwardInteractionController : MonoBehaviour
 
         lastMoveDirection = moveDirection;
         contactedMovable.MoveDuringForwardInteraction(lastMoveDirection, GetCurrentPlayerMoveSpeed(), currentGrabMode);
+        IsMovingObject = moveDirection.sqrMagnitude > 0.0001f;
     }
 
     private void ConfigureGrabMovement()
@@ -444,6 +448,7 @@ public sealed class ForwardInteractionController : MonoBehaviour
 
     private void EndForwardInteraction()
     {
+        IsMovingObject = false;
         if (!grabStarted || contactedMovable == null)
         {
             grabStarted = false;
