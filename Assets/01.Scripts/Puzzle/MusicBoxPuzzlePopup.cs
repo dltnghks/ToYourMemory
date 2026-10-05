@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,6 +10,8 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     [Header("Mixer")]
     [SerializeField] private AudioMixerConfig mixerConfig;
+    [SerializeField, Range(-80f, 0f)] private float sceneMusicAttenuationDb = -12f;
+    [SerializeField, Min(0f)] private float sceneMusicFadeSeconds = 0.25f;
 
     [Header("Music Box Rhythm")]
     [SerializeField] private RectTransform nodeLine;
@@ -48,6 +51,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private int mistakeCount;
     private bool isPlaying;
     private bool hasValidMusicOutput;
+    private IDisposable sceneMusicDuck;
     private Coroutine playRoutine;
     private bool isClearing;
     private Coroutine clearSequenceRoutine;
@@ -95,6 +99,12 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             return;
         }
 
+    }
+
+    private void OnDisable()
+    {
+        StopClearSequence();
+        StopPlayback();
     }
 
     protected override void OnShow()
@@ -157,6 +167,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
         ResetFrequency();
         isPlaying = true;
         musicSource.PlayScheduled(songStartDspTime);
+        sceneMusicDuck = GameServices.Audio?.DuckSceneMusic(sceneMusicAttenuationDb, sceneMusicFadeSeconds);
         playRoutine = StartCoroutine(PlaybackRoutine());
     }
 
@@ -508,6 +519,8 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private void StopPlayback()
     {
         isPlaying = false;
+        sceneMusicDuck?.Dispose();
+        sceneMusicDuck = null;
         if (playRoutine != null)
         {
             StopCoroutine(playRoutine);

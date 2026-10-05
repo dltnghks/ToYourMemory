@@ -45,6 +45,9 @@ public sealed class AudioManagerMixerTests
         }
 
         root = new GameObject("AudioManagerMixerTests");
+        Assert.IsTrue(config.Mixer.GetFloat(AudioMixerConfig.SceneMusicGainParameter, out float originalSceneMusicGain));
+        originalVolumes.Add(AudioMixerConfig.SceneMusicGainParameter, originalSceneMusicGain);
+        Assert.IsTrue(config.Mixer.SetFloat(AudioMixerConfig.SceneMusicGainParameter, 0f));
         root.SetActive(false);
         manager = root.AddComponent<AudioManager>();
         SerializedObject settings = new SerializedObject(manager);
@@ -171,6 +174,92 @@ public sealed class AudioManagerMixerTests
         Assert.AreSame(config.AmbienceGroup, GetChildSource("Ambience Source").outputAudioMixerGroup);
         Assert.AreSame(config.UiGroup, GetChildSource("UI Source").outputAudioMixerGroup);
         Assert.AreSame(config.SfxGroup, GetChildSource("SFX Source").outputAudioMixerGroup);
+    }
+
+    [Test]
+    public void DuckReceivedBeforeStart_IsAppliedWhenStartRuns()
+    {
+        root.SetActive(true);
+        System.IDisposable duck = manager.DuckSceneMusic(-12f, 0f);
+        Assert.IsNotNull(duck);
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, 0f);
+
+        Invoke(manager, "Start");
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, -12f);
+        duck.Dispose();
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, 0f);
+    }
+
+    [Test]
+    public void OverlappingDucks_KeepTheStrongestRequestUntilItIsReleased()
+    {
+        root.SetActive(true);
+        Invoke(manager, "Start");
+        System.IDisposable first = manager.DuckSceneMusic(-12f, 0f);
+        System.IDisposable second = manager.DuckSceneMusic(-20f, 0f);
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, -20f);
+
+        second.Dispose();
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, -12f);
+        second.Dispose();
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, -12f);
+        first.Dispose();
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, 0f);
+    }
+
+    [Test]
+    public void DuckRelease_RestoresTheOriginalSceneMusicGain()
+    {
+        root.SetActive(true);
+        Invoke(manager, "Start");
+        Assert.IsTrue(config.Mixer.SetFloat(AudioMixerConfig.SceneMusicGainParameter, -3f));
+        System.IDisposable duck = manager.DuckSceneMusic(-12f, 0f);
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, -15f);
+
+        duck.Dispose();
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, -3f);
+    }
+
+    [Test]
+    public void UserVolumeChanges_DoNotOverwriteSceneMusicDuckOrItsRelease()
+    {
+        root.SetActive(true);
+        Invoke(manager, "Start");
+        System.IDisposable duck = manager.DuckSceneMusic(-12f, 0f);
+        manager.SetVolume(AudioChannel.Master, 0.5f);
+        manager.SetVolume(AudioChannel.Bgm, 0.25f);
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, -12f);
+
+        duck.Dispose();
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, 0f);
+        AssertMixerVolume(AudioMixerConfig.MasterVolumeParameter, -6.0206f);
+        AssertMixerVolume(AudioMixerConfig.BgmVolumeParameter, -12.0412f);
+    }
+
+    [Test]
+    public void DisablingManager_RestoresSceneMusicAndInvalidatesOutstandingDucks()
+    {
+        root.SetActive(true);
+        Invoke(manager, "Start");
+        System.IDisposable duck = manager.DuckSceneMusic(-12f, 0f);
+        manager.enabled = false;
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, 0f);
+
+        duck.Dispose();
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, 0f);
+        Assert.IsNull(manager.DuckSceneMusic(-12f, 0f));
+    }
+
+    [TestCase(-100f, -80f)]
+    [TestCase(5f, 0f)]
+    public void DuckBounds_ClampAttenuation(float input, float expectedDb)
+    {
+        root.SetActive(true);
+        Invoke(manager, "Start");
+        System.IDisposable duck = manager.DuckSceneMusic(input, 0f);
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, expectedDb);
+        duck.Dispose();
+        AssertMixerVolume(AudioMixerConfig.SceneMusicGainParameter, 0f);
     }
 
     private void AssertMixerVolume(string parameter, float expected)

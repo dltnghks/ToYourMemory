@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -34,8 +35,14 @@ public sealed class AudioManager : MonoBehaviour
     private readonly Dictionary<SoundId, SoundDefinition> definitionById = new Dictionary<SoundId, SoundDefinition>();
     private readonly List<AudioSource> pooledSources = new List<AudioSource>();
     private readonly Dictionary<AudioSource, SourceVolume> sourceVolumes = new Dictionary<AudioSource, SourceVolume>();
+    private readonly Dictionary<int, float> sceneMusicDucks = new Dictionary<int, float>();
     private Coroutine bgmFadeRoutine;
     private Coroutine ambienceFadeRoutine;
+    private Coroutine sceneMusicFadeRoutine;
+    private int nextSceneMusicDuckId;
+    private float sceneMusicBaseGainDb;
+    private float sceneMusicGainDb;
+    private bool hasSceneMusicGain;
     private bool hasValidMixerConfig;
     private bool mixerStarted;
 
@@ -58,6 +65,15 @@ public sealed class AudioManager : MonoBehaviour
     {
         mixerStarted = true;
         ApplyMixerVolumes();
+        hasSceneMusicGain = hasValidMixerConfig && mixerConfig.Mixer.GetFloat(
+            AudioMixerConfig.SceneMusicGainParameter, out sceneMusicBaseGainDb);
+        sceneMusicGainDb = sceneMusicBaseGainDb;
+        if (hasValidMixerConfig && !hasSceneMusicGain)
+        {
+            GameDebugger.LogError("Audio mixer SceneMusic gain parameter is missing. Scene music attenuation is unavailable.", this);
+        }
+
+        RefreshSceneMusicGain(0f);
     }
 
     private void LoadMixerConfig()
@@ -82,6 +98,22 @@ public sealed class AudioManager : MonoBehaviour
         {
             GameDebugger.LogError("Audio mixer config is missing or incomplete. Managed audio is muted.", this);
         }
+    }
+
+    private void OnDisable()
+    {
+        if (sceneMusicFadeRoutine != null)
+        {
+            StopCoroutine(sceneMusicFadeRoutine);
+            sceneMusicFadeRoutine = null;
+        }
+
+        if (sceneMusicDucks.Count > 0 || !Mathf.Approximately(sceneMusicGainDb, sceneMusicBaseGainDb))
+        {
+            ApplySceneMusicGain(sceneMusicBaseGainDb);
+        }
+
+        sceneMusicDucks.Clear();
     }
 
     private bool IsValidMixerGroup(AudioMixerGroup group)
@@ -240,6 +272,97 @@ public sealed class AudioManager : MonoBehaviour
         }
 
         ApplyMixerVolume(channel, clampedVolume);
+    }
+
+    public IDisposable DuckSceneMusic(float attenuationDb, float fadeSeconds = 0.25f)
+    {
+        if (!hasValidMixerConfig || !isActiveAndEnabled || (mixerStarted && !hasSceneMusicGain))
+        {
+            return null;
+        }
+
+        // Keep the original baseline while a previous request is still fading out.
+        if (mixerStarted && sceneMusicDucks.Count == 0 && sceneMusicFadeRoutine == null &&
+            mixerConfig.Mixer.GetFloat(AudioMixerConfig.SceneMusicGainParameter, out float currentGainDb))
+        {
+            sceneMusicBaseGainDb = currentGainDb;
+            sceneMusicGainDb = currentGainDb;
+        }
+
+        int requestId = ++nextSceneMusicDuckId;
+        sceneMusicDucks.Add(requestId, Mathf.Clamp(attenuationDb, MinimumMixerVolumeDb, 0f));
+        RefreshSceneMusicGain(fadeSeconds);
+        return new SceneMusicDuck(this, requestId, fadeSeconds);
+    }
+
+    private void ReleaseSceneMusicDuck(int requestId, float fadeSeconds)
+    {
+        if (!sceneMusicDucks.Remove(requestId))
+        {
+            return;
+        }
+
+        RefreshSceneMusicGain(fadeSeconds);
+    }
+
+    private void RefreshSceneMusicGain(float fadeSeconds)
+    {
+        if (!mixerStarted || !hasSceneMusicGain)
+        {
+            return;
+        }
+
+        float attenuationDb = 0f;
+        foreach (float requestedAttenuation in sceneMusicDucks.Values)
+        {
+            attenuationDb = Mathf.Min(attenuationDb, requestedAttenuation);
+        }
+
+        float targetGainDb = Mathf.Max(MinimumMixerVolumeDb, sceneMusicBaseGainDb + attenuationDb);
+        if (sceneMusicFadeRoutine != null)
+        {
+            StopCoroutine(sceneMusicFadeRoutine);
+            sceneMusicFadeRoutine = null;
+        }
+
+        if (fadeSeconds <= 0f || Mathf.Approximately(sceneMusicGainDb, targetGainDb))
+        {
+            ApplySceneMusicGain(targetGainDb);
+            return;
+        }
+
+        sceneMusicFadeRoutine = StartCoroutine(FadeSceneMusicGainRoutine(targetGainDb, fadeSeconds));
+    }
+
+    private IEnumerator FadeSceneMusicGainRoutine(float targetGainDb, float fadeSeconds)
+    {
+        float startGainDb = sceneMusicGainDb;
+        float elapsed = 0f;
+        while (elapsed < fadeSeconds)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            ApplySceneMusicGain(Mathf.Lerp(startGainDb, targetGainDb, elapsed / fadeSeconds));
+            yield return null;
+        }
+
+        ApplySceneMusicGain(targetGainDb);
+        sceneMusicFadeRoutine = null;
+    }
+
+    private void ApplySceneMusicGain(float gainDb)
+    {
+        if (!mixerStarted || !hasSceneMusicGain)
+        {
+            return;
+        }
+
+        if (!mixerConfig.Mixer.SetFloat(AudioMixerConfig.SceneMusicGainParameter, gainDb))
+        {
+            GameDebugger.LogError("Audio mixer SceneMusic gain parameter could not be set.", this);
+            return;
+        }
+
+        sceneMusicGainDb = gainDb;
     }
 
     private void EnsureSources()
@@ -506,6 +629,29 @@ public sealed class AudioManager : MonoBehaviour
         sourceVolumes[source] = new SourceVolume(channel, gain);
         AssignOutputGroup(source, channel);
         source.volume = hasValidMixerConfig ? gain : 0f;
+    }
+
+    private sealed class SceneMusicDuck : IDisposable
+    {
+        private AudioManager manager;
+        private readonly int requestId;
+        private readonly float fadeSeconds;
+
+        public SceneMusicDuck(AudioManager manager, int requestId, float fadeSeconds)
+        {
+            this.manager = manager;
+            this.requestId = requestId;
+            this.fadeSeconds = fadeSeconds;
+        }
+
+        public void Dispose()
+        {
+            if (manager != null)
+            {
+                manager.ReleaseSceneMusicDuck(requestId, fadeSeconds);
+                manager = null;
+            }
+        }
     }
 
     private readonly struct SourceVolume
