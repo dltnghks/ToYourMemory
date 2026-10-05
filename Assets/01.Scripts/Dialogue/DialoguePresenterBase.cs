@@ -18,6 +18,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
     [SerializeField] private TMP_Text dialogueText;
     [SerializeField] private Button advanceButton;
     [SerializeField] private UIPresentation presentation;
+    [SerializeField] private DialoguePortraitView portraitView;
 
     private readonly DialogueTypewriter typewriter = new DialogueTypewriter();
     private GameObject presenterObject;
@@ -43,7 +44,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
         UpdateTypewriter();
     }
 
-    public void ShowLine(DialogueLineDefinition line, string text)
+    public void ShowLine(DialogueLineDefinition line, string text, string displayName = null, Sprite portrait = null)
     {
         EnsureView();
         if (line == null || dialogueText == null || canvasGroup == null || presenterObject == null)
@@ -60,7 +61,12 @@ public abstract class DialoguePresenterBase : MonoBehaviour
 
         if (speakerText != null)
         {
-            speakerText.text = line.SpeakerId;
+            speakerText.text = string.IsNullOrWhiteSpace(displayName) ? line.SpeakerId : displayName;
+        }
+
+        if (portraitView != null)
+        {
+            portraitView.ShowPortrait(portrait);
         }
 
         OnBeforeShowLine(line);
@@ -136,8 +142,8 @@ public abstract class DialoguePresenterBase : MonoBehaviour
     {
         Transform questionIndicator = FindChildByName(root, "EmotionQuestionBubble");
         Transform exclamationIndicator = FindChildByName(root, "EmotionExclamationBubble");
-        bool showQuestion = string.Equals(emotion, "confused", StringComparison.OrdinalIgnoreCase);
-        bool showExclamation = string.Equals(emotion, "angry", StringComparison.OrdinalIgnoreCase);
+        bool showQuestion = string.Equals(emotion?.Trim(), "confused", StringComparison.OrdinalIgnoreCase);
+        bool showExclamation = string.Equals(emotion?.Trim(), "angry", StringComparison.OrdinalIgnoreCase);
 
         if (questionIndicator != null)
         {

@@ -193,7 +193,11 @@ public sealed class DialogueManager : MonoBehaviour
                 bubbleDialoguePresenter.SetAnchor(anchor);
             }
 
-            activePresenter.ShowLine(line, line.Text);
+            DialogueCharacterDefinition character = database != null && database.CharacterCatalog != null
+                ? database.CharacterCatalog.FindCharacter(line.SpeakerId)
+                : null;
+            activePresenter.ShowLine(line, line.Text, character != null ? character.DisplayName : null,
+                character != null ? character.GetPortrait(line.Emotion) : null);
         }
         finally
         {

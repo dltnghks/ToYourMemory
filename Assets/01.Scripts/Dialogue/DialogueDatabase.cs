@@ -41,6 +41,10 @@ public enum DialogueEventType
 [CreateAssetMenu(menuName = "ToYourMemory/Dialogue Database", fileName = "DialogueDatabase")]
 public sealed class DialogueDatabase : ScriptableObject
 {
+    [SerializeField] private DialogueCharacterCatalog characterCatalog;
+
+    public DialogueCharacterCatalog CharacterCatalog => characterCatalog;
+
     [SerializeField] private List<DialogueGroupAsset> groups = new List<DialogueGroupAsset>();
     [SerializeField] private List<DialogueAnchorDefinition> anchors = new List<DialogueAnchorDefinition>();
     [SerializeField] private List<DialogueEventDefinition> events = new List<DialogueEventDefinition>();

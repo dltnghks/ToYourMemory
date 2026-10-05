@@ -755,6 +755,7 @@ MonoBehaviour:
   dialogueText: {fileID: 725302424719064021}
   advanceButton: {fileID: 4786737502479903684}
   presentation: {fileID: 5162560933637567740}
+  portraitView: {fileID: 7565293175747574869}
   defaultAnchoredPosition: {x: 0, y: -100}
   bubbleBackground: {fileID: 4491137752923961207}
   playerBubbleSprite: {fileID: 21300000, guid: 49d1962332c537e4eb9fc476fbd2ce07, type: 3}
@@ -908,6 +909,7 @@ GameObject:
   - component: {fileID: 6436215388277101758}
   - component: {fileID: 6560071559328915338}
   - component: {fileID: 6617052566152006816}
+  - component: {fileID: 7565293175747574869}
   m_Layer: 5
   m_Name: SpeakerImage
   m_TagString: Untagged
@@ -949,14 +951,14 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7748318185785714896}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.7264151, g: 0.4762816, b: 0.4762816, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -964,7 +966,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 0}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -972,6 +974,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7565293175747574869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7748318185785714896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 276ad7aaca6467545b96754a50aa354f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialoguePortraitView
+  portraitImage: {fileID: 6617052566152006816}
 --- !u!1 &7938483445586042296
 GameObject:
   m_ObjectHideFlags: 0
