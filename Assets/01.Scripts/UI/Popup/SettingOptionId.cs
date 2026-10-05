@@ -6,9 +6,8 @@ public enum SettingOptionId
     DialogueSpeed,
     MouseSensitivity,
     CameraZoomSpeed,
-    GamepadEnabled,
-    GamepadCursorSensitivity,
-    MasterVolume,
+    // Preserve serialized IDs after removing gamepad options.
+    MasterVolume = 8,
     BgmVolume,
     SfxVolume,
     ScreenMode,
