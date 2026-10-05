@@ -127,7 +127,7 @@ public sealed class SettingsManager : MonoBehaviour
         GraphicsSettingsData graphics = currentSettings.Graphics;
         if (graphics.QualityLevel >= 0)
         {
-            int qualityLevel = Mathf.Clamp(graphics.QualityLevel, 0, QualitySettings.names.Length - 1);
+            int qualityLevel = SettingsBindingCatalog.GetRuntimeQualityLevel(graphics.QualityLevel);
             if (QualitySettings.GetQualityLevel() != qualityLevel)
             {
                 QualitySettings.SetQualityLevel(qualityLevel, true);

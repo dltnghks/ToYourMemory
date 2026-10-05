@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -68,6 +69,90 @@ public sealed class SettingsBindingCatalogTests
         ChoiceSettingOptionDefinition qualityDefinition = AssetDatabase.LoadAssetAtPath<ChoiceSettingOptionDefinition>(
             ChoiceOptionsFolder + "/QualityLevel.asset");
         Assert.IsNotNull(qualityDefinition);
-        CollectionAssert.AreEqual(QualitySettings.names, SettingsBindingCatalog.GetChoiceOptions(qualityDefinition));
+        CollectionAssert.AreEqual(new[] { "낮음", "보통", "높음" }, SettingsBindingCatalog.GetChoiceOptions(qualityDefinition));
+        Assert.IsTrue(SettingsBindingCatalog.IsChoiceOptionCountSupported(SettingOptionId.QualityLevel, 3));
+        Assert.IsFalse(SettingsBindingCatalog.IsChoiceOptionCountSupported(SettingOptionId.QualityLevel, 2));
+
+        Assert.IsTrue(SettingsBindingCatalog.TryCreateChoiceBinding(SettingOptionId.QualityLevel,
+            settings, out int qualityIndex, out Action<int> setQuality));
+        Assert.That(qualityIndex, Is.InRange(0, 2));
+        setQuality(2);
+        Assert.AreEqual(2, settings.Graphics.QualityLevel);
+        string[] profileNames = { "Low", "Medium", "High" };
+        for (int i = 0; i < profileNames.Length; i++)
+        {
+            Assert.AreEqual(profileNames[i], QualitySettings.names[SettingsBindingCatalog.GetRuntimeQualityLevel(i)]);
+        }
+    }
+
+    [Test]
+    public void ChangingOptions_BringsActiveRowToFrontAndRestoresOrder()
+    {
+        GameObject popupObject = PrefabUtility.LoadPrefabContents(PopupPrefabPath);
+        try
+        {
+            popupObject.SetActive(true);
+            UISettingPopup popup = popupObject.GetComponent<UISettingPopup>();
+            foreach (SettingPageView page in popupObject.GetComponentsInChildren<SettingPageView>(true))
+            {
+                page.SetVisible(true);
+            }
+
+            SettingSliderOption mouse = popupObject.GetComponentsInChildren<SettingSliderOption>(true)
+                .Single(option => option.OptionId == SettingOptionId.MouseSensitivity);
+            SettingChoiceOption quality = popupObject.GetComponentsInChildren<SettingChoiceOption>(true)
+                .Single(option => option.OptionId == SettingOptionId.QualityLevel);
+            SettingSliderOption brightness = popupObject.GetComponentsInChildren<SettingSliderOption>(true)
+                .Single(option => option.OptionId == SettingOptionId.Brightness);
+            typeof(SettingSliderOption).GetMethod("Awake",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(mouse, null);
+            SettingsData settings = SettingsData.CreateDefault();
+            SettingsPopupBindings.Bind(popup, settings);
+
+            int mouseSiblingIndex = mouse.transform.GetSiblingIndex();
+            int qualitySiblingIndex = quality.transform.GetSiblingIndex();
+            int brightnessSiblingIndex = brightness.transform.GetSiblingIndex();
+            Vector2 mousePosition = ((RectTransform)mouse.transform).anchoredPosition;
+            Vector2 qualityPosition = ((RectTransform)quality.transform).anchoredPosition;
+            mouse.SetValue(0.35f);
+            UnityEngine.UI.Outline mouseOutline = mouse.transform.Find("Background").GetComponent<UnityEngine.UI.Outline>();
+            Assert.AreEqual(0.35f, settings.Control.MouseSensitivity);
+            Assert.IsNotNull(mouseOutline);
+            Assert.IsTrue(mouseOutline.enabled);
+            Assert.AreEqual(mouse.transform.parent.childCount - 1, mouse.transform.GetSiblingIndex());
+            Assert.AreEqual(mousePosition, ((RectTransform)mouse.transform).anchoredPosition);
+
+            quality.name = "QualityElement";
+            quality.SelectNext();
+            UnityEngine.UI.Outline qualityOutline = quality.transform.Find("Background").GetComponent<UnityEngine.UI.Outline>();
+            Assert.AreEqual(quality.Index, settings.Graphics.QualityLevel);
+            Assert.IsNotNull(qualityOutline);
+            Assert.IsTrue(qualityOutline.enabled);
+            Assert.IsFalse(mouseOutline.enabled);
+            Assert.AreEqual(new Color(1f, 134f / 255f, 0f, 1f), qualityOutline.effectColor);
+            Assert.AreEqual(mouseSiblingIndex, mouse.transform.GetSiblingIndex());
+            Assert.AreEqual(quality.transform.parent.childCount - 1, quality.transform.GetSiblingIndex());
+            Assert.AreEqual(qualityPosition, ((RectTransform)quality.transform).anchoredPosition);
+            Assert.AreEqual(1, popupObject.GetComponentsInChildren<UnityEngine.UI.Outline>(true).Count(outline => outline.enabled));
+
+            quality.SelectNext();
+            Assert.AreEqual(quality.transform.parent.childCount - 1, quality.transform.GetSiblingIndex());
+            popup.HighlightOption(brightness);
+            Assert.AreEqual(qualitySiblingIndex, quality.transform.GetSiblingIndex());
+            Assert.AreEqual(brightness.transform.parent.childCount - 1, brightness.transform.GetSiblingIndex());
+            Assert.IsFalse(qualityOutline.enabled);
+            Assert.AreEqual(1, popupObject.GetComponentsInChildren<UnityEngine.UI.Outline>(true).Count(outline => outline.enabled));
+
+            typeof(UISettingPopup).GetMethod("ClearKeyboardHighlight",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(popup, null);
+            Assert.AreEqual(brightnessSiblingIndex, brightness.transform.GetSiblingIndex());
+            Assert.AreEqual(qualitySiblingIndex, quality.transform.GetSiblingIndex());
+            Assert.AreEqual(mouseSiblingIndex, mouse.transform.GetSiblingIndex());
+            Assert.AreEqual(0, popupObject.GetComponentsInChildren<UnityEngine.UI.Outline>(true).Count(outline => outline.enabled));
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(popupObject);
+        }
     }
 }

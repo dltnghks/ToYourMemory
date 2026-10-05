@@ -1,4 +1,7 @@
 using NUnit.Framework;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
 using UnityEngine;
 
 public sealed class SettingsTests
@@ -87,7 +90,7 @@ public sealed class SettingsTests
         manager.Reload();
         Assert.AreEqual(0.4f, manager.Current.Audio.MasterVolume);
         Assert.AreEqual(1f, manager.Current.Audio.BgmVolume);
-        Assert.AreEqual(-1, manager.Current.Graphics.QualityLevel);
+        Assert.AreEqual((int)GraphicsQualityLevel.Medium, manager.Current.Graphics.QualityLevel);
         Assert.AreEqual(DialogueSpeed.Normal, manager.Current.Game.DialogueSpeed);
     }
 
@@ -114,5 +117,64 @@ public sealed class SettingsTests
         Assert.AreEqual(0.2f, manager.Current.Audio.MasterVolume);
         manager.Cancel();
         Assert.AreEqual(0.2f, manager.Working.Audio.MasterVolume);
+    }
+
+    [Test]
+    public void ResetButton_RestoresDefaultsAndKeepsEditingInTheOpenTab()
+    {
+        manager.Working.Audio.MasterVolume = 0.2f;
+        manager.Working.Graphics.QualityLevel = (int)GraphicsQualityLevel.High;
+        manager.Apply();
+        string appliedJson = PlayerPrefs.GetString(PreferencesKey);
+
+        FieldInfo settingsService = typeof(GameServices).GetField("settings", BindingFlags.Static | BindingFlags.NonPublic);
+        object previousService = settingsService.GetValue(null);
+        GameObject popupObject = PrefabUtility.LoadPrefabContents("Assets/04.Prefabs/UI/Popup/UISetting/UISetting.prefab");
+        try
+        {
+            settingsService.SetValue(null, manager);
+            UISettingPopup popup = popupObject.GetComponent<UISettingPopup>();
+            SerializedObject presentation = new SerializedObject(popupObject.GetComponent<UIPresentation>());
+            presentation.FindProperty("preset").objectReferenceValue = null;
+            presentation.ApplyModifiedPropertiesWithoutUndo();
+            typeof(UISettingPopup).GetField("confirmSoundId", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(popup, SoundId.None);
+            typeof(UISettingPopup).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(popup, null);
+
+            SettingSliderOption volume = popupObject.GetComponentsInChildren<SettingSliderOption>(true)
+                .Single(option => option.OptionId == SettingOptionId.MasterVolume);
+            typeof(SettingSliderOption).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(volume, null);
+            popup.Show();
+            typeof(UISettingPopup).GetMethod("ShowCategory", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(popup, new object[] { SettingCategory.Audio });
+            int volumeSiblingIndex = volume.transform.GetSiblingIndex();
+            volume.SetValue(0.45f);
+            Assert.IsTrue(popup.IsOpen);
+            Assert.AreEqual(0.45f, manager.Working.Audio.MasterVolume);
+
+            UnityEngine.UI.Button reset = popupObject.GetComponentsInChildren<UnityEngine.UI.Button>(true)
+                .Single(button => button.name == "ResetButton");
+            reset.onClick.Invoke();
+            Assert.IsTrue(popup.IsOpen);
+            Assert.IsTrue(popupObject.activeSelf);
+            Assert.IsTrue(popupObject.GetComponentsInChildren<SettingPageView>(true)
+                .Single(page => page.Category == SettingCategory.Audio).gameObject.activeSelf);
+            Assert.AreEqual(JsonUtility.ToJson(SettingsData.CreateDefault()), JsonUtility.ToJson(manager.Working));
+            Assert.AreEqual(1f, volume.Value);
+            Assert.AreEqual((int)GraphicsQualityLevel.Medium, popupObject.GetComponentsInChildren<SettingChoiceOption>(true)
+                .Single(option => option.OptionId == SettingOptionId.QualityLevel).Index);
+            Assert.AreEqual(0.2f, manager.Current.Audio.MasterVolume);
+            Assert.AreEqual(appliedJson, PlayerPrefs.GetString(PreferencesKey));
+            Assert.AreEqual(volumeSiblingIndex, volume.transform.GetSiblingIndex());
+            Assert.AreEqual(0, popupObject.GetComponentsInChildren<UnityEngine.UI.Outline>(true).Count(outline => outline.enabled));
+
+            volume.SetValue(0.65f);
+            Assert.AreEqual(0.65f, manager.Working.Audio.MasterVolume);
+            Assert.IsTrue(popup.IsOpen);
+        }
+        finally
+        {
+            settingsService.SetValue(null, previousService);
+            PrefabUtility.UnloadPrefabContents(popupObject);
+        }
     }
 }

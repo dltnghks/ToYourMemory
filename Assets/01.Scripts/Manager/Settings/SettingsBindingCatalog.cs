@@ -4,6 +4,8 @@ using UnityEngine;
 
 public static class SettingsBindingCatalog
 {
+    private static readonly string[] QualityProfileNames = { "Low", "Medium", "High" };
+
     private static readonly FrameRateLimit[] FrameRates =
     {
         FrameRateLimit.Unlimited, FrameRateLimit.Fps30, FrameRateLimit.Fps60, FrameRateLimit.Fps120
@@ -30,10 +32,10 @@ public static class SettingsBindingCatalog
                 SettingOptionId.QualityLevel,
                 new ChoiceAccessor(
                     settings => settings.Graphics.QualityLevel < 0
-                        ? QualitySettings.GetQualityLevel()
+                        ? GetCurrentQualityChoiceIndex()
                         : settings.Graphics.QualityLevel,
                     (settings, index) => settings.Graphics.QualityLevel = index,
-                    0)
+                    QualityProfileNames.Length)
             },
             {
                 SettingOptionId.FrameRateLimit,
@@ -78,6 +80,27 @@ public static class SettingsBindingCatalog
         return definition.ChoiceSource == SettingChoiceSource.QualityLevels
             ? QualitySettings.names
             : definition.ChoiceOptions;
+    }
+
+    public static int GetRuntimeQualityLevel(int choiceIndex)
+    {
+        choiceIndex = Mathf.Clamp(choiceIndex, 0, QualityProfileNames.Length - 1);
+        string[] names = QualitySettings.names;
+        int profileIndex = Array.FindIndex(names,
+            name => string.Equals(name, QualityProfileNames[choiceIndex], StringComparison.Ordinal));
+        return profileIndex >= 0 ? profileIndex : Mathf.Clamp(choiceIndex, 0, names.Length - 1);
+    }
+
+    private static int GetCurrentQualityChoiceIndex()
+    {
+        string currentName = QualitySettings.names[QualitySettings.GetQualityLevel()];
+        int choiceIndex = Array.IndexOf(QualityProfileNames, currentName);
+        if (choiceIndex >= 0)
+        {
+            return choiceIndex;
+        }
+
+        return string.Equals(currentName, "Mobile", StringComparison.Ordinal) ? 0 : 1;
     }
 
     public static bool TryCreateChoiceBinding(SettingOptionId optionId, SettingsData settings,

@@ -7,21 +7,21 @@ public static class SettingsPopupBindings
     {
         foreach (SettingChoiceOption option in popup.GetComponentsInChildren<SettingChoiceOption>(true))
         {
-            BindChoice(option, settings);
+            BindChoice(popup, option, settings);
         }
 
         foreach (SettingSliderOption option in popup.GetComponentsInChildren<SettingSliderOption>(true))
         {
-            BindSlider(option, settings);
+            BindSlider(popup, option, settings);
         }
 
         foreach (SettingToggleOption option in popup.GetComponentsInChildren<SettingToggleOption>(true))
         {
-            BindToggle(option, settings);
+            BindToggle(popup, option, settings);
         }
     }
 
-    private static void BindChoice(SettingChoiceOption option, SettingsData settings)
+    private static void BindChoice(UISettingPopup popup, SettingChoiceOption option, SettingsData settings)
     {
         ChoiceSettingOptionDefinition definition = option.Definition;
         if (definition == null)
@@ -45,11 +45,15 @@ public static class SettingsPopupBindings
         }
 
         option.Initialize(definition.DisplayName, choices, index,
-            valueChanged == null ? null : (selectedIndex, _) => valueChanged(selectedIndex));
+            valueChanged == null ? null : (selectedIndex, _) =>
+            {
+                valueChanged(selectedIndex);
+                popup.HighlightOption(option);
+            });
         SetAvailable(option, definition.IsAvailable && hasBinding);
     }
 
-    private static void BindSlider(SettingSliderOption option, SettingsData settings)
+    private static void BindSlider(UISettingPopup popup, SettingSliderOption option, SettingsData settings)
     {
         SliderSettingOptionDefinition definition = option.Definition;
         if (definition == null)
@@ -67,11 +71,15 @@ public static class SettingsPopupBindings
             LogMissingBinding(definition, option);
         }
 
-        option.Initialize(definition.DisplayName, initialValue, valueChanged);
+        option.Initialize(definition.DisplayName, initialValue, valueChanged == null ? null : value =>
+        {
+            valueChanged(value);
+            popup.HighlightOption(option);
+        });
         SetAvailable(option, definition.IsAvailable && hasBinding);
     }
 
-    private static void BindToggle(SettingToggleOption option, SettingsData settings)
+    private static void BindToggle(UISettingPopup popup, SettingToggleOption option, SettingsData settings)
     {
         ToggleSettingOptionDefinition definition = option.Definition;
         if (definition == null)
@@ -88,7 +96,11 @@ public static class SettingsPopupBindings
             LogMissingBinding(definition, option);
         }
 
-        option.Initialize(definition.DisplayName, initialValue, valueChanged);
+        option.Initialize(definition.DisplayName, initialValue, valueChanged == null ? null : value =>
+        {
+            valueChanged(value);
+            popup.HighlightOption(option);
+        });
         SetAvailable(option, definition.IsAvailable && hasBinding);
     }
 

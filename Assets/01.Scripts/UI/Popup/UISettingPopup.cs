@@ -12,10 +12,10 @@ public sealed class UISettingPopup : UIPopupBase
     [SerializeField] private SettingTabButton[] tabButtons;
     [SerializeField] private SettingPageView[] pages;
     [SerializeField] private Button confirmButton;
-    [SerializeField] private Button returnButton;
+    [SerializeField, UnityEngine.Serialization.FormerlySerializedAs("returnButton")] private Button resetButton;
     [SerializeField] private SettingCategory defaultCategory = SettingCategory.Game;
 
-    [Header("Keyboard Focus")]
+    [Header("Active Option Highlight")]
     [SerializeField] private Color keyboardHighlightColor = new Color(1f, 134f / 255f, 0f, 1f);
     [SerializeField] private Vector2 keyboardHighlightDistance = new Vector2(3f, -3f);
 
@@ -29,6 +29,9 @@ public sealed class UISettingPopup : UIPopupBase
     private bool initialized;
     private GameObject currentKeyboardSelectedObject;
     private Outline currentKeyboardOutline;
+    private Transform highlightedOptionRoot;
+    private Transform highlightedOptionParent;
+    private int highlightedOptionSiblingIndex = -1;
     private SettingsManager settingsManager;
     private bool isEditingSettings;
 
@@ -114,7 +117,8 @@ public sealed class UISettingPopup : UIPopupBase
         tabButtons = GetComponentsInChildren<SettingTabButton>(true);
         pages = GetComponentsInChildren<SettingPageView>(true);
         confirmButton = confirmButton != null ? confirmButton : FindChildComponent<Button>("ConfirmButton");
-        returnButton = returnButton != null ? returnButton : FindChildComponent<Button>("ReturnButton");
+        resetButton = resetButton != null ? resetButton : FindChildComponent<Button>("ResetButton");
+        resetButton = resetButton != null ? resetButton : FindChildComponent<Button>("ReturnButton");
     }
 
     private T FindChildComponent<T>(string childName) where T : Component
@@ -157,10 +161,11 @@ public sealed class UISettingPopup : UIPopupBase
             confirmButton.onClick.AddListener(ApplySettings);
         }
 
-        if (returnButton != null)
+        if (resetButton != null)
         {
-            returnButton.onClick.RemoveListener(CloseWithCancelSound);
-            returnButton.onClick.AddListener(CloseWithCancelSound);
+            resetButton.onClick.RemoveListener(CloseWithCancelSound);
+            resetButton.onClick.RemoveListener(ResetSettings);
+            resetButton.onClick.AddListener(ResetSettings);
         }
     }
 
@@ -400,14 +405,45 @@ public sealed class UISettingPopup : UIPopupBase
             return;
         }
 
-        Transform optionRoot = FindOptionRoot(selectedObject.transform);
         Graphic highlightGraphic = FindHighlightGraphic(selectedObject);
         if (highlightGraphic == null)
         {
             return;
         }
 
-        optionRoot.SetAsLastSibling();
+        SetOptionOutline(highlightGraphic);
+    }
+
+    public void HighlightOption(Component option)
+    {
+        ClearKeyboardHighlight();
+        currentKeyboardSelectedObject = EventSystem.current != null
+            ? EventSystem.current.currentSelectedGameObject : null;
+
+        Transform optionRoot = option != null ? FindOptionRoot(option.transform) : null;
+        if (optionRoot == null || !optionRoot.gameObject.activeInHierarchy)
+        {
+            return;
+        }
+
+        Graphic highlightGraphic = FindChildGraphic(optionRoot, "Background");
+        if (highlightGraphic != null)
+        {
+            SetOptionOutline(highlightGraphic);
+        }
+    }
+
+    private void SetOptionOutline(Graphic highlightGraphic)
+    {
+        Transform optionRoot = FindOptionRoot(highlightGraphic.transform);
+        if (optionRoot != null && optionRoot.parent != null)
+        {
+            highlightedOptionRoot = optionRoot;
+            highlightedOptionParent = optionRoot.parent;
+            highlightedOptionSiblingIndex = optionRoot.GetSiblingIndex();
+            optionRoot.SetAsLastSibling();
+        }
+
         currentKeyboardOutline = GetOrCreateKeyboardOutline(highlightGraphic);
         currentKeyboardOutline.effectColor = keyboardHighlightColor;
         currentKeyboardOutline.effectDistance = keyboardHighlightDistance;
@@ -422,6 +458,15 @@ public sealed class UISettingPopup : UIPopupBase
             currentKeyboardOutline.enabled = false;
         }
 
+        if (highlightedOptionRoot != null && highlightedOptionRoot.parent == highlightedOptionParent &&
+            highlightedOptionSiblingIndex >= 0)
+        {
+            highlightedOptionRoot.SetSiblingIndex(highlightedOptionSiblingIndex);
+        }
+
+        highlightedOptionRoot = null;
+        highlightedOptionParent = null;
+        highlightedOptionSiblingIndex = -1;
         currentKeyboardOutline = null;
         currentKeyboardSelectedObject = null;
     }
@@ -445,7 +490,11 @@ public sealed class UISettingPopup : UIPopupBase
     {
         if (!keyboardOutlines.TryGetValue(graphic, out Outline outline) || outline == null)
         {
-            outline = graphic.gameObject.AddComponent<Outline>();
+            outline = graphic.GetComponent<UnityEngine.UI.Outline>();
+            if (outline == null)
+            {
+                outline = graphic.gameObject.AddComponent<UnityEngine.UI.Outline>();
+            }
             outline.enabled = false;
             keyboardOutlines[graphic] = outline;
         }
@@ -475,8 +524,9 @@ public sealed class UISettingPopup : UIPopupBase
         Transform cursor = selectedTransform;
         while (cursor != null && cursor != transform)
         {
-            if (cursor.name.StartsWith("ToggleElement", StringComparison.Ordinal) ||
-                cursor.name.StartsWith("SelectElement", StringComparison.Ordinal))
+            if (cursor.GetComponent<SettingChoiceOption>() != null ||
+                cursor.GetComponent<SettingSliderOption>() != null ||
+                cursor.GetComponent<SettingToggleOption>() != null)
             {
                 return cursor;
             }
@@ -499,14 +549,6 @@ public sealed class UISettingPopup : UIPopupBase
             }
         }
 
-        foreach (Transform child in children)
-        {
-            if (child.name == childName && child.TryGetComponent(out Graphic graphic))
-            {
-                return graphic;
-            }
-        }
-
         return null;
     }
 
@@ -521,6 +563,20 @@ public sealed class UISettingPopup : UIPopupBase
         isEditingSettings = false;
         PlayUiSound(confirmSoundId);
         Close();
+    }
+
+    private void ResetSettings()
+    {
+        if (!isEditingSettings || settingsManager == null)
+        {
+            return;
+        }
+
+        settingsManager.ResetWorkingToDefaults();
+        SettingsPopupBindings.Bind(this, settingsManager.Working);
+        ClearKeyboardHighlight();
+        ClearPopupSelection();
+        PlayUiSound(confirmSoundId);
     }
 
     private void CloseWithCancelSound()
