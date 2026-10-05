@@ -4,6 +4,7 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
 {
+    [SerializeField] private GameObject sebastian;
     [SerializeField] private FlowObjectDefinition sebastianFlowObject;
     [SerializeField] private PuzzleDefinition curtainPuzzleDefinition;
     [SerializeField] private RepairPuzzleDefinition repairPuzzleDefinition;
@@ -17,7 +18,6 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
 
     private bool hasSebastianAppeared;
     private bool hasReceivedDoorknob;
-    private GameObject sebastian;
 
     public bool CanTalkToSebastian
     {
@@ -204,19 +204,21 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
 
     private void ConfigureSebastian()
     {
-        sebastian = null;
-        Transform[] sceneTransforms = FindObjectsByType<Transform>(
-            FindObjectsInactive.Include,
-            FindObjectsSortMode.None);
-        for (int i = 0; i < sceneTransforms.Length; i++)
+        if (sebastian == null)
         {
-            Transform candidate = sceneTransforms[i];
-            if (candidate != null &&
-                candidate.name == "Sebastian" &&
-                candidate.gameObject.scene == gameObject.scene)
+            Transform[] sceneTransforms = FindObjectsByType<Transform>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+            for (int i = 0; i < sceneTransforms.Length; i++)
             {
-                sebastian = candidate.gameObject;
-                break;
+                Transform candidate = sceneTransforms[i];
+                if (candidate != null &&
+                    candidate.name == "Sebastian" &&
+                    candidate.gameObject.scene == gameObject.scene)
+                {
+                    sebastian = candidate.gameObject;
+                    break;
+                }
             }
         }
 

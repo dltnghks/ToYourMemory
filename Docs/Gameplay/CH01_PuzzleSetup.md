@@ -33,6 +33,18 @@
 
 `CH01_PUZZLE_PROP_towel`은 크기 1의 상호작용 부모 아래 `Visual/CH01_PUZZLE_PROP_towel`로 기존 메시를 보존한다. 메시의 월드 위치·회전·크기 0.7은 유지한다. 수선 도구는 기존 `Attic_MusicBox` 보상인 `attic_repair_tool`이며, 팝업의 절단 작업에서 선택해 사용한다. 수선 완료 보상 `attic_repaired_suit`에는 각 옷의 원단 선택 정보도 저장된다. 정답 여부와 실패 후 재수선은 기존 `RepairPuzzleDefinition` 및 대사 흐름이 담당한다.
 
+## 세바스찬과 챕터 대사 연결
+
+`Assets/00.Scenes/Chap_01.unity`의 `Player/NPC/Sebastian`에 세바스찬 상호작용을 설정했다. 크기 1의 부모에 `ChapterOneSebastianInteractable`, `RendererInteractionHighlight`, `DialogueAnchor`를 둔다. `Visual`에는 기존 평상복·정장 모델을 월드 위치·회전·크기를 보존하여 배치하고, `Interaction/SebastianClick`에는 두 모델을 감싸는 클릭용 Box Trigger를 둔다. `DialoguePoint`는 캐릭터 위의 대사 기준점이며 `CH01_Sebastian` 앵커에 연결한다.
+
+씬 루트의 `ChapterOneGameplay`는 기존 `Chapter1FlowDefinition`을 사용하는 `FlowSystem`, `ChapterOneDialogueFlow`, `ChapterOneTutorialPresenter`, `DialogueItemRewardReceiver`를 포함한다. 이동·상호작용·인벤토리 튜토리얼 이벤트도 기존 정의에 연결한다. `ChapterOneDialogueFlow`의 `Sebastian` 참조는 NPC 부모를 직접 지정하며, 참조가 없는 기존 씬은 이름 검색을 유지한다.
+
+- 커튼 완료 전에는 세바스찬을 숨긴다. 완료 후 등장하고 클릭하면 소개 대사가 시작된다.
+- 소개 대사 → 상호작용 튜토리얼 확인 → 안내 대사 순서로 진행하고 손수건을 지급한다.
+- 잘못 수선한 정장을 전달하면 실패 대사를 재생하고 정장을 제거한다. 수선 퍼즐의 원단·절단 진행을 초기화하고 타월 클릭을 다시 활성화한다.
+- 올바른 정장을 전달하면 성공 대사의 기존 이벤트로 문고리를 한 번 지급하고 세바스찬의 추가 상호작용을 막는다.
+- 저장된 커튼 완료 상태 및 문고리 보유 여부는 기존 시작 시 복원 로직을 사용한다.
+
 ## 검증과 현재 범위
 
 2026-10-04 기준 Unity 6000.4.2f1에서 테스트 8개 통과. Play Mode 검사에서 퍼즐 10개의 기존 팝업 실행, 완료 이벤트에 따른 월드 전환, 새 맵 인스턴스의 진행 상태 복원을 확인했다. Box 3개는 기존 밀기 API를 호출했을 때 각각 약 0.33m 이동했다. 이 검사는 팝업의 모든 사용자 입력을 대신 수행하는 챕터 전체 플레이 검증은 아니다.
@@ -41,6 +53,8 @@
 
 타월 수선 연결 후 퍼즐 컨트롤러는 총 12개다. 추가 Play Mode 검사 19개를 통과했다. 클릭 Raycast 및 커튼 잠금 해제, 수선 팝업 실행, 원단 세 종류의 드래그·배치 입력, 오르골 보상으로 수선 도구 획득, 작업 중 닫았다 다시 열 때 배치 복원을 확인했다. 세 옷의 절단 경로를 Pointer Down/Drag/Up 핸들러로 완료해 정장 1개 지급 및 원단 정보 저장·기존 정의의 정답 판정을 검증했다. 팝업 자동 닫힘, 중복 보상 방지, 새 맵의 완료 상태 복원, 초기화 후 클릭 재활성화도 확인했다. NPC에게 정장을 전달하는 챕터 전체 플레이 검증은 포함하지 않는다.
 
-태엽 손잡이 획득 경로는 `MovingDrawer`의 기존 `Attic_DeskLock` 보상으로 연결했다. 수선 퍼즐은 타월에 연결했으며, 수선 도구는 오르골 보상으로 획득한다. 챕터 대사 흐름은 이번 설정에 포함하지 않았다. 문고리는 수선 후 대사 흐름에서 지급되므로 전체 챕터 진행을 위해 해당 연결을 복구해야 한다. `Attic_Polaroid`가 참조하는 기존 프리팹의 실제 컴포넌트는 `SimplePuzzlePopup`이다.
+태엽 손잡이 획득 경로는 `MovingDrawer`의 기존 `Attic_DeskLock` 보상으로 연결했다. 수선 퍼즐은 타월에 연결했으며, 수선 도구는 오르골 보상으로 획득한다. 문고리는 세바스찬의 수선 성공 대사에서 지급된다. `Attic_Polaroid`가 참조하는 기존 프리팹의 실제 컴포넌트는 `SimplePuzzlePopup`이다.
 
-직접 Chapter 1을 실행할 때 기존 `UIPrefabCatalog` 기본 카탈로그 설정 오류 2건이 발생한다. 명시적으로 연결한 퍼즐 팝업은 열리지만, 공통 UI·인벤토리와 챕터 전체 진행을 검증하기 전에 카탈로그 설정을 정리해야 한다.
+2026-10-05 세바스찬 연결 후 실제 Chapter 1 Play Mode 검사 36개를 통과했다. 기존 대사 UI로 도입부와 세바스찬 소개·실패·성공 대사를 진행했고, 실제 튜토리얼 버튼의 Pointer Down 및 길게 누르기 동작으로 이동·상호작용 튜토리얼을 닫았다. 커튼 완료 후 등장, 클릭 Raycast, 손수건 보상, 수선 실패 시 진행 초기화와 타월 재활성화, 재수선 후 문고리 지급 및 중복 지급 방지를 확인했다. 이 검사는 커튼·수선 완료 API와 원단 데이터를 사용해 NPC 연결을 검증하며, 새 맵의 모든 퍼즐 입력을 수행하는 챕터 전체 플레이 검증은 아니다. 현재 기본 UI 카탈로그로 대사와 튜토리얼이 정상 생성된다.
+
+Edit Mode에서 `ChapterOneSebastianBindingTests` 3개와 기존 `ChapterOneProgressionTests` 15개가 모두 통과했다. 직접 참조·기존 이름 검색·클릭 Trigger 보존을 확인하고, 기존 챕터 테스트로 수선 실패 및 재시도, 대사 보상, 문 조건, 앨범과 챕터 완료 흐름의 회귀를 확인했다. 기존 진행 테스트는 `CH1Map.prefab`에서 추출한 컨트롤러와 테스트 입력을 사용하는 격리된 구성이다. 새 `CH01_Map.prefab`의 세바스찬 연결은 위의 실제 씬 검사로 별도 확인했다.
