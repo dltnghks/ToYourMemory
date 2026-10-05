@@ -15,10 +15,12 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     [Header("New Game")]
     [SerializeField] private VideoClip introVideoClip;
+    [SerializeField, Min(0.1f)] private float introVideoPrepareTimeout = 15f;
     [SerializeField] private ChapterId firstChapter = ChapterId.Attic;
     [SerializeField] private bool loadChapterSelectAfterIntro;
 
     [Header("Audio")]
+    [SerializeField] private AudioMixerConfig mixerConfig;
     [SerializeField] private SoundId chapterBgmSoundId = SoundId.Chapter01Bgm;
     [SerializeField] private SoundId chapterAmbienceSoundId = SoundId.Chapter01Ambience;
 
@@ -30,10 +32,19 @@ public sealed class SceneFlowManager : MonoBehaviour
     private CanvasGroup fadeCanvasGroup;
     private Image fadeImage;
     private Tween fadeTween;
+    private VideoPlayer introVideoPlayer;
+    private GameObject introVideoCameraObject;
+    private bool hasIntroVideoError;
+    private bool hasIntroVideoEnded;
     private readonly HashSet<ChapterId> completedChapters = new HashSet<ChapterId>();
 
     public ChapterId CurrentChapterId { get; private set; }
     public bool IsLoading { get; private set; }
+
+    private void OnDisable()
+    {
+        CleanupIntroVideo();
+    }
 
     public void LoadTitle()
     {
@@ -175,48 +186,150 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     private IEnumerator PlayIntroVideoRoutine()
     {
+        CleanupIntroVideo();
+        hasIntroVideoError = false;
+        hasIntroVideoEnded = false;
         GameObject videoObject = new GameObject("IntroVideoPlayer");
+        videoObject.transform.SetParent(transform, false);
         VideoPlayer videoPlayer = videoObject.AddComponent<VideoPlayer>();
-        Camera targetCamera = Camera.main;
-        GameObject temporaryCameraObject = null;
+        introVideoPlayer = videoPlayer;
+        videoPlayer.errorReceived += OnIntroVideoError;
+        videoPlayer.loopPointReached += OnIntroVideoEnded;
 
-        if (targetCamera == null)
+        try
         {
-            temporaryCameraObject = new GameObject("IntroVideoCamera", typeof(Camera));
-            targetCamera = temporaryCameraObject.GetComponent<Camera>();
-            targetCamera.clearFlags = CameraClearFlags.SolidColor;
-            targetCamera.backgroundColor = Color.black;
+            Camera targetCamera = Camera.main;
+            if (targetCamera == null)
+            {
+                introVideoCameraObject = new GameObject("IntroVideoCamera", typeof(Camera));
+                introVideoCameraObject.transform.SetParent(transform, false);
+                targetCamera = introVideoCameraObject.GetComponent<Camera>();
+                targetCamera.clearFlags = CameraClearFlags.SolidColor;
+                targetCamera.backgroundColor = Color.black;
+            }
+
+            videoPlayer.playOnAwake = false;
+            videoPlayer.source = VideoSource.VideoClip;
+            videoPlayer.clip = introVideoClip;
+            videoPlayer.renderMode = VideoRenderMode.CameraNearPlane;
+            videoPlayer.targetCamera = targetCamera;
+            videoPlayer.aspectRatio = VideoAspectRatio.FitInside;
+            ConfigureIntroVideoAudio(videoPlayer);
+
+            double prepareDeadline = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, introVideoPrepareTimeout);
+            videoPlayer.Prepare();
+            while (videoPlayer != null && !videoPlayer.isPrepared && !hasIntroVideoError)
+            {
+                if (Time.realtimeSinceStartupAsDouble >= prepareDeadline)
+                {
+                    GameDebugger.LogError("Intro video preparation timed out. Continuing without the intro video.", this);
+                    yield break;
+                }
+
+                yield return null;
+            }
+
+            if (videoPlayer == null || hasIntroVideoError)
+            {
+                yield break;
+            }
+
+            videoPlayer.Play();
+            double playbackDeadline = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, introVideoPrepareTimeout);
+            while (videoPlayer != null && !videoPlayer.isPlaying && !hasIntroVideoError && !hasIntroVideoEnded)
+            {
+                if (Time.realtimeSinceStartupAsDouble >= playbackDeadline)
+                {
+                    GameDebugger.LogError("Intro video playback did not start in time. Continuing without the intro video.", this);
+                    yield break;
+                }
+
+                yield return null;
+            }
+
+            if (videoPlayer == null || hasIntroVideoError)
+            {
+                yield break;
+            }
+
+            yield return FadeTo(0f);
+
+            while (videoPlayer != null && (videoPlayer.isPlaying || videoPlayer.isPaused) && !hasIntroVideoError && !hasIntroVideoEnded)
+            {
+                yield return null;
+            }
+
+            if (videoPlayer != null)
+            {
+                yield return FadeTo(1f);
+            }
+        }
+        finally
+        {
+            CleanupIntroVideo();
+        }
+    }
+
+    private void ConfigureIntroVideoAudio(VideoPlayer videoPlayer)
+    {
+        if (mixerConfig == null)
+        {
+            mixerConfig = Resources.Load<AudioMixerConfig>(AudioMixerConfig.DefaultResourcePath);
         }
 
-        videoPlayer.playOnAwake = false;
-        videoPlayer.source = VideoSource.VideoClip;
-        videoPlayer.clip = introVideoClip;
-        videoPlayer.renderMode = VideoRenderMode.CameraNearPlane;
-        videoPlayer.targetCamera = targetCamera;
-        videoPlayer.aspectRatio = VideoAspectRatio.FitInside;
-        videoPlayer.audioOutputMode = VideoAudioOutputMode.Direct;
-
-        videoPlayer.Prepare();
-        while (!videoPlayer.isPrepared)
+        if (mixerConfig == null || mixerConfig.Mixer == null || mixerConfig.CinematicGroup == null ||
+            mixerConfig.CinematicGroup.audioMixer != mixerConfig.Mixer)
         {
-            yield return null;
+            videoPlayer.audioOutputMode = VideoAudioOutputMode.None;
+            GameDebugger.LogError("Intro video audio mixer config is missing or has an invalid Cinematic group. Video audio is muted.", this);
+            return;
         }
 
-        videoPlayer.Play();
-        yield return FadeTo(0f);
-
-        while (videoPlayer.isPlaying)
+        videoPlayer.audioOutputMode = VideoAudioOutputMode.AudioSource;
+        ushort trackCount = (ushort)Mathf.Min(videoPlayer.clip.audioTrackCount, VideoPlayer.controlledAudioTrackMaxCount);
+        videoPlayer.controlledAudioTrackCount = trackCount;
+        for (ushort trackIndex = 0; trackIndex < trackCount; trackIndex++)
         {
-            yield return null;
+            GameObject sourceObject = new GameObject($"Intro Audio Track {trackIndex}");
+            sourceObject.transform.SetParent(videoPlayer.transform, false);
+            AudioSource source = sourceObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = false;
+            source.spatialBlend = 0f;
+            source.volume = 1f;
+            source.outputAudioMixerGroup = mixerConfig.CinematicGroup;
+            videoPlayer.EnableAudioTrack(trackIndex, true);
+            videoPlayer.SetTargetAudioSource(trackIndex, source);
+        }
+    }
+
+    private void OnIntroVideoError(VideoPlayer source, string message)
+    {
+        hasIntroVideoError = true;
+        GameDebugger.LogError($"Intro video playback failed: {message}", this);
+    }
+
+    private void OnIntroVideoEnded(VideoPlayer source)
+    {
+        hasIntroVideoEnded = true;
+    }
+
+    private void CleanupIntroVideo()
+    {
+        hasIntroVideoError = true;
+        if (introVideoPlayer != null)
+        {
+            introVideoPlayer.errorReceived -= OnIntroVideoError;
+            introVideoPlayer.loopPointReached -= OnIntroVideoEnded;
+            introVideoPlayer.Stop();
+            Destroy(introVideoPlayer.gameObject);
+            introVideoPlayer = null;
         }
 
-        yield return FadeTo(1f);
-
-        Destroy(videoObject);
-
-        if (temporaryCameraObject != null)
+        if (introVideoCameraObject != null)
         {
-            Destroy(temporaryCameraObject);
+            Destroy(introVideoCameraObject);
+            introVideoCameraObject = null;
         }
     }
 

@@ -7,6 +7,9 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 {
     private static readonly Color SuccessFeedbackColor = new Color(0.35f, 1f, 0.45f, 1f);
 
+    [Header("Mixer")]
+    [SerializeField] private AudioMixerConfig mixerConfig;
+
     [Header("Music Box Rhythm")]
     [SerializeField] private RectTransform nodeLine;
     [SerializeField] private RectTransform nodeStartPoint;
@@ -44,6 +47,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private int nextNoteIndex;
     private int mistakeCount;
     private bool isPlaying;
+    private bool hasValidMusicOutput;
     private Coroutine playRoutine;
     private bool isClearing;
     private Coroutine clearSequenceRoutine;
@@ -127,6 +131,11 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     public void StartPlayback()
     {
         if (isPlaying || isClearing || rhythmChart == null || rhythmChart.NoteTimes == null || rhythmChart.NoteTimes.Count == 0)
+        {
+            return;
+        }
+
+        if (!hasValidMusicOutput)
         {
             return;
         }
@@ -580,12 +589,34 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             musicSource.playOnAwake = false;
             musicSource.loop = false;
             musicSource.ignoreListenerPause = true;
+            ConfigureMusicOutput();
         }
 
         frequencyGroup = frequencyGroup != null ? frequencyGroup : FindChild<RectTransform>("FrequencyGroup");
         clearPresentation = clearPresentation != null
             ? clearPresentation
             : FindChild<PuzzleClearPresentationBase>("ClearPresentation");
+    }
+
+    private void ConfigureMusicOutput()
+    {
+        if (mixerConfig == null)
+        {
+            mixerConfig = Resources.Load<AudioMixerConfig>(AudioMixerConfig.DefaultResourcePath);
+        }
+
+        hasValidMusicOutput = mixerConfig != null
+            && mixerConfig.Mixer != null
+            && mixerConfig.BgmGroup != null
+            && mixerConfig.BgmGroup.audioMixer == mixerConfig.Mixer;
+
+        if (!hasValidMusicOutput)
+        {
+            GameDebugger.LogError("Music box audio mixer config is missing or has an invalid BGM group. Playback is unavailable.", this);
+            return;
+        }
+
+        musicSource.outputAudioMixerGroup = mixerConfig.BgmGroup;
     }
 
     private T FindChild<T>(string childName) where T : Component
