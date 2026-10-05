@@ -69,6 +69,21 @@ public sealed class UIPrefabCatalogTests
         }
     }
 
+    [Test]
+    public void GetDefault_ReloadsRegisteredCatalogAfterItWasUnloaded()
+    {
+        UIPrefabCatalog catalog = UIPrefabCatalog.GetDefault();
+        Assert.IsNotNull(catalog);
+        Assert.IsFalse(EditorUtility.IsDirty(catalog), "Do not unload an asset with unsaved changes.");
+        string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(catalog));
+        Resources.UnloadAsset(catalog);
+
+        UIPrefabCatalog reloaded = UIPrefabCatalog.GetDefault();
+        Assert.IsNotNull(reloaded);
+        Assert.AreEqual(guid, AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(reloaded)));
+        AssertPrefab<UILoadingOverlay>(reloaded);
+    }
+
     private static void AssertPrefab<T>(UIPrefabCatalog catalog) where T : Component
     {
         T prefab = catalog.GetPrefab<T>();

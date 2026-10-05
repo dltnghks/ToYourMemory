@@ -38,8 +38,21 @@ public sealed class UIPrefabCatalog : ScriptableObject
 
     public static UIPrefabCatalog GetDefault()
     {
-        // The project catalog is included in Player Settings > Preloaded Assets.
+#if UNITY_EDITOR
+        // Editor Play mode does not reliably load Player Settings preloaded assets.
+        List<UIPrefabCatalog> registeredCatalogs = new List<UIPrefabCatalog>();
+        foreach (Object asset in UnityEditor.PlayerSettings.GetPreloadedAssets())
+        {
+            if (asset is UIPrefabCatalog catalog)
+            {
+                registeredCatalogs.Add(catalog);
+            }
+        }
+
+        UIPrefabCatalog[] catalogs = registeredCatalogs.ToArray();
+#else
         UIPrefabCatalog[] catalogs = Resources.FindObjectsOfTypeAll<UIPrefabCatalog>();
+#endif
         if (catalogs.Length != 1)
         {
             Debug.LogError("Exactly one preloaded UIPrefabCatalog is required. Assign a catalog explicitly when using multiple catalogs.");
