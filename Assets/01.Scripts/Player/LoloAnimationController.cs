@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using StarterAssets;
 using UnityEngine;
 
@@ -8,6 +9,8 @@ public sealed class LoloAnimationController : MonoBehaviour
     private static readonly int WalkingId = Animator.StringToHash("iswalking");
     private static readonly int SittingId = Animator.StringToHash("issitting");
     private static readonly int PushingId = Animator.StringToHash("ispushing");
+    private static readonly int WalkingStateId = Animator.StringToHash("Armature|Walk");
+    private static readonly int PushingStateId = Animator.StringToHash("Armature|Push");
 
     [SerializeField] private Animator animator;
     [SerializeField] private ThirdPersonController movementController;
@@ -21,6 +24,11 @@ public sealed class LoloAnimationController : MonoBehaviour
     private Transform characterTransform;
     private Vector3 lastPosition;
     private float idleTime;
+    private readonly List<AnimatorClipInfo> footstepClipInfos = new List<AnimatorClipInfo>();
+    private readonly Dictionary<AnimationClip, bool> clipsWithFootstepEvents = new Dictionary<AnimationClip, bool>();
+    private int lastFootstepState;
+    private int lastFootstepIndex;
+    private bool hasFootstepPhase;
 
     public bool IsSitting { get; private set; }
     public bool IsPushing { get; private set; }
@@ -61,6 +69,7 @@ public sealed class LoloAnimationController : MonoBehaviour
         idleTime = 0f;
         IsSitting = false;
         IsPushing = false;
+        hasFootstepPhase = false;
     }
 
     private void LateUpdate()
@@ -89,6 +98,7 @@ public sealed class LoloAnimationController : MonoBehaviour
         animator.SetBool(WalkingId, canAnimate && isWalking && !IsPushing);
         animator.SetBool(SittingId, IsSitting);
         animator.SetBool(PushingId, IsPushing);
+        UpdateFootstepAudio(canAnimate && isGrounded && isWalking);
     }
 
     private void OnDisable()
@@ -96,6 +106,7 @@ public sealed class LoloAnimationController : MonoBehaviour
         idleTime = 0f;
         IsSitting = false;
         IsPushing = false;
+        hasFootstepPhase = false;
         if (animator != null && animator.isInitialized)
         {
             animator.SetBool(WalkingId, false);
@@ -124,11 +135,81 @@ public sealed class LoloAnimationController : MonoBehaviour
 
     public void OnFootstep(AnimationEvent animationEvent)
     {
-        if (animationEvent.animatorClipInfo.weight <= 0.5f)
+        if (animationEvent.animatorClipInfo.weight <= 0.5f || !CanAnimateGameplay() ||
+            movementController == null || !movementController.Grounded || Time.deltaTime <= 0f)
         {
             return;
         }
 
+        PlayFootstep();
+    }
+
+    private void UpdateFootstepAudio(bool isWalking)
+    {
+        if (!isWalking || !animator.isInitialized)
+        {
+            hasFootstepPhase = false;
+            return;
+        }
+
+        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+        if ((state.shortNameHash != WalkingStateId && state.shortNameHash != PushingStateId) ||
+            HasFootstepEvents())
+        {
+            hasFootstepPhase = false;
+            return;
+        }
+
+        // Lolo's imported walk/push clips have no animation events; use their two-step loop.
+        int stepIndex = Mathf.FloorToInt(state.normalizedTime * 2f);
+        if (!hasFootstepPhase || lastFootstepState != state.fullPathHash || stepIndex < lastFootstepIndex)
+        {
+            hasFootstepPhase = true;
+            lastFootstepState = state.fullPathHash;
+            lastFootstepIndex = stepIndex;
+            return;
+        }
+
+        if (stepIndex > lastFootstepIndex)
+        {
+            PlayFootstep();
+            lastFootstepIndex = stepIndex;
+        }
+    }
+
+    private bool HasFootstepEvents()
+    {
+        animator.GetCurrentAnimatorClipInfo(0, footstepClipInfos);
+        for (int i = 0; i < footstepClipInfos.Count; i++)
+        {
+            AnimationClip clip = footstepClipInfos[i].clip;
+            if (clip == null)
+            {
+                continue;
+            }
+            if (!clipsWithFootstepEvents.TryGetValue(clip, out bool hasEvents))
+            {
+                AnimationEvent[] events = clip.events;
+                for (int j = 0; j < events.Length; j++)
+                {
+                    if (events[j].functionName == nameof(OnFootstep))
+                    {
+                        hasEvents = true;
+                        break;
+                    }
+                }
+                clipsWithFootstepEvents.Add(clip, hasEvents);
+            }
+            if (hasEvents)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void PlayFootstep()
+    {
         AudioManager audioManager = GameServices.Audio;
         if (footstepSoundId == SoundId.None || audioManager == null)
         {

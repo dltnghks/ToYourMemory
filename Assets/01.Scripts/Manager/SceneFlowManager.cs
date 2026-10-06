@@ -46,6 +46,21 @@ public sealed class SceneFlowManager : MonoBehaviour
         CleanupIntroVideo();
     }
 
+    public void InitializeSceneAudio(SceneId sceneId)
+    {
+        ChapterDefinition chapter = GameServices.Data != null ? GameServices.Data.GetChapterByScene(sceneId) : null;
+        if (chapter == null)
+        {
+            return;
+        }
+
+        CurrentChapterId = chapter.ChapterId;
+        if (chapter.ChapterId == ChapterId.Attic)
+        {
+            ApplySceneAudio(GameState.Playing);
+        }
+    }
+
     public void LoadTitle()
     {
         CurrentChapterId = ChapterId.None;

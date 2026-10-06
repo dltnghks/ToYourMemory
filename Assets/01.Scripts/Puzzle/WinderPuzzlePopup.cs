@@ -151,6 +151,7 @@ public sealed class WinderPuzzlePopup : PuzzlePopupBase
         isHandleConnected = true;
         SetConnectedHandleVisible(true);
         SetButtonsInteractable(false);
+        GameServices.Audio?.Play(SoundId.ItemPlaced);
         CompletePuzzle();
         return true;
     }

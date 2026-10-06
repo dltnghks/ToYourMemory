@@ -17,39 +17,54 @@ public class MotionAudioController : MonoBehaviour
 
     private bool wasMoving = false;
     private Coroutine fadeCoroutine;
+    private float sourceGain;
+    private AudioManager routedAudioManager;
 
-    void Start()
+    private void Start()
     {
-        // Get the AudioSource attached to this GameObject
-        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
+        sourceGain = audioSource.volume;
 
-        // Find the Animator in sibling or child objects
-        animator = GetComponentInParent<Animator>();
+        if (animator == null)
+        {
+            animator = GetComponentInParent<Animator>();
+        }
 
-        if (animator != null)
+        if (targetTransform == null && animator != null)
         {
             targetTransform = animator.transform;
         }
-        else
+        else if (targetTransform == null)
         {
             Debug.LogError("No Animator component found in parent or its children.");
         }
 
-        // Initialize last position
         if (targetTransform != null)
         {
             lastPosition = targetTransform.position;
         }
+        EnsureAudioOutput();
     }
 
-    void Update()
+    private void Update()
     {
         if (targetTransform == null)
         {
             return;
         }
 
-        // Check if the object has moved significantly
+        GameManager manager = GameServices.Manager;
+        if (Time.timeScale <= 0f || AudioListener.pause ||
+            (manager != null && manager.CurrentState != GameState.Playing) || !EnsureAudioOutput())
+        {
+            StopMovementAudio();
+            lastPosition = targetTransform.position;
+            return;
+        }
+
         float movement = Vector3.Distance(targetTransform.position, lastPosition);
         bool isMoving = movement > movementThreshold;
 
@@ -62,8 +77,7 @@ public class MotionAudioController : MonoBehaviour
                 fadeCoroutine = null;
             }
             
-            // Reset volume to full
-            audioSource.volume = 1f;
+            audioSource.volume = sourceGain;
             
             // Start playing audio only when movement starts
             if (!audioSource.isPlaying)
@@ -90,6 +104,49 @@ public class MotionAudioController : MonoBehaviour
 
         // Update last position for the next frame
         lastPosition = targetTransform.position;
+    }
+
+    private void OnDisable()
+    {
+        StopMovementAudio();
+    }
+
+    private void OnDestroy()
+    {
+        StopMovementAudio();
+    }
+
+    private bool EnsureAudioOutput()
+    {
+        AudioManager manager = GameServices.Audio;
+        if (manager == null)
+        {
+            return false;
+        }
+        if (routedAudioManager == manager)
+        {
+            return true;
+        }
+        if (!manager.RouteSource(audioSource, AudioChannel.Sfx, sourceGain))
+        {
+            return false;
+        }
+        routedAudioManager = manager;
+        return true;
+    }
+
+    private void StopMovementAudio()
+    {
+        if (fadeCoroutine != null)
+        {
+            StopCoroutine(fadeCoroutine);
+            fadeCoroutine = null;
+        }
+        if (audioSource != null)
+        {
+            audioSource.Stop();
+        }
+        wasMoving = false;
     }
 
     private IEnumerator FadeOut()

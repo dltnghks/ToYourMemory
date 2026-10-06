@@ -71,6 +71,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         }
 
         menu.Initialize(Manager);
+        menu.SetButtonSounds(confirmSoundId, cancelSoundId);
         menu.Configure(OpenProgressMap, OpenAlbum, OpenInventory, OpenSettings, ExitGame);
         menu.SetSelectedSection(InGameMenuSection.None);
     }
@@ -140,7 +141,6 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         if (popup != null)
         {
             SelectMenuPopup(popup, InGameMenuSection.Album);
-            PlaySound(confirmSoundId);
         }
     }
 
@@ -164,7 +164,6 @@ public sealed class InGameMenuPresenter : UIPresenterBase
 
         popup.SetInventory(GameServices.Inventory);
         SelectMenuPopup(popup, InGameMenuSection.Inventory);
-        PlaySound(confirmSoundId);
     }
 
     private void OpenSettings()
@@ -184,7 +183,6 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         if (popup != null)
         {
             SelectMenuPopup(popup, InGameMenuSection.Settings);
-            PlaySound(confirmSoundId);
         }
     }
 
@@ -204,7 +202,6 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         if (popup != null)
         {
             SelectMenuPopup(popup, section);
-            PlaySound(confirmSoundId);
         }
     }
 
@@ -307,8 +304,6 @@ public sealed class InGameMenuPresenter : UIPresenterBase
 
     private void ExitGame()
     {
-        PlaySound(cancelSoundId);
-
         UIManager uiManager = GameServices.UI;
         if (uiManager == null)
         {
@@ -317,15 +312,6 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         }
 
         uiManager.OpenPopup<ExitConfirmationPopup>();
-    }
-
-    private void PlaySound(SoundId soundId)
-    {
-        AudioManager audioManager = GameServices.Audio;
-        if (audioManager != null && soundId != SoundId.None)
-        {
-            audioManager.Play(soundId);
-        }
     }
 
 }

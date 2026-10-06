@@ -47,8 +47,10 @@ public sealed class InGameMenuPopup : UIPopupBase
             return;
         }
 
+        UIButtonSound.Configure(closeButton, cancelSoundId);
         closeButton.onClick.RemoveListener(CloseWithSound);
-        closeButton.onClick.AddListener(CloseWithSound);
+        closeButton.onClick.RemoveListener(Close);
+        closeButton.onClick.AddListener(Close);
     }
 
     private void CloseWithSound()

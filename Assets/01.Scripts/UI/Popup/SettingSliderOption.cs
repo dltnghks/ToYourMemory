@@ -15,6 +15,8 @@ public sealed class SettingSliderOption : MonoBehaviour
     [SerializeField] private float step = 0.1f;
 
     private Action<float> onValueChanged;
+    private float previousValue;
+    private bool settingValue;
 
     public SliderSettingOptionDefinition Definition => definition;
     public SettingOptionId OptionId => definition != null ? definition.OptionId : optionId;
@@ -24,8 +26,12 @@ public sealed class SettingSliderOption : MonoBehaviour
     {
         if (slider != null)
         {
+            previousValue = slider.value;
             slider.onValueChanged.AddListener(HandleSliderValueChanged);
         }
+
+        UIButtonSound.Configure(decreaseButton, SoundId.None);
+        UIButtonSound.Configure(increaseButton, SoundId.None);
 
         if (decreaseButton != null)
         {
@@ -68,8 +74,18 @@ public sealed class SettingSliderOption : MonoBehaviour
             return;
         }
 
-        slider.minValue = minimumValue;
-        slider.maxValue = Mathf.Max(minimumValue, maximumValue);
+        bool wasSettingValue = settingValue;
+        settingValue = true;
+        try
+        {
+            slider.minValue = minimumValue;
+            slider.maxValue = Mathf.Max(minimumValue, maximumValue);
+        }
+        finally
+        {
+            settingValue = wasSettingValue;
+            previousValue = slider.value;
+        }
     }
 
     public void SetValue(float newValue)
@@ -86,11 +102,23 @@ public sealed class SettingSliderOption : MonoBehaviour
 
         if (notify)
         {
-            slider.value = newValue;
+            bool wasSettingValue = settingValue;
+            settingValue = true;
+            try
+            {
+                slider.value = newValue;
+            }
+            finally
+            {
+                settingValue = wasSettingValue;
+                previousValue = slider.value;
+            }
+
             return;
         }
 
         slider.SetValueWithoutNotify(newValue);
+        previousValue = slider.value;
         RefreshValueText();
     }
 
@@ -101,13 +129,20 @@ public sealed class SettingSliderOption : MonoBehaviour
             return;
         }
 
-        SetValue(slider.value + delta);
+        slider.value += delta;
     }
 
     private void HandleSliderValueChanged(float newValue)
     {
+        float delta = newValue - previousValue;
+        previousValue = newValue;
         RefreshValueText();
         onValueChanged?.Invoke(newValue);
+
+        if (!settingValue && !Mathf.Approximately(delta, 0f) && GameServices.Audio != null)
+        {
+            GameServices.Audio.Play(delta > 0f ? SoundId.UiSliderIncrease : SoundId.UiSliderDecrease);
+        }
     }
 
     private void RefreshValueText()

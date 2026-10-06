@@ -75,6 +75,7 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
         SetDoorknobVisible(true);
         installTarget?.SetInteractable(false);
         SetRepairPointsInteractable(true);
+        GameServices.Audio?.Play(SoundId.ItemPlaced);
         return true;
     }
 
@@ -97,6 +98,7 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
         }
 
         point.MarkRepaired();
+        GameServices.Audio?.Play(SoundId.ToolUse);
         repairedPointCount++;
         if (repairedPointCount >= repairPoints.Length)
         {

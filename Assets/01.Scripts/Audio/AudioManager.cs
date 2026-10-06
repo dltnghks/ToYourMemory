@@ -36,6 +36,8 @@ public sealed class AudioManager : MonoBehaviour
     private readonly List<AudioSource> pooledSources = new List<AudioSource>();
     private readonly Dictionary<AudioSource, SourceVolume> sourceVolumes = new Dictionary<AudioSource, SourceVolume>();
     private readonly Dictionary<int, float> sceneMusicDucks = new Dictionary<int, float>();
+    private readonly List<LoopPlayback> loopPlaybacks = new List<LoopPlayback>();
+    private readonly HashSet<AudioSource> loopSources = new HashSet<AudioSource>();
     private Coroutine bgmFadeRoutine;
     private Coroutine ambienceFadeRoutine;
     private Coroutine sceneMusicFadeRoutine;
@@ -102,6 +104,11 @@ public sealed class AudioManager : MonoBehaviour
 
     private void OnDisable()
     {
+        while (loopPlaybacks.Count > 0)
+        {
+            loopPlaybacks[loopPlaybacks.Count - 1].Dispose();
+        }
+
         if (sceneMusicFadeRoutine != null)
         {
             StopCoroutine(sceneMusicFadeRoutine);
@@ -119,6 +126,19 @@ public sealed class AudioManager : MonoBehaviour
     private bool IsValidMixerGroup(AudioMixerGroup group)
     {
         return group != null && group.audioMixer == mixerConfig.Mixer;
+    }
+
+    private void LateUpdate()
+    {
+        bool isPaused = GameServices.Manager != null && GameServices.Manager.CurrentState == GameState.Paused;
+        for (int i = loopPlaybacks.Count - 1; i >= 0; i--)
+        {
+            LoopPlayback playback = loopPlaybacks[i];
+            if (!playback.UpdateSource(isPaused))
+            {
+                playback.Dispose();
+            }
+        }
     }
 
     private void LoadResourceDefinitions()
@@ -227,6 +247,64 @@ public sealed class AudioManager : MonoBehaviour
     public void PlayBgm(SoundId soundId, float fadeSeconds = 0.5f)
     {
         PlayPersistent(soundId, bgmSource, AudioChannel.Bgm, fadeSeconds, ref bgmFadeRoutine);
+    }
+
+    public IDisposable PlayLoop(SoundId soundId, Transform followTarget = null, float volumeScale = 1f)
+    {
+        if (!isActiveAndEnabled || !hasValidMixerConfig || soundId == SoundId.None ||
+            !TryGetDefinition(soundId, out SoundDefinition definition))
+        {
+            return null;
+        }
+
+        AudioClip clip = definition.GetClip();
+        if (clip == null)
+        {
+            return null;
+        }
+
+        AudioSource source = GetAvailablePooledSource();
+        source.transform.position = followTarget != null ? followTarget.position : transform.position;
+        source.pitch = definition.GetPitch();
+        source.spatialBlend = followTarget != null ? Mathf.Clamp01(definition.SpatialBlend) : 0f;
+        source.clip = clip;
+        source.loop = true;
+        SetSourceVolume(source, definition.Channel, definition.Volume * Mathf.Clamp01(volumeScale));
+        LoopPlayback playback = new LoopPlayback(this, source, followTarget);
+        loopPlaybacks.Add(playback);
+        loopSources.Add(source);
+        source.Play();
+        return playback;
+    }
+
+    public bool RouteSource(AudioSource source, AudioChannel channel, float gain)
+    {
+        if (source == null)
+        {
+            return false;
+        }
+
+        AssignOutputGroup(source, channel);
+        source.volume = hasValidMixerConfig ? Mathf.Clamp01(gain) : 0f;
+        return hasValidMixerConfig;
+    }
+
+    private void ReleaseLoop(LoopPlayback playback, AudioSource source)
+    {
+        if (!loopPlaybacks.Remove(playback))
+        {
+            return;
+        }
+
+        loopSources.Remove(source);
+        if (source != null)
+        {
+            source.Stop();
+            source.clip = null;
+            source.loop = false;
+            source.volume = 0f;
+            sourceVolumes.Remove(source);
+        }
     }
 
     public void PlayAmbience(SoundId soundId, float fadeSeconds = 0.5f)
@@ -528,7 +606,7 @@ public sealed class AudioManager : MonoBehaviour
     {
         for (int i = 0; i < pooledSources.Count; i++)
         {
-            if (!pooledSources[i].isPlaying)
+            if (pooledSources[i] != null && !pooledSources[i].isPlaying && !loopSources.Contains(pooledSources[i]))
             {
                 return pooledSources[i];
             }
@@ -629,6 +707,61 @@ public sealed class AudioManager : MonoBehaviour
         sourceVolumes[source] = new SourceVolume(channel, gain);
         AssignOutputGroup(source, channel);
         source.volume = hasValidMixerConfig ? gain : 0f;
+    }
+
+    private sealed class LoopPlayback : IDisposable
+    {
+        private AudioManager manager;
+        private readonly AudioSource source;
+        private readonly Transform followTarget;
+        private readonly bool followsTarget;
+        private bool isPaused;
+
+        public LoopPlayback(AudioManager manager, AudioSource source, Transform followTarget)
+        {
+            this.manager = manager;
+            this.source = source;
+            this.followTarget = followTarget;
+            followsTarget = followTarget != null;
+        }
+
+        public bool UpdateSource(bool pause)
+        {
+            if (source == null || (followsTarget && (followTarget == null || !followTarget.gameObject.activeInHierarchy)))
+            {
+                return false;
+            }
+
+            if (followsTarget)
+            {
+                source.transform.position = followTarget.position;
+            }
+
+            if (pause != isPaused)
+            {
+                if (pause)
+                {
+                    source.Pause();
+                }
+                else
+                {
+                    source.UnPause();
+                }
+
+                isPaused = pause;
+            }
+
+            return true;
+        }
+
+        public void Dispose()
+        {
+            if (manager != null)
+            {
+                manager.ReleaseLoop(this, source);
+                manager = null;
+            }
+        }
     }
 
     private sealed class SceneMusicDuck : IDisposable

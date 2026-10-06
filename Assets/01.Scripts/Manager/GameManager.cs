@@ -56,6 +56,7 @@ public sealed class GameManager : MonoBehaviour
         if (activeSceneId != SceneId.None)
         {
             SetState(GetStateForScene(activeSceneId));
+            sceneFlow.InitializeSceneAudio(activeSceneId);
             yield break;
         }
 

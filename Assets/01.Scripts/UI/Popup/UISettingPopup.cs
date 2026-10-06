@@ -157,12 +157,14 @@ public sealed class UISettingPopup : UIPopupBase
     {
         if (confirmButton != null)
         {
+            UIButtonSound.Configure(confirmButton, confirmSoundId);
             confirmButton.onClick.RemoveListener(ApplySettings);
             confirmButton.onClick.AddListener(ApplySettings);
         }
 
         if (resetButton != null)
         {
+            UIButtonSound.Configure(resetButton, confirmSoundId);
             resetButton.onClick.RemoveListener(CloseWithCancelSound);
             resetButton.onClick.RemoveListener(ResetSettings);
             resetButton.onClick.AddListener(ResetSettings);
@@ -561,7 +563,6 @@ public sealed class UISettingPopup : UIPopupBase
 
         settingsManager.Apply();
         isEditingSettings = false;
-        PlayUiSound(confirmSoundId);
         Close();
     }
 
@@ -576,7 +577,6 @@ public sealed class UISettingPopup : UIPopupBase
         SettingsPopupBindings.Bind(this, settingsManager.Working);
         ClearKeyboardHighlight();
         ClearPopupSelection();
-        PlayUiSound(confirmSoundId);
     }
 
     private void CloseWithCancelSound()

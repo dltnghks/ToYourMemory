@@ -3,13 +3,14 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 [DisallowMultipleComponent]
-public sealed class MirrorStainTarget : MonoBehaviour, IPointerClickHandler, IPuzzleItemUseTarget
+public sealed class MirrorStainTarget : MonoBehaviour, IPointerClickHandler, IPuzzleItemUseTarget, IPuzzleItemUseSoundTarget
 {
     [SerializeField] private ItemDefinition acceptedItem;
     [SerializeField] private bool consumeItem;
     [SerializeField] private bool hideAfterUse = true;
 
     public bool ConsumeItem => consumeItem;
+    public SoundId UseSound => SoundId.GlassClean;
     public event Action<MirrorStainTarget> Cleaned;
 
     public void OnPointerClick(PointerEventData eventData)

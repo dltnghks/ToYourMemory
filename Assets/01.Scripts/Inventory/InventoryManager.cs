@@ -101,6 +101,7 @@ public sealed class InventoryManager : MonoBehaviour
         quantities[item] = next;
         PublishChanged(item, next);
         EventBus.Publish(new ItemAcquiredEvent(item, next - current));
+        GameServices.Audio?.Play(SoundId.ItemAcquired);
         return true;
     }
 

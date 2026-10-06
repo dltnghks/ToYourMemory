@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -10,6 +11,7 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     [FormerlySerializedAs("pushSpeed")]
     [SerializeField] private float grabMoveSpeed = 1.5f;
     [SerializeField] private float stopDamping = 20f;
+    [SerializeField] private SoundId slideSoundId = SoundId.ObjectSlide;
 
     private Rigidbody grabRigidbody;
     private GameObject currentActor;
@@ -19,6 +21,8 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     private float pendingSpeed;
     private bool hasMoveRequest;
     private bool hasGrabOffset;
+    private Vector3 lastPhysicsPosition;
+    private IDisposable slidePlayback;
 
     public string InteractionPrompt => interactionPrompt;
     public Transform InteractionTransform => transform;
@@ -29,6 +33,7 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     private void Awake()
     {
         grabRigidbody = GetComponent<Rigidbody>();
+        lastPhysicsPosition = grabRigidbody.position;
         if (GetComponent<RendererInteractionHighlight>() == null)
         {
             gameObject.AddComponent<RendererInteractionHighlight>();
@@ -37,6 +42,13 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
 
     private void FixedUpdate()
     {
+        Vector3 displacement = grabRigidbody.position - lastPhysicsPosition;
+        lastPhysicsPosition = grabRigidbody.position;
+        displacement.y = 0f;
+        bool isSliding = CanMove && currentActor != null && hasMoveRequest &&
+            displacement.sqrMagnitude > 0.00000001f && CanPlayMovementAudio();
+        UpdateSlideAudio(isSliding);
+
         if (!CanMove)
         {
             ClearMoveRequest();
@@ -59,6 +71,29 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
 
         DampHorizontalVelocity();
         ClearMoveRequest();
+    }
+
+    private void Update()
+    {
+        if (!CanPlayMovementAudio())
+        {
+            StopSlideAudio();
+        }
+    }
+
+    private void OnDisable()
+    {
+        StopSlideAudio();
+        ClearMoveRequest();
+        if (grabRigidbody != null)
+        {
+            lastPhysicsPosition = grabRigidbody.position;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        StopSlideAudio();
     }
 
     public bool CanForwardInteract(GameObject actor)
@@ -101,6 +136,7 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
 
         hasGrabOffset = false;
         ClearMoveRequest();
+        StopSlideAudio();
     }
 
     private float GetMoveDistance(Vector3 direction)
@@ -164,5 +200,35 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
         pendingDirection = Vector3.zero;
         pendingSpeed = 0f;
         hasMoveRequest = false;
+    }
+
+    private bool CanPlayMovementAudio()
+    {
+        GameManager manager = GameServices.Manager;
+        DialogueManager dialogue = GameServices.Dialogue;
+        UIManager ui = GameServices.UI;
+        return Time.timeScale > 0f && !AudioListener.pause &&
+            (manager == null || manager.CurrentState == GameState.Playing) &&
+            (dialogue == null || !dialogue.IsPlaying) && (ui == null || !ui.HasOpenPopup);
+    }
+
+    private void UpdateSlideAudio(bool isSliding)
+    {
+        if (!isSliding)
+        {
+            StopSlideAudio();
+            return;
+        }
+
+        if (slidePlayback == null && slideSoundId != SoundId.None && GameServices.Audio != null)
+        {
+            slidePlayback = GameServices.Audio.PlayLoop(slideSoundId, transform);
+        }
+    }
+
+    private void StopSlideAudio()
+    {
+        slidePlayback?.Dispose();
+        slidePlayback = null;
     }
 }

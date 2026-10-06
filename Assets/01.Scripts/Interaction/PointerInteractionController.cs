@@ -131,6 +131,7 @@ public sealed class PointerInteractionController : MonoBehaviour
         }
 
         currentTarget.PointerInteract(InteractionActor);
+        GameServices.Audio?.Play(SoundId.UiObjectClick);
         RefreshTarget();
     }
 

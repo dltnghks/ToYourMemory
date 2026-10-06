@@ -40,6 +40,7 @@ public abstract class PuzzlePopupBase : UIPopupBase
 
     protected override void OnHide()
     {
+        GetComponent<PuzzleItemUseController>()?.CancelUse();
         base.OnHide();
         Hidden?.Invoke(this);
     }

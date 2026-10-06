@@ -284,6 +284,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
         if (bestNote == null || bestOffset > hitWindow)
         {
+            GameServices.Audio?.Play(SoundId.MusicBoxMiss);
             RecordJudgement(bestNote != null ? bestNote.HitTime : float.NaN,
                 bestNote != null ? inputTime - bestNote.HitTime : float.NaN, false, true);
             RegisterMistake();
@@ -411,6 +412,11 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     private void FailPuzzle()
     {
+        if (isPlaying && mistakeCount >= Mathf.Max(1, maxMistakes))
+        {
+            GameServices.Audio?.Play(SoundId.MusicBoxSpringDrop);
+        }
+
         StopPlayback();
         Close();
     }

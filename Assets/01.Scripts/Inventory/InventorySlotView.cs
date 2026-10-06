@@ -95,6 +95,7 @@ public sealed class InventorySlotView : MonoBehaviour
             return;
         }
 
+        UIButtonSound.ConfigureDefault(button);
         button.onClick.RemoveListener(HandleClicked);
         button.onClick.AddListener(HandleClicked);
     }

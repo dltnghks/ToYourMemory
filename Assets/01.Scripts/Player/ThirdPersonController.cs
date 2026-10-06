@@ -140,6 +140,8 @@ public bool IsRespawning { get; set; } = false;
         private const float _threshold = 0.01f;
 
         private bool _hasAnimator;
+        private LoloAnimationController footstepLoloController;
+        private MailoAnimationController footstepMailoController;
 
         private float ResolvedMoveSpeed => movementProfile != null ? movementProfile.MoveSpeed : MoveSpeed;
         private float ResolvedSpeedChangeRate => movementProfile != null ? movementProfile.SpeedChangeRate : SpeedChangeRate;
@@ -231,6 +233,7 @@ public bool IsRespawning { get; set; } = false;
 
         private void GroundedCheck()
         {
+            bool wasGrounded = Grounded;
             GetGroundProbe(out Vector3 probeOrigin, out float probeDistance);
             float minimumGroundNormalY = Mathf.Cos(GetGroundedSlopeLimit() * Mathf.Deg2Rad);
 
@@ -256,6 +259,12 @@ public bool IsRespawning { get; set; } = false;
             if (_hasAnimator)
             {
                 _animator.SetBool(_animIDGrounded, Grounded);
+            }
+            else if (!wasGrounded && Grounded && _verticalVelocity < -0.5f &&
+                !IsRespawning && Time.deltaTime > 0f &&
+                (GameServices.Manager == null || GameServices.Manager.CurrentState == GameState.Playing))
+            {
+                PlayPlayerSfx(landingSoundId);
             }
         }
 
@@ -657,6 +666,20 @@ public bool IsRespawning { get; set; } = false;
 
         public void OnFootstep(AnimationEvent animationEvent)
         {
+            if (footstepLoloController == null)
+            {
+                footstepLoloController = GetComponentInChildren<LoloAnimationController>();
+            }
+            if (footstepMailoController == null)
+            {
+                footstepMailoController = GetComponentInChildren<MailoAnimationController>();
+            }
+            if ((footstepLoloController != null && footstepLoloController.isActiveAndEnabled) ||
+                (footstepMailoController != null && footstepMailoController.isActiveAndEnabled))
+            {
+                return;
+            }
+
             if (animationEvent.animatorClipInfo.weight > 0.5f)
             {
                 PlayPlayerSfx(footstepSoundId);

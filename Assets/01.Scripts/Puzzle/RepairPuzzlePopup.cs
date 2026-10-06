@@ -276,6 +276,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         GameDebugger.LogWarning(
             $"[RepairPuzzlePopup] Cut failed. target={target.name}, reason={reason}, {target.GetCutProgressDebugInfo()}.",
             this);
+        GameServices.Audio?.Play(SoundId.PuzzleFail);
         target.ResetCut();
         RefreshCuttingTargets();
     }

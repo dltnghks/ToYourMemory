@@ -3,13 +3,14 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 [DisallowMultipleComponent]
-public sealed class HeightChartDustTarget : MonoBehaviour, IPointerClickHandler, IPuzzleItemUseTarget
+public sealed class HeightChartDustTarget : MonoBehaviour, IPointerClickHandler, IPuzzleItemUseTarget, IPuzzleItemUseSoundTarget
 {
     [SerializeField] private ItemDefinition acceptedItem;
     [SerializeField] private bool consumeItem = true;
     [SerializeField] private bool hideAfterUse = true;
 
     public bool ConsumeItem => consumeItem;
+    public SoundId UseSound => SoundId.DustClean;
     public event Action<HeightChartDustTarget> Used;
 
     public void OnPointerClick(PointerEventData eventData)

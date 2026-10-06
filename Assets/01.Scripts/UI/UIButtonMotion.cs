@@ -104,15 +104,6 @@ public sealed class UIButtonMotion : MonoBehaviour,
             .SetUpdate(preset.UseUnscaledTime)
             .SetLink(gameObject, LinkBehaviour.KillOnDisable)
             .OnComplete(() => activeTween = null);
-
-        if (preset.ClickSoundId != SoundId.None)
-        {
-            AudioManager audioManager = GameServices.Audio;
-            if (audioManager != null)
-            {
-                audioManager.Play(preset.ClickSoundId);
-            }
-        }
     }
 
     private void BringToFront()
@@ -176,6 +167,9 @@ public sealed class UIButtonMotion : MonoBehaviour,
         {
             button = GetComponent<Button>();
         }
+
+        UIButtonSound.ConfigureDefault(button,
+            preset != null && preset.ClickSoundId != SoundId.None ? preset.ClickSoundId : SoundId.UiConfirm);
 
         if (motionTarget == null)
         {

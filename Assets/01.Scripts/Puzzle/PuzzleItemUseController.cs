@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -23,6 +24,9 @@ public sealed class PuzzleItemUseController : MonoBehaviour
     private ItemDefinition selectedItem;
     private PuzzleInventoryIndexItem selectedSlot;
     private bool isUseAnimationPlaying;
+    private IPuzzleItemUseTarget activeUseTarget;
+    private IDisposable itemUseSound;
+    private bool playedUseLoop;
 
     private InventoryManager Inventory => GameServices.Inventory;
 
@@ -37,6 +41,12 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     private void Update()
     {
+        if (isUseAnimationPlaying &&
+            !CanUseTarget(activeUseTarget, selectedItem))
+        {
+            CancelUse();
+        }
+
         if (!IsUsingItem || isUseAnimationPlaying)
         {
             return;
@@ -55,6 +65,11 @@ public sealed class PuzzleItemUseController : MonoBehaviour
     private void OnDisable()
     {
         CancelUse();
+    }
+
+    private void OnDestroy()
+    {
+        StopItemUseSound();
     }
 
     public bool BeginUse(InventoryItemStack stack)
@@ -99,6 +114,8 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     public void CancelUse()
     {
+        StopItemUseSound();
+        activeUseTarget = null;
         isUseAnimationPlaying = false;
         itemUseAnimator?.Stop();
         ClearSelectedSlot();
@@ -109,7 +126,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     public bool TryUseOnTarget(IPuzzleItemUseTarget target)
     {
-        if (isUseAnimationPlaying || !IsUsingItem || target == null || !target.CanUseItem(selectedItem))
+        if (isUseAnimationPlaying || !IsUsingItem || !CanUseTarget(target, selectedItem))
         {
             return false;
         }
@@ -123,14 +140,25 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         }
 
         isUseAnimationPlaying = true;
+        activeUseTarget = target;
+        if (target is IPuzzleItemUseSoundTarget soundTarget && animationClip.length > 0f &&
+            previewImage != null && previewImage.gameObject.activeInHierarchy)
+        {
+            itemUseSound = GameServices.Audio?.PlayLoop(soundTarget.UseSound);
+            playedUseLoop = itemUseSound != null;
+        }
+
         GetItemUseAnimator().Play(previewImage, animationClip, () => CompleteItemUse(target, item));
         return true;
     }
 
     private void CompleteItemUse(IPuzzleItemUseTarget target, ItemDefinition item)
     {
+        bool usedSoundLoop = playedUseLoop;
+        StopItemUseSound();
+        activeUseTarget = null;
         isUseAnimationPlaying = false;
-        if (!IsUsingItem || selectedItem != item || target == null || !target.CanUseItem(item))
+        if (!IsUsingItem || selectedItem != item || !CanUseTarget(target, item))
         {
             UpdatePreviewPosition(GetPointerPosition());
             return;
@@ -140,6 +168,11 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         {
             UpdatePreviewPosition(GetPointerPosition());
             return;
+        }
+
+        if (!usedSoundLoop && target is IPuzzleItemUseSoundTarget soundTarget)
+        {
+            GameServices.Audio?.Play(soundTarget.UseSound);
         }
 
         if (target.ConsumeItem && (Inventory == null || !Inventory.UseItem(item)))
@@ -155,6 +188,25 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         }
 
         UpdatePreviewPosition(GetPointerPosition());
+    }
+
+    private void StopItemUseSound()
+    {
+        itemUseSound?.Dispose();
+        itemUseSound = null;
+        playedUseLoop = false;
+    }
+
+    private static bool CanUseTarget(IPuzzleItemUseTarget target, ItemDefinition item)
+    {
+        if (target == null ||
+            (target is Component component && (component == null || !component.gameObject.activeInHierarchy)) ||
+            (target is Behaviour behaviour && !behaviour.isActiveAndEnabled))
+        {
+            return false;
+        }
+
+        return target.CanUseItem(item);
     }
 
     internal void RebindSelectedSlot(PuzzleInventoryIndexItem slot)
@@ -376,4 +428,9 @@ public interface IPuzzleItemUseTarget
     bool ConsumeItem { get; }
     bool CanUseItem(ItemDefinition item);
     bool UseItem(ItemDefinition item);
+}
+
+public interface IPuzzleItemUseSoundTarget
+{
+    SoundId UseSound { get; }
 }

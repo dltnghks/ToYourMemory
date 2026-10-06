@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -25,6 +26,8 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
     private float dragStartMouseX;
     private float dragStartProgress;
     private float openProgress;
+    private IDisposable curtainMovementSound;
+    private float lastCurtainMovementTime;
 
     protected override void Awake()
     {
@@ -37,6 +40,8 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
     protected override void OnPuzzleInitialized(PuzzleController controller)
     {
         base.OnPuzzleInitialized(controller);
+        StopCurtainMovementSound();
+        isDraggingCurtain = false;
 
         float initialProgress = controller != null && controller.State == PuzzleState.Completed ? 1f : 0f;
         SetOpenProgress(initialProgress);
@@ -55,6 +60,7 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
         if (!CanDrag() || !IsValidDragStart(eventData))
         {
             isDraggingCurtain = false;
+            StopCurtainMovementSound();
             return;
         }
 
@@ -71,14 +77,52 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
         }
 
         float mouseXDelta = eventData.position.x - dragStartMouseX;
+        float previousProgress = openProgress;
         SetOpenProgress(dragStartProgress + mouseXDelta / dragPixelsToComplete);
+        if (!Mathf.Approximately(previousProgress, openProgress))
+        {
+            lastCurtainMovementTime = Time.unscaledTime;
+            if (curtainMovementSound == null)
+            {
+                curtainMovementSound = GameServices.Audio?.PlayLoop(SoundId.CurtainMove);
+            }
+        }
         TryComplete();
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
         isDraggingCurtain = false;
+        StopCurtainMovementSound();
         TryComplete();
+    }
+
+    protected override void OnHide()
+    {
+        isDraggingCurtain = false;
+        StopCurtainMovementSound();
+        base.OnHide();
+    }
+
+    private void Update()
+    {
+        if (curtainMovementSound != null &&
+            (!CanDrag() || !isDraggingCurtain || Time.unscaledTime - lastCurtainMovementTime > 0.12f))
+        {
+            StopCurtainMovementSound();
+        }
+    }
+
+    private void OnDisable()
+    {
+        isDraggingCurtain = false;
+        StopCurtainMovementSound();
+    }
+
+    private void StopCurtainMovementSound()
+    {
+        curtainMovementSound?.Dispose();
+        curtainMovementSound = null;
     }
 
     private bool CanDrag()
@@ -213,6 +257,7 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
         }
 
         SetOpenProgress(1f);
+        StopCurtainMovementSound();
         CompletePuzzle();
 
         UpdateCurtainRaycastTarget();
@@ -220,6 +265,7 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
 
     private void OnDestroy()
     {
+        StopCurtainMovementSound();
         if (curtainSprites == null)
         {
             return;

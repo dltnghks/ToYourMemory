@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(RectTransform))]
 [RequireComponent(typeof(CanvasGroup))]
@@ -18,6 +19,7 @@ public abstract class UIBase : MonoBehaviour
     protected virtual void Awake()
     {
         CacheReferences();
+        ConfigureButtonSounds();
 
         if (hideOnAwake)
         {
@@ -39,6 +41,7 @@ public abstract class UIBase : MonoBehaviour
         }
 
         CacheReferences();
+        ConfigureButtonSounds();
         gameObject.SetActive(true);
 
         IsOpen = true;
@@ -107,6 +110,15 @@ public abstract class UIBase : MonoBehaviour
 
     protected virtual void OnHide()
     {
+    }
+
+    private void ConfigureButtonSounds()
+    {
+        Button[] buttons = GetComponentsInChildren<Button>(true);
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            UIButtonSound.ConfigureDefault(buttons[i]);
+        }
     }
 
     private void CompleteShow()

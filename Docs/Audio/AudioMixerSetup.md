@@ -149,4 +149,4 @@ MusicBoxPuzzlePopup은 리듬 음원을 예약 재생할 때 AudioManager의 `Du
 
 ## 다음 단계
 
-실제 타이틀·인트로·챕터·오르골 플레이 동선에서 청음하고, 음원 자체 Gain과 오르골 감쇠·페이드 수치를 조정한다.
+게임 이벤트의 단발음·반복음 연결은 [GameSoundEventMapping.md](GameSoundEventMapping.md)에 정리했다. 실제 타이틀·인트로·챕터·오르골 플레이 동선에서 청음하고, 음원 자체 Gain과 오르골 감쇠·페이드 수치를 조정한다.

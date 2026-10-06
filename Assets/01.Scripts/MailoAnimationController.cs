@@ -1,3 +1,4 @@
+using StarterAssets;
 using UnityEngine;
 
 public class MailoAnimationController : MonoBehaviour
@@ -7,10 +8,12 @@ public class MailoAnimationController : MonoBehaviour
 
     private Animator animator;
     private Vector3 lastPosition;
+    private ThirdPersonController movementController;
 
     void Start()
     {
         animator = GetComponent<Animator>();
+        movementController = GetComponentInParent<ThirdPersonController>();
         lastPosition = transform.position;
     }
 
@@ -20,14 +23,14 @@ public class MailoAnimationController : MonoBehaviour
 
         bool isMoving = Vector3.Distance(currentPosition, lastPosition) > 0.001f;
 
-        animator.SetBool("iswalking", isMoving);
+        animator.SetBool("iswalking", isMoving && CanPlayFootsteps());
 
         lastPosition = currentPosition;
     }
 
     public void OnFootstep(AnimationEvent animationEvent)
     {
-        if (animationEvent.animatorClipInfo.weight <= 0.5f)
+        if (animationEvent.animatorClipInfo.weight <= 0.5f || !CanPlayFootsteps())
         {
             return;
         }
@@ -39,5 +42,16 @@ public class MailoAnimationController : MonoBehaviour
         }
 
         audioManager.PlayAt(footstepSoundId, transform.position, footstepVolume);
+    }
+
+    private bool CanPlayFootsteps()
+    {
+        GameManager manager = GameServices.Manager;
+        DialogueManager dialogue = GameServices.Dialogue;
+        UIManager ui = GameServices.UI;
+        return Time.deltaTime > 0f &&
+            (manager == null || manager.CurrentState == GameState.Playing) &&
+            (movementController == null || (movementController.Grounded && !movementController.IsRespawning)) &&
+            (dialogue == null || !dialogue.IsPlaying) && (ui == null || !ui.HasOpenPopup);
     }
 }

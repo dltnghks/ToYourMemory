@@ -67,6 +67,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         }
 
         activePiece = piece;
+        GameServices.Audio?.Play(SoundId.UiObjectClick);
         activeOriginSlot = piece.CurrentSlot;
         SetSlotRaycasts(true);
         ClearPieceSlot(piece);
@@ -203,6 +204,11 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             OnPieceUnsnapped(replacedPiece, slot);
         }
 
+        if (piece.CurrentSlot == slot)
+        {
+            return;
+        }
+
         ClearPieceSlot(piece);
         pieceSlots[piece] = slot;
         piece.SetCurrentSlot(slot);
@@ -210,6 +216,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         piece.SnapTo(slot);
         OnPieceSnapped(piece, slot);
         Controller?.SavePlacementProgress(piece.PlacementId, slot.AcceptedPlacementId);
+        GameServices.Audio?.Play(SoundId.ItemPlaced);
     }
 
     protected virtual void OnPieceSnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)

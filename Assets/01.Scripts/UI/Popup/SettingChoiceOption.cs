@@ -30,11 +30,13 @@ public sealed class SettingChoiceOption : MonoBehaviour
     {
         if (previousButton != null)
         {
+            UIButtonSound.ConfigureDefault(previousButton);
             previousButton.onClick.AddListener(SelectPrevious);
         }
 
         if (nextButton != null)
         {
+            UIButtonSound.ConfigureDefault(nextButton);
             nextButton.onClick.AddListener(SelectNext);
         }
 

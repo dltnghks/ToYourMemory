@@ -24,11 +24,13 @@ public sealed class SettingToggleOption : MonoBehaviour
     {
         if (onButton != null)
         {
+            UIButtonSound.ConfigureDefault(onButton);
             onButton.onClick.AddListener(() => SetValue(true));
         }
 
         if (offButton != null)
         {
+            UIButtonSound.ConfigureDefault(offButton);
             offButton.onClick.AddListener(() => SetValue(false));
         }
 

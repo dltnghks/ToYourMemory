@@ -130,7 +130,7 @@ public sealed class UITitleScene : UISceneBase
             buttonSelections[i].SetSelected(currentSelectedObject);
         }
 
-        if (currentSelectedObject != null && currentSelectedObject != previousSelectedObject)
+        if (previousSelectedObject != null && currentSelectedObject != null && currentSelectedObject != previousSelectedObject)
         {
             PlayUiSound(selectSoundId);
         }
@@ -175,6 +175,10 @@ public sealed class UITitleScene : UISceneBase
 
     private void AddButtonListeners()
     {
+        UIButtonSound.Configure(gameStartButton, confirmSoundId);
+        UIButtonSound.Configure(loadButton, confirmSoundId);
+        UIButtonSound.Configure(optionButton, confirmSoundId);
+        UIButtonSound.Configure(exitButton, cancelSoundId);
         AddListener(gameStartButton, OnClickGameStart);
         AddListener(loadButton, OnClickLoad);
         AddListener(optionButton, OnClickOption);
@@ -211,8 +215,6 @@ public sealed class UITitleScene : UISceneBase
 
     private void OnClickGameStart()
     {
-        PlayUiSound(confirmSoundId);
-
         if (GameServices.Manager == null)
         {
             Debug.LogError("UITitleScene requires GameManager in the scene.");
@@ -224,14 +226,11 @@ public sealed class UITitleScene : UISceneBase
 
     private void OnClickLoad()
     {
-        PlayUiSound(confirmSoundId);
         Debug.Log("Load is not implemented yet.");
     }
 
     private void OnClickOption()
     {
-        PlayUiSound(confirmSoundId);
-
         if (GameServices.Manager == null)
         {
             Debug.LogError("UITitleScene requires GameManager in the scene.");
@@ -252,8 +251,6 @@ public sealed class UITitleScene : UISceneBase
 
     private void OnClickExit()
     {
-        PlayUiSound(cancelSoundId);
-
         UIManager uiManager = GameServices.UI;
         if (uiManager == null)
         {

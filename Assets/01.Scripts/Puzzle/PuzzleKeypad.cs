@@ -37,11 +37,23 @@ public sealed class PuzzleKeypad : MonoBehaviour
 
     public void Increase()
     {
+        if (upButton != null && !upButton.IsInteractable())
+        {
+            return;
+        }
+
+        GameServices.Audio?.Play(SoundId.PasswordChange);
         SetValue(Value + 1);
     }
 
     public void Decrease()
     {
+        if (downButton != null && !downButton.IsInteractable())
+        {
+            return;
+        }
+
+        GameServices.Audio?.Play(SoundId.PasswordChange);
         SetValue(Value - 1);
     }
 
@@ -90,12 +102,14 @@ public sealed class PuzzleKeypad : MonoBehaviour
     {
         if (upButton != null)
         {
+            UIButtonSound.Configure(upButton, SoundId.None);
             upButton.onClick.RemoveListener(Increase);
             upButton.onClick.AddListener(Increase);
         }
 
         if (downButton != null)
         {
+            UIButtonSound.Configure(downButton, SoundId.None);
             downButton.onClick.RemoveListener(Decrease);
             downButton.onClick.AddListener(Decrease);
         }

@@ -56,6 +56,8 @@ public sealed class AlbumPopup : UIPopupBase
 
         cardsPosition = ((RectTransform)cardsButton.transform).anchoredPosition;
         photosPosition = ((RectTransform)photosButton.transform).anchoredPosition;
+        UIButtonSound.Configure(closeButton, SoundId.UiCancel);
+        UIButtonSound.Configure(returnButton, SoundId.UiCancel);
         Bind(closeButton, CloseWithSound);
         Bind(returnButton, ReturnToList);
         Bind(previousButton, PreviousPage);
@@ -125,6 +127,7 @@ public sealed class AlbumPopup : UIPopupBase
 
     public override bool HandleBack()
     {
+        PlaySound(SoundId.UiCancel);
         if (HasSelectedEntry())
         {
             ReturnToList();
@@ -166,7 +169,6 @@ public sealed class AlbumPopup : UIPopupBase
         pageIndex = targetPage;
         Refresh();
         FocusFirstSlot();
-        PlaySound(SoundId.UiSelect);
     }
 
     private void Refresh()
@@ -256,7 +258,6 @@ public sealed class AlbumPopup : UIPopupBase
         selectedMemory = null;
         Refresh();
         Focus(returnButton);
-        PlaySound(SoundId.UiConfirm);
     }
 
     private void OpenMemory(AlbumMemoryDefinition memory)
@@ -270,7 +271,6 @@ public sealed class AlbumPopup : UIPopupBase
         selectedMemory = memory;
         Refresh();
         Focus(returnButton);
-        PlaySound(SoundId.UiConfirm);
     }
 
     private void ReturnToList()
@@ -278,12 +278,10 @@ public sealed class AlbumPopup : UIPopupBase
         ClearSelection();
         Refresh();
         FocusFirstSlot();
-        PlaySound(SoundId.UiCancel);
     }
 
     private void CloseWithSound()
     {
-        PlaySound(SoundId.UiCancel);
         Close();
     }
 

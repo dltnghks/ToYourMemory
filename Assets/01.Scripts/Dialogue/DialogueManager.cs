@@ -140,9 +140,19 @@ public sealed class DialogueManager : MonoBehaviour
 
     public void Advance()
     {
+        Advance(true);
+    }
+
+    private void Advance(bool playSound)
+    {
         if (!IsPlaying || isAdvancing)
         {
             return;
+        }
+
+        if (playSound && CurrentLine != null && GameServices.Audio != null)
+        {
+            GameServices.Audio.Play(SoundId.UiDialogueAdvance);
         }
 
         if (activePresenter != null && activePresenter.TryCompleteCurrentLine())
@@ -249,7 +259,7 @@ public sealed class DialogueManager : MonoBehaviour
 
         if (IsCurrentSession(session.Id))
         {
-            Advance();
+            Advance(false);
         }
     }
 

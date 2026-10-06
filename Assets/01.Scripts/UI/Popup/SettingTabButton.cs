@@ -20,7 +20,7 @@ public sealed class SettingTabButton : MonoBehaviour
     [SerializeField] private bool growSelectedIconUpward = true;
 
     [Header("Audio")]
-    [SerializeField] private SoundId clickSoundId = SoundId.UiSelect;
+    [SerializeField] private SoundId clickSoundId = SoundId.UiConfirm;
 
     private Button button;
     private Action<SettingCategory> onClick;
@@ -47,6 +47,7 @@ public sealed class SettingTabButton : MonoBehaviour
         }
 
         CacheIconTransform();
+        UIButtonSound.Configure(button, clickSoundId == SoundId.UiSelect ? SoundId.UiConfirm : clickSoundId);
         button.onClick.RemoveListener(HandleClick);
         button.onClick.AddListener(HandleClick);
     }
@@ -122,12 +123,6 @@ public sealed class SettingTabButton : MonoBehaviour
 
     private void HandleClick()
     {
-        AudioManager audioManager = GameServices.Audio;
-        if (audioManager != null && clickSoundId != SoundId.None)
-        {
-            audioManager.Play(clickSoundId);
-        }
-
         onClick?.Invoke(category);
     }
 }

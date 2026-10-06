@@ -100,6 +100,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
         bodyText.text = definition.Body;
         confirmText.text = string.IsNullOrWhiteSpace(definition.ConfirmLabel) ? "확인" : definition.ConfirmLabel;
         PlayPopupEntry();
+        GameServices.Audio?.Play(SoundId.UiPaperOpen);
         return true;
     }
 
@@ -297,6 +298,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
 
         confirmButton = buttonObject.GetComponent<Button>();
         confirmButton.targetGraphic = buttonImage;
+        UIButtonSound.ConfigureDefault(confirmButton);
         confirmButton.onClick.AddListener(CloseTutorial);
         ColorBlock colors = confirmButton.colors;
         colors.normalColor = new Color32(82, 91, 67, 255);
@@ -337,6 +339,11 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
 
     private void CloseTutorial()
     {
+        if (activeTutorialDefinition != null && activePopup == null)
+        {
+            GameServices.Audio?.Play(SoundId.UiPaperClose);
+        }
+
         StopPopupAnimation();
 
         if (activePopup != null)

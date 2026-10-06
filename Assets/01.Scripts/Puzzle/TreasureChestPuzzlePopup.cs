@@ -90,7 +90,8 @@ public sealed class TreasureChestPuzzlePopup : PuzzlePopupBase
 
     private void CheckAnswer(int _)
     {
-        if (keypads == null || keypads.Length != 4 || string.IsNullOrEmpty(answerCode) || answerCode.Length != 4)
+        if (Controller == null || Controller.State != PuzzleState.InProgress ||
+            keypads == null || keypads.Length != 4 || string.IsNullOrEmpty(answerCode) || answerCode.Length != 4)
         {
             return;
         }
@@ -103,8 +104,12 @@ public sealed class TreasureChestPuzzlePopup : PuzzlePopupBase
             }
         }
 
-        CompletePuzzle();
-        SetKeypadsInteractable(false);
+        if (Controller.CompletePuzzle())
+        {
+            GameServices.Audio?.Play(SoundId.BoxOpen);
+            RefreshCommonState();
+            SetKeypadsInteractable(false);
+        }
     }
 
     private void SetKeypadsInteractable(bool interactable)

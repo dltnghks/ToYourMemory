@@ -261,6 +261,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
 
         if (advanceButton != null)
         {
+            UIButtonSound.Configure(advanceButton, SoundId.None);
             advanceButton.onClick.RemoveListener(HandleAdvanceClicked);
             advanceButton.onClick.AddListener(HandleAdvanceClicked);
         }

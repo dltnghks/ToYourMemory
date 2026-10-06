@@ -34,7 +34,11 @@ public sealed class PuzzleInventoryIndexItem : MonoBehaviour, IPointerClickHandl
         }
 
         PuzzleItemUseController controller = GetComponentInParent<PuzzleItemUseController>();
-        controller?.ToggleUse(currentStack, this);
+        if (controller != null)
+        {
+            GameServices.Audio?.Play(SoundId.UiObjectClick);
+            controller.ToggleUse(currentStack, this);
+        }
     }
 
     public void Set(InventoryItemStack stack, bool showQuantity)

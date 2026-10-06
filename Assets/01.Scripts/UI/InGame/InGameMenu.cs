@@ -110,6 +110,16 @@ public sealed class InGameMenu : UIBase
         SetSelected(settingVisual, section == InGameMenuSection.Settings);
     }
 
+    public void SetButtonSounds(SoundId confirmSoundId, SoundId cancelSoundId)
+    {
+        UIButtonSound.Configure(menuIconButton, confirmSoundId);
+        UIButtonSound.Configure(progressMapButton, confirmSoundId);
+        UIButtonSound.Configure(albumButton, confirmSoundId);
+        UIButtonSound.Configure(inventoryButton, confirmSoundId);
+        UIButtonSound.Configure(settingButton, confirmSoundId);
+        UIButtonSound.Configure(exitButton, cancelSoundId);
+    }
+
     private void BindButtons()
     {
         BindButton(menuIconButton, ToggleMenu);

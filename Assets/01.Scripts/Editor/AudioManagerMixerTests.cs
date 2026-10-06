@@ -268,6 +268,100 @@ public sealed class AudioManagerMixerTests
         Assert.That(actual, Is.EqualTo(expected).Within(0.001f), parameter);
     }
 
+    [Test]
+    public void PausedLoopSource_IsReservedUntilItsHandleIsReleased()
+    {
+        PrepareLoopDefinition();
+        System.IDisposable loop = manager.PlayLoop(SoundId.ObjectSlide);
+        Assert.IsNotNull(loop);
+        AudioSource source = GetChildSource("Pooled SFX Source 1");
+        Assert.IsTrue(source.loop);
+        Assert.AreSame(config.SfxGroup, source.outputAudioMixerGroup);
+        source.Pause();
+        Assert.AreNotSame(source, GetAvailablePooledSource());
+
+        loop.Dispose();
+        Assert.IsFalse(source.loop);
+        Assert.IsNull(source.clip);
+        Assert.AreSame(source, GetAvailablePooledSource());
+        manager.Play(SoundId.ObjectSlide);
+        AudioClip oneShot = source.clip;
+        loop.Dispose();
+        Assert.AreSame(oneShot, source.clip);
+    }
+
+    [Test]
+    public void LoopTargetRemoval_StopsAudioAndReleasesPoolSource()
+    {
+        PrepareLoopDefinition();
+        GameObject target = new GameObject("Loop Target");
+        target.transform.SetParent(root.transform);
+        System.IDisposable loop = manager.PlayLoop(SoundId.ObjectSlide, target.transform);
+        AudioSource source = GetChildSource("Pooled SFX Source 1");
+        Object.DestroyImmediate(target);
+        Invoke(manager, "LateUpdate");
+        Assert.IsNull(source.clip);
+        Assert.IsFalse(source.loop);
+        loop.Dispose();
+    }
+
+    [Test]
+    public void DisablingManager_StopsOwnedLoopPlayback()
+    {
+        PrepareLoopDefinition();
+        System.IDisposable loop = manager.PlayLoop(SoundId.ObjectSlide);
+        AudioSource source = GetChildSource("Pooled SFX Source 1");
+        manager.enabled = false;
+        Assert.IsNull(source.clip);
+        Assert.IsFalse(source.loop);
+        loop.Dispose();
+        Assert.IsNull(manager.PlayLoop(SoundId.ObjectSlide));
+    }
+
+    [Test]
+    public void LoopWithoutAnAssignedClip_DoesNotReserveASource()
+    {
+        PrepareLoopDefinition();
+        SoundDefinition emptyDefinition = Resources.Load<SoundDefinition>("Audio/Sound_Chapter01Ambience");
+        Assert.IsNotNull(emptyDefinition);
+        Assert.IsNull(emptyDefinition.GetClip());
+        typeof(AudioManager).GetField("soundDefinitions", BindingFlags.Instance | BindingFlags.NonPublic)
+            .SetValue(manager, new List<SoundDefinition> { emptyDefinition });
+        manager.RebuildDefinitions();
+        Assert.IsNull(manager.PlayLoop(SoundId.Chapter01Ambience));
+        Assert.IsNull(manager.PlayLoop(SoundId.None));
+        Assert.AreSame(GetChildSource("Pooled SFX Source 1"), GetAvailablePooledSource());
+    }
+
+    [Test]
+    public void RoutedExternalSource_PreservesClipPitchAndSpatialSettings()
+    {
+        PrepareLoopDefinition();
+        AudioSource source = root.AddComponent<AudioSource>();
+        AudioClip clip = Resources.Load<SoundDefinition>("Audio/Sound_ObjectSlide").GetClip();
+        source.clip = clip;
+        source.pitch = 1.17f;
+        source.spatialBlend = 0.6f;
+        Assert.IsTrue(manager.RouteSource(source, AudioChannel.Sfx, 0.37f));
+        Assert.AreSame(config.SfxGroup, source.outputAudioMixerGroup);
+        Assert.AreSame(clip, source.clip);
+        Assert.That(source.pitch, Is.EqualTo(1.17f).Within(0.0001f));
+        Assert.That(source.spatialBlend, Is.EqualTo(0.6f).Within(0.0001f));
+        manager.SetVolume(AudioChannel.Sfx, 0f);
+        Assert.That(source.volume, Is.EqualTo(0.37f).Within(0.0001f));
+    }
+
+    private void PrepareLoopDefinition()
+    {
+        root.SetActive(true);
+        Invoke(manager, "Start");
+        SoundDefinition definition = Resources.Load<SoundDefinition>("Audio/Sound_ObjectSlide");
+        Assert.IsNotNull(definition);
+        typeof(AudioManager).GetField("soundDefinitions", BindingFlags.Instance | BindingFlags.NonPublic)
+            .SetValue(manager, new List<SoundDefinition> { definition });
+        manager.RebuildDefinitions();
+    }
+
     private AudioSource GetChildSource(string name)
     {
         Transform sourceTransform = root.transform.Find(name);

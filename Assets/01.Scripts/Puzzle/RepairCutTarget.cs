@@ -46,6 +46,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     private bool isDragging;
     private bool isComplete;
     private Sprite initialSprite;
+    private float nextCutSoundTime;
 
     public string ProgressId => string.IsNullOrWhiteSpace(progressId) ? name : progressId;
     public bool IsComplete => isComplete;
@@ -123,6 +124,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         ClearMousePath();
         activeSegmentReversed = GetSegmentProjection(eventData, activeSegmentIndex) > 0.5f;
         activeSegmentProgress = 0f;
+        nextCutSoundTime = 0f;
         AddPoint(eventData);
     }
 
@@ -470,7 +472,13 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
             return;
         }
 
+        float progressDelta = projection - activeSegmentProgress;
         activeSegmentProgress = projection;
+        if (progressDelta > 0.001f && Time.unscaledTime >= nextCutSoundTime)
+        {
+            GameServices.Audio?.Play(SoundId.FabricCut);
+            nextCutSoundTime = Time.unscaledTime + 0.15f;
+        }
         RefreshGuideMask();
         if (activeSegmentProgress >= 0.90f)
         {

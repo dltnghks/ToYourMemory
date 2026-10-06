@@ -60,6 +60,7 @@ public sealed class LadderScrewTarget : MonoBehaviour, IPointerClickHandler, IPu
             return false;
         }
 
+        GameServices.Audio?.Play(SoundId.ToolUse);
         StartCoroutine(TightenRoutine());
         return true;
     }

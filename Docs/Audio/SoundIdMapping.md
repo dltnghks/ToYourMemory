@@ -4,7 +4,7 @@
 
 원본: [사운드 설정 시트](https://docs.google.com/spreadsheets/d/1vXnChZOlHw14eB8HyQ4HiqyuFz_62ie9xX9Lq-sR_2c/edit?gid=470657715#gid=470657715)의 오프닝 `I1:O6`, 챕터1 `Q1:W29`.
 
-오프닝과 챕터1의 공통 UI 음원을 합친 29종을 `SoundId`와 `SoundDefinition`에 등록한다. 이번 범위는 ID 및 클립 매핑이며, 새 게임 이벤트 연결, 반복음의 시작·종료 처리, AudioMixer 통합은 후속 작업이다.
+오프닝과 챕터1의 공통 UI 음원을 합친 29종을 `SoundId`와 `SoundDefinition`에 등록했다. 이 문서는 ID와 클립 매핑을 기록한다. 현재 게임 이벤트 연결 범위와 반복음의 시작·종료 조건은 [GameSoundEventMapping.md](GameSoundEventMapping.md), Mixer 구성은 [AudioMixerSetup.md](AudioMixerSetup.md)에 기록한다.
 
 ## 등록 구조
 
@@ -79,7 +79,7 @@
 
 등록 자체는 새 게임 동작에서 재생을 시작하지 않는다. 기존 호출부가 사용하는 `Chapter01Bgm`, `PlayerFootstep`, `PlayerLand`는 새 클립 매핑을 사용한다.
 
-## 후속 이벤트 연결
+## 게임 이벤트 연결
 
 호출부는 파일 경로 대신 `SoundId`를 사용한다. 예를 들어 종이 패널 열림 이벤트를 연결할 때는 기존 재생 API를 사용할 수 있다.
 
@@ -89,4 +89,4 @@ GameServices.Audio.Play(SoundId.UiPaperOpen);
 
 챕터 배경음은 `PlayBgm(SoundId.Chapter01Bgm)`으로 재생한다. 오르골 퍼즐 음악은 리듬 판정에 필요한 기존 DSP 예약 재생을 유지한다.
 
-다음 단계에서는 각 ID의 발생 주체, 재생 시점, 반복 여부, 종료 조건을 정하고 필요한 게임 이벤트를 연결한다. 박스 이동·커튼처럼 지속되는 동작은 시작과 종료를 함께 정의해야 한다.
+현재 적용된 26종의 발생 주체·재생 시점·반복음 종료 조건과 실제 동작이 없어 연결하지 않은 3종은 [GameSoundEventMapping.md](GameSoundEventMapping.md)를 참고한다. 박스 이동·커튼·청소의 지속 동작은 시작과 종료를 함께 연결했다.

@@ -52,6 +52,7 @@ public sealed class TutorialPopupView : MonoBehaviour
         }
 
         ResetHoldProgress();
+        UIButtonSound.Configure(confirmButton, SoundId.None);
         ConfigureCloseButtonHoldEvents();
     }
 
@@ -105,6 +106,7 @@ public sealed class TutorialPopupView : MonoBehaviour
         canClose = false;
         pointerHoldingCloseButton = false;
         ResetHoldProgress();
+        GameServices.Audio?.Play(SoundId.UiPaperOpen);
 
         if (animatedPanel == null || panelCanvasGroup == null)
         {
@@ -161,7 +163,13 @@ public sealed class TutorialPopupView : MonoBehaviour
 
     private void BeginClose()
     {
+        if (!canClose)
+        {
+            return;
+        }
+
         canClose = false;
+        GameServices.Audio?.Play(SoundId.UiPaperClose);
         pointerHoldingCloseButton = false;
         if (closeHoldFill != null)
         {
