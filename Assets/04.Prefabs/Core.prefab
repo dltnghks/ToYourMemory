@@ -42,8 +42,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 394e9fa7988d40c79413ea893dedfe57, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   defaultCursor: {fileID: 2800000, guid: f51955c51d8c132498299409cf3f7bb3, type: 3}
   pressedCursor: {fileID: 2800000, guid: d5e57d4bd291db8418c9b5afe14996f8, type: 3}
   hotspot: {x: 0, y: 0}
@@ -91,14 +91,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3adbe0ed5fb74f36ad8cf628a9ab19a1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   titleScene: 2
   chapterSelectScene: 3
   endingScene: 9
-  introVideoClip: {fileID: 32900000, guid: 3e56760f216a7d645ae4bc3ad1eb2de9, type: 3}
+  introVideoClip: {fileID: 32900000, guid: a3fb08dcf40579647b40ec74e85d979e, type: 3}
+  introVideoPrepareTimeout: 15
   firstChapter: 1
   loadChapterSelectAfterIntro: 0
+  mixerConfig: {fileID: 0}
   chapterBgmSoundId: 2
   chapterAmbienceSoundId: 3
   fadeDuration: 0.35
@@ -145,8 +147,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 69e0853ec3b14fadb06800a02bcf0eca, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   scenes:
   - {fileID: 11400000, guid: ff87795b2e524eadb3a0776c68adface, type: 2}
   - {fileID: 11400000, guid: 4074f43828124c0e976282f493ceeb1d, type: 2}
@@ -207,7 +209,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 866b57f8f42398747a9dd4503908bd30, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   initialState: 1
   loadTitleOnStart: 0
