@@ -27,6 +27,7 @@ public sealed class SceneFlowManager : MonoBehaviour
     [Header("Scene Transition")]
     [SerializeField] private float fadeDuration = 0.35f;
     [SerializeField] private Color fadeColor = Color.black;
+    [SerializeField, Min(0f)] private float minimumLoadingTime = 2f;
 
     private bool isStartingNewGame;
     private CanvasGroup fadeCanvasGroup;
@@ -367,12 +368,18 @@ public sealed class SceneFlowManager : MonoBehaviour
 
         UIManager uiManager = GameServices.UI;
         bool isShowingLoadingOverlay = uiManager != null && uiManager.ShowLoadingOverlay();
+
+        double loadingDeadline = 0d;
+
         if (isShowingLoadingOverlay)
         {
             yield return FadeTo(0f);
+            loadingDeadline = Time.realtimeSinceStartupAsDouble + minimumLoadingTime;
         }
 
-        while (operation.progress < 0.9f)
+        while (operation.progress < 0.9f ||
+            (isShowingLoadingOverlay &&
+                Time.realtimeSinceStartupAsDouble < loadingDeadline))
         {
             yield return null;
         }
