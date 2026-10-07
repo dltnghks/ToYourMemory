@@ -140,6 +140,12 @@ public sealed class DialogueManager : MonoBehaviour
 
     public void Advance()
     {
+        UIManager uiManager = GameServices.UI;
+        if (uiManager != null && uiManager.HasOpenPopup)
+        {
+            return;
+        }
+
         Advance(true);
     }
 
