@@ -19,6 +19,7 @@ public sealed class InGameMenu : UIBase
     [Header("Chapter")]
     [SerializeField] private GameObject chapterHeader;
     [SerializeField] private TMP_Text chapterNameText;
+    [SerializeField] private HintChecklist hintChecklist;
 
     [Header("Menu")]
     [SerializeField] private UnityEngine.UI.Button menuIconButton;
@@ -55,6 +56,7 @@ public sealed class InGameMenu : UIBase
 
     protected override void Awake()
     {
+        hintChecklist = hintChecklist != null ? hintChecklist : GetComponentInChildren<HintChecklist>(true);
         CacheMenuAnimation();
         SetMenuExpandedImmediately(false);
         base.Awake();
@@ -108,6 +110,11 @@ public sealed class InGameMenu : UIBase
         SetSelected(albumVisual, section == InGameMenuSection.Album);
         SetSelected(inventoryVisual, section == InGameMenuSection.Inventory);
         SetSelected(settingVisual, section == InGameMenuSection.Settings);
+    }
+
+    public void SetHintChapter(ChapterId chapterId)
+    {
+        hintChecklist?.ConfigureChapter(chapterId);
     }
 
     public void SetButtonSounds(SoundId confirmSoundId, SoundId cancelSoundId)

@@ -109,6 +109,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         if (dataRegistry == null)
         {
             menu.SetChapterTitle(string.Empty);
+            menu.SetHintChapter(ChapterId.None);
             return;
         }
 
@@ -119,10 +120,12 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         if (chapter == null || string.IsNullOrWhiteSpace(chapter.DisplayName))
         {
             menu.SetChapterTitle(string.Empty);
+            menu.SetHintChapter(ChapterId.None);
             return;
         }
 
         menu.SetChapterTitle($"EP. {(int)chapter.ChapterId} - {chapter.DisplayName}");
+        menu.SetHintChapter(chapter.ChapterId);
     }
 
     private void OpenProgressMap()

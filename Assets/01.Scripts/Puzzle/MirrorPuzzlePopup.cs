@@ -10,6 +10,8 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     private const string Ch1MirrorModelName = "CH01_PROP_Mirror_01_v01";
     private static readonly int StainOpacityId = Shader.PropertyToID("_StainOpacity");
     private static readonly Vector3 RuntimeStagePosition = new Vector3(10000f, -10000f, 10000f);
+    public const string CleaningMilestoneId = "mirror.cleaned";
+    public const string ReflectionMilestoneId = "mirror.reflection_viewed";
 
     [Header("2D Cleaning")]
     [SerializeField] private GameObject cleaningRoot;
@@ -23,6 +25,8 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     [SerializeField] private float maximumYaw = 45f;
     [SerializeField] private float initialYaw = 0f;
     [SerializeField] private float degreesPerDragPixel = 0.35f;
+    [SerializeField] private float reflectionCompletionYaw = 45f;
+    [SerializeField, Min(0f)] private float reflectionCompletionTolerance = 2f;
 
     [Header("3D Presentation")]
     [SerializeField] private GameObject stageRoot;
@@ -104,7 +108,9 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
         bool isCompleted = controller != null &&
             (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded);
-        if (isCompleted)
+        bool wasCleaned = controller != null && GameServices.FlowProgress != null &&
+            GameServices.FlowProgress.WasPuzzleMilestoneCompleted(controller.PuzzleId, CleaningMilestoneId);
+        if (isCompleted || wasCleaned)
         {
             HideAllStains();
         }
@@ -132,6 +138,10 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
         SetYaw(currentYaw + eventData.delta.x * degreesPerDragPixel);
         RenderStage();
+        if (Mathf.Abs(currentYaw - reflectionCompletionYaw) <= reflectionCompletionTolerance)
+        {
+            GameServices.FlowProgress?.MarkPuzzleMilestoneCompleted(Controller.PuzzleId, ReflectionMilestoneId);
+        }
     }
 
     private void OnDestroy()
@@ -184,6 +194,10 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     {
         if (phase == MirrorPhase.Cleaning && !HasStainRemaining)
         {
+            if (Controller != null)
+            {
+                GameServices.FlowProgress?.MarkPuzzleMilestoneCompleted(Controller.PuzzleId, CleaningMilestoneId);
+            }
             SetPhase(MirrorPhase.Rotating);
         }
     }

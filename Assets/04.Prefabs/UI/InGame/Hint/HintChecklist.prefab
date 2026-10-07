@@ -553,6 +553,12 @@ MonoBehaviour:
   drawer: {fileID: 8963254290654156739}
   toggleButton: {fileID: 2065378370228348128}
   checklistContent: {fileID: 3034267969762454341}
+  definition: {fileID: 11400000, guid: d6b67fbe22eef684d82f1d42a08ba87e, type: 2}
+  items:
+  - {fileID: 227997681093268255}
+  - {fileID: 7246296016988971449}
+  - {fileID: 6526810219501222611}
+  - {fileID: 4117215977854943631}
   collapsedPosition: -300
   hoveredPosition: -278
   expandedPosition: 22
@@ -561,6 +567,10 @@ MonoBehaviour:
   expandedTabWidth: 79
   hoverDuration: 0.12
   slideDuration: 0.25
+  checkAnimationDuration: 0.5
+  checkInterval: 0.1
+  completedPageHoldDuration: 0.6
+  pageFadeDuration: 0.15
 --- !u!1 &7567767336601007997
 GameObject:
   m_ObjectHideFlags: 0
@@ -664,7 +674,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2176634458377509428, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
       propertyPath: m_text
-      value: "\uC0AC\uB2E4\uB9AC \uC870\uB9BD\uD558\uAE30"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 3199567156721447185, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
       propertyPath: m_Pivot.x
@@ -750,6 +760,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ChecklistItem4
       objectReference: {fileID: 0}
+    - target: {fileID: 4516592257513877807, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -760,6 +774,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3199567156721447185, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
   m_PrefabInstance: {fileID: 612383437817162903}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4117215977854943631 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3556952430433791256, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
+  m_PrefabInstance: {fileID: 612383437817162903}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd837f9e57ddaee468490b8f8dd0790f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HintChecklistItem
 --- !u!1001 &3636331024714743303
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -770,7 +795,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2176634458377509428, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
       propertyPath: m_text
-      value: "\u2018???\u2019\uACFC \uB300\uD654\uD558\uAE30"
+      value: "\uB2EC\uBE5B\uC73C\uB85C \uBC29 \uBC1D\uD788\uAE30"
       objectReference: {fileID: 0}
     - target: {fileID: 3199567156721447185, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
       propertyPath: m_Pivot.x
@@ -861,6 +886,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
+--- !u!114 &227997681093268255 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3556952430433791256, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
+  m_PrefabInstance: {fileID: 3636331024714743303}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd837f9e57ddaee468490b8f8dd0790f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HintChecklistItem
 --- !u!224 &2166779722845507350 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3199567156721447185, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
@@ -876,7 +912,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2176634458377509428, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
       propertyPath: m_text
-      value: "\uD0A4\uC7AC\uAE30\uD310 \uCCAD\uC18C\uD558\uAE30"
+      value: "\uBA3C\uC9C0\uB5A8\uC774 \uD68D\uB4DD\uD558\uAE30"
       objectReference: {fileID: 0}
     - target: {fileID: 3199567156721447185, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
       propertyPath: m_Pivot.x
@@ -967,6 +1003,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
+--- !u!114 &7246296016988971449 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3556952430433791256, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
+  m_PrefabInstance: {fileID: 6182552467507727521}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd837f9e57ddaee468490b8f8dd0790f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HintChecklistItem
 --- !u!224 &8767369204021083568 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3199567156721447185, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
@@ -982,7 +1029,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2176634458377509428, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
       propertyPath: m_text
-      value: "\uCD94\uC5B5\uC774 \uB2F4\uAE34 \uBB3C\uAC74\uB4E4 \uC815\uB9AC\uD558\uAE30"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 3199567156721447185, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
       propertyPath: m_Pivot.x
@@ -1068,6 +1115,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ChecklistItem3
       objectReference: {fileID: 0}
+    - target: {fileID: 4516592257513877807, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1078,3 +1129,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3199567156721447185, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
   m_PrefabInstance: {fileID: 7768487478049478603}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6526810219501222611 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3556952430433791256, guid: 03ac894786ee68341a6c8e2d9c2be5bb, type: 3}
+  m_PrefabInstance: {fileID: 7768487478049478603}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd837f9e57ddaee468490b8f8dd0790f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HintChecklistItem

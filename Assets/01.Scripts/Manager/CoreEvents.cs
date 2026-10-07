@@ -249,3 +249,15 @@ public readonly struct EventSequenceFinishedEvent
     public EventSequenceAsset Sequence { get; }
 }
 
+public readonly struct FlowProgressChangedEvent
+{
+    public FlowProgressChangedEvent(FlowProgressManager progress, bool isReset = false)
+    {
+        Progress = progress;
+        IsReset = isReset;
+    }
+
+    public FlowProgressManager Progress { get; }
+    public bool IsReset { get; }
+}
+
