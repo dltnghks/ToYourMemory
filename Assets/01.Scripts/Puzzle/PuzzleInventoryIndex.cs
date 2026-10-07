@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
-public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
+public sealed class PuzzleInventoryIndex : MonoBehaviour
 {
     [Header("Inventory Source")]
     [SerializeField] private InventoryManager inventory;
@@ -20,8 +19,13 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
     [SerializeField] private bool showQuantity = true;
     [SerializeField] private int maxItemCount = 6;
 
+    [Header("Navigation")]
+    [SerializeField] private UnityEngine.UI.Button scrollUpButton;
+    [SerializeField] private UnityEngine.UI.Button scrollDownButton;
+
     private int firstVisibleItemIndex;
     private int maxScrollOffset;
+    private int pageSize;
 
     private void Awake()
     {
@@ -30,6 +34,8 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
 
     private void OnEnable()
     {
+        RebuildReferences();
+        BindNavigationButtons();
         firstVisibleItemIndex = 0;
         EventBus.Subscribe<InventoryChangedEvent>(HandleInventoryChanged);
         Refresh();
@@ -37,6 +43,7 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
 
     private void OnDisable()
     {
+        UnbindNavigationButtons();
         EventBus.Unsubscribe<InventoryChangedEvent>(HandleInventoryChanged);
     }
 
@@ -45,19 +52,6 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
         inventory = targetInventory;
         firstVisibleItemIndex = 0;
         Refresh();
-    }
-
-    public void OnScroll(PointerEventData eventData)
-    {
-        if (!UseFixedSlots() || Mathf.Approximately(eventData.scrollDelta.y, 0f))
-        {
-            return;
-        }
-
-        if (ScrollBy(eventData.scrollDelta.y < 0f ? 1 : -1))
-        {
-            eventData.Use();
-        }
     }
 
     public void ScrollDown()
@@ -72,7 +66,12 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
 
     private bool ScrollBy(int direction)
     {
-        int nextIndex = Mathf.Clamp(firstVisibleItemIndex + direction, 0, maxScrollOffset);
+        if (!isActiveAndEnabled || !UseFixedSlots() || pageSize == 0)
+        {
+            return false;
+        }
+
+        int nextIndex = Mathf.Clamp(firstVisibleItemIndex + direction * pageSize, 0, maxScrollOffset);
         if (nextIndex == firstVisibleItemIndex)
         {
             return false;
@@ -93,9 +92,11 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
         {
             firstVisibleItemIndex = 0;
             maxScrollOffset = 0;
+            pageSize = 0;
             SetFixedSlotsEmpty();
             SetVisible(!hideWhenEmpty);
             RefreshSelection();
+            RefreshNavigationButtons();
             return;
         }
 
@@ -106,12 +107,17 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
         {
             RefreshFixedSlots(items, hasItems);
             RefreshSelection();
+            RefreshNavigationButtons();
             return;
         }
 
+        firstVisibleItemIndex = 0;
+        maxScrollOffset = 0;
+        pageSize = 0;
         if (!hasItems)
         {
             RefreshSelection();
+            RefreshNavigationButtons();
             return;
         }
 
@@ -130,6 +136,51 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
         }
 
         RefreshSelection();
+        RefreshNavigationButtons();
+    }
+
+    private void BindNavigationButtons()
+    {
+        if (scrollUpButton != null)
+        {
+            UIButtonSound.ConfigureDefault(scrollUpButton);
+            scrollUpButton.onClick.RemoveListener(ScrollUp);
+            scrollUpButton.onClick.AddListener(ScrollUp);
+        }
+
+        if (scrollDownButton != null)
+        {
+            UIButtonSound.ConfigureDefault(scrollDownButton);
+            scrollDownButton.onClick.RemoveListener(ScrollDown);
+            scrollDownButton.onClick.AddListener(ScrollDown);
+        }
+    }
+
+    private void UnbindNavigationButtons()
+    {
+        if (scrollUpButton != null)
+        {
+            scrollUpButton.onClick.RemoveListener(ScrollUp);
+        }
+
+        if (scrollDownButton != null)
+        {
+            scrollDownButton.onClick.RemoveListener(ScrollDown);
+        }
+    }
+
+    private void RefreshNavigationButtons()
+    {
+        bool canNavigate = UseFixedSlots() && maxScrollOffset > 0;
+        if (scrollUpButton != null)
+        {
+            scrollUpButton.interactable = canNavigate && firstVisibleItemIndex > 0;
+        }
+
+        if (scrollDownButton != null)
+        {
+            scrollDownButton.interactable = canNavigate && firstVisibleItemIndex < maxScrollOffset;
+        }
     }
 
     private void RefreshSelection()
@@ -266,6 +317,8 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
     {
         contentRoot = contentRoot != null ? contentRoot : FindChildComponent<RectTransform>("InventoryIndexContent");
         slotRoot = slotRoot != null ? slotRoot : FindChildTransform("SlotGroup");
+        scrollUpButton = scrollUpButton != null ? scrollUpButton : FindChildComponent<UnityEngine.UI.Button>("ScrollUpButton");
+        scrollDownButton = scrollDownButton != null ? scrollDownButton : FindChildComponent<UnityEngine.UI.Button>("ScrollDownButton");
         if (contentRoot == null && slotRoot == null)
         {
             contentRoot = CreateContentRoot();
@@ -283,6 +336,7 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
     {
         PuzzleInventoryIndexItem[] slots = slotRoot.GetComponentsInChildren<PuzzleInventoryIndexItem>(true);
         int slotLimit = Mathf.Min(Mathf.Max(0, maxItemCount), slots.Length);
+        pageSize = slotLimit;
         int itemCount = 0;
         if (items != null)
         {
@@ -295,8 +349,12 @@ public sealed class PuzzleInventoryIndex : MonoBehaviour, IScrollHandler
             }
         }
 
-        maxScrollOffset = Mathf.Max(0, itemCount - slotLimit);
-        firstVisibleItemIndex = Mathf.Clamp(firstVisibleItemIndex, 0, maxScrollOffset);
+        maxScrollOffset = pageSize > 0 && itemCount > 0
+            ? ((itemCount - 1) / pageSize) * pageSize
+            : 0;
+        firstVisibleItemIndex = pageSize > 0
+            ? Mathf.Clamp((firstVisibleItemIndex / pageSize) * pageSize, 0, maxScrollOffset)
+            : 0;
 
         for (int i = 0; i < slots.Length; i++)
         {
