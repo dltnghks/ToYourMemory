@@ -119,6 +119,79 @@ public sealed class SettingsTests
         Assert.AreEqual(0.2f, manager.Working.Audio.MasterVolume);
     }
 
+    [TestCase("Confirm")]
+    [TestCase("Escape")]
+    [TestCase("Back")]
+    [TestCase("Close")]
+    [TestCase("Hide")]
+    [TestCase("Disable")]
+    public void ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(string closePath)
+    {
+        FieldInfo settingsService = typeof(GameServices).GetField("settings", BindingFlags.Static | BindingFlags.NonPublic);
+        object previousService = settingsService.GetValue(null);
+        GameObject popupObject = PrefabUtility.LoadPrefabContents("Assets/04.Prefabs/UI/Popup/UISetting/UISetting.prefab");
+        try
+        {
+            settingsService.SetValue(null, manager);
+            UISettingPopup popup = popupObject.GetComponent<UISettingPopup>();
+            SerializedObject presentation = new SerializedObject(popupObject.GetComponent<UIPresentation>());
+            presentation.FindProperty("preset").objectReferenceValue = null;
+            presentation.ApplyModifiedPropertiesWithoutUndo();
+            BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(UISettingPopup).GetField("confirmSoundId", privateInstance).SetValue(popup, SoundId.None);
+            typeof(UISettingPopup).GetField("cancelSoundId", privateInstance).SetValue(popup, SoundId.None);
+            typeof(UISettingPopup).GetMethod("Awake", privateInstance).Invoke(popup, null);
+            int appliedCount = 0;
+            manager.SettingsApplied += () => appliedCount++;
+            popup.Show();
+            SettingToggleOption autoHint = popupObject.GetComponentsInChildren<SettingToggleOption>(true)
+                .Single(option => option.OptionId == SettingOptionId.AutoHint);
+            autoHint.SetValue(false);
+            manager.Working.Audio.MasterVolume = 0.35f;
+            Assert.That(manager.Current.Game.AutoHint, Is.True);
+            Assert.That(manager.Current.Audio.MasterVolume, Is.EqualTo(1f));
+            Assert.That(PlayerPrefs.HasKey(PreferencesKey), Is.False);
+            Assert.That(appliedCount, Is.Zero);
+
+            switch (closePath)
+            {
+                case "Confirm":
+                    popupObject.GetComponentsInChildren<UnityEngine.UI.Button>(true)
+                        .Single(button => button.name == "ConfirmButton").onClick.Invoke();
+                    break;
+                case "Escape":
+                    typeof(UISettingPopup).GetMethod("CloseWithCancelSound", privateInstance).Invoke(popup, null);
+                    break;
+                case "Back":
+                    popup.HandleBack();
+                    break;
+                case "Close":
+                    popup.Close();
+                    break;
+                case "Hide":
+                    popup.Hide();
+                    break;
+                case "Disable":
+                    popupObject.SetActive(false);
+                    break;
+            }
+            typeof(UISettingPopup).GetMethod("OnDisable", privateInstance).Invoke(popup, null);
+            Assert.That(appliedCount, Is.EqualTo(1));
+            Assert.That(manager.Current.Game.AutoHint, Is.False);
+            Assert.That(manager.Current.Audio.MasterVolume, Is.EqualTo(0.35f));
+            Assert.That(manager.HasPendingChanges, Is.False);
+            Assert.That(popupObject.activeSelf, Is.False);
+            SettingsData saved = JsonUtility.FromJson<SettingsData>(PlayerPrefs.GetString(PreferencesKey));
+            Assert.That(saved.Game.AutoHint, Is.False);
+            Assert.That(saved.Audio.MasterVolume, Is.EqualTo(0.35f));
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(popupObject);
+            settingsService.SetValue(null, previousService);
+        }
+    }
+
     [Test]
     public void ResetButton_RestoresDefaultsAndKeepsEditingInTheOpenTab()
     {

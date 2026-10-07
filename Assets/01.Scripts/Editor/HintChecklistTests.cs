@@ -16,6 +16,7 @@ public sealed class HintChecklistTests
     private GameObject root;
     private PuzzleProgressManager puzzles;
     private FlowProgressManager flow;
+    private SettingsManager settings;
     private HintChecklistDefinition definition;
     private Dictionary<Type, Delegate> subscribers;
     private Dictionary<Type, Delegate> savedSubscribers;
@@ -40,6 +41,13 @@ public sealed class HintChecklistTests
         SetService("puzzleProgress", puzzles);
         SetService("flowProgress", flow);
         SetService("inventory", root.AddComponent<InventoryManager>());
+        settings = CreateInactiveService<SettingsManager>();
+        SettingsData defaults = SettingsData.CreateDefault();
+        defaults.Game.AutoHint = false;
+        typeof(SettingsManager).GetField("currentSettings", PrivateInstance).SetValue(settings, defaults);
+        typeof(SettingsManager).GetField("workingSettings", PrivateInstance).SetValue(settings, defaults.Clone());
+        typeof(SettingsManager).GetField("initialized", PrivateInstance).SetValue(settings, true);
+        SetService("settings", settings);
         Invoke(flow, "OnDisable");
         Invoke(flow, "OnEnable");
         definition = AssetDatabase.LoadAssetAtPath<HintChecklistDefinition>(DefinitionPath);
@@ -350,6 +358,106 @@ public sealed class HintChecklistTests
             sequence.Complete(true);
         }
         Assert.That(view.IsPresentingCompletion, Is.False);
+    }
+
+    [Test]
+    public void AutoHint_OffHidesTheEntireChecklist_AndOnRestoresItCollapsed()
+    {
+        settings.Current.Game.AutoHint = true;
+        InGameMenu menu = CreateMenu(out HintChecklist view);
+        Assert.That(view.gameObject.activeInHierarchy, Is.True);
+        view.SetExpanded(true, false);
+        settings.Current.Game.AutoHint = false;
+        NotifySettingsApplied();
+        Assert.That(view.gameObject.activeSelf, Is.False);
+        Assert.That(view.GetComponentsInChildren<UnityEngine.UI.Button>(true)
+            .All(button => !button.gameObject.activeInHierarchy), Is.True);
+        Invoke(view, "OnDisable");
+        settings.Current.Game.AutoHint = true;
+        NotifySettingsApplied();
+        Assert.That(view.gameObject.activeInHierarchy, Is.True);
+        Assert.That(view.IsExpanded, Is.False);
+    }
+
+    [Test]
+    public void AutoHint_UsesAppliedValues_AndKeepsChecksPendingWhileHidden()
+    {
+        InGameMenu menu = CreateMenu(out HintChecklist view);
+        Assert.That(view.gameObject.activeSelf, Is.False);
+        settings.BeginEdit().Game.AutoHint = true;
+        AcquireDuster();
+        NotifySettingsApplied();
+        Assert.That(view.gameObject.activeSelf, Is.False);
+        Assert.That(settings.Current.Game.AutoHint, Is.False);
+        Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.False);
+        settings.Current.Game.AutoHint = true;
+        NotifySettingsApplied();
+        Assert.That(view.gameObject.activeInHierarchy, Is.True);
+        Assert.That(view.IsExpanded, Is.False);
+        Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.False);
+        view.SetExpanded(true, false);
+        FinishPresentation(view);
+        Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.True);
+    }
+
+    [Test]
+    public void AutoHint_OnDoesNotDisplayChecklistInOtherChapters()
+    {
+        settings.Current.Game.AutoHint = true;
+        InGameMenu menu = CreateMenu(out HintChecklist view);
+        menu.SetHintChapter(ChapterId.Stairs);
+        Assert.That(view.gameObject.activeSelf, Is.False);
+        settings.Current.Game.AutoHint = false;
+        NotifySettingsApplied();
+        settings.Current.Game.AutoHint = true;
+        NotifySettingsApplied();
+        Assert.That(view.gameObject.activeSelf, Is.False);
+        menu.SetHintChapter(ChapterId.Attic);
+        Assert.That(view.gameObject.activeInHierarchy, Is.True);
+    }
+
+    [Test]
+    public void AutoHint_MenuReenableUsesLatestSettings_AndDoesNotDuplicateSubscription()
+    {
+        settings.Current.Game.AutoHint = true;
+        InGameMenu menu = CreateMenu(out HintChecklist view);
+        menu.Hide();
+        Invoke(menu, "OnDisable");
+        Assert.That(typeof(SettingsManager).GetField("SettingsApplied", PrivateInstance).GetValue(settings), Is.Null);
+        settings.Current.Game.AutoHint = false;
+        menu.Show();
+        Invoke(menu, "OnDisable");
+        Invoke(menu, "OnEnable");
+        Assert.That(view.gameObject.activeSelf, Is.False);
+        Action handlers = (Action)typeof(SettingsManager).GetField("SettingsApplied", PrivateInstance).GetValue(settings);
+        Assert.That(handlers.GetInvocationList().Length, Is.EqualTo(1));
+    }
+
+    private InGameMenu CreateMenu(out HintChecklist view)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/UI/InGame/InGameMenu.prefab");
+        InGameMenu menu = UnityEngine.Object.Instantiate(prefab, root.transform).GetComponent<InGameMenu>();
+        Invoke(menu, "Awake");
+        menu.Show();
+        Invoke(menu, "OnDisable");
+        Invoke(menu, "OnEnable");
+        menu.SetHintChapter(ChapterId.Attic);
+        view = menu.GetComponentInChildren<HintChecklist>(true);
+        return menu;
+    }
+
+    private T CreateInactiveService<T>() where T : Component
+    {
+        GameObject serviceRoot = new GameObject(typeof(T).Name);
+        serviceRoot.transform.SetParent(root.transform);
+        serviceRoot.SetActive(false);
+        return serviceRoot.AddComponent<T>();
+    }
+
+    private void NotifySettingsApplied()
+    {
+        Action handlers = (Action)typeof(SettingsManager).GetField("SettingsApplied", PrivateInstance).GetValue(settings);
+        handlers?.Invoke();
     }
 
     private void AssertPage(int index)

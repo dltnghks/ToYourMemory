@@ -142,6 +142,13 @@ public static class SettingsBindingCatalog
     public static bool TryCreateToggleBinding(SettingOptionId optionId, SettingsData settings,
         out bool initialValue, out Action<bool> valueChanged)
     {
+        if (optionId == SettingOptionId.AutoHint)
+        {
+            initialValue = settings.Game.AutoHint;
+            valueChanged = value => settings.Game.AutoHint = value;
+            return true;
+        }
+
         initialValue = false;
         valueChanged = null;
         return false;

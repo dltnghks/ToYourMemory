@@ -64,7 +64,7 @@ public sealed class UISettingPopup : UIPopupBase
 
     private void OnDisable()
     {
-        CancelSettingsEdit();
+        ApplySettingsEdit();
         ClearKeyboardHighlight();
         ClearPopupSelection();
     }
@@ -106,7 +106,7 @@ public sealed class UISettingPopup : UIPopupBase
 
     protected override void OnHide()
     {
-        CancelSettingsEdit();
+        ApplySettingsEdit();
         ClearKeyboardHighlight();
         ClearPopupSelection();
     }
@@ -556,13 +556,6 @@ public sealed class UISettingPopup : UIPopupBase
 
     private void ApplySettings()
     {
-        if (!isEditingSettings || settingsManager == null)
-        {
-            return;
-        }
-
-        settingsManager.Apply();
-        isEditingSettings = false;
         Close();
     }
 
@@ -581,19 +574,19 @@ public sealed class UISettingPopup : UIPopupBase
 
     private void CloseWithCancelSound()
     {
-        CancelSettingsEdit();
         PlayUiSound(cancelSoundId);
         Close();
     }
 
-    private void CancelSettingsEdit()
+    private void ApplySettingsEdit()
     {
-        if (isEditingSettings && settingsManager != null)
+        if (!isEditingSettings)
         {
-            settingsManager.Cancel();
+            return;
         }
 
         isEditingSettings = false;
+        settingsManager?.Apply();
     }
 
     private void PlayUiSound(SoundId soundId)

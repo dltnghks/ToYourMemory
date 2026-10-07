@@ -86,6 +86,34 @@ public sealed class SettingsBindingCatalogTests
     }
 
     [Test]
+    public void AutoHintToggle_IsAvailable_AndUpdatesOnlyTheWorkingSettings()
+    {
+        GameObject popupObject = PrefabUtility.LoadPrefabContents(PopupPrefabPath);
+        try
+        {
+            SettingsData current = SettingsData.CreateDefault();
+            SettingsData working = current.Clone();
+            UISettingPopup popup = popupObject.GetComponent<UISettingPopup>();
+            SettingsPopupBindings.Bind(popup, working);
+            SettingToggleOption autoHint = popupObject.GetComponentsInChildren<SettingToggleOption>(true)
+                .Single(option => option.OptionId == SettingOptionId.AutoHint);
+            Assert.That(autoHint.Definition.IsAvailable, Is.True);
+            Assert.That(autoHint.Value, Is.True);
+            Assert.That(autoHint.GetComponentsInChildren<UnityEngine.UI.Button>(true)
+                .All(button => button.interactable), Is.True);
+            autoHint.SetValue(false);
+            Assert.That(working.Game.AutoHint, Is.False);
+            Assert.That(current.Game.AutoHint, Is.True);
+            SettingsPopupBindings.Bind(popup, current.Clone());
+            Assert.That(autoHint.Value, Is.True);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(popupObject);
+        }
+    }
+
+    [Test]
     public void ChangingOptions_BringsActiveRowToFrontAndRestoresOrder()
     {
         GameObject popupObject = PrefabUtility.LoadPrefabContents(PopupPrefabPath);

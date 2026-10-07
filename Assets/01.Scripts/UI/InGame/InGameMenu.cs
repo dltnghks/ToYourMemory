@@ -53,6 +53,8 @@ public sealed class InGameMenu : UIBase
     private float expandedStringHeight;
     private Sequence menuSequence;
     private bool isExpanded;
+    private ChapterId hintChapterId;
+    private SettingsManager settingsManager;
 
     protected override void Awake()
     {
@@ -66,10 +68,19 @@ public sealed class InGameMenu : UIBase
     private void OnEnable()
     {
         BindButtons();
+        BindSettings();
+        RefreshHintVisibility();
+    }
+
+    private void Start()
+    {
+        BindSettings();
+        RefreshHintVisibility();
     }
 
     private void OnDisable()
     {
+        UnbindSettings();
         StopMenuAnimation();
         SetMenuExpandedImmediately(false);
     }
@@ -114,7 +125,39 @@ public sealed class InGameMenu : UIBase
 
     public void SetHintChapter(ChapterId chapterId)
     {
-        hintChecklist?.ConfigureChapter(chapterId);
+        hintChapterId = chapterId;
+        RefreshHintVisibility();
+    }
+
+    private void BindSettings()
+    {
+        SettingsManager currentManager = GameServices.Settings;
+        if (settingsManager == currentManager)
+        {
+            return;
+        }
+
+        UnbindSettings();
+        settingsManager = currentManager;
+        if (settingsManager != null)
+        {
+            settingsManager.SettingsApplied += RefreshHintVisibility;
+        }
+    }
+
+    private void UnbindSettings()
+    {
+        if (settingsManager != null)
+        {
+            settingsManager.SettingsApplied -= RefreshHintVisibility;
+        }
+        settingsManager = null;
+    }
+
+    private void RefreshHintVisibility()
+    {
+        bool showHint = settingsManager == null || settingsManager.Current.Game.AutoHint;
+        hintChecklist?.ConfigureChapter(showHint ? hintChapterId : ChapterId.None);
     }
 
     public void SetButtonSounds(SoundId confirmSoundId, SoundId cancelSoundId)
