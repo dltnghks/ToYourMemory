@@ -12,6 +12,8 @@ public sealed class SettingToggleOption : MonoBehaviour
     [SerializeField] private Button offButton;
     [SerializeField] private GameObject onSelectedObject;
     [SerializeField] private GameObject offSelectedObject;
+    [SerializeField] private Sprite selectedButtonSprite;
+    [SerializeField] private Sprite unselectedButtonSprite;
     [SerializeField] private bool value;
 
     private Action<bool> onValueChanged;
@@ -75,6 +77,9 @@ public sealed class SettingToggleOption : MonoBehaviour
 
     private void Refresh()
     {
+        RefreshButton(onButton, value);
+        RefreshButton(offButton, !value);
+
         if (onSelectedObject != null)
         {
             onSelectedObject.SetActive(value);
@@ -83,6 +88,15 @@ public sealed class SettingToggleOption : MonoBehaviour
         if (offSelectedObject != null)
         {
             offSelectedObject.SetActive(!value);
+        }
+    }
+
+    private void RefreshButton(Button button, bool selected)
+    {
+        Sprite sprite = selected ? selectedButtonSprite : unselectedButtonSprite;
+        if (button != null && button.image != null && sprite != null)
+        {
+            button.image.sprite = sprite;
         }
     }
 }
