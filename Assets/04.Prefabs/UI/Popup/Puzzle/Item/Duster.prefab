@@ -62,6 +62,7 @@ MonoBehaviour:
   quantity: 1
   requirePuzzleCompletion: 1
   hideAfterPickup: 1
+  pickupOutline: {fileID: 5539011585117275582}
 --- !u!1 &8323582517796974075
 GameObject:
   m_ObjectHideFlags: 0
@@ -73,6 +74,7 @@ GameObject:
   - component: {fileID: 6032908941714799097}
   - component: {fileID: 8833532255923350620}
   - component: {fileID: 4266762231071371529}
+  - component: {fileID: 5539011585117275582}
   m_Layer: 5
   m_Name: Image
   m_TagString: Untagged
@@ -137,3 +139,17 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &5539011585117275582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8323582517796974075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08f5b493216124a4092fab87bfcd3daa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIPickupOutline
+  outlineMaterial: {fileID: 2100000, guid: baab2095f690a2e429dd18e945064001, type: 2}
+  outlineWidth: 3

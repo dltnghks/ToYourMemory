@@ -14,12 +14,31 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
     [SerializeField] private bool requirePuzzleCompletion = true;
     [SerializeField] private bool hideAfterPickup = true;
 
+    [Header("Highlight")]
+    [SerializeField] private UIPickupOutline pickupOutline;
+
     private PuzzlePopupBase puzzlePopup;
     private bool pickedUp;
 
     private void Awake()
     {
         puzzlePopup = GetComponentInParent<PuzzlePopupBase>();
+        pickupOutline = pickupOutline != null ? pickupOutline : GetComponentInChildren<UIPickupOutline>(true);
+    }
+
+    private void OnEnable()
+    {
+        RefreshHighlight();
+    }
+
+    private void LateUpdate()
+    {
+        RefreshHighlight();
+    }
+
+    private void OnDisable()
+    {
+        pickupOutline?.SetHighlighted(false);
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -36,6 +55,7 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
         }
 
         pickedUp = true;
+        RefreshHighlight();
 
         if (hideAfterPickup)
         {
@@ -50,6 +70,17 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
             return false;
         }
 
-        return !requirePuzzleCompletion || (puzzlePopup != null && puzzlePopup.IsPuzzleCompleted);
+        if (requirePuzzleCompletion && (puzzlePopup == null || !puzzlePopup.IsPuzzleCompleted))
+        {
+            return false;
+        }
+
+        InventoryManager inventory = GameServices.Inventory;
+        return inventory != null && inventory.CanAddItem(item, quantity);
+    }
+
+    private void RefreshHighlight()
+    {
+        pickupOutline?.SetHighlighted(CanPickup());
     }
 }
