@@ -13,15 +13,30 @@ public sealed class WinderPuzzlePopup : PuzzlePopupBase
     [SerializeField] private ItemDefinition handleItem;
     [SerializeField] private int handleSideIndex = 1;
     [SerializeField] private Sprite[] sideSprites = new Sprite[4];
-    [SerializeField] private float rotateDuration = 0.2f;
-    [SerializeField, Range(0.01f, 0.5f)] private float minimumWidth = 0.05f;
 
-    private Vector3 initialScale;
+    [Header("Rotation Presentation")]
+    [SerializeField] private CanvasGroup rotationGroup;
+    [SerializeField] private Image incomingSideImage;
+    [SerializeField] private Image rotationBlackout;
+    [SerializeField, Min(0.01f)] private float rotateDuration = 0.55f;
+    [SerializeField, Range(1.5f, 8f)] private float perspectiveDistance = 2.5f;
+    [SerializeField, Min(0f)] private float seamOverlap = 64f;
+    [SerializeField, Min(0.01f)] private float blackoutDuration = 0.1f;
+    [SerializeField, Min(0f)] private float blackoutHoldDuration = 0.035f;
+    [SerializeField, Min(0.01f)] private float revealDuration = 0.18f;
+
+    private RectTransform rotationRoot;
+    private Vector2 initialPosition;
+    private Vector2 incomingInitialPosition;
+    private Coroutine rotationRoutine;
+    private WinderRotationFace currentFaceProjection;
+    private WinderRotationFace incomingFaceProjection;
     private int currentSide;
     private bool isRotating;
     private bool isHandleConnected;
 
     public bool CanConnectHandle =>
+        !isRotating &&
         !isHandleConnected &&
         currentSide == handleSideIndex &&
         Controller != null &&
@@ -31,7 +46,12 @@ public sealed class WinderPuzzlePopup : PuzzlePopupBase
     {
         base.Awake();
         RebuildReferences();
-        initialScale = orgelImage != null ? orgelImage.rectTransform.localScale : Vector3.one;
+        rotationRoot = rotationGroup != null ? rotationGroup.transform as RectTransform : null;
+        initialPosition = rotationRoot != null ? rotationRoot.anchoredPosition : Vector2.zero;
+        incomingInitialPosition = incomingSideImage != null ? incomingSideImage.rectTransform.anchoredPosition : Vector2.zero;
+        currentFaceProjection = orgelImage != null ? orgelImage.GetComponent<WinderRotationFace>() : null;
+        incomingFaceProjection = incomingSideImage != null ? incomingSideImage.GetComponent<WinderRotationFace>() : null;
+        ResetRotationPresentation();
         SetConnectedHandleVisible(false);
         SetSide(0);
         BindButtons();
@@ -40,6 +60,7 @@ public sealed class WinderPuzzlePopup : PuzzlePopupBase
     protected override void OnPuzzleInitialized(PuzzleController controller)
     {
         base.OnPuzzleInitialized(controller);
+        StopRotation();
         if (controller != null && controller.State == PuzzleState.Completed)
         {
             isHandleConnected = true;
@@ -52,7 +73,20 @@ public sealed class WinderPuzzlePopup : PuzzlePopupBase
     protected override void OnShow()
     {
         base.OnShow();
-        SetButtonsInteractable(Controller != null && Controller.State == PuzzleState.Available);
+        StopRotation();
+        SetButtonsInteractable(Controller != null &&
+            (Controller.State == PuzzleState.Available || Controller.State == PuzzleState.InProgress));
+    }
+
+    protected override void OnHide()
+    {
+        StopRotation();
+        base.OnHide();
+    }
+
+    private void OnDisable()
+    {
+        StopRotation();
     }
 
     private void OnDestroy()
@@ -86,47 +120,146 @@ public sealed class WinderPuzzlePopup : PuzzlePopupBase
             return;
         }
 
-        StartCoroutine(RotateRoutine(direction));
+        if (orgelImage == null || rotationRoot == null || rotationGroup == null ||
+            incomingSideImage == null || rotationBlackout == null ||
+            currentFaceProjection == null || incomingFaceProjection == null)
+        {
+            GameDebugger.LogError("Music box rotation presentation references are missing.", this);
+            return;
+        }
+
+        rotationRoutine = StartCoroutine(RotateRoutine(direction));
     }
 
     private IEnumerator RotateRoutine(int direction)
     {
         isRotating = true;
         SetButtonsInteractable(false);
+        rotationGroup.blocksRaycasts = false;
 
-        yield return ScaleWidth(1f, minimumWidth, rotateDuration * 0.5f);
+        int nextSide = WrapIndex(currentSide + direction, sideSprites.Length);
+        incomingSideImage.sprite = sideSprites[nextSide];
+        incomingSideImage.preserveAspect = true;
+        incomingSideImage.color = orgelImage.color;
+        Vector2 currentSize = GetFaceSize(orgelImage);
+        Vector2 nextSize = GetFaceSize(incomingSideImage);
+        currentFaceProjection.SetRotation(0f, direction, currentSize, nextSize, perspectiveDistance, seamOverlap, false);
+        incomingFaceProjection.SetRotation(0f, direction, currentSize, nextSize, perspectiveDistance, seamOverlap, true);
+        SetIncomingAlpha(1f);
+        incomingSideImage.gameObject.SetActive(true);
+        rotationBlackout.gameObject.SetActive(true);
 
-        currentSide = WrapIndex(currentSide + direction, sideSprites.Length);
-        SetSide(currentSide);
+        yield return FadeToBlack();
 
-        yield return ScaleWidth(minimumWidth, 1f, rotateDuration * 0.5f);
+        if (blackoutHoldDuration > 0f)
+        {
+            yield return new WaitForSecondsRealtime(blackoutHoldDuration);
+        }
 
+        yield return TurnSides(direction, currentSize, nextSize);
+
+        SetSide(nextSide);
+        ResetRotationPresentation();
+        rotationRoutine = null;
         isRotating = false;
         SetButtonsInteractable(Controller != null && Controller.State == PuzzleState.InProgress);
     }
 
-    private IEnumerator ScaleWidth(float from, float to, float duration)
+    private IEnumerator FadeToBlack()
     {
-        if (orgelImage == null)
-        {
-            yield break;
-        }
-
         float elapsed = 0f;
-        float safeDuration = Mathf.Max(0.01f, duration);
-        while (elapsed < safeDuration)
+        float duration = Mathf.Max(0.01f, blackoutDuration);
+        while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
-            float normalizedTime = Mathf.Clamp01(elapsed / safeDuration);
-            float width = Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, normalizedTime));
-            orgelImage.rectTransform.localScale = new Vector3(
-                initialScale.x * width,
-                initialScale.y,
-                initialScale.z);
+            elapsed += Time.unscaledDeltaTime;
+            SetBlackoutAlpha(Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration)));
             yield return null;
         }
 
-        orgelImage.rectTransform.localScale = new Vector3(initialScale.x * to, initialScale.y, initialScale.z);
+        SetBlackoutAlpha(1f);
+    }
+
+    private IEnumerator TurnSides(int direction, Vector2 currentSize, Vector2 nextSize)
+    {
+        float elapsed = 0f;
+        float duration = Mathf.Max(0.01f, rotateDuration);
+        float fadeDuration = Mathf.Clamp(revealDuration, 0.01f, duration);
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float progress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+            currentFaceProjection.SetRotation(progress, direction, currentSize, nextSize, perspectiveDistance, seamOverlap, false);
+            incomingFaceProjection.SetRotation(progress, direction, currentSize, nextSize, perspectiveDistance, seamOverlap, true);
+            SetBlackoutAlpha(1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / fadeDuration)));
+            yield return null;
+        }
+    }
+
+    private Vector2 GetFaceSize(Image image)
+    {
+        Vector2 size = image.rectTransform.rect.size;
+        if (image.sprite == null || !image.preserveAspect)
+        {
+            return size;
+        }
+
+        Vector2 spriteSize = image.sprite.rect.size;
+        float scale = Mathf.Min(size.x / Mathf.Max(0.01f, spriteSize.x), size.y / Mathf.Max(0.01f, spriteSize.y));
+        return spriteSize * scale;
+    }
+
+    private void StopRotation()
+    {
+        if (rotationRoutine != null)
+        {
+            StopCoroutine(rotationRoutine);
+            rotationRoutine = null;
+        }
+
+        isRotating = false;
+        ResetRotationPresentation();
+    }
+
+    private void ResetRotationPresentation()
+    {
+        currentFaceProjection?.ResetRotation();
+        incomingFaceProjection?.ResetRotation();
+
+        if (rotationRoot != null)
+        {
+            rotationRoot.anchoredPosition = initialPosition;
+        }
+
+        if (rotationGroup != null)
+        {
+            rotationGroup.alpha = 1f;
+            rotationGroup.blocksRaycasts = true;
+        }
+
+        if (incomingSideImage != null)
+        {
+            incomingSideImage.rectTransform.anchoredPosition = incomingInitialPosition;
+            SetIncomingAlpha(0f);
+            incomingSideImage.gameObject.SetActive(false);
+        }
+
+        if (rotationBlackout != null)
+        {
+            SetBlackoutAlpha(0f);
+            rotationBlackout.gameObject.SetActive(false);
+        }
+    }
+
+    private void SetIncomingAlpha(float alpha)
+    {
+        Color color = incomingSideImage.color;
+        color.a = orgelImage != null ? orgelImage.color.a * alpha : alpha;
+        incomingSideImage.color = color;
+    }
+
+    private void SetBlackoutAlpha(float alpha)
+    {
+        rotationBlackout.color = new Color(0f, 0f, 0f, alpha);
     }
 
     private void SetSide(int side)
