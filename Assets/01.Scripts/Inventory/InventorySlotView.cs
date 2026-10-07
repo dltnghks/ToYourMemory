@@ -13,6 +13,8 @@ public sealed class InventorySlotView : MonoBehaviour
     [SerializeField] private UIButtonStateVisual stateVisual;
 
     private Button button;
+    private Outline selectionOutline;
+    private bool isSelected;
     private InventoryItemStack currentStack;
     private System.Action<InventorySlotView, InventoryItemStack> clicked;
 
@@ -66,10 +68,18 @@ public sealed class InventorySlotView : MonoBehaviour
 
     public void SetSelected(bool selected)
     {
+        RebuildReferences();
+        isSelected = selected && currentStack.Item != null;
         if (stateVisual != null)
         {
-            stateVisual.SetSelected(selected && currentStack.Item != null);
+            stateVisual.SetSelected(isSelected);
         }
+
+        if (selectionOutline != null)
+        {
+            selectionOutline.enabled = isSelected;
+        }
+
     }
 
     private void HandleClicked()
@@ -86,6 +96,16 @@ public sealed class InventorySlotView : MonoBehaviour
         iconImage = iconImage != null ? iconImage : FindChildComponent<Image>("IconImage");
         quantityText = quantityText != null ? quantityText : FindChildComponent<TMP_Text>("QuantityText");
         stateVisual = stateVisual != null ? stateVisual : GetComponent<UIButtonStateVisual>();
+        selectionOutline = selectionOutline != null ? selectionOutline : GetComponent<Outline>();
+        if (selectionOutline == null)
+        {
+            selectionOutline = gameObject.AddComponent<Outline>();
+        }
+
+        selectionOutline.effectColor = new Color(1f, 0.78f, 0.12f, 1f);
+        selectionOutline.effectDistance = new Vector2(3f, 3f);
+        selectionOutline.enabled = isSelected;
+
     }
 
     private void BindButton()

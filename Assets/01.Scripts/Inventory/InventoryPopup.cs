@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -23,6 +24,11 @@ public sealed class InventoryPopup : UIPopupBase
     [SerializeField] private TMP_Text selectedNameText;
     [SerializeField] private TMP_Text selectedDescriptionText;
     [SerializeField] private TMP_Text selectedQuantityText;
+    [Header("Unavailable Use Feedback")]
+    [SerializeField] private RectTransform speechBubble;
+    [SerializeField] private CanvasGroup speechBubbleCanvasGroup;
+    [SerializeField, Min(0f)] private float speechBubbleVisibleSeconds = 3f;
+    [SerializeField, Min(0.01f)] private float speechBubbleFadeSeconds = 0.35f;
     [Min(1)]
     [SerializeField] private int minimumVisibleSlotCount = 16;
     [SerializeField] private string emptyTitle = "아이템이 없습니다.";
@@ -36,6 +42,7 @@ public sealed class InventoryPopup : UIPopupBase
     private InventoryManager inventory;
     private ItemDefinition selectedItem;
     private int selectedQuantity;
+    private Coroutine speechBubbleRoutine;
 
     protected override void Awake()
     {
@@ -72,6 +79,7 @@ public sealed class InventoryPopup : UIPopupBase
 
     protected override void OnShow()
     {
+        HideSpeechBubbleImmediately();
         Refresh();
         ResetScrollPosition();
 
@@ -79,6 +87,11 @@ public sealed class InventoryPopup : UIPopupBase
         {
             EventSystem.current.SetSelectedGameObject(closeButton.gameObject);
         }
+    }
+
+    protected override void OnHide()
+    {
+        HideSpeechBubbleImmediately();
     }
 
     private void HandleInventoryChanged(InventoryChangedEvent changedEvent)
@@ -278,7 +291,57 @@ public sealed class InventoryPopup : UIPopupBase
             return;
         }
 
-        EventBus.Publish(new InteractionBlockedEvent(UnavailableUseMessage));
+        RebuildReferences();
+        if (speechBubble == null || speechBubbleCanvasGroup == null)
+        {
+            EventBus.Publish(new InteractionBlockedEvent(UnavailableUseMessage));
+            return;
+        }
+
+        if (speechBubbleRoutine != null)
+        {
+            StopCoroutine(speechBubbleRoutine);
+        }
+
+        speechBubbleCanvasGroup.alpha = 1f;
+        speechBubble.gameObject.SetActive(true);
+        speechBubbleRoutine = StartCoroutine(FadeSpeechBubbleAfterDelay());
+    }
+
+    private IEnumerator FadeSpeechBubbleAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(speechBubbleVisibleSeconds);
+
+        float fadeSeconds = Mathf.Max(0.01f, speechBubbleFadeSeconds);
+        float elapsed = 0f;
+        while (elapsed < fadeSeconds)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            speechBubbleCanvasGroup.alpha = 1f - Mathf.Clamp01(elapsed / fadeSeconds);
+            yield return null;
+        }
+
+        speechBubble.gameObject.SetActive(false);
+        speechBubbleRoutine = null;
+    }
+
+    private void HideSpeechBubbleImmediately()
+    {
+        if (speechBubbleRoutine != null)
+        {
+            StopCoroutine(speechBubbleRoutine);
+            speechBubbleRoutine = null;
+        }
+
+        if (speechBubbleCanvasGroup != null)
+        {
+            speechBubbleCanvasGroup.alpha = 1f;
+        }
+
+        if (speechBubble != null)
+        {
+            speechBubble.gameObject.SetActive(false);
+        }
     }
 
     private void ResetScrollPosition()
@@ -305,6 +368,8 @@ public sealed class InventoryPopup : UIPopupBase
         selectedNameText = selectedNameText != null ? selectedNameText : FindChildComponent<TMP_Text>("SelectedNameText");
         selectedDescriptionText = selectedDescriptionText != null ? selectedDescriptionText : FindChildComponent<TMP_Text>("SelectedDescriptionText");
         selectedQuantityText = selectedQuantityText != null ? selectedQuantityText : FindChildComponent<TMP_Text>("SelectedQuantityText");
+        speechBubble = speechBubble != null ? speechBubble : FindChildComponent<RectTransform>("SpeechBubble");
+        speechBubbleCanvasGroup = speechBubbleCanvasGroup != null ? speechBubbleCanvasGroup : speechBubble?.GetComponent<CanvasGroup>();
     }
 
     private void EnsureGridRowSnap()

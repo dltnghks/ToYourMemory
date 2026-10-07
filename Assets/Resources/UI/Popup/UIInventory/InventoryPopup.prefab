@@ -80,6 +80,10 @@ MonoBehaviour:
   selectedNameText: {fileID: 1320002}
   selectedDescriptionText: {fileID: 1330002}
   selectedQuantityText: {fileID: 1340002}
+  speechBubble: {fileID: 3962755103691517177}
+  speechBubbleCanvasGroup: {fileID: 2595169881383280625}
+  speechBubbleVisibleSeconds: 3
+  speechBubbleFadeSeconds: 0.35
   minimumVisibleSlotCount: 16
   emptyTitle: "\uC544\uC774\uD15C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
   emptyDescription: "\uC0C8\uB85C\uC6B4 \uC544\uC774\uD15C\uC744 \uCC3E\uC73C\uBA74
@@ -249,7 +253,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 258.75, y: 224}
+  m_AnchoredPosition: {x: 258.75, y: 236.61}
   m_SizeDelta: {x: 240, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &500002
@@ -759,7 +763,7 @@ RectTransform:
   m_Father: {fileID: 1200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0.83482736, y: 1}
+  m_AnchorMax: {x: 0.95, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
@@ -776,10 +780,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Padding:
-    m_Left: 0
-    m_Right: 0
-    m_Top: 0
-    m_Bottom: 0
+    m_Left: 3
+    m_Right: 3
+    m_Top: 3
+    m_Bottom: 3
   m_ChildAlignment: 0
   m_StartCorner: 0
   m_StartAxis: 0
@@ -989,6 +993,7 @@ GameObject:
   - component: {fileID: 1100005}
   - component: {fileID: 363331773446891930}
   - component: {fileID: 9108701670422226843}
+  - component: {fileID: 5436638258095600609}
   m_Layer: 5
   m_Name: InventorySlot
   m_TagString: Untagged
@@ -1039,7 +1044,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1083,7 +1088,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -1122,11 +1127,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 1100002}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -1136,7 +1141,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &363331773446891930
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1160,6 +1165,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 1100001}
   bringToFrontOnHover: 0
+--- !u!114 &5436638258095600609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1100000}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1110000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1690,7 +1710,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 258.75, y: -26.75}
-  m_SizeDelta: {x: 411.5, y: 441.5}
+  m_SizeDelta: {x: 445, y: 441.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1200002
 MonoBehaviour:
@@ -3711,8 +3731,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -33.6}
-  m_SizeDelta: {x: 371, y: 52}
+  m_AnchoredPosition: {x: 0, y: -25}
+  m_SizeDelta: {x: 347.2, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1320002
 MonoBehaviour:
@@ -3761,7 +3781,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 34
+  m_fontSize: 36
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 0
@@ -3848,8 +3868,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -65.1}
-  m_SizeDelta: {x: 371, y: 100}
+  m_AnchoredPosition: {x: 0, y: -55}
+  m_SizeDelta: {x: 347.2, y: 100}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1330002
 MonoBehaviour:
@@ -3872,8 +3892,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "\uD37C\uC990\uC5D0\uC11C \uB2E4\uC591\uD558\uAC8C \uD65C\uC6A9\uD560 \uC218
-    \uC788\uB294 \uC544\uC774\uD15C\uC774\uC57C.\n\uD37C\uC990\uC5D0\uC11C \uB2E4\uC591\uD558\uAC8C
-    \uD65C\uC6A9\uD560 \uC218 \uC788\uB294 \uC544\uC774\uD15C\uC774\uC57C."
+    \uC788\uB294 \uC544\uC774\uD15C\uC774\uC57C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 75d9679b6d254c146903891315d265df, type: 2}
   m_sharedMaterial: {fileID: 2177819684332432052, guid: 75d9679b6d254c146903891315d265df, type: 2}
@@ -3900,8 +3919,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 23
-  m_fontSizeBase: 36
+  m_fontSize: 25
+  m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -4108,7 +4127,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1350001
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4249,7 +4268,7 @@ RectTransform:
   m_Father: {fileID: 1350001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -5604,6 +5623,7 @@ GameObject:
   - component: {fileID: 6775809236373211210}
   - component: {fileID: 8666990991975530251}
   - component: {fileID: -7263551425839732255}
+  - component: {fileID: 7802773282659812059}
   m_Layer: 5
   m_Name: InventorySlot 14
   m_TagString: Untagged
@@ -5654,7 +5674,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -5698,7 +5718,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -5737,11 +5757,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 4124636448292000383}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -5751,7 +5771,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &8666990991975530251
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5775,6 +5795,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 5810044124186335831}
   bringToFrontOnHover: 0
+--- !u!114 &7802773282659812059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 487802536362032458}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &522660459681198453
 GameObject:
   m_ObjectHideFlags: 0
@@ -6384,6 +6419,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1109115351597001849}
   m_CullTransparentMesh: 1
+--- !u!1 &1149773653968394260
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 249045938812163835}
+  - component: {fileID: 1365404385393638783}
+  - component: {fileID: 4844645271124600166}
+  m_Layer: 5
+  m_Name: Image
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &249045938812163835
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1149773653968394260}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3962755103691517177}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 380, y: 217}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1365404385393638783
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1149773653968394260}
+  m_CullTransparentMesh: 1
+--- !u!114 &4844645271124600166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1149773653968394260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 49d1962332c537e4eb9fc476fbd2ce07, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &1217538914891134999
 GameObject:
   m_ObjectHideFlags: 0
@@ -6521,6 +6631,143 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1217538914891134999}
   m_CullTransparentMesh: 1
+--- !u!1 &1283966358316305230
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3970510624510008877}
+  - component: {fileID: 5412580418315444128}
+  - component: {fileID: 8693059073987046948}
+  m_Layer: 5
+  m_Name: Name
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3970510624510008877
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1283966358316305230}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3962755103691517177}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 69, y: -29}
+  m_SizeDelta: {x: 200, y: 50}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &5412580418315444128
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1283966358316305230}
+  m_CullTransparentMesh: 1
+--- !u!114 &8693059073987046948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1283966358316305230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: "\uB85C\uB85C"
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 75d9679b6d254c146903891315d265df, type: 2}
+  m_sharedMaterial: {fileID: 2177819684332432052, guid: 75d9679b6d254c146903891315d265df, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 24
+  m_fontSizeBase: 24
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &1707322374541605235
 GameObject:
   m_ObjectHideFlags: 0
@@ -6673,6 +6920,7 @@ GameObject:
   - component: {fileID: 3896926291376210882}
   - component: {fileID: 5992130961635685261}
   - component: {fileID: 8521072558065352073}
+  - component: {fileID: 8531970630881405976}
   m_Layer: 5
   m_Name: InventorySlot 16
   m_TagString: Untagged
@@ -6723,7 +6971,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -6767,7 +7015,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -6806,11 +7054,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 6279640688853688575}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -6820,7 +7068,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &5992130961635685261
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6844,6 +7092,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 4448521158356796970}
   bringToFrontOnHover: 0
+--- !u!114 &8531970630881405976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1813469766663960009}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &2003219601916126575
 GameObject:
   m_ObjectHideFlags: 0
@@ -7208,6 +7471,7 @@ GameObject:
   - component: {fileID: 5085833834745739680}
   - component: {fileID: 775134576545982264}
   - component: {fileID: 6979345688454440313}
+  - component: {fileID: 5240908231951053205}
   m_Layer: 5
   m_Name: InventorySlot 07
   m_TagString: Untagged
@@ -7258,7 +7522,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -7302,7 +7566,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -7341,11 +7605,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 2976463992576077363}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -7355,7 +7619,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &775134576545982264
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -7379,6 +7643,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 4504028452821687785}
   bringToFrontOnHover: 0
+--- !u!114 &5240908231951053205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2166370415800879795}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &2207713478829887249
 GameObject:
   m_ObjectHideFlags: 0
@@ -7516,6 +7795,144 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2207713478829887249}
   m_CullTransparentMesh: 1
+--- !u!1 &2390249694186261697
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7754455661899325849}
+  - component: {fileID: 948500407684601400}
+  - component: {fileID: 7792362230328682077}
+  m_Layer: 5
+  m_Name: Description
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &7754455661899325849
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2390249694186261697}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3962755103691517177}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 44, y: -84}
+  m_SizeDelta: {x: 291, y: 30}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &948500407684601400
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2390249694186261697}
+  m_CullTransparentMesh: 1
+--- !u!114 &7792362230328682077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2390249694186261697}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: "\uC5EC\uAE30\uC5D0\uC120 \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uB294 \uAC83
+    \uAC19\uC544..."
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 75d9679b6d254c146903891315d265df, type: 2}
+  m_sharedMaterial: {fileID: 2177819684332432052, guid: 75d9679b6d254c146903891315d265df, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 24
+  m_fontSizeBase: 24
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &2540267522168019907
 GameObject:
   m_ObjectHideFlags: 0
@@ -8216,6 +8633,7 @@ GameObject:
   - component: {fileID: 4218989425175558837}
   - component: {fileID: 1618866460708180977}
   - component: {fileID: -2982425788798974537}
+  - component: {fileID: 448513147904721315}
   m_Layer: 5
   m_Name: InventorySlot 06
   m_TagString: Untagged
@@ -8266,7 +8684,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -8310,7 +8728,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -8349,11 +8767,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 4765848882861915639}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -8363,7 +8781,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &1618866460708180977
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -8387,6 +8805,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 5133607445434061821}
   bringToFrontOnHover: 0
+--- !u!114 &448513147904721315
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3234962403188158402}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &3286816408807448074
 GameObject:
   m_ObjectHideFlags: 0
@@ -8901,6 +9334,7 @@ GameObject:
   - component: {fileID: 4883595386692263233}
   - component: {fileID: 6917156563900371378}
   - component: {fileID: 5667700737854526473}
+  - component: {fileID: 8296011458617766065}
   m_Layer: 5
   m_Name: InventorySlot 01
   m_TagString: Untagged
@@ -8951,7 +9385,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -8995,7 +9429,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -9034,11 +9468,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 204626640053127935}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -9048,7 +9482,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &6917156563900371378
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9072,6 +9506,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 2910649028802442632}
   bringToFrontOnHover: 0
+--- !u!114 &8296011458617766065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3718935541918755252}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &3756939463242023900
 GameObject:
   m_ObjectHideFlags: 0
@@ -10333,6 +10782,7 @@ GameObject:
   - component: {fileID: 6007065364944078049}
   - component: {fileID: 8310316016982235117}
   - component: {fileID: 6399548447180996084}
+  - component: {fileID: 1156804199034458245}
   m_Layer: 5
   m_Name: InventorySlot 10
   m_TagString: Untagged
@@ -10383,7 +10833,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -10427,7 +10877,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -10466,11 +10916,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 3733678182343763373}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -10480,7 +10930,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &8310316016982235117
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10504,6 +10954,72 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 6114679130593560650}
   bringToFrontOnHover: 0
+--- !u!114 &1156804199034458245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5077937642819227068}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
+--- !u!1 &5171150718243858142
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3962755103691517177}
+  - component: {fileID: 2595169881383280625}
+  m_Layer: 5
+  m_Name: SpeechBubble
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &3962755103691517177
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5171150718243858142}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 249045938812163835}
+  - {fileID: 3970510624510008877}
+  - {fileID: 7754455661899325849}
+  m_Father: {fileID: 318050032077322346}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 171, y: 194.9}
+  m_SizeDelta: {x: 390, y: 217}
+  m_Pivot: {x: 0, y: 1}
+--- !u!225 &2595169881383280625
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5171150718243858142}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &5183486677614162806
 GameObject:
   m_ObjectHideFlags: 0
@@ -11067,6 +11583,7 @@ GameObject:
   - component: {fileID: 1285990709073050228}
   - component: {fileID: 39577649593490403}
   - component: {fileID: -3601242170690854266}
+  - component: {fileID: 5046477551589743603}
   m_Layer: 5
   m_Name: InventorySlot 04
   m_TagString: Untagged
@@ -11117,7 +11634,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -11161,7 +11678,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -11200,11 +11717,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 6690074462693757379}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -11214,7 +11731,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &39577649593490403
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11238,6 +11755,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 9106995395095159707}
   bringToFrontOnHover: 0
+--- !u!114 &5046477551589743603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5598200705266252191}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &5667088828699729438
 GameObject:
   m_ObjectHideFlags: 0
@@ -11253,6 +11785,7 @@ GameObject:
   - component: {fileID: 3071101293942332590}
   - component: {fileID: 6534293724330728511}
   - component: {fileID: -1284170543764212298}
+  - component: {fileID: 7433412021551799306}
   m_Layer: 5
   m_Name: InventorySlot 05
   m_TagString: Untagged
@@ -11303,7 +11836,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -11347,7 +11880,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -11386,11 +11919,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 3355590578936026040}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -11400,7 +11933,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &6534293724330728511
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11424,6 +11957,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 760901786890143387}
   bringToFrontOnHover: 0
+--- !u!114 &7433412021551799306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5667088828699729438}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &5756204531660227989
 GameObject:
   m_ObjectHideFlags: 0
@@ -11439,6 +11987,7 @@ GameObject:
   - component: {fileID: 8608718504361813545}
   - component: {fileID: 7832542952842267896}
   - component: {fileID: -1190360207742887083}
+  - component: {fileID: 3758963258683978517}
   m_Layer: 5
   m_Name: InventorySlot 08
   m_TagString: Untagged
@@ -11489,7 +12038,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -11533,7 +12082,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -11572,11 +12121,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 2505292399559706953}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -11586,7 +12135,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &7832542952842267896
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11610,6 +12159,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 4774357236834386480}
   bringToFrontOnHover: 0
+--- !u!114 &3758963258683978517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5756204531660227989}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &5795675636039728797
 GameObject:
   m_ObjectHideFlags: 0
@@ -11762,6 +12326,7 @@ GameObject:
   - component: {fileID: 7554093162352494320}
   - component: {fileID: 8909597282223620594}
   - component: {fileID: 1301356166140606463}
+  - component: {fileID: 3353195257471396158}
   m_Layer: 5
   m_Name: InventorySlot 12
   m_TagString: Untagged
@@ -11812,7 +12377,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -11856,7 +12421,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -11895,11 +12460,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 7825359690788349043}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -11909,7 +12474,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &8909597282223620594
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11933,6 +12498,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 6491160788894015043}
   bringToFrontOnHover: 0
+--- !u!114 &3353195257471396158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6018709442574874474}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &6159409968606455027
 GameObject:
   m_ObjectHideFlags: 0
@@ -12584,6 +13164,7 @@ GameObject:
   - component: {fileID: 3548454297454932394}
   - component: {fileID: 4153471166408899273}
   - component: {fileID: -3708133394362043883}
+  - component: {fileID: 7971397389169591208}
   m_Layer: 5
   m_Name: InventorySlot 09
   m_TagString: Untagged
@@ -12634,7 +13215,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -12678,7 +13259,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -12717,11 +13298,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 5085048117075650473}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -12731,7 +13312,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &4153471166408899273
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -12755,6 +13336,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 4326883863838267934}
   bringToFrontOnHover: 0
+--- !u!114 &7971397389169591208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6418447287583536373}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &6443682215228154258
 GameObject:
   m_ObjectHideFlags: 0
@@ -12926,6 +13522,7 @@ RectTransform:
   - {fileID: 1370001}
   - {fileID: 1400001}
   - {fileID: 1410001}
+  - {fileID: 3962755103691517177}
   m_Father: {fileID: 910110000000000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -12948,6 +13545,7 @@ GameObject:
   - component: {fileID: 8191085882457139692}
   - component: {fileID: 4066242803616528654}
   - component: {fileID: 891083256695349540}
+  - component: {fileID: 6658289431715407714}
   m_Layer: 5
   m_Name: InventorySlot 13
   m_TagString: Untagged
@@ -12998,7 +13596,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -13042,7 +13640,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -13081,11 +13679,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 4047157884604810712}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -13095,7 +13693,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &4066242803616528654
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13119,6 +13717,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 7381683450484668744}
   bringToFrontOnHover: 0
+--- !u!114 &6658289431715407714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6952393935561870201}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &6980771577500673246
 GameObject:
   m_ObjectHideFlags: 0
@@ -13819,6 +14432,7 @@ GameObject:
   - component: {fileID: 7188155861087955145}
   - component: {fileID: 3356835710129867411}
   - component: {fileID: 3229955595531046842}
+  - component: {fileID: 4909495996241509897}
   m_Layer: 5
   m_Name: InventorySlot 15
   m_TagString: Untagged
@@ -13869,7 +14483,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -13913,7 +14527,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -13952,11 +14566,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 3230063218612196230}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -13966,7 +14580,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &3356835710129867411
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13990,6 +14604,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 4796122276332524334}
   bringToFrontOnHover: 0
+--- !u!114 &4909495996241509897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7560438260312076542}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &7600527996071587803
 GameObject:
   m_ObjectHideFlags: 0
@@ -14005,6 +14634,7 @@ GameObject:
   - component: {fileID: 3586885808212786665}
   - component: {fileID: 375075465410822631}
   - component: {fileID: 7345342065642884585}
+  - component: {fileID: 5823890330908440471}
   m_Layer: 5
   m_Name: InventorySlot 11
   m_TagString: Untagged
@@ -14055,7 +14685,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -14099,7 +14729,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -14138,11 +14768,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 7396991942596600579}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -14152,7 +14782,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &375075465410822631
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -14176,6 +14806,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 8431075042595966318}
   bringToFrontOnHover: 0
+--- !u!114 &5823890330908440471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7600527996071587803}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &7659499034204337393
 GameObject:
   m_ObjectHideFlags: 0
@@ -15101,6 +15746,7 @@ GameObject:
   - component: {fileID: 1507534920104501350}
   - component: {fileID: 1630637776700561546}
   - component: {fileID: 2922842336924276616}
+  - component: {fileID: 1520688215698812415}
   m_Layer: 5
   m_Name: InventorySlot 02
   m_TagString: Untagged
@@ -15151,7 +15797,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -15195,7 +15841,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -15234,11 +15880,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 5604910208804520310}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -15248,7 +15894,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &1630637776700561546
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -15272,6 +15918,21 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 8190917877894765054}
   bringToFrontOnHover: 0
+--- !u!114 &1520688215698812415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8634320551089084701}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
 --- !u!1 &8646641983377305839
 GameObject:
   m_ObjectHideFlags: 0
@@ -15773,6 +16434,7 @@ GameObject:
   - component: {fileID: 2887920350819727958}
   - component: {fileID: 4811357540701071159}
   - component: {fileID: 88931805467773260}
+  - component: {fileID: 8598142107130835986}
   m_Layer: 5
   m_Name: InventorySlot 03
   m_TagString: Untagged
@@ -15823,7 +16485,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  m_Sprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -15867,7 +16529,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -15906,11 +16568,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   image: {fileID: 5145861339849148693}
   rawImage: {fileID: 0}
-  defaultSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
-  hoverSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  pressedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  selectedSprite: {fileID: 21300000, guid: b2acc7e2712283d4b885752c9f6cb0a9, type: 3}
-  disabledSprite: {fileID: 21300000, guid: 683249e85eade444d9ebd79ea507db18, type: 3}
+  defaultSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  hoverSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  pressedSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
+  selectedSprite: {fileID: 21300000, guid: 8a355842a2dabff41bcd95bdbcbff8c7, type: 3}
+  disabledSprite: {fileID: 21300000, guid: eaa57c29db5ce9142848645d3cfce3b1, type: 3}
   defaultTexture: {fileID: 0}
   hoverTexture: {fileID: 0}
   pressedTexture: {fileID: 0}
@@ -15920,7 +16582,7 @@ MonoBehaviour:
   hoverColor: {r: 1, g: 1, b: 1, a: 1}
   pressedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
-  disabledColor: {r: 1, g: 1, b: 1, a: 0.55}
+  disabledColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!222 &4811357540701071159
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -15944,3 +16606,18 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 5728694123473410701}
   bringToFrontOnHover: 0
+--- !u!114 &8598142107130835986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8999717495916790971}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.78, b: 0.12, a: 1}
+  m_EffectDistance: {x: 3, y: 3}
+  m_UseGraphicAlpha: 1
