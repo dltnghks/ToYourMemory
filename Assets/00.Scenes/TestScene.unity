@@ -2347,6 +2347,11 @@ MonoBehaviour:
   puzzleRunner: {fileID: 0}
   popupPrefabOverride: {fileID: 0}
   state: 1
+--- !u!1 &717388699 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1804703078109025515, guid: 332df604d1fc7fd46ae4013ce9b4a5d6, type: 3}
+  m_PrefabInstance: {fileID: 586717404}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &723707253 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3447742079981357586, guid: 2be99873a98ad3e41a9d4aeb4f143bea, type: 3}
@@ -3844,7 +3849,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1133631257}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7e3a1c5d9b2f4a6c8d0e1f3b5a7c9d20, type: 3}
   m_Name: 
@@ -5086,7 +5091,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleTestLauncher
   movementTestArea: {fileID: 1395049610}
-  puzzleTestPlayer: {fileID: 961826501}
+  puzzleTestPlayer: {fileID: 717388699}
   defaultMovementProfile: {fileID: 11400000, guid: be51be13e2e1f794a8ee24ffa3ae2af8, type: 2}
   puzzleEntries:
   - displayName: "\uCEE4\uD2BC"
@@ -5149,6 +5154,13 @@ MonoBehaviour:
     puzzleController: {fileID: 443365381}
     playerSpawnPoint: {fileID: 367465666}
     setupProfile: {fileID: 0}
+  testItems:
+  - {fileID: 11400000, guid: ceeeb2953168a8a409363caf03429112, type: 2}
+  - {fileID: 11400000, guid: 6d8b1f3a5c7e4b9d8a2f0c6e1b4d7f90, type: 2}
+  - {fileID: 11400000, guid: adc58301560460b408eea63f1675495e, type: 2}
+  - {fileID: 11400000, guid: 63bf05c174d6bcb49b644075bf194f61, type: 2}
+  - {fileID: 11400000, guid: 1b09f3cc67ec39c429c0ebf50570b287, type: 2}
+  - {fileID: 11400000, guid: 9672a2bc714586d40ad2a274080f1b2c, type: 2}
   isVisible: 1
 --- !u!4 &1438140356
 Transform:
@@ -10234,7 +10246,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2064926964}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7e3a1c5d9b2f4a6c8d0e1f3b5a7c9d20, type: 3}
   m_Name: 
