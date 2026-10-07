@@ -291,6 +291,14 @@ public sealed class InventoryPopup : UIPopupBase
             return;
         }
 
+        InventoryItemUseRequest request = new InventoryItemUseRequest(inventory, selectedItem);
+        EventBus.Publish(request);
+        if (request.Handled)
+        {
+            Close();
+            return;
+        }
+
         RebuildReferences();
         if (speechBubble == null || speechBubbleCanvasGroup == null)
         {
