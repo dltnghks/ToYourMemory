@@ -5,9 +5,6 @@ public sealed class DeskLockPuzzlePopup : PuzzlePopupBase
 {
     [Header("Desk Lock Combination")]
     [SerializeField] private PuzzleKeypad[] keypads;
-    [SerializeField] private string answerCode = "123";
-
-    public string AnswerCode => answerCode;
 
     protected override void Awake()
     {
@@ -86,7 +83,9 @@ public sealed class DeskLockPuzzlePopup : PuzzlePopupBase
 
     private void CheckAnswer(int _)
     {
-        if (keypads == null || string.IsNullOrEmpty(answerCode) || answerCode.Length != keypads.Length)
+        string answerCode = (Controller?.Definition as KeypadPuzzleDefinition)?.AnswerCode;
+        if (Controller == null || Controller.State != PuzzleState.InProgress ||
+            keypads == null || string.IsNullOrEmpty(answerCode) || answerCode.Length != keypads.Length)
         {
             return;
         }
