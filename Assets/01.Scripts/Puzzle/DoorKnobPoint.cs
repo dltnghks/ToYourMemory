@@ -38,6 +38,7 @@ public sealed class DoorKnobPoint : MonoBehaviour, IPointerClickHandler, IPuzzle
     internal void MarkRepaired()
     {
         isRepaired = true;
+        pointImage.color = Color.clear;
         SetInteractable(false);
     }
 
