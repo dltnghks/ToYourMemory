@@ -47,7 +47,12 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private float exitTravelDuration;
     private float elapsedTime;
     private double songStartDspTime;
+    private SoundPlaybackSettings playbackSettings;
+    private float playbackPitch = 1f;
+    private float playbackGain;
+    private bool hasPlaybackGain;
     private int nextNoteIndex;
+    private int endNoteIndex;
     private int mistakeCount;
     private bool isPlaying;
     private bool hasValidMusicOutput;
@@ -126,7 +131,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private void Update()
     {
         if (!isPlaying || Controller == null || Controller.State != PuzzleState.InProgress ||
-            GetSongTime() >= musicSource.clip.length)
+            GetSongTime() >= playbackSettings.EndSeconds)
         {
             return;
         }
@@ -156,24 +161,62 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             return;
         }
 
+        playbackSettings = GameServices.Audio != null
+            ? GameServices.Audio.GetPlaybackSettings(SoundId.Chapter01MusicBox, musicSource.clip)
+            : SoundPlaybackSettings.Resolve(musicSource.clip, null);
+        playbackPitch = musicSource.pitch;
+        if (float.IsNaN(playbackPitch) || float.IsInfinity(playbackPitch) || playbackPitch <= 0f)
+        {
+            GameDebugger.LogError("Music box rhythm playback requires a positive pitch.", this);
+            return;
+        }
+
+        FindPlaybackNoteRange();
+        if (nextNoteIndex >= endNoteIndex)
+        {
+            GameDebugger.LogWarning("Music box playback range contains no rhythm notes. Adjust the sound range or chart.", this);
+            return;
+        }
+
         CacheLinePositions();
         songStartDspTime = AudioSettings.dspTime + Mathf.Max(0.1f, travelDuration);
         elapsedTime = GetSongTime();
-        nextNoteIndex = 0;
         mistakeCount = 0;
         JudgementCount = 0;
         LastJudgementOffsetSeconds = float.NaN;
         LastJudgementTargetTime = float.NaN;
         ResetFrequency();
         isPlaying = true;
+        playbackGain = musicSource.volume;
+        hasPlaybackGain = true;
+        musicSource.Stop();
+        musicSource.timeSamples = playbackSettings.StartSample;
+        musicSource.volume = playbackGain * playbackSettings.GetGain(playbackSettings.StartSeconds);
         musicSource.PlayScheduled(songStartDspTime);
+        musicSource.SetScheduledEndTime(songStartDspTime + playbackSettings.DurationSeconds / playbackPitch);
         sceneMusicDuck = GameServices.Audio?.DuckSceneMusic(sceneMusicAttenuationDb, sceneMusicFadeSeconds);
         playRoutine = StartCoroutine(PlaybackRoutine());
     }
 
     private float GetSongTime()
     {
-        return (float)(AudioSettings.dspTime - songStartDspTime);
+        return playbackSettings.StartSeconds + (float)(AudioSettings.dspTime - songStartDspTime) * playbackPitch;
+    }
+
+    private void FindPlaybackNoteRange()
+    {
+        IReadOnlyList<float> noteTimes = rhythmChart.NoteTimes;
+        nextNoteIndex = 0;
+        while (nextNoteIndex < noteTimes.Count && noteTimes[nextNoteIndex] < playbackSettings.StartSeconds)
+        {
+            nextNoteIndex++;
+        }
+
+        endNoteIndex = nextNoteIndex;
+        while (endNoteIndex < noteTimes.Count && noteTimes[endNoteIndex] < playbackSettings.EndSeconds)
+        {
+            endNoteIndex++;
+        }
     }
 
     private IEnumerator PlaybackRoutine()
@@ -181,9 +224,10 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
         while (isPlaying)
         {
             elapsedTime = GetSongTime();
-            if (elapsedTime >= musicSource.clip.length)
+            musicSource.volume = playbackGain * playbackSettings.GetGain(Mathf.Max(playbackSettings.StartSeconds, elapsedTime));
+            if (elapsedTime >= playbackSettings.EndSeconds)
             {
-                elapsedTime = musicSource.clip.length;
+                elapsedTime = playbackSettings.EndSeconds;
                 FinishSong();
                 yield break;
             }
@@ -204,7 +248,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private void SpawnDueNotes()
     {
         IReadOnlyList<float> noteTimes = rhythmChart.NoteTimes;
-        while (nextNoteIndex < noteTimes.Count &&
+        while (nextNoteIndex < endNoteIndex &&
                elapsedTime >= noteTimes[nextNoteIndex] - travelDuration)
         {
             if (node == null)
@@ -435,7 +479,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             mistakeCount++;
         }
 
-        for (int i = nextNoteIndex; i < rhythmChart.NoteTimes.Count; i++)
+        for (int i = nextNoteIndex; i < endNoteIndex; i++)
         {
             float noteTime = rhythmChart.NoteTimes[i];
             RecordJudgement(noteTime, elapsedTime - noteTime, false, false);
@@ -536,8 +580,13 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
         if (musicSource != null)
         {
             musicSource.Stop();
+            if (hasPlaybackGain)
+            {
+                musicSource.volume = playbackGain;
+            }
         }
 
+        hasPlaybackGain = false;
         ResetAllNodes();
         activeNotes.Clear();
     }
