@@ -63,7 +63,7 @@ public sealed class ItemAcquiredPopup : UIPopupBase
 
         if (itemNameText != null)
         {
-            itemNameText.text = item != null ? item.DisplayName + " 획득" : string.Empty;
+            itemNameText.text = BuildAcquiredText();
         }
 
         if (quantityText != null)
@@ -72,6 +72,23 @@ public sealed class ItemAcquiredPopup : UIPopupBase
             quantityText.gameObject.SetActive(showQuantity);
             quantityText.text = showQuantity ? "x" + quantity : string.Empty;
         }
+    }
+
+    private string BuildAcquiredText()
+    {
+        if (item == null)
+        {
+            return string.Empty;
+        }
+
+        string itemName = $"<noparse>{item.DisplayName}</noparse>";
+        if (item.UseCustomAcquiredTextColor)
+        {
+            string color = ColorUtility.ToHtmlStringRGBA(item.AcquiredTextColor);
+            itemName = $"<color=#{color}>{itemName}</color>";
+        }
+
+        return $"`{itemName}` 획득";
     }
 
     private void BindConfirmButton()
