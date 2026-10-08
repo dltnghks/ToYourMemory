@@ -70,7 +70,7 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
             return false;
         }
 
-        if (requirePuzzleCompletion && (puzzlePopup == null || !puzzlePopup.IsPuzzleCompleted))
+        if (requirePuzzleCompletion && (puzzlePopup == null || !puzzlePopup.IsItemPickupEnabled))
         {
             return false;
         }
