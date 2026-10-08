@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e78589ce023bc1b459ee01b426c55ffc, type: 3}
+  m_Name: DoorReady
+  m_EditorClassIdentifier: Assembly-CSharp::FeatureTestProfile
+  description: 'Door test: curtain and repair finished; doorknob, screwdriver and
+    ladder supplied. Chapter completion remains active.'
+  itemGrants:
+  - item: {fileID: 11400000, guid: 9672a2bc714586d40ad2a274080f1b2c, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 6d8b1f3a5c7e4b9d8a2f0c6e1b4d7f90, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: b225b5d814153814b852dcaa38cbef1b, type: 2}
+    quantity: 1
+  acquiredAlbumEntries: []
+  acquiredAlbumMemories: []
+  puzzleStates:
+  - puzzle: {fileID: 11400000, guid: 0c741a09ac2456449a5ecc61ca075ac6, type: 2}
+    puzzleId: 
+    state: 1
+  - puzzle: {fileID: 11400000, guid: 245dbcaaf32541a41b55968b0f9b630f, type: 2}
+    puzzleId: 
+    state: 4
+  - puzzle: {fileID: 11400000, guid: 7da383f4e5b2fdb40b0d05388481f89b, type: 2}
+    puzzleId: 
+    state: 1
+  - puzzle: {fileID: 11400000, guid: c9c6bc40cc5fbff49a2cdb9a5266ee4e, type: 2}
+    puzzleId: 
+    state: 1
+  - puzzle: {fileID: 11400000, guid: e9134fbd69c4f354f8335929b7e28a2a, type: 2}
+    puzzleId: 
+    state: 1
+  - puzzle: {fileID: 11400000, guid: 723e1c7157664d148893cb0146065343, type: 2}
+    puzzleId: 
+    state: 1
+  - puzzle: {fileID: 11400000, guid: 98ccf2331c7cef7498943d104386b908, type: 2}
+    puzzleId: 
+    state: 1
+  - puzzle: {fileID: 11400000, guid: f13d7e8207f0ed743a4992fada9c1bf4, type: 2}
+    puzzleId: 
+    state: 1
+  - puzzle: {fileID: 11400000, guid: c7a34ab4dd2278040928dd117f507778, type: 2}
+    puzzleId: 
+    state: 1
+  - puzzle: {fileID: 11400000, guid: 270e019cd8acb6a47871120570f71bb4, type: 2}
+    puzzleId: 
+    state: 4
+  - puzzle: {fileID: 11400000, guid: 4e23d384edfc813418e87c5af6987f7b, type: 2}
+    puzzleId: 
+    state: 1
+  - puzzle: {fileID: 11400000, guid: 61c543312d6f44e47bd49f44a4aa5b05, type: 2}
+    puzzleId: 
+    state: 1
+  placementProgress: []
+  screwProgress: []

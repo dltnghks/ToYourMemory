@@ -148,6 +148,12 @@ public sealed class SceneFlowManager : MonoBehaviour
         return completedChapters.Contains(chapterId);
     }
 
+    public void ResetChapterProgress()
+    {
+        completedChapters.Clear();
+        advancedChapters.Clear();
+    }
+
     public bool CompleteChapter(ChapterId chapterId)
     {
         if (chapterId == ChapterId.None)

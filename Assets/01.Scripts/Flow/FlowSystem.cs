@@ -10,6 +10,7 @@ public sealed class FlowSystem : MonoBehaviour
 
     private readonly HashSet<string> executedRuleIds = new HashSet<string>();
     private readonly Dictionary<FlowFlagKey, bool> flags = new Dictionary<FlowFlagKey, bool>();
+    private bool skipSceneStart;
 
     public FlowDefinition Definition => definition;
 
@@ -28,7 +29,15 @@ public sealed class FlowSystem : MonoBehaviour
 
     private void Start()
     {
-        Evaluate(new FlowEventContext(FlowTriggerType.SceneStarted));
+        if (!skipSceneStart)
+        {
+            Evaluate(new FlowEventContext(FlowTriggerType.SceneStarted));
+        }
+    }
+
+    internal void SkipSceneStart()
+    {
+        skipSceneStart = true;
     }
 
     private void OnDisable()
