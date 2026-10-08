@@ -132,7 +132,7 @@ public class PuzzleController : MonoBehaviour
             EventBus.Publish(new PuzzleCompletedEvent(this, Definition));
         }
 
-        if (PuzzleRewardGrantor.HasRewards(definition))
+        if (definition != null && definition.AutoGrantRewardsOnComplete && PuzzleRewardGrantor.HasRewards(definition))
         {
             ClaimReward();
         }

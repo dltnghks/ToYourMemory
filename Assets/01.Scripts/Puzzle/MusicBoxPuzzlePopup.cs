@@ -99,9 +99,14 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
         StopClearSequence();
         StopPlayback();
 
-        if (controller != null && controller.State == PuzzleState.Completed)
+        if (controller != null && (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded))
         {
-            return;
+            clearPresentation?.ShowCompleted();
+            PuzzleItemPickup[] pickups = GetComponentsInChildren<PuzzleItemPickup>(true);
+            for (int i = 0; i < pickups.Length; i++)
+            {
+                pickups[i].RefreshState();
+            }
         }
 
     }
@@ -145,6 +150,11 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     public void StartPlayback()
     {
+        if (Controller == null || Controller.State == PuzzleState.Completed || Controller.State == PuzzleState.Rewarded)
+        {
+            return;
+        }
+
         if (isPlaying || isClearing || rhythmChart == null || rhythmChart.NoteTimes == null || rhythmChart.NoteTimes.Count == 0)
         {
             return;

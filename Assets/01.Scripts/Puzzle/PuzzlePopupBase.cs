@@ -22,7 +22,10 @@ public abstract class PuzzlePopupBase : UIPopupBase
 
     protected PuzzleController Controller { get; private set; }
     public bool IsPuzzleCompleted => Controller != null && Controller.State == PuzzleState.Completed;
+    public bool IsPuzzleRewarded => Controller != null && Controller.State == PuzzleState.Rewarded;
     public bool IsItemPickupEnabled => IsPuzzleCompleted && Time.unscaledTime >= itemPickupAvailableTime;
+    public bool CanClaimReward => IsItemPickupEnabled && PuzzleRewardGrantor.HasRewards(Controller.Definition) &&
+        PuzzleRewardGrantor.CanGrantRewards(Controller.Definition, GameServices.Inventory);
     public event Action<PuzzlePopupBase> Hidden;
 
     protected override void Awake()
@@ -61,6 +64,17 @@ public abstract class PuzzlePopupBase : UIPopupBase
 
     protected virtual void OnPuzzleInitialized(PuzzleController controller)
     {
+    }
+
+    public bool ClaimReward()
+    {
+        if (!IsItemPickupEnabled || !Controller.ClaimReward())
+        {
+            return false;
+        }
+
+        RefreshCommonState();
+        return true;
     }
 
     protected void CompletePuzzle()
