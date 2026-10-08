@@ -21,6 +21,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
     private Vector3 restingScale;
     private bool hasRestingScale;
     private bool isPointerInside;
+    private bool isSelected;
     private int originalSiblingIndex = -1;
     private Transform originalParent;
 
@@ -49,6 +50,25 @@ public sealed class UIButtonMotion : MonoBehaviour,
         StopTween();
     }
 
+    public void SetSelected(bool selected)
+    {
+        if (isSelected == selected)
+        {
+            return;
+        }
+
+        isSelected = selected;
+        if (!isSelected)
+        {
+            return;
+        }
+
+        isPointerInside = false;
+        StopTween();
+        RestoreRestingScale();
+        RestoreSiblingOrder();
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (!IsInteractable())
@@ -65,7 +85,10 @@ public sealed class UIButtonMotion : MonoBehaviour,
     {
         isPointerInside = false;
         RestoreSiblingOrder();
-        TweenToScale(1f);
+        if (!isSelected)
+        {
+            TweenToScale(1f);
+        }
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -158,7 +181,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
 
     private bool IsInteractable()
     {
-        return button != null && button.IsInteractable();
+        return !isSelected && button != null && button.IsInteractable();
     }
 
     private void CacheReferences()

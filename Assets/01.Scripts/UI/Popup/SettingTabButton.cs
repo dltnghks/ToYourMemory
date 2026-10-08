@@ -23,6 +23,7 @@ public sealed class SettingTabButton : MonoBehaviour
     [SerializeField] private SoundId clickSoundId = SoundId.UiConfirm;
 
     private Button button;
+    private UIButtonMotion buttonMotion;
     private Action<SettingCategory> onClick;
     private RectTransform iconRectTransform;
     private Vector3 normalIconScale;
@@ -34,6 +35,7 @@ public sealed class SettingTabButton : MonoBehaviour
     private void Awake()
     {
         button = GetComponent<Button>();
+        buttonMotion = GetComponent<UIButtonMotion>();
         CacheIconTransform();
     }
 
@@ -54,6 +56,16 @@ public sealed class SettingTabButton : MonoBehaviour
 
     public void SetSelected(bool selected)
     {
+        if (buttonMotion == null)
+        {
+            buttonMotion = GetComponent<UIButtonMotion>();
+        }
+
+        if (buttonMotion != null)
+        {
+            buttonMotion.SetSelected(selected);
+        }
+
         if (selectedObject != null)
         {
             selectedObject.SetActive(selected);
