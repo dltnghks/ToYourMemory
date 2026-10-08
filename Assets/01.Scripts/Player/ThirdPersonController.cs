@@ -219,6 +219,12 @@ public bool IsRespawning { get; set; } = false;
 
         private void LateUpdate()
         {
+            GameManager gameManager = GameServices.Manager;
+            if (gameManager != null && gameManager.CurrentState == GameState.Cutscene)
+            {
+                return;
+            }
+
             CameraRotation();
         }
 
@@ -642,7 +648,8 @@ public bool IsRespawning { get; set; } = false;
         private bool IsMovementInputBlocked()
         {
             GameManager gameManager = GameServices.Manager;
-            if (gameManager != null && gameManager.IsPaused)
+            if (gameManager != null &&
+                (gameManager.IsPaused || gameManager.CurrentState == GameState.Cutscene))
             {
                 return true;
             }

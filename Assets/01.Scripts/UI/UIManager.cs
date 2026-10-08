@@ -595,7 +595,10 @@ public sealed class UIManager : MonoBehaviour
         }
 
         pausedByPopup = false;
-        gameManager.SetState(stateBeforePopupPause);
+        if (gameManager.CurrentState == GameState.Paused)
+        {
+            gameManager.SetState(stateBeforePopupPause);
+        }
     }
 
 }

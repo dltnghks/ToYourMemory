@@ -419,6 +419,11 @@ public sealed class FlowSystem : MonoBehaviour
                     succeeded &= GameServices.SceneFlow != null &&
                         GameServices.SceneFlow.CompleteChapter(action.ChapterId);
                     break;
+                case FlowActionType.AdvanceChapter:
+                    // Edit Mode flow evaluation records progression without running a cutscene or loading a scene.
+                    succeeded &= !Application.isPlaying ||
+                        (GameServices.SceneFlow != null && GameServices.SceneFlow.AdvanceChapter(action.ChapterId));
+                    break;
             }
         }
 
