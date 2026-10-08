@@ -40,4 +40,38 @@ public sealed class PuzzleProgressManagerTests
         Assert.IsTrue(progressManager.TryGetPlacement("repair", "Cardigan", out string slotId));
         Assert.AreEqual("Cardigan", slotId);
     }
+
+    [Test]
+    public void SewProgress_AlsoRecordsTheRequiredCut()
+    {
+        progressManager.SaveSewProgress("repair", "Cardigan");
+
+        Assert.IsTrue(progressManager.IsSewCompleted("repair", "Cardigan"));
+        Assert.IsTrue(progressManager.IsCutCompleted("repair", "Cardigan"));
+        Assert.IsFalse(progressManager.IsSewCompleted("repair", "Pants"));
+    }
+
+    [Test]
+    public void ClearSewProgress_PreservesCutsAndPlacements()
+    {
+        progressManager.SavePlacement("repair", "fabric", "Cardigan");
+        progressManager.SaveSewProgress("repair", "Cardigan");
+
+        progressManager.ClearSewProgress("repair");
+
+        Assert.IsFalse(progressManager.IsSewCompleted("repair", "Cardigan"));
+        Assert.IsTrue(progressManager.IsCutCompleted("repair", "Cardigan"));
+        Assert.IsTrue(progressManager.TryGetPlacement("repair", "fabric", out _));
+    }
+
+    [Test]
+    public void ClearCutProgress_AlsoClearsDependentSewing()
+    {
+        progressManager.SaveSewProgress("repair", "Cardigan");
+
+        progressManager.ClearCutProgress("repair");
+
+        Assert.IsFalse(progressManager.IsCutCompleted("repair", "Cardigan"));
+        Assert.IsFalse(progressManager.IsSewCompleted("repair", "Cardigan"));
+    }
 }

@@ -217,6 +217,7 @@ public class PuzzleController : MonoBehaviour
         ClearPlacementProgress();
         ClearScrewProgress();
         ClearCutProgress();
+        ClearSewProgress();
         SetPuzzleState(PuzzleState.Available);
     }
 
@@ -247,6 +248,17 @@ public class PuzzleController : MonoBehaviour
             GameServices.PuzzleProgress.IsCutCompleted(PuzzleId, cutTargetId);
     }
 
+    internal void SaveSewProgress(string targetId)
+    {
+        GameServices.PuzzleProgress?.SaveSewProgress(PuzzleId, targetId);
+    }
+
+    internal bool IsSewCompleted(string targetId)
+    {
+        return GameServices.PuzzleProgress != null &&
+            GameServices.PuzzleProgress.IsSewCompleted(PuzzleId, targetId);
+    }
+
     internal bool TryGetPlacementProgress(string pieceId, out string slotId)
     {
         slotId = null;
@@ -273,6 +285,11 @@ public class PuzzleController : MonoBehaviour
     internal void ClearCutProgress()
     {
         GameServices.PuzzleProgress?.ClearCutProgress(PuzzleId);
+    }
+
+    internal void ClearSewProgress()
+    {
+        GameServices.PuzzleProgress?.ClearSewProgress(PuzzleId);
     }
 
     public void NotifyRunnerClosed(IPuzzleRunner closedRunner)

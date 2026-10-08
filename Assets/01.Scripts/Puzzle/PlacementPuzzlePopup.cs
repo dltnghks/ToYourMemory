@@ -25,6 +25,8 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     private PlacementPuzzlePiece activePiece;
     private PlacementPuzzleSlot activeOriginSlot;
 
+    protected virtual bool ShowCompletedPlacementLayout => true;
+
     protected override void Awake()
     {
         base.Awake();
@@ -36,7 +38,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     protected override void OnPuzzleInitialized(PuzzleController controller)
     {
         base.OnPuzzleInitialized(controller);
-        bool showCompletedLayout = controller != null &&
+        bool showCompletedLayout = ShowCompletedPlacementLayout && controller != null &&
             (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded);
         ResetLayout(showCompletedLayout);
     }

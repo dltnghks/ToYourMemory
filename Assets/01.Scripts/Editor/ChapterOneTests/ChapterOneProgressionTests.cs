@@ -146,6 +146,7 @@ public sealed class ChapterOneProgressionTests
         fixture.SeedSuit(false);
         fixture.PuzzleProgress.SavePlacement(repair.PuzzleId, "fabric.test", "Cardigan");
         fixture.PuzzleProgress.SaveCutProgress(repair.PuzzleId, "Cardigan");
+        fixture.PuzzleProgress.SaveSewProgress(repair.PuzzleId, "Cardigan");
         fixture.PuzzleProgress.SaveScrewProgress(repair.PuzzleId, "screw.test");
 
         fixture.ClickSebastian();
@@ -155,6 +156,7 @@ public sealed class ChapterOneProgressionTests
         Assert.That(repair.State, Is.EqualTo(PuzzleState.Available));
         Assert.That(fixture.PuzzleProgress.TryGetPlacement(repair.PuzzleId, "fabric.test", out _), Is.False);
         Assert.That(fixture.PuzzleProgress.IsCutCompleted(repair.PuzzleId, "Cardigan"), Is.False);
+        Assert.That(fixture.PuzzleProgress.IsSewCompleted(repair.PuzzleId, "Cardigan"), Is.False);
         Assert.That(fixture.PuzzleProgress.IsScrewTightened(repair.PuzzleId, "screw.test"), Is.False);
         Assert.That(repair.enabled, Is.True, "A rewarded controller must be re-enabled when a failed suit resets the puzzle.");
         // Dialogue selection is checked separately; this test isolates the reset and retry state.
