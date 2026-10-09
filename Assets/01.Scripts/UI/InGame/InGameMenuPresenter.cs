@@ -16,12 +16,17 @@ public sealed class InGameMenuPresenter : UIPresenterBase
     private void OnEnable()
     {
         EventBus.Subscribe<GameStateChangedEvent>(HandleGameStateChanged);
+        EventBus.Subscribe<DialogueStartedEvent>(HandleDialogueStarted);
+        EventBus.Subscribe<DialogueEndedEvent>(HandleDialogueEnded);
         SceneManager.activeSceneChanged += HandleActiveSceneChanged;
+        RefreshMenuVisibility();
     }
 
     private void OnDisable()
     {
         EventBus.Unsubscribe<GameStateChangedEvent>(HandleGameStateChanged);
+        EventBus.Unsubscribe<DialogueStartedEvent>(HandleDialogueStarted);
+        EventBus.Unsubscribe<DialogueEndedEvent>(HandleDialogueEnded);
         SceneManager.activeSceneChanged -= HandleActiveSceneChanged;
         ClearMenuPopupTracking();
 
@@ -48,6 +53,16 @@ public sealed class InGameMenuPresenter : UIPresenterBase
     }
 
     private void HandleGameStateChanged(GameStateChangedEvent stateChangedEvent)
+    {
+        RefreshMenuVisibility();
+    }
+
+    private void HandleDialogueStarted(DialogueStartedEvent eventData)
+    {
+        RefreshMenuVisibility();
+    }
+
+    private void HandleDialogueEnded(DialogueEndedEvent eventData)
     {
         RefreshMenuVisibility();
     }
@@ -84,7 +99,9 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         }
 
         GameManager gameManager = GameServices.Manager;
+        DialogueManager dialogue = GameServices.Dialogue;
         bool shouldShow = gameManager != null &&
+                          (dialogue == null || !dialogue.IsPlaying) &&
                           (gameManager.CurrentState == GameState.Playing || gameManager.CurrentState == GameState.Paused);
 
         if (shouldShow)
