@@ -30,6 +30,8 @@ public sealed class InGameMenu : UIBase
     [SerializeField] private Button settingButton;
     [SerializeField] private Button exitButton;
     [SerializeField] private UIHoverTooltip menuTooltip;
+    [Tooltip("Menu objects hidden while the scene's presentation gate is locked. Exclude the chapter header.")]
+    [SerializeField] private GameObject[] controlsObjects = new GameObject[0];
 
     [Header("State Visuals")]
     [SerializeField] private UIButtonStateVisual progressMapVisual;
@@ -56,6 +58,7 @@ public sealed class InGameMenu : UIBase
     private bool isExpanded;
     private ChapterId hintChapterId;
     private SettingsManager settingsManager;
+    private bool controlsVisible = true;
 
     protected override void Awake()
     {
@@ -70,6 +73,7 @@ public sealed class InGameMenu : UIBase
     {
         BindButtons();
         BindSettings();
+        RefreshControlsObjects();
         RefreshHintVisibility();
     }
 
@@ -140,6 +144,33 @@ public sealed class InGameMenu : UIBase
         hintChecklist?.SetInteractable(interactable);
     }
 
+    public void SetControlsVisible(bool visible)
+    {
+        controlsVisible = visible;
+        RefreshControlsObjects();
+        RefreshHintVisibility();
+    }
+
+    private void RefreshControlsObjects()
+    {
+        if (!controlsVisible)
+        {
+            StopMenuAnimation();
+            SetMenuExpandedImmediately(false);
+            menuTooltip?.Hide();
+        }
+
+        foreach (GameObject target in controlsObjects)
+        {
+            if (target != null && target != chapterHeader && target != gameObject &&
+                !transform.IsChildOf(target.transform) &&
+                (hintChecklist == null || target != hintChecklist.gameObject))
+            {
+                target.SetActive(controlsVisible);
+            }
+        }
+    }
+
     private void BindSettings()
     {
         SettingsManager currentManager = GameServices.Settings;
@@ -167,7 +198,7 @@ public sealed class InGameMenu : UIBase
 
     private void RefreshHintVisibility()
     {
-        bool showHint = settingsManager == null || settingsManager.Current.Game.AutoHint;
+        bool showHint = controlsVisible && (settingsManager == null || settingsManager.Current.Game.AutoHint);
         hintChecklist?.ConfigureChapter(showHint ? hintChapterId : ChapterId.None);
     }
 

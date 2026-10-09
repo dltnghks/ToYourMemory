@@ -12,6 +12,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
     private InGameMenu menu;
     private readonly Dictionary<UIPopupBase, InGameMenuSection> menuPopupSections = new Dictionary<UIPopupBase, InGameMenuSection>();
     private UIPopupBase activeMenuPopup;
+    private PuzzlePresentationGate presentationGate;
 
     private void OnEnable()
     {
@@ -19,7 +20,9 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         EventBus.Subscribe<DialogueStartedEvent>(HandleDialogueStarted);
         EventBus.Subscribe<DialogueEndedEvent>(HandleDialogueEnded);
         EventBus.Subscribe<PopupStackChangedEvent>(HandlePopupStackChanged);
+        EventBus.Subscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
         SceneManager.activeSceneChanged += HandleActiveSceneChanged;
+        ResolvePresentationGate(SceneManager.GetActiveScene());
         RefreshMenuVisibility();
     }
 
@@ -29,6 +32,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         EventBus.Unsubscribe<DialogueStartedEvent>(HandleDialogueStarted);
         EventBus.Unsubscribe<DialogueEndedEvent>(HandleDialogueEnded);
         EventBus.Unsubscribe<PopupStackChangedEvent>(HandlePopupStackChanged);
+        EventBus.Unsubscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
         SceneManager.activeSceneChanged -= HandleActiveSceneChanged;
         ClearMenuPopupTracking();
 
@@ -50,6 +54,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
 
     protected override void OnInitialize()
     {
+        ResolvePresentationGate(SceneManager.GetActiveScene());
         CreateMenu();
         RefreshMenuVisibility();
     }
@@ -79,7 +84,40 @@ public sealed class InGameMenuPresenter : UIPresenterBase
 
     private void HandleActiveSceneChanged(Scene previousScene, Scene nextScene)
     {
+        ResolvePresentationGate(nextScene);
+        RefreshMenuControls();
         RefreshChapterTitle();
+    }
+
+    private void HandlePuzzleStateChanged(PuzzleStateChangedEvent eventData)
+    {
+        if (presentationGate != null && eventData.Puzzle == presentationGate.UnlockPuzzle)
+        {
+            RefreshMenuControls();
+        }
+    }
+
+    private void ResolvePresentationGate(Scene scene)
+    {
+        presentationGate = null;
+        if (!scene.IsValid() || !scene.isLoaded)
+        {
+            return;
+        }
+
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            presentationGate = root.GetComponentInChildren<PuzzlePresentationGate>();
+            if (presentationGate != null)
+            {
+                return;
+            }
+        }
+    }
+
+    private void RefreshMenuControls()
+    {
+        menu?.SetControlsVisible(presentationGate == null || presentationGate.IsUnlocked);
     }
 
     private void CreateMenu()
@@ -99,6 +137,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         menu.SetButtonSounds(confirmSoundId, cancelSoundId);
         menu.Configure(OpenProgressMap, OpenAlbum, OpenInventory, OpenSettings, ExitGame);
         menu.SetSelectedSection(InGameMenuSection.None);
+        RefreshMenuControls();
     }
 
     private void RefreshMenuVisibility()
@@ -107,6 +146,8 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         {
             return;
         }
+
+        RefreshMenuControls();
 
         GameManager gameManager = GameServices.Manager;
         DialogueManager dialogue = GameServices.Dialogue;

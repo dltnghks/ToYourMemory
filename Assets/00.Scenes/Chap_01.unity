@@ -135,7 +135,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &8560248
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -216,6 +216,17 @@ MonoBehaviour:
   receivers:
   - {fileID: 1234398697}
   sequence: {fileID: 0}
+--- !u!114 &115520910 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4573067964655649067, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
+  m_PrefabInstance: {fileID: 2062629957}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6d8a00bd6a940a9bdd85e6550893893, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleController
 --- !u!1 &265217406
 GameObject:
   m_ObjectHideFlags: 0
@@ -359,13 +370,15 @@ GameObject:
   m_Component:
   - component: {fileID: 1359732885}
   - component: {fileID: 1359732886}
+  - component: {fileID: 1359732887}
+  - component: {fileID: 1359732888}
   m_Layer: 0
   m_Name: Global Volume
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1359732885
 Transform:
   m_ObjectHideFlags: 0
@@ -398,6 +411,35 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: a2a4a3ac67855304e94c1aa4db6a3d6a, type: 2}
+--- !u!114 &1359732887
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1359732884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 619646af7d2fd6a4d881a5d7e9b6ad85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleVignetteState
+  puzzleController: {fileID: 115520910}
+  targetVolume: {fileID: 1359732886}
+  beforeIntensity: 0.74
+  afterIntensity: 0
+--- !u!114 &1359732888
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1359732884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28eb81f155846d34d83fcd4090d173a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzlePresentationGate
+  unlockPuzzle: {fileID: 115520910}
 --- !u!1 &1566590816
 GameObject:
   m_ObjectHideFlags: 0
@@ -789,6 +831,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3376862619380713972, guid: d1270872b2392e54e91562a0bc2bf870, type: 3}
+      propertyPath: presentationGate
+      value: 
+      objectReference: {fileID: 1359732888}
     - target: {fileID: 8650745521601440855, guid: d1270872b2392e54e91562a0bc2bf870, type: 3}
       propertyPath: m_Name
       value: Player

@@ -81,6 +81,12 @@ MonoBehaviour:
   settingButton: {fileID: 1064}
   exitButton: {fileID: 1074}
   menuTooltip: {fileID: 6885665518411566859}
+  controlsObjects:
+  - {fileID: 1010}
+  - {fileID: 3000}
+  - {fileID: 1020}
+  - {fileID: 3030015608906059198}
+  - {fileID: 3636814290800707251}
   progressMapVisual: {fileID: 1035}
   albumVisual: {fileID: 1045}
   inventoryVisual: {fileID: 1055}
@@ -1839,6 +1845,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e67bc570f842e1c4599e9bf4ee531358, type: 3}
+--- !u!1 &3030015608906059198 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4975532572900603901, guid: e67bc570f842e1c4599e9bf4ee531358, type: 3}
+  m_PrefabInstance: {fileID: 7998502511291677251}
+  m_PrefabAsset: {fileID: 0}
 --- !u!224 &3314999118391157544 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4684127915584788843, guid: e67bc570f842e1c4599e9bf4ee531358, type: 3}
@@ -1849,7 +1860,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3090766810291816823, guid: e67bc570f842e1c4599e9bf4ee531358, type: 3}
   m_PrefabInstance: {fileID: 7998502511291677251}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 3030015608906059198}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b393b23edfa07a409e3a6b857dc1f5a, type: 3}
