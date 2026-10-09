@@ -20,6 +20,7 @@ public class PuzzleController : MonoBehaviour
     public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
     public PuzzleState State => state;
     public bool IsPuzzleOpen => activeRunner != null;
+    public GameObject ActiveActor => activeActor;
     public string PuzzleId => definition != null ? definition.PuzzleId : name;
     public string DisplayName => definition != null ? definition.DisplayName : name;
     public bool HasPlacementProgress => GameServices.PuzzleProgress != null &&

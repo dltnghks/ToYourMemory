@@ -93,8 +93,8 @@ public sealed class HintChecklistTests
         AssertPage(1);
         CompletePuzzle("Attic_Ladder");
         AssertPage(2);
-        flow.MarkPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.CleaningMilestoneId);
-        flow.MarkPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.ReflectionMilestoneId);
+        CompletePuzzle("Attic_MirrorCleaning");
+        CompletePuzzle("Attic_Mirror");
         AssertPage(2);
         CompletePuzzle("Attic_MusicBox");
         AssertPage(3);
@@ -117,8 +117,8 @@ public sealed class HintChecklistTests
         FinishFirstTwoPages();
         AssertPage(2);
         CompletePuzzle("Attic_MusicBox");
-        flow.MarkPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.CleaningMilestoneId);
-        flow.MarkPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.ReflectionMilestoneId);
+        CompletePuzzle("Attic_MirrorCleaning");
+        CompletePuzzle("Attic_Mirror");
         AssertPage(3);
         Assert.That(definition.Pages[3].IsCompleted(puzzles, flow, null), Is.True);
     }
@@ -172,7 +172,7 @@ public sealed class HintChecklistTests
         AcquireDuster();
         Assert.That(definition.Pages[0].Entries[1].IsCompleted(puzzles, flow, null), Is.True);
         FinishFirstTwoPages();
-        flow.MarkPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.CleaningMilestoneId);
+        CompletePuzzle("Attic_MirrorCleaning");
         puzzles.ClearAll();
         flow.ClearAll();
         AssertPage(0);
@@ -215,17 +215,57 @@ public sealed class HintChecklistTests
         int notifications = 0;
         Action<FlowProgressChangedEvent> handler = data => notifications++;
         EventBus.Subscribe(handler);
-        flow.MarkPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.CleaningMilestoneId);
-        flow.MarkPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.CleaningMilestoneId);
+        flow.MarkPuzzleMilestoneCompleted("attic_mirror_cleaning", MirrorCleaningPuzzlePopup.CleaningMilestoneId);
+        flow.MarkPuzzleMilestoneCompleted("attic_mirror_cleaning", MirrorCleaningPuzzlePopup.CleaningMilestoneId);
         Assert.That(notifications, Is.EqualTo(1));
         Assert.That(flow.WasPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.ReflectionMilestoneId), Is.False);
         EventBus.Unsubscribe(handler);
     }
 
     [Test]
-    public void Mirror_RecordsCleaningAndTargetReflectionSeparately_AndRestoresCleaning()
+    public void Mirror_ControllersCompleteCleaningAndRotationSeparately_AndRestoreCompletedViews()
     {
-        GameObject controllerRoot = new GameObject("MirrorController");
+        GameObject cleaningControllerRoot = new GameObject("CleaningController");
+        cleaningControllerRoot.transform.SetParent(root.transform);
+        PuzzleController cleaningController = cleaningControllerRoot.AddComponent<PuzzleController>();
+        SerializedObject cleaningData = new SerializedObject(cleaningController);
+        cleaningData.FindProperty("definition").objectReferenceValue = Puzzle("Attic_MirrorCleaning");
+        cleaningData.FindProperty("state").enumValueIndex = (int)PuzzleState.InProgress;
+        cleaningData.ApplyModifiedPropertiesWithoutUndo();
+        GameObject cleaningRoot = new GameObject("CleaningPopup", typeof(RectTransform));
+        cleaningRoot.transform.SetParent(root.transform);
+        MirrorCleaningPuzzlePopup cleaning = cleaningRoot.AddComponent<MirrorCleaningPuzzlePopup>();
+        ItemDefinition item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(
+            "Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Inventory/Attic_Duster.asset");
+        MirrorStainTarget[] stains = new MirrorStainTarget[2];
+        for (int i = 0; i < stains.Length; i++)
+        {
+            GameObject stainRoot = new GameObject("Stain" + i);
+            stainRoot.transform.SetParent(cleaningRoot.transform);
+            stains[i] = stainRoot.AddComponent<MirrorStainTarget>();
+            SerializedObject stainData = new SerializedObject(stains[i]);
+            stainData.FindProperty("acceptedItem").objectReferenceValue = item;
+            stainData.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        SerializedObject cleaningPopupData = new SerializedObject(cleaning);
+        SerializedProperty stainArray = cleaningPopupData.FindProperty("stains");
+        stainArray.arraySize = stains.Length;
+        for (int i = 0; i < stains.Length; i++)
+        {
+            stainArray.GetArrayElementAtIndex(i).objectReferenceValue = stains[i];
+        }
+        cleaningPopupData.ApplyModifiedPropertiesWithoutUndo();
+        Invoke(cleaning, "Awake");
+        cleaning.InitializePuzzle(cleaningController);
+        Assert.That(stains[0].UseItem(item), Is.True);
+        Assert.That(cleaningController.State, Is.EqualTo(PuzzleState.InProgress));
+        Assert.That(stains[1].UseItem(item), Is.True);
+        Assert.That(cleaningController.State, Is.EqualTo(PuzzleState.Completed));
+        Assert.That(definition.Pages[2].Entries[0].IsCompleted(puzzles, flow, null), Is.True);
+        Assert.That(definition.Pages[2].Entries[1].IsCompleted(puzzles, flow, null), Is.False);
+
+        GameObject controllerRoot = new GameObject("RotationController");
         controllerRoot.transform.SetParent(root.transform);
         PuzzleController controller = controllerRoot.AddComponent<PuzzleController>();
         SerializedObject controllerData = new SerializedObject(controller);
@@ -236,21 +276,22 @@ public sealed class HintChecklistTests
         popupRoot.transform.SetParent(root.transform);
         MirrorPuzzlePopup popup = popupRoot.AddComponent<MirrorPuzzlePopup>();
         popup.InitializePuzzle(controller);
-        FieldInfo phase = typeof(MirrorPuzzlePopup).GetField("phase", PrivateInstance);
-        phase.SetValue(popup, Enum.Parse(phase.FieldType, "Cleaning"));
-        typeof(MirrorPuzzlePopup).GetMethod("HandleStainCleaned", PrivateInstance).Invoke(popup, new object[] { null });
-        Assert.That(flow.WasPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.CleaningMilestoneId), Is.True);
         popup.OnDrag(new PointerEventData(null) { delta = new Vector2(10f, 0f) });
+        Assert.That(controller.State, Is.EqualTo(PuzzleState.InProgress));
         Assert.That(flow.WasPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.ReflectionMilestoneId), Is.False);
         popup.OnDrag(new PointerEventData(null) { delta = new Vector2(200f, 0f) });
         Assert.That(flow.WasPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.ReflectionMilestoneId), Is.True);
-        GameObject stainRoot = new GameObject("RestoredStain");
-        stainRoot.transform.SetParent(popup.transform);
-        MirrorStainTarget stain = stainRoot.AddComponent<MirrorStainTarget>();
-        typeof(MirrorPuzzlePopup).GetField("stains", PrivateInstance).SetValue(popup, new[] { stain });
+        Assert.That(controller.State, Is.EqualTo(PuzzleState.Completed));
+        Assert.That(definition.Pages[2].Entries[1].IsCompleted(puzzles, flow, null), Is.True);
+        foreach (MirrorStainTarget stain in stains)
+        {
+            stain.gameObject.SetActive(true);
+        }
+        cleaning.InitializePuzzle(cleaningController);
+        Assert.That(stains.All(stain => !stain.gameObject.activeSelf), Is.True);
         popup.InitializePuzzle(controller);
-        Assert.That(stainRoot.activeSelf, Is.False);
-        Assert.That(popup.IsRotating, Is.True);
+        Assert.That(popup.IsRotating, Is.False);
+        Assert.That((float)typeof(MirrorPuzzlePopup).GetField("currentYaw", PrivateInstance).GetValue(popup), Is.EqualTo(45f));
     }
 
     private void FinishFirstTwoPages()

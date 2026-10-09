@@ -8,6 +8,8 @@ public sealed class PuzzleSequenceController : MonoBehaviour
     [Tooltip("Puzzles are opened in this order after the previous puzzle is completed.")]
     [SerializeField] private PuzzleController[] puzzles;
     [SerializeField] private PuzzleInteractable puzzleInteractable;
+    [Tooltip("Close the completed popup and automatically open the next puzzle when the player completes an open puzzle.")]
+    [SerializeField] private bool autoOpenNextPuzzle;
 
     private Coroutine transitionCoroutine;
 
@@ -47,9 +49,11 @@ public sealed class PuzzleSequenceController : MonoBehaviour
                 continue;
             }
 
-            if (eventData.Puzzle.Definition != null && eventData.Puzzle.Definition.AutoClosePopupOnComplete)
+            bool openNext = autoOpenNextPuzzle && eventData.Puzzle.IsPuzzleOpen;
+            if (openNext || (eventData.Puzzle.Definition != null && eventData.Puzzle.Definition.AutoClosePopupOnComplete))
             {
-                transitionCoroutine = StartCoroutine(TransitionToNextPuzzle(puzzles[i], puzzles[i + 1]));
+                transitionCoroutine = StartCoroutine(TransitionToNextPuzzle(
+                    puzzles[i], puzzles[i + 1], eventData.Puzzle.ActiveActor, openNext));
             }
             else
             {
@@ -60,9 +64,15 @@ public sealed class PuzzleSequenceController : MonoBehaviour
         }
     }
 
-    private IEnumerator TransitionToNextPuzzle(PuzzleController completedPuzzle, PuzzleController nextPuzzle)
+    private IEnumerator TransitionToNextPuzzle(
+        PuzzleController completedPuzzle, PuzzleController nextPuzzle, GameObject actor, bool openNext)
     {
         yield return null;
+
+        if (openNext && completedPuzzle.IsPuzzleOpen)
+        {
+            completedPuzzle.ClosePuzzle();
+        }
 
         while (completedPuzzle.IsPuzzleOpen)
         {
@@ -71,6 +81,10 @@ public sealed class PuzzleSequenceController : MonoBehaviour
 
         AdvanceToNextPuzzle(nextPuzzle);
         transitionCoroutine = null;
+        if (openNext)
+        {
+            puzzleInteractable?.PointerInteract(actor);
+        }
     }
 
     private void AdvanceToNextPuzzle(PuzzleController nextPuzzle)

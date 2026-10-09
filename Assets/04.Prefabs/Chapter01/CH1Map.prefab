@@ -196,6 +196,68 @@ MonoBehaviour:
   puzzleRunner: {fileID: 0}
   popupPrefabOverride: {fileID: 0}
   state: 1
+--- !u!1 &111049574186969978
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3989456406047840439}
+  - component: {fileID: 2484961285482921854}
+  - component: {fileID: 3196099539157535021}
+  m_Layer: 0
+  m_Name: Controller_2D
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3989456406047840439
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 111049574186969978}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6123533339778276633}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2484961285482921854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 111049574186969978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6d8a00bd6a940a9bdd85e6550893893, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleController
+  definition: {fileID: 11400000, guid: 1145e1c484d87ab4b95f9036e0378e43, type: 2}
+  puzzleRunner: {fileID: 3196099539157535021}
+  popupPrefabOverride: {fileID: 0}
+  state: 1
+--- !u!114 &3196099539157535021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 111049574186969978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 727cdbe51a1a49f8bc96fb2cbac18738, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupPuzzleRunner
+  popupPrefabOverride: {fileID: 0}
 --- !u!1 &249345932538960975
 GameObject:
   m_ObjectHideFlags: 0
@@ -686,6 +748,7 @@ MonoBehaviour:
   - {fileID: 240006795758044313}
   - {fileID: 3556662919495879010}
   puzzleInteractable: {fileID: 2669225343087276048}
+  autoOpenNextPuzzle: 0
 --- !u!65 &8731710847024206981
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -812,6 +875,7 @@ MonoBehaviour:
   - {fileID: 1555576923042837270}
   - {fileID: 8440397687288771809}
   puzzleInteractable: {fileID: 7386628759709970541}
+  autoOpenNextPuzzle: 0
 --- !u!65 &8179355399857524515
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2343,6 +2407,7 @@ GameObject:
   - component: {fileID: 2385734248734950279}
   - component: {fileID: 1486895954324830224}
   - component: {fileID: 4631736216330548551}
+  - component: {fileID: 4046064046175711365}
   m_Layer: 0
   m_Name: MirrorProp
   m_TagString: Untagged
@@ -2364,6 +2429,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5956971786366945210}
+  - {fileID: 3989456406047840439}
   m_Father: {fileID: 4772453155457285940}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8172003963116476981
@@ -2379,7 +2445,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   flowObjectDefinition: {fileID: 11400000, guid: 3233445566778899aabbccddeeff0011, type: 2}
-  puzzleController: {fileID: 1520984356246242960}
+  puzzleController: {fileID: 2484961285482921854}
   interactionPrompt: "\uD37C\uC990 \uC0C1\uD638\uC791\uC6A9"
 --- !u!65 &2385734248734950279
 BoxCollider:
@@ -2433,6 +2499,23 @@ MonoBehaviour:
   - {fileID: 5495287395097657520}
   highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
   highlightStrength: 0.55
+--- !u!114 &4046064046175711365
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4637531559776966473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e3a1c5d9b2f4a6c8d0e1f3b5a7c9d20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleSequenceController
+  puzzles:
+  - {fileID: 2484961285482921854}
+  - {fileID: 1520984356246242960}
+  puzzleInteractable: {fileID: 8172003963116476981}
+  autoOpenNextPuzzle: 0
 --- !u!1 &4929102871328207831
 GameObject:
   m_ObjectHideFlags: 0

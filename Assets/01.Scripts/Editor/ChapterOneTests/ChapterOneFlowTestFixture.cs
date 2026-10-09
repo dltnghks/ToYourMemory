@@ -393,6 +393,7 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
 
             PuzzleInteractable originalInteraction = sourceData.FindProperty("puzzleInteractable").objectReferenceValue as PuzzleInteractable;
             localData.FindProperty("puzzleInteractable").objectReferenceValue = interactables[originalInteraction];
+            localData.FindProperty("autoOpenNextPuzzle").boolValue = sourceData.FindProperty("autoOpenNextPuzzle").boolValue;
             localData.ApplyModifiedPropertiesWithoutUndo();
             ActivateListener(local);
             InvokeLifecycle(local, "Start");

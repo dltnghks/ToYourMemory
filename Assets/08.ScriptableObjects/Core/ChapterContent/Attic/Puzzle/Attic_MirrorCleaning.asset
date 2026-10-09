@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c649b0eeadf4d8c8c03ad6e89eb78d2, type: 3}
+  m_Name: Attic_MirrorCleaning
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleDefinition
+  puzzleId: attic_mirror_cleaning
+  displayName: "\uAC70\uC6B8 \uB2E6\uAE30"
+  initialState: 1
+  popupPrefab: {fileID: 6060280661454032297, guid: 186beca035ee2ce45a252cd24ea5ab43, type: 3}
+  consumeRequirementsOnStart: 0
+  autoClosePopupOnComplete: 1
+  disableControllerAfterReward: 0
+  startRequirements: []
+  missingRequirementsMessage: You do not have the required item.
+  autoGrantRewardsOnComplete: 1
+  rewards: []
+  rewardBlockedMessage: You cannot receive the reward.

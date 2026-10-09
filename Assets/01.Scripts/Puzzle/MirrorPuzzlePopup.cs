@@ -10,12 +10,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     private const string Ch1MirrorModelName = "CH01_PROP_Mirror_01_v01";
     private static readonly int StainOpacityId = Shader.PropertyToID("_StainOpacity");
     private static readonly Vector3 RuntimeStagePosition = new Vector3(10000f, -10000f, 10000f);
-    public const string CleaningMilestoneId = "mirror.cleaned";
     public const string ReflectionMilestoneId = "mirror.reflection_viewed";
-
-    [Header("2D Cleaning")]
-    [SerializeField] private GameObject cleaningRoot;
-    [SerializeField] private MirrorStainTarget[] stains;
 
     [Header("Phase Presentation")]
     [SerializeField] private GameObject rotationRoot;
@@ -48,41 +43,15 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     private MirrorPhase phase;
     private bool isStageBuilt;
     private GameObject fixedStageInstance;
-    private PuzzleItemUseController itemUseController;
     private MaterialPropertyBlock mirrorProperties;
 
-    public bool IsCleaning => phase == MirrorPhase.Cleaning;
     public bool IsRotating => phase == MirrorPhase.Rotating;
-
-    public bool HasStainRemaining
-    {
-        get
-        {
-            if (stains == null)
-            {
-                return false;
-            }
-
-            for (int i = 0; i < stains.Length; i++)
-            {
-                if (stains[i] != null && stains[i].gameObject.activeSelf)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-    }
 
     protected override void Awake()
     {
         base.Awake();
-        itemUseController = GetComponent<PuzzleItemUseController>();
-        RebuildStainReferences();
-        BindStains();
         SetYaw(initialYaw);
-        SetPhase(HasStainRemaining ? MirrorPhase.Cleaning : MirrorPhase.Rotating);
+        phase = MirrorPhase.Rotating;
     }
 
     protected override void OnShow()
@@ -108,15 +77,9 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
         bool isCompleted = controller != null &&
             (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded);
-        bool wasCleaned = controller != null && GameServices.FlowProgress != null &&
-            GameServices.FlowProgress.WasPuzzleMilestoneCompleted(controller.PuzzleId, CleaningMilestoneId);
-        if (isCompleted || wasCleaned)
-        {
-            HideAllStains();
-        }
-
-        SetPhase(isCompleted ? MirrorPhase.Completed :
-            HasStainRemaining ? MirrorPhase.Cleaning : MirrorPhase.Rotating);
+        phase = isCompleted ? MirrorPhase.Completed : MirrorPhase.Rotating;
+        SetYaw(isCompleted ? reflectionCompletionYaw : initialYaw);
+        RefreshPhasePresentation();
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -141,6 +104,8 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         if (Mathf.Abs(currentYaw - reflectionCompletionYaw) <= reflectionCompletionTolerance)
         {
             GameServices.FlowProgress?.MarkPuzzleMilestoneCompleted(Controller.PuzzleId, ReflectionMilestoneId);
+            phase = MirrorPhase.Completed;
+            CompletePuzzle();
         }
     }
 
@@ -150,78 +115,11 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         {
             Destroy(stageRoot);
         }
-
-        if (stains == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < stains.Length; i++)
-        {
-            if (stains[i] != null)
-            {
-                stains[i].Cleaned -= HandleStainCleaned;
-            }
-        }
-    }
-
-    private void RebuildStainReferences()
-    {
-        if (stains == null || stains.Length == 0)
-        {
-            stains = GetComponentsInChildren<MirrorStainTarget>(true);
-        }
-    }
-
-    private void BindStains()
-    {
-        if (stains == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < stains.Length; i++)
-        {
-            if (stains[i] != null)
-            {
-                stains[i].Cleaned -= HandleStainCleaned;
-                stains[i].Cleaned += HandleStainCleaned;
-            }
-        }
-    }
-
-    private void HandleStainCleaned(MirrorStainTarget _)
-    {
-        if (phase == MirrorPhase.Cleaning && !HasStainRemaining)
-        {
-            if (Controller != null)
-            {
-                GameServices.FlowProgress?.MarkPuzzleMilestoneCompleted(Controller.PuzzleId, CleaningMilestoneId);
-            }
-            SetPhase(MirrorPhase.Rotating);
-        }
-    }
-
-    private void SetPhase(MirrorPhase nextPhase)
-    {
-        if (phase == MirrorPhase.Cleaning && nextPhase != MirrorPhase.Cleaning)
-        {
-            itemUseController?.CancelUse();
-            SetYaw(initialYaw);
-        }
-
-        phase = nextPhase;
-        RefreshPhasePresentation();
     }
 
     private void RefreshPhasePresentation()
     {
-        if (cleaningRoot != null)
-        {
-            cleaningRoot.SetActive(phase == MirrorPhase.Cleaning);
-        }
-
-        bool showRotation = IsOpen && phase != MirrorPhase.Cleaning;
+        bool showRotation = IsOpen;
         if (!showRotation || !BuildStage())
         {
             SetStageActive(false);
@@ -230,22 +128,6 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
         SetStageActive(true);
         RenderStage();
-    }
-
-    private void HideAllStains()
-    {
-        if (stains == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < stains.Length; i++)
-        {
-            if (stains[i] != null)
-            {
-                stains[i].gameObject.SetActive(false);
-            }
-        }
     }
 
     private bool BuildStage()
@@ -317,7 +199,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
     private bool HasStageReferences()
     {
-        if (cleaningRoot != null && rotationRoot != null && stageRoot != null && fixedStagePrefab != null && fixedStageAnchor != null && stageView != null && mirrorPivot != null && stageCamera != null &&
+        if (rotationRoot != null && stageRoot != null && fixedStagePrefab != null && fixedStageAnchor != null && stageView != null && mirrorPivot != null && stageCamera != null &&
             reflectionCamera != null && frameRenderer != null && mirrorRenderer != null &&
             frameMaterial != null && mirrorMaterial != null && stageRenderTexture != null &&
             reflectionRenderTexture != null)
@@ -345,7 +227,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
     private void RenderStage()
     {
-        if (!isStageBuilt || phase == MirrorPhase.Cleaning || stageRoot == null || !stageRoot.activeInHierarchy || stageCamera == null || reflectionCamera == null)
+        if (!isStageBuilt || stageRoot == null || !stageRoot.activeInHierarchy || stageCamera == null || reflectionCamera == null)
         {
             return;
         }
@@ -420,7 +302,6 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
     private enum MirrorPhase
     {
-        Cleaning,
         Rotating,
         Completed
     }

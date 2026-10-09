@@ -102,11 +102,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4663729377025572418}
-  - component: {fileID: 2253721973625292314}
-  - component: {fileID: 4286201005089216409}
   - component: {fileID: 8182328022771196545}
   - component: {fileID: 5167107401010952382}
   - component: {fileID: 1955721006380380267}
+  - component: {fileID: 3618331516344007625}
   m_Layer: 0
   m_Name: Mirror
   m_TagString: Untagged
@@ -129,37 +128,9 @@ Transform:
   m_Children:
   - {fileID: 833481616011208492}
   - {fileID: 3331185000742485559}
+  - {fileID: 4751080469195482001}
   m_Father: {fileID: 6336382300426402778}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2253721973625292314
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 78277632847776026}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d6d8a00bd6a940a9bdd85e6550893893, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleController
-  definition: {fileID: 11400000, guid: 98ccf2331c7cef7498943d104386b908, type: 2}
-  puzzleRunner: {fileID: 4286201005089216409}
-  popupPrefabOverride: {fileID: 0}
-  state: 0
---- !u!114 &4286201005089216409
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 78277632847776026}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 727cdbe51a1a49f8bc96fb2cbac18738, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PopupPuzzleRunner
-  popupPrefabOverride: {fileID: 0}
 --- !u!114 &8182328022771196545
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -189,7 +160,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleInteractable
   flowObjectDefinition: {fileID: 11400000, guid: 3233445566778899aabbccddeeff0011, type: 2}
-  puzzleController: {fileID: 2253721973625292314}
+  puzzleController: {fileID: 3133567211301439337}
   interactionPrompt: "\uAC70\uC6B8"
 --- !u!114 &1955721006380380267
 MonoBehaviour:
@@ -203,12 +174,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1ead08acdcea8f4db5bc68c4a4745d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleWorldState
-  puzzleController: {fileID: 2253721973625292314}
+  puzzleController: {fileID: 7969632057361158985}
   waitForReward: 0
   beforeCompletionObjects: []
   afterCompletionObjects: []
   disableOnCompletion: []
   transformStates: []
+--- !u!114 &3618331516344007625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 78277632847776026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e3a1c5d9b2f4a6c8d0e1f3b5a7c9d20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleSequenceController
+  puzzles:
+  - {fileID: 3133567211301439337}
+  - {fileID: 7969632057361158985}
+  puzzleInteractable: {fileID: 5167107401010952382}
+  autoOpenNextPuzzle: 0
 --- !u!1 &111562322586893993
 GameObject:
   m_ObjectHideFlags: 0
@@ -4735,6 +4723,7 @@ MonoBehaviour:
   - {fileID: 4912743752193783883}
   - {fileID: 8912409090623683659}
   puzzleInteractable: {fileID: 6677713769654021986}
+  autoOpenNextPuzzle: 0
 --- !u!114 &3717079163387270049
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5527,6 +5516,39 @@ Transform:
   m_Children:
   - {fileID: 8261358242594465459}
   m_Father: {fileID: 7539105016803850556}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2242770630204180394
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4751080469195482001}
+  m_Layer: 0
+  m_Name: Controllers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4751080469195482001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2242770630204180394}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4698130116004622638}
+  - {fileID: 8247412211939797377}
+  m_Father: {fileID: 4663729377025572418}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2288288145578685644
 GameObject:
@@ -6568,7 +6590,7 @@ MonoBehaviour:
   puzzles:
   - {fileID: 4912743752193783883}
   - {fileID: 3389795713854100708}
-  - {fileID: 2253721973625292314}
+  - {fileID: 7969632057361158985}
   - {fileID: 170269811143718707}
   - {fileID: 5274290529904117976}
   - {fileID: 2711712037679406214}
@@ -13061,6 +13083,68 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &5885903731512811850
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8247412211939797377}
+  - component: {fileID: 7969632057361158985}
+  - component: {fileID: 5637698416751769456}
+  m_Layer: 0
+  m_Name: Controller_3D
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8247412211939797377
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5885903731512811850}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4751080469195482001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7969632057361158985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5885903731512811850}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6d8a00bd6a940a9bdd85e6550893893, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleController
+  definition: {fileID: 11400000, guid: 98ccf2331c7cef7498943d104386b908, type: 2}
+  puzzleRunner: {fileID: 5637698416751769456}
+  popupPrefabOverride: {fileID: 0}
+  state: 0
+--- !u!114 &5637698416751769456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5885903731512811850}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 727cdbe51a1a49f8bc96fb2cbac18738, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupPuzzleRunner
+  popupPrefabOverride: {fileID: 0}
 --- !u!1 &5897150835616576019
 GameObject:
   m_ObjectHideFlags: 0
@@ -14808,6 +14892,7 @@ MonoBehaviour:
   - {fileID: 2711712037679406214}
   - {fileID: 40698781969110968}
   puzzleInteractable: {fileID: 87910328777074504}
+  autoOpenNextPuzzle: 0
 --- !u!114 &1190707032333351619
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17144,6 +17229,68 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovementDustVfx
   dustSystem: {fileID: 2005550722203931283}
+--- !u!1 &7788083837726770669
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4698130116004622638}
+  - component: {fileID: 3133567211301439337}
+  - component: {fileID: 7234553666297040345}
+  m_Layer: 0
+  m_Name: Controller_2D
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4698130116004622638
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7788083837726770669}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4751080469195482001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3133567211301439337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7788083837726770669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6d8a00bd6a940a9bdd85e6550893893, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleController
+  definition: {fileID: 11400000, guid: 1145e1c484d87ab4b95f9036e0378e43, type: 2}
+  puzzleRunner: {fileID: 7234553666297040345}
+  popupPrefabOverride: {fileID: 0}
+  state: 1
+--- !u!114 &7234553666297040345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7788083837726770669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 727cdbe51a1a49f8bc96fb2cbac18738, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupPuzzleRunner
+  popupPrefabOverride: {fileID: 0}
 --- !u!1 &7794820620223610523
 GameObject:
   m_ObjectHideFlags: 0
