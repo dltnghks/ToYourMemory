@@ -27,7 +27,7 @@ public sealed class InventoryPopup : UIPopupBase
     [Header("Unavailable Use Feedback")]
     [SerializeField] private RectTransform speechBubble;
     [SerializeField] private CanvasGroup speechBubbleCanvasGroup;
-    [SerializeField, Min(0f)] private float speechBubbleVisibleSeconds = 3f;
+    [SerializeField, Min(0f)] private float speechBubbleVisibleSeconds = 2f;
     [SerializeField, Min(0.01f)] private float speechBubbleFadeSeconds = 0.35f;
     [Min(1)]
     [SerializeField] private int minimumVisibleSlotCount = 16;
