@@ -37,7 +37,7 @@ public sealed class ChapterOneSebastianBindingTests
         InvokeStart();
 
         Assert.That(actor.GetComponent<ChapterOneSebastianInteractable>(), Is.Not.Null);
-        Assert.That(actor.activeSelf, Is.False);
+        Assert.That(actor.activeSelf, Is.True);
         Assert.That(flow.ExecuteAction(showAction), Is.True);
         Assert.That(actor.activeSelf, Is.True);
     }

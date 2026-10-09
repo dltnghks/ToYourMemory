@@ -260,6 +260,11 @@ Transform:
   - {fileID: 1359732885}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &990514748 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2405772595509380121, guid: d1270872b2392e54e91562a0bc2bf870, type: 3}
+  m_PrefabInstance: {fileID: 895326108327402324}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1234398695
 GameObject:
   m_ObjectHideFlags: 0
@@ -332,6 +337,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChapterOneDialogueFlow
   sebastian: {fileID: 895326108327402325}
+  sebastianCasualAttire: {fileID: 990514748}
+  sebastianFormalAttire: {fileID: 1748198438}
   sebastianFlowObject: {fileID: 11400000, guid: 5d53156f6583c884a8d0595715c77d7c, type: 2}
   curtainPuzzleDefinition: {fileID: 11400000, guid: 245dbcaaf32541a41b55968b0f9b630f, type: 2}
   repairPuzzleDefinition: {fileID: 11400000, guid: 270e019cd8acb6a47871120570f71bb4, type: 2}
@@ -342,6 +349,8 @@ MonoBehaviour:
   showSebastianAction: {fileID: 11400000, guid: 79074e42c44b4dbc87110bf25224555e, type: 2}
   unlockPuzzlesAction: {fileID: 11400000, guid: a16d96e365e62b649877eb4b9cabf3a6, type: 2}
   resetRepairAction: {fileID: 11400000, guid: b120d425893c406e98c0dc361b9b0270, type: 2}
+  dressSebastianAction: {fileID: 11400000, guid: 3bb7f3dc0c3b3904caa4741917a3761e, type: 2}
+  repairedSuitAcceptedFlag: {fileID: 11400000, guid: 4e02e94d69b219e4bb069446782846b8, type: 2}
 --- !u!4 &1234398700
 Transform:
   m_ObjectHideFlags: 0
@@ -706,6 +715,11 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   CustomBlends: {fileID: 0}
+--- !u!1 &1748198438 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5854813870446079188, guid: d1270872b2392e54e91562a0bc2bf870, type: 3}
+  m_PrefabInstance: {fileID: 895326108327402324}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2062629957
 PrefabInstance:
   m_ObjectHideFlags: 0

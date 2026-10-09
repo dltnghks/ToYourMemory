@@ -1,5 +1,8 @@
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
 
 [Category("CH1")]
 public sealed class ChapterOneProgressionTests
@@ -65,7 +68,7 @@ public sealed class ChapterOneProgressionTests
     public void MoveTutorialConfirmation_AcquiresLoloCard()
     {
         fixture.StartChapter();
-        Assert.That(fixture.Sebastian.activeSelf, Is.False);
+        Assert.That(fixture.Sebastian.activeSelf, Is.True);
         fixture.FinishDialogue(fixture.Rule("ch01.scene.dark").SuccessActions.Single().DialogueGroup.GroupId);
         AlbumEntryDefinition lolo = fixture.Rule("ch01.album.card.lolo").SuccessActions.Single().AlbumEntry;
         Assert.That(fixture.Album.IsAcquired(lolo), Is.False);
@@ -126,14 +129,84 @@ public sealed class ChapterOneProgressionTests
         PrepareLightRoom();
         fixture.SeedPuzzleState("attic_repair", PuzzleState.Completed);
         fixture.SeedSuit(true);
+        Collider clickCollider = fixture.Sebastian.GetComponentInChildren<Collider>(true);
 
         fixture.ClickSebastian();
 
+        AssertSebastianAttire(true);
+        Assert.That(fixture.Sebastian.activeInHierarchy, Is.True);
+        Assert.That(fixture.Sebastian.GetComponentInChildren<Collider>(true), Is.SameAs(clickCollider));
+        FlowFlagKey acceptedFlag = ChapterOneFlowTestFixture.ReadReference(fixture.ChapterFlow, "repairedSuitAcceptedFlag") as FlowFlagKey;
+        Assert.That(fixture.FlowProgress.GetFlag(fixture.Flow.Definition, acceptedFlag), Is.True);
         Assert.That(fixture.Dialogue.CurrentGroup.GroupId, Is.EqualTo("ch01.room.repair_suit"));
         Assert.That(fixture.Inventory.HasItem(fixture.Doorknob), Is.False);
         fixture.FinishDialogue("ch01.room.repair_suit");
         Assert.That(fixture.Inventory.GetQuantity(fixture.Doorknob), Is.EqualTo(1));
         Assert.That(fixture.ChapterFlow.CanTalkToSebastian, Is.False);
+    }
+
+    [Test]
+    public void CompletedRepairAndOwnedCorrectSuit_DoNotChangeAttireBeforeHandIn()
+    {
+        PrepareLightRoom();
+        fixture.SeedPuzzleState("attic_repair", PuzzleState.Completed);
+        fixture.SeedSuit(true);
+
+        AssertSebastianAttire(false);
+    }
+
+    [Test]
+    public void IncorrectSuit_CannotInvokeFormalAttireAction()
+    {
+        PrepareLightRoom();
+        fixture.SeedSuit(false);
+        FlowActionKey dressAction = ChapterOneFlowTestFixture.ReadReference(fixture.ChapterFlow, "dressSebastianAction") as FlowActionKey;
+
+        Assert.That(fixture.ChapterFlow.ExecuteAction(dressAction), Is.False);
+        fixture.ClickSebastian();
+
+        AssertSebastianAttire(false);
+    }
+
+    [Test]
+    public void AcceptedSuit_RestoresFormalAttireOnSceneReentryWithoutTheItem()
+    {
+        PrepareLightRoom();
+        fixture.SeedSuit(true);
+        fixture.ClickSebastian();
+        fixture.FinishDialogue("ch01.room.repair_suit");
+        fixture.Inventory.RemoveItem(fixture.InspectedSuit);
+        fixture.SebastianCasualAttire.SetActive(true);
+        fixture.SebastianFormalAttire.SetActive(false);
+        GameObject reentryObject = new GameObject("SebastianSceneReentryTest");
+        try
+        {
+            ChapterOneDialogueFlow reentryFlow = reentryObject.AddComponent<ChapterOneDialogueFlow>();
+            EditorUtility.CopySerialized(fixture.ChapterFlow, reentryFlow);
+            typeof(ChapterOneDialogueFlow).GetMethod("Start", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(reentryFlow, null);
+
+            AssertSebastianAttire(true);
+            Assert.That(reentryFlow.CanTalkToSebastian, Is.False);
+        }
+        finally
+        {
+            Object.DestroyImmediate(reentryObject);
+        }
+    }
+
+    [Test]
+    public void ClearingFlowProgress_RestoresCasualAttire()
+    {
+        PrepareLightRoom();
+        fixture.SeedSuit(true);
+        fixture.ClickSebastian();
+        AssertSebastianAttire(true);
+
+        fixture.FlowProgress.ClearAll();
+
+        AssertSebastianAttire(false);
+        Assert.That(fixture.Sebastian.activeSelf, Is.True);
     }
 
     [Test]
@@ -257,7 +330,7 @@ public sealed class ChapterOneProgressionTests
     private void StartAndConfirmMove()
     {
         fixture.StartChapter();
-        Assert.That(fixture.Sebastian.activeSelf, Is.False);
+        Assert.That(fixture.Sebastian.activeSelf, Is.True);
         fixture.FinishDialogue(fixture.Rule("ch01.scene.dark").SuccessActions.Single().DialogueGroup.GroupId);
         fixture.ConfirmTutorial("CH01_Tutorial_Move");
     }
@@ -266,6 +339,12 @@ public sealed class ChapterOneProgressionTests
     {
         StartAndConfirmMove();
         fixture.CompletePuzzle("attic_curtains");
+    }
+
+    private void AssertSebastianAttire(bool formal)
+    {
+        Assert.That(fixture.SebastianCasualAttire.activeSelf, Is.EqualTo(!formal));
+        Assert.That(fixture.SebastianFormalAttire.activeSelf, Is.EqualTo(formal));
     }
 
     private ItemDefinition DoorItem(string name)

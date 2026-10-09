@@ -42,6 +42,8 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
     public ChapterOneDialogueFlow ChapterFlow { get; private set; }
     public ChapterOneTestFlowExtension Tutorial { get; private set; }
     public GameObject Sebastian { get; private set; }
+    public GameObject SebastianCasualAttire { get; private set; }
+    public GameObject SebastianFormalAttire { get; private set; }
     public ItemDefinition InspectedSuit { get; private set; }
     public ItemDefinition Doorknob { get; private set; }
     public IReadOnlyList<string> StartedDialogues => startedDialogues;
@@ -69,6 +71,11 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
             SceneManager.MoveGameObjectToScene(root, scene);
             actor = CreateChild("TestPlayer");
             Sebastian = CreateChild("Sebastian");
+            SebastianCasualAttire = CreateChild("CH01_NPC_Sebastian_Casual_Attire");
+            SebastianCasualAttire.transform.SetParent(Sebastian.transform);
+            SebastianFormalAttire = CreateChild("CH01_NPC_Sebastian_Formal_Attire");
+            SebastianFormalAttire.transform.SetParent(Sebastian.transform);
+            SebastianFormalAttire.SetActive(false);
 
             setupStep = "services";
             Inventory = root.AddComponent<InventoryManager>();
@@ -364,6 +371,9 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
         PuzzleDefinition originalRepair = ReadReference(ChapterFlow, "repairPuzzleDefinition") as PuzzleDefinition;
         SetReference(ChapterFlow, "curtainPuzzleDefinition", definitions[originalCurtain]);
         SetReference(ChapterFlow, "repairPuzzleDefinition", definitions[originalRepair]);
+        SetReference(ChapterFlow, "sebastian", Sebastian);
+        SetReference(ChapterFlow, "sebastianCasualAttire", SebastianCasualAttire);
+        SetReference(ChapterFlow, "sebastianFormalAttire", SebastianFormalAttire);
         InspectedSuit = ReadReference(ChapterFlow, "repairedSuitItem") as ItemDefinition;
         Doorknob = ReadReference(ChapterFlow, "doorknobItem") as ItemDefinition;
 
