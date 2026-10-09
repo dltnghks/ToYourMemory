@@ -223,6 +223,11 @@ public sealed class InventoryPopup : UIPopupBase
             return;
         }
 
+        if (selectedItem != stack.Item)
+        {
+            HideSpeechBubbleImmediately();
+        }
+
         selectedItem = stack.Item;
         selectedQuantity = stack.Quantity;
         RefreshSlotSelection();
