@@ -23,6 +23,8 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     private bool hasGrabOffset;
     private Vector3 lastPhysicsPosition;
     private IDisposable slidePlayback;
+    private MovementDustVfx movementDust;
+    private MovementDustVfx actorMovementDust;
 
     public string InteractionPrompt => interactionPrompt;
     public Transform InteractionTransform => transform;
@@ -34,6 +36,7 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     {
         grabRigidbody = GetComponent<Rigidbody>();
         lastPhysicsPosition = grabRigidbody.position;
+        movementDust = GetComponent<MovementDustVfx>();
         if (GetComponent<RendererInteractionHighlight>() == null)
         {
             gameObject.AddComponent<RendererInteractionHighlight>();
@@ -45,9 +48,11 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
         Vector3 displacement = grabRigidbody.position - lastPhysicsPosition;
         lastPhysicsPosition = grabRigidbody.position;
         displacement.y = 0f;
-        bool isSliding = CanMove && currentActor != null && hasMoveRequest &&
-            displacement.sqrMagnitude > 0.00000001f && CanPlayMovementAudio();
-        UpdateSlideAudio(isSliding);
+        bool isMoving = CanMove && currentActor != null && hasMoveRequest &&
+            displacement.sqrMagnitude > 0.00000001f && CanPresentMovement();
+        UpdateSlideAudio(isMoving && !AudioListener.pause);
+        movementDust?.SetMoving(isMoving);
+        actorMovementDust?.SetMoving(isMoving);
 
         if (!CanMove)
         {
@@ -75,7 +80,13 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
 
     private void Update()
     {
-        if (!CanPlayMovementAudio())
+        if (!CanPresentMovement())
+        {
+            StopSlideAudio();
+            movementDust?.StopAndClear();
+            actorMovementDust?.StopAndClear();
+        }
+        else if (AudioListener.pause)
         {
             StopSlideAudio();
         }
@@ -84,6 +95,11 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     private void OnDisable()
     {
         StopSlideAudio();
+        movementDust?.StopAndClear();
+        actorMovementDust?.StopAndClear();
+        actorMovementDust = null;
+        currentActor = null;
+        hasGrabOffset = false;
         ClearMoveRequest();
         if (grabRigidbody != null)
         {
@@ -94,6 +110,7 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     private void OnDestroy()
     {
         StopSlideAudio();
+        actorMovementDust?.StopAndClear();
     }
 
     public bool CanForwardInteract(GameObject actor)
@@ -103,7 +120,9 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
 
     public void BeginForwardInteraction(GameObject actor, ForwardInteractionMode mode)
     {
+        actorMovementDust?.SetMoving(false);
         currentActor = actor;
+        actorMovementDust = actor != null ? actor.GetComponent<MovementDustVfx>() : null;
         currentMode = mode;
         CaptureGrabOffset();
     }
@@ -137,6 +156,9 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
         hasGrabOffset = false;
         ClearMoveRequest();
         StopSlideAudio();
+        movementDust?.SetMoving(false);
+        actorMovementDust?.SetMoving(false);
+        actorMovementDust = null;
     }
 
     private float GetMoveDistance(Vector3 direction)
@@ -202,12 +224,12 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
         hasMoveRequest = false;
     }
 
-    private bool CanPlayMovementAudio()
+    private bool CanPresentMovement()
     {
         GameManager manager = GameServices.Manager;
         DialogueManager dialogue = GameServices.Dialogue;
         UIManager ui = GameServices.UI;
-        return Time.timeScale > 0f && !AudioListener.pause &&
+        return Time.timeScale > 0f &&
             (manager == null || manager.CurrentState == GameState.Playing) &&
             (dialogue == null || !dialogue.IsPlaying) && (ui == null || !ui.HasOpenPopup);
     }

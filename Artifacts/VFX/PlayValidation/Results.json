@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "checks": [
+    "Both public Play calls start while timeScale is zero",
+    "Overlay output does not intercept input",
+    "Glow advances and renders during pause (changed pixels 53811)",
+    "Stop immediately clears playing state and owned references",
+    "Deferred runtime objects are destroyed after Stop",
+    "Effects reopen successfully during pause",
+    "Reopen creates a valid render texture",
+    "Closing the Overlay Canvas cleans up both effects"
+  ]
+}
