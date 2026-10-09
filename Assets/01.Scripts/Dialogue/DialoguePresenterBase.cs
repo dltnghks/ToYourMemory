@@ -62,7 +62,9 @@ public abstract class DialoguePresenterBase : MonoBehaviour
 
         if (speakerText != null)
         {
-            speakerText.text = string.IsNullOrWhiteSpace(displayName) ? line.SpeakerId : displayName;
+            speakerText.text = !string.IsNullOrWhiteSpace(displayName)
+                ? displayName
+                : !string.IsNullOrWhiteSpace(line.Name) ? line.Name : line.SpeakerId;
         }
 
         ShowPortrait(line, portrait);

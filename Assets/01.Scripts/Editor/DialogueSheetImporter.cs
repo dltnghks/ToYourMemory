@@ -156,7 +156,7 @@ public sealed class DialogueSheetImporter : EditorWindow
 
     private void ImportResponse(DialogueApiResponse response, string sheetCsv)
     {
-        ApplyPortraitSides(response.lines, sheetCsv);
+        ApplyLineOverrides(response.lines, sheetCsv);
 
         DialogueDatabase database = LoadOrCreateDatabase();
         List<DialogueAnchorDefinition> anchors = ConvertAnchors(response.anchors);
@@ -174,7 +174,7 @@ public sealed class DialogueSheetImporter : EditorWindow
         EditorUtility.DisplayDialog("Dialogue Import", "Dialogue data imported successfully.", "OK");
     }
 
-    private static void ApplyPortraitSides(DialogueApiLine[] lines, string csv)
+    private static void ApplyLineOverrides(DialogueApiLine[] lines, string csv)
     {
         List<List<string>> rows = ParseCsv(csv);
         if (rows.Count == 0)
@@ -184,12 +184,14 @@ public sealed class DialogueSheetImporter : EditorWindow
 
         int idColumn = rows[0].FindIndex(value => value.Trim() == "DialogueId");
         int sideColumn = rows[0].FindIndex(value => value.Trim() == "PortraitSide");
-        if (idColumn < 0 || sideColumn < 0)
+        int nameColumn = rows[0].FindIndex(value => value.Trim() == "Name");
+        if (idColumn < 0 || sideColumn < 0 || nameColumn < 0)
         {
-            throw new InvalidOperationException("DialogueLines requires DialogueId and PortraitSide columns.");
+            throw new InvalidOperationException("DialogueLines requires DialogueId, PortraitSide and Name columns.");
         }
 
         Dictionary<string, string> sidesById = new Dictionary<string, string>(StringComparer.Ordinal);
+        Dictionary<string, string> namesById = new Dictionary<string, string>(StringComparer.Ordinal);
         for (int i = 1; i < rows.Count; i++)
         {
             List<string> row = rows[i];
@@ -212,6 +214,8 @@ public sealed class DialogueSheetImporter : EditorWindow
                 throw new InvalidOperationException("DialogueLines row " + (i + 1) +
                     ": duplicate DialogueId " + id + ".");
             }
+
+            namesById.Add(id, nameColumn < row.Count ? row[nameColumn].Trim() : string.Empty);
         }
 
         foreach (DialogueApiLine line in lines ?? new DialogueApiLine[0])
@@ -222,6 +226,7 @@ public sealed class DialogueSheetImporter : EditorWindow
             }
 
             line.PortraitSide = side;
+            line.Name = namesById[line.DialogueId];
         }
     }
 
@@ -382,6 +387,7 @@ public sealed class DialogueSheetImporter : EditorWindow
                     GroupId = line.GroupId,
                     Order = line.Order,
                     SpeakerId = line.SpeakerId,
+                    Name = line.Name,
                     PortraitSide = ParseEnum(line.PortraitSide, DialoguePortraitSide.Left),
                     Text = line.Text,
                     Emotion = string.IsNullOrWhiteSpace(line.Emotion) ? "normal" : line.Emotion,
@@ -599,6 +605,7 @@ public sealed class DialogueSheetImporter : EditorWindow
         public string GroupId;
         public int Order;
         public string SpeakerId;
+        public string Name;
         public string PortraitSide;
         public string Text;
         public string Emotion;

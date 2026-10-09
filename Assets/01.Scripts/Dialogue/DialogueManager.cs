@@ -214,7 +214,10 @@ public sealed class DialogueManager : MonoBehaviour
             DialogueCharacterDefinition character = database != null && database.CharacterCatalog != null
                 ? database.CharacterCatalog.FindCharacter(line.SpeakerId)
                 : null;
-            activePresenter.ShowLine(line, line.Text, character != null ? character.DisplayName : null,
+            string displayName = !string.IsNullOrWhiteSpace(line.Name)
+                ? line.Name
+                : character != null ? character.DisplayName : null;
+            activePresenter.ShowLine(line, line.Text, displayName,
                 character != null ? character.GetPortrait(line.Emotion) : null);
             if (presentationSuppressed)
             {

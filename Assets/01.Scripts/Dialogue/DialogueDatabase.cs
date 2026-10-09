@@ -92,6 +92,8 @@ public sealed class DialogueLineDefinition
     public string GroupId;
     public int Order;
     public string SpeakerId;
+    [Tooltip("Overrides the displayed speaker name. Leave empty to use the character catalog name.")]
+    public string Name;
     public DialoguePortraitSide PortraitSide;
     [TextArea] public string Text;
     public string Emotion;
