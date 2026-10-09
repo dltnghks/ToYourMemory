@@ -15,6 +15,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
     [SerializeField] private UIButtonMotionPreset preset;
     [SerializeField] private RectTransform motionTarget;
     [SerializeField] private bool bringToFrontOnHover;
+    [SerializeField] private bool bringMotionTargetToFrontOnHover;
     [SerializeField] private bool hoverWhenDisabled;
 
     private Button button;
@@ -25,6 +26,8 @@ public sealed class UIButtonMotion : MonoBehaviour,
     private bool isSelected;
     private int originalSiblingIndex = -1;
     private Transform originalParent;
+    private int motionTargetSiblingIndex = -1;
+    private Transform motionTargetParent;
 
     private void Awake()
     {
@@ -44,6 +47,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
         StopTween();
         RestoreRestingScale();
         RestoreSiblingOrder();
+        RestoreMotionTargetSiblingOrder();
     }
 
     private void OnDestroy()
@@ -68,6 +72,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
         StopTween();
         RestoreRestingScale();
         RestoreSiblingOrder();
+        RestoreMotionTargetSiblingOrder();
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -79,6 +84,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
 
         isPointerInside = true;
         BringToFront();
+        BringMotionTargetToFront();
         TweenToScale(preset != null ? preset.HoverScale : 1f);
     }
 
@@ -158,6 +164,35 @@ public sealed class UIButtonMotion : MonoBehaviour,
         originalParent = null;
     }
 
+    private void BringMotionTargetToFront()
+    {
+        if (!bringMotionTargetToFrontOnHover || motionTarget == null || motionTarget == transform ||
+            motionTargetSiblingIndex >= 0 || motionTarget.parent == null)
+        {
+            return;
+        }
+
+        motionTargetParent = motionTarget.parent;
+        motionTargetSiblingIndex = motionTarget.GetSiblingIndex();
+        motionTarget.SetAsLastSibling();
+    }
+
+    private void RestoreMotionTargetSiblingOrder()
+    {
+        if (motionTargetSiblingIndex < 0)
+        {
+            return;
+        }
+
+        if (motionTarget != null && motionTarget.parent == motionTargetParent)
+        {
+            motionTarget.SetSiblingIndex(motionTargetSiblingIndex);
+        }
+
+        motionTargetSiblingIndex = -1;
+        motionTargetParent = null;
+    }
+
     private void TweenToScale(float multiplier)
     {
         if (motionTarget == null)
@@ -170,6 +205,10 @@ public sealed class UIButtonMotion : MonoBehaviour,
         if (preset == null)
         {
             RestoreRestingScale();
+            if (!isPointerInside)
+            {
+                RestoreMotionTargetSiblingOrder();
+            }
             return;
         }
 
@@ -177,7 +216,14 @@ public sealed class UIButtonMotion : MonoBehaviour,
             .SetEase(preset.TransitionEase)
             .SetUpdate(preset.UseUnscaledTime)
             .SetLink(gameObject, LinkBehaviour.KillOnDisable)
-            .OnComplete(() => activeTween = null);
+            .OnComplete(() =>
+            {
+                activeTween = null;
+                if (!isPointerInside)
+                {
+                    RestoreMotionTargetSiblingOrder();
+                }
+            });
     }
 
     private bool IsInteractable()
