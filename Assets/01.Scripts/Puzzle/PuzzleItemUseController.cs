@@ -35,6 +35,8 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     public ItemDefinition SelectedItem => selectedItem;
     public bool IsUsingItem => selectedItem != null;
+    public bool BlocksPuzzleObjectDrag => selectedItem != null && selectedItem.BlockPuzzleObjectDrag;
+    public event Action<ItemDefinition> SelectedItemChanged;
 
     private void Awake()
     {
@@ -115,7 +117,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
             return false;
         }
 
-        selectedItem = item;
+        SetSelectedItem(item);
         ShowPreview(item);
         UpdatePreviewPosition(GetPointerPosition());
         return true;
@@ -128,9 +130,20 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         isUseAnimationPlaying = false;
         itemUseAnimator?.Stop();
         ClearSelectedSlot();
-        selectedItem = null;
+        SetSelectedItem(null);
         HidePreview();
         SetCursorVisibilitySuppressed(false);
+    }
+
+    private void SetSelectedItem(ItemDefinition item)
+    {
+        if (selectedItem == item)
+        {
+            return;
+        }
+
+        selectedItem = item;
+        SelectedItemChanged?.Invoke(selectedItem);
     }
 
     public bool TryUseOnTarget(IPuzzleItemUseTarget target)

@@ -48,6 +48,11 @@ public class ItemDefinition : ScriptableObject
     [Header("Puzzle Use Animation")]
     [Tooltip("Optional animation clip played when the item is used on a puzzle target.")]
     [SerializeField] private AnimationClip itemUseAnimationClip;
+
+    [Header("Puzzle Interaction")]
+    [Tooltip("Prevent placement puzzle pieces from being dragged while this item is selected.")]
+    [SerializeField] private bool blockPuzzleObjectDrag;
+
     [Header("Puzzle Preview")]
     [SerializeField] private ItemPreviewTransform previewTransform = new ItemPreviewTransform
     {
@@ -74,6 +79,7 @@ public class ItemDefinition : ScriptableObject
     public bool UseCustomAcquiredTextColor => useCustomAcquiredTextColor;
     public Color AcquiredTextColor => acquiredTextColor;
     public AnimationClip ItemUseAnimationClip => itemUseAnimationClip;
+    public bool BlockPuzzleObjectDrag => blockPuzzleObjectDrag;
     public ItemPreviewTransform PreviewTransform => previewTransform.IsValid
         ? previewTransform
         : ItemPreviewTransform.Default;

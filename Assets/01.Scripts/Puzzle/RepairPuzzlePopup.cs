@@ -26,9 +26,10 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         BindResetButton();
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
         EventBus.Unsubscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
+        base.OnDestroy();
     }
 
     protected override void OnPuzzleInitialized(PuzzleController controller)
