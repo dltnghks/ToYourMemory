@@ -26,6 +26,7 @@ public sealed class DialogueManager : MonoBehaviour
     private bool pausedByDialogue;
     private bool isEndingSession;
     private bool isAdvancing;
+    private bool presentationSuppressed;
     private bool loggedMissingDialogueAction;
     private DialogueSession currentSession;
 
@@ -59,6 +60,7 @@ public sealed class DialogueManager : MonoBehaviour
     {
         EventBus.Unsubscribe<DialogueStartRequestedEvent>(HandleDialogueStartRequested);
         StopAll(DialogueEndReason.Cancelled);
+        presentationSuppressed = false;
     }
 
     private void OnDestroy()
@@ -214,6 +216,10 @@ public sealed class DialogueManager : MonoBehaviour
                 : null;
             activePresenter.ShowLine(line, line.Text, character != null ? character.DisplayName : null,
                 character != null ? character.GetPortrait(line.Emotion) : null);
+            if (presentationSuppressed)
+            {
+                activePresenter.SetTemporarilyHidden(true);
+            }
         }
         finally
         {
@@ -224,6 +230,12 @@ public sealed class DialogueManager : MonoBehaviour
     public void Stop()
     {
         StopAll(DialogueEndReason.Cancelled);
+    }
+
+    public void SetPresentationSuppressed(bool suppressed)
+    {
+        presentationSuppressed = suppressed;
+        activePresenter?.SetTemporarilyHidden(suppressed);
     }
 
     public void SetDatabase(DialogueDatabase dialogueDatabase)

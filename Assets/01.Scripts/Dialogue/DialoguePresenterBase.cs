@@ -104,6 +104,30 @@ public abstract class DialoguePresenterBase : MonoBehaviour
         return true;
     }
 
+    public void SetTemporarilyHidden(bool hidden)
+    {
+        EnsureView();
+        if (!isVisible || canvasGroup == null || presenterObject == null)
+        {
+            return;
+        }
+
+        if (hidden)
+        {
+            presentation?.Stop();
+            presentation?.RestoreRestingPose();
+            canvasGroup.blocksRaycasts = false;
+            canvasGroup.interactable = false;
+            presenterObject.SetActive(false);
+            return;
+        }
+
+        presenterObject.SetActive(true);
+        canvasGroup.alpha = 1f;
+        canvasGroup.blocksRaycasts = true;
+        canvasGroup.interactable = true;
+    }
+
     public void Hide()
     {
         EnsureView();

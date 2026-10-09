@@ -7,16 +7,19 @@ public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
 {
     private readonly Queue<ItemAcquiredEvent> pendingAcquisitions = new Queue<ItemAcquiredEvent>();
     private ItemAcquiredPopup activePopup;
+    private DialogueManager suppressedDialogue;
     private Coroutine popupWaitRoutine;
 
     private void OnEnable()
     {
         EventBus.Subscribe<ItemAcquiredEvent>(HandleItemAcquired);
+        EventBus.Subscribe<DialogueStartedEvent>(HandleDialogueStarted);
     }
 
     private void OnDisable()
     {
         EventBus.Unsubscribe<ItemAcquiredEvent>(HandleItemAcquired);
+        EventBus.Unsubscribe<DialogueStartedEvent>(HandleDialogueStarted);
         pendingAcquisitions.Clear();
 
         if (popupWaitRoutine != null)
@@ -26,6 +29,15 @@ public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
         }
 
         activePopup = null;
+        RestoreDialogue();
+    }
+
+    private void HandleDialogueStarted(DialogueStartedEvent startedEvent)
+    {
+        if (activePopup != null && activePopup.IsOpen)
+        {
+            SuppressDialogue();
+        }
     }
 
     private void HandleItemAcquired(ItemAcquiredEvent acquiredEvent)
@@ -55,6 +67,7 @@ public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
 
         CancelPuzzleItemUse();
         activePopup.SetItem(acquiredEvent.Item, acquiredEvent.Quantity);
+        SuppressDialogue();
         Manager.OpenPopup(activePopup);
         activePopup.transform.SetParent(Manager.RootCanvas.transform, false);
         activePopup.transform.SetAsLastSibling();
@@ -79,6 +92,33 @@ public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
         }
     }
 
+    private void SuppressDialogue()
+    {
+        DialogueManager dialogueManager = GameServices.Dialogue;
+        if (dialogueManager == null || !dialogueManager.IsPlaying)
+        {
+            return;
+        }
+
+        if (suppressedDialogue != null && suppressedDialogue != dialogueManager)
+        {
+            suppressedDialogue.SetPresentationSuppressed(false);
+        }
+
+        suppressedDialogue = dialogueManager;
+        suppressedDialogue.SetPresentationSuppressed(true);
+    }
+
+    private void RestoreDialogue()
+    {
+        if (suppressedDialogue != null)
+        {
+            suppressedDialogue.SetPresentationSuppressed(false);
+        }
+
+        suppressedDialogue = null;
+    }
+
     private IEnumerator WaitForPopupClose(ItemAcquiredPopup popup)
     {
         while (popup != null && popup.IsOpen)
@@ -89,5 +129,9 @@ public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
         popupWaitRoutine = null;
         activePopup = null;
         TryShowNextPopup();
+        if (activePopup == null)
+        {
+            RestoreDialogue();
+        }
     }
 }
