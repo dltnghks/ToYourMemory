@@ -29,6 +29,7 @@ public sealed class InGameMenu : UIBase
     [SerializeField] private Button inventoryButton;
     [SerializeField] private Button settingButton;
     [SerializeField] private Button exitButton;
+    [SerializeField] private UIHoverTooltip menuTooltip;
 
     [Header("State Visuals")]
     [SerializeField] private UIButtonStateVisual progressMapVisual;
@@ -83,6 +84,11 @@ public sealed class InGameMenu : UIBase
         UnbindSettings();
         StopMenuAnimation();
         SetMenuExpandedImmediately(false);
+    }
+
+    protected override void OnHide()
+    {
+        menuTooltip?.Hide();
     }
 
     public void Configure(
@@ -314,6 +320,11 @@ public sealed class InGameMenu : UIBase
 
     private void SetButtonInputState(bool interactable, bool blocksRaycasts)
     {
+        if (!interactable || !blocksRaycasts)
+        {
+            menuTooltip?.Hide();
+        }
+
         for (int i = 0; i < menuButtonGroups.Length; i++)
         {
             CanvasGroup group = menuButtonGroups[i];
