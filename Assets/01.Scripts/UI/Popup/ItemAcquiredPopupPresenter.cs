@@ -53,11 +53,30 @@ public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
             return;
         }
 
+        CancelPuzzleItemUse();
         activePopup.SetItem(acquiredEvent.Item, acquiredEvent.Quantity);
         Manager.OpenPopup(activePopup);
         activePopup.transform.SetParent(Manager.RootCanvas.transform, false);
         activePopup.transform.SetAsLastSibling();
         popupWaitRoutine = StartCoroutine(WaitForPopupClose(activePopup));
+    }
+
+    private void CancelPuzzleItemUse()
+    {
+        RectTransform popupRoot = Manager.PopupRoot;
+        if (popupRoot == null)
+        {
+            return;
+        }
+
+        PuzzlePopupBase[] puzzlePopups = popupRoot.GetComponentsInChildren<PuzzlePopupBase>(false);
+        for (int i = 0; i < puzzlePopups.Length; i++)
+        {
+            if (puzzlePopups[i].IsOpen)
+            {
+                puzzlePopups[i].GetComponent<PuzzleItemUseController>()?.CancelUse();
+            }
+        }
     }
 
     private IEnumerator WaitForPopupClose(ItemAcquiredPopup popup)
