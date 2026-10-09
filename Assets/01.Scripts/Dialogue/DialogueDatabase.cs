@@ -14,6 +14,12 @@ public enum DialogueEventTiming
     After
 }
 
+public enum DialoguePortraitSide
+{
+    Left,
+    Right
+}
+
 public enum DialogueAnchorOwnerType
 {
     WorldObject,
@@ -86,6 +92,7 @@ public sealed class DialogueLineDefinition
     public string GroupId;
     public int Order;
     public string SpeakerId;
+    public DialoguePortraitSide PortraitSide;
     [TextArea] public string Text;
     public string Emotion;
     public DialogueAnchorDefinition AnchorDefinition;

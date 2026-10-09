@@ -31,6 +31,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
     public bool IsTyping => typewriter.IsRevealing;
 
     protected RectTransform Root => root;
+    protected DialoguePortraitView PortraitView => portraitView;
 
     protected virtual void Awake()
     {
@@ -64,10 +65,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
             speakerText.text = string.IsNullOrWhiteSpace(displayName) ? line.SpeakerId : displayName;
         }
 
-        if (portraitView != null)
-        {
-            portraitView.ShowPortrait(portrait);
-        }
+        ShowPortrait(line, portrait);
 
         OnBeforeShowLine(line);
         UpdateEmotionIndicators(line.Emotion);
@@ -136,6 +134,11 @@ public abstract class DialoguePresenterBase : MonoBehaviour
 
     protected virtual void OnBeforeShowLine(DialogueLineDefinition line)
     {
+    }
+
+    protected virtual void ShowPortrait(DialogueLineDefinition line, Sprite portrait)
+    {
+        portraitView?.ShowPortrait(portrait);
     }
 
     private void UpdateEmotionIndicators(string emotion)
