@@ -33,6 +33,7 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     private bool isStartingNewGame;
     private bool isAdvancingChapter;
+    private bool isTravelling;
     private ChapterId advancingChapterId;
     private CanvasGroup fadeCanvasGroup;
     private Image fadeImage;
@@ -45,10 +46,11 @@ public sealed class SceneFlowManager : MonoBehaviour
     private bool hasVideoFrame;
     private readonly HashSet<ChapterId> completedChapters = new HashSet<ChapterId>();
     private readonly HashSet<ChapterId> advancedChapters = new HashSet<ChapterId>();
+    private readonly HashSet<ChapterId> visitedChapters = new HashSet<ChapterId>();
 
     public ChapterId CurrentChapterId { get; private set; }
     public bool IsLoading { get; private set; }
-    public bool IsTransitioning => IsLoading || isStartingNewGame || isAdvancingChapter;
+    public bool IsTransitioning => IsLoading || isStartingNewGame || isAdvancingChapter || isTravelling;
 
     private void OnDisable()
     {
@@ -65,6 +67,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         IsLoading = false;
         isStartingNewGame = false;
         isAdvancingChapter = false;
+        isTravelling = false;
         advancingChapterId = ChapterId.None;
     }
 
@@ -77,6 +80,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         }
 
         CurrentChapterId = chapter.ChapterId;
+        visitedChapters.Add(chapter.ChapterId);
         ApplySceneAudio(GameState.Playing);
     }
 
@@ -148,10 +152,95 @@ public sealed class SceneFlowManager : MonoBehaviour
         return completedChapters.Contains(chapterId);
     }
 
+    public bool IsChapterUnlocked(ChapterId chapterId)
+    {
+        if (chapterId == ChapterId.None)
+        {
+            return false;
+        }
+
+        if (chapterId == firstChapter || visitedChapters.Contains(chapterId) || completedChapters.Contains(chapterId))
+        {
+            return true;
+        }
+
+        DataRegistry data = GameServices.Data;
+        if (data != null)
+        {
+            foreach (ChapterDefinition chapter in data.Chapters)
+            {
+                if (chapter != null && chapter.NextChapterId == chapterId && IsChapterCompleted(chapter.ChapterId))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public bool CanTravelToChapter(ChapterId chapterId)
+    {
+        if (IsTransitioning || chapterId == CurrentChapterId || !IsChapterUnlocked(chapterId))
+        {
+            return false;
+        }
+
+        DataRegistry data = GameServices.Data;
+        ChapterDefinition chapter = data != null ? data.GetChapter(chapterId) : null;
+        string sceneName = chapter != null ? data.GetSceneLoadName(chapter.SceneId) : null;
+        if (string.IsNullOrWhiteSpace(sceneName))
+        {
+            return false;
+        }
+
+        int sceneIndex = SceneUtility.GetBuildIndexByScenePath(sceneName);
+        return sceneIndex >= 0
+            ? Application.CanStreamedLevelBeLoaded(sceneIndex)
+            : Application.CanStreamedLevelBeLoaded(sceneName);
+    }
+
+    public bool TryTravelToChapter(ChapterId chapterId)
+    {
+        if (!Application.isPlaying || !isActiveAndEnabled || GameServices.Manager == null || !CanTravelToChapter(chapterId))
+        {
+            return false;
+        }
+
+        ChapterDefinition chapter = GameServices.Data.GetChapter(chapterId);
+        string sceneName = GameServices.Data.GetSceneLoadName(chapter.SceneId);
+        isTravelling = true;
+        StartCoroutine(TravelToChapterRoutine(chapter, sceneName));
+        return true;
+    }
+
+    private IEnumerator TravelToChapterRoutine(ChapterDefinition chapter, string sceneName)
+    {
+        try
+        {
+            GameServices.Manager.SetState(GameState.Cutscene);
+            UIManager uiManager = GameServices.UI;
+            uiManager?.CloseAllPopups();
+            while (uiManager != null && uiManager.HasOpenPopup)
+            {
+                yield return null;
+            }
+
+            uiManager?.ClearSceneUI();
+            EventBus.Publish(new ChapterLoadRequestedEvent(chapter.ChapterId, chapter.SceneId, sceneName));
+            yield return LoadSceneRoutine(sceneName, GameState.Playing);
+        }
+        finally
+        {
+            isTravelling = false;
+        }
+    }
+
     public void ResetChapterProgress()
     {
         completedChapters.Clear();
         advancedChapters.Clear();
+        visitedChapters.Clear();
     }
 
     public bool CompleteChapter(ChapterId chapterId)
@@ -295,8 +384,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         GameServices.FlowProgress?.ClearAll();
         GameServices.Inventory?.Clear();
         GameServices.Album?.Clear();
-        completedChapters.Clear();
-        advancedChapters.Clear();
+        ResetChapterProgress();
         UIManager uiManager = GameServices.UI;
         GameServices.Manager.SetState(GameState.Cutscene);
         StopSceneAudio();
@@ -640,6 +728,15 @@ public sealed class SceneFlowManager : MonoBehaviour
                 yield return null;
             }
 
+            DataRegistry data = GameServices.Data;
+            SceneId sceneId = data != null ? data.GetSceneIdByPath(SceneManager.GetActiveScene().path) : SceneId.None;
+            ChapterDefinition loadedChapter = data != null ? data.GetChapterByScene(sceneId) : null;
+            CurrentChapterId = loadedChapter != null ? loadedChapter.ChapterId : ChapterId.None;
+            if (loadedChapter != null)
+            {
+                visitedChapters.Add(loadedChapter.ChapterId);
+            }
+
             ApplySceneAudio(stateAfterLoad);
             uiManager?.HideLoadingOverlay();
             yield return FadeTo(0f);
@@ -756,7 +853,6 @@ public sealed class SceneFlowManager : MonoBehaviour
             DataRegistry data = GameServices.Data;
             SceneId sceneId = data != null ? data.GetSceneIdByPath(SceneManager.GetActiveScene().path) : SceneId.None;
             ChapterDefinition chapter = data != null ? data.GetChapterByScene(sceneId) : null;
-            CurrentChapterId = chapter != null ? chapter.ChapterId : ChapterId.None;
             SoundId bgmSoundId = chapter != null ? chapter.BgmSoundId : SoundId.None;
             SoundId ambienceSoundId = chapter != null ? chapter.AmbienceSoundId : SoundId.None;
             if (bgmSoundId != SoundId.None)

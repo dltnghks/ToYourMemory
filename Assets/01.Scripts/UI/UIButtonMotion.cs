@@ -15,6 +15,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
     [SerializeField] private UIButtonMotionPreset preset;
     [SerializeField] private RectTransform motionTarget;
     [SerializeField] private bool bringToFrontOnHover;
+    [SerializeField] private bool hoverWhenDisabled;
 
     private Button button;
     private Tween activeTween;
@@ -71,7 +72,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (!IsInteractable())
+        if (isSelected || button == null || (!button.IsInteractable() && !hoverWhenDisabled))
         {
             return;
         }
