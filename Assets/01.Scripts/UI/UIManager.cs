@@ -220,6 +220,7 @@ public sealed class UIManager : MonoBehaviour
         popup.Show();
         RefreshPopupBackdrop();
         ApplyPauseState();
+        EventBus.Publish(new PopupStackChangedEvent(this));
     }
 
     public void ClosePopup(UIPopupBase popup)
@@ -281,6 +282,7 @@ public sealed class UIManager : MonoBehaviour
 
         RefreshPopupBackdrop();
         ApplyPauseState();
+        EventBus.Publish(new PopupStackChangedEvent(this));
     }
 
     public void Close(UIBase ui)

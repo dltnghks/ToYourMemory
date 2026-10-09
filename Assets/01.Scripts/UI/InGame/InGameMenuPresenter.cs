@@ -18,6 +18,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         EventBus.Subscribe<GameStateChangedEvent>(HandleGameStateChanged);
         EventBus.Subscribe<DialogueStartedEvent>(HandleDialogueStarted);
         EventBus.Subscribe<DialogueEndedEvent>(HandleDialogueEnded);
+        EventBus.Subscribe<PopupStackChangedEvent>(HandlePopupStackChanged);
         SceneManager.activeSceneChanged += HandleActiveSceneChanged;
         RefreshMenuVisibility();
     }
@@ -27,6 +28,7 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         EventBus.Unsubscribe<GameStateChangedEvent>(HandleGameStateChanged);
         EventBus.Unsubscribe<DialogueStartedEvent>(HandleDialogueStarted);
         EventBus.Unsubscribe<DialogueEndedEvent>(HandleDialogueEnded);
+        EventBus.Unsubscribe<PopupStackChangedEvent>(HandlePopupStackChanged);
         SceneManager.activeSceneChanged -= HandleActiveSceneChanged;
         ClearMenuPopupTracking();
 
@@ -65,6 +67,14 @@ public sealed class InGameMenuPresenter : UIPresenterBase
     private void HandleDialogueEnded(DialogueEndedEvent eventData)
     {
         RefreshMenuVisibility();
+    }
+
+    private void HandlePopupStackChanged(PopupStackChangedEvent eventData)
+    {
+        if (eventData.Manager == Manager)
+        {
+            RefreshChapterTitle();
+        }
     }
 
     private void HandleActiveSceneChanged(Scene previousScene, Scene nextScene)
@@ -142,7 +152,11 @@ public sealed class InGameMenuPresenter : UIPresenterBase
         }
 
         menu.SetChapterTitle($"EP. {(int)chapter.ChapterId} - {chapter.DisplayName}");
+        GameManager gameManager = GameServices.Manager;
+        bool canInteractWithHint = gameManager != null && gameManager.CurrentState == GameState.Playing &&
+                                   (Manager == null || !Manager.HasOpenPopup);
         menu.SetHintChapter(chapter.ChapterId);
+        menu.SetHintInteractable(canInteractWithHint);
     }
 
     private void OpenProgressMap()

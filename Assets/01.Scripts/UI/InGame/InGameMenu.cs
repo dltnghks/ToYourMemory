@@ -135,6 +135,11 @@ public sealed class InGameMenu : UIBase
         RefreshHintVisibility();
     }
 
+    public void SetHintInteractable(bool interactable)
+    {
+        hintChecklist?.SetInteractable(interactable);
+    }
+
     private void BindSettings()
     {
         SettingsManager currentManager = GameServices.Settings;
