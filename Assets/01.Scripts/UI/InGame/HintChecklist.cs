@@ -35,6 +35,7 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
     private Tween slideTween;
     private Sequence completionSequence;
     private bool isHovered;
+    private bool isInteractable = true;
 
     public bool IsExpanded { get; private set; }
     public int DisplayedPageNumber { get; private set; }
@@ -73,6 +74,26 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
         if (visible)
         {
             RefreshChecklist();
+        }
+    }
+
+    public void SetInteractable(bool interactable)
+    {
+        if (isInteractable == interactable)
+        {
+            return;
+        }
+
+        isInteractable = interactable;
+        if (toggleButton != null)
+        {
+            toggleButton.interactable = interactable;
+        }
+
+        if (!interactable)
+        {
+            isHovered = false;
+            SetExpanded(false);
         }
     }
 
@@ -275,6 +296,11 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
 
     public void SetExpanded(bool expanded, bool animated = true)
     {
+        if (expanded && !isInteractable)
+        {
+            return;
+        }
+
         if (!expanded)
         {
             StopCompletionPresentation();

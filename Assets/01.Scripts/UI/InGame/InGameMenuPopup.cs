@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
-public sealed class InGameMenuPopup : UIPopupBase
+public class InGameMenuPopup : UIPopupBase
 {
     [SerializeField] private Button closeButton;
     [SerializeField] private SoundId cancelSoundId = SoundId.UiCancel;

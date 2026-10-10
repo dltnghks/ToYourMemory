@@ -9,6 +9,7 @@ public sealed class FeatureTestSessionConfig
     private readonly Dictionary<PuzzleDefinition, PuzzleState> puzzleStates = new Dictionary<PuzzleDefinition, PuzzleState>();
 
     public SceneId TargetScene { get; set; } = SceneId.Chapter01Attic;
+    public PuzzleDefinition PuzzleToOpen { get; set; }
     public IReadOnlyDictionary<ItemDefinition, int> ItemQuantities => itemQuantities;
     public IReadOnlyCollection<AlbumEntryDefinition> AcquiredAlbumEntries => acquiredAlbumEntries;
     public IReadOnlyCollection<AlbumMemoryDefinition> AcquiredAlbumMemories => acquiredAlbumMemories;
@@ -90,6 +91,7 @@ public sealed class FeatureTestSessionConfig
 
     public void Clear()
     {
+        PuzzleToOpen = null;
         itemQuantities.Clear();
         acquiredAlbumEntries.Clear();
         acquiredAlbumMemories.Clear();
@@ -100,7 +102,8 @@ public sealed class FeatureTestSessionConfig
     {
         FeatureTestSessionConfig clone = new FeatureTestSessionConfig
         {
-            TargetScene = TargetScene
+            TargetScene = TargetScene,
+            PuzzleToOpen = PuzzleToOpen
         };
 
         foreach (KeyValuePair<ItemDefinition, int> item in itemQuantities)

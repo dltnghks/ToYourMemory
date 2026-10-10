@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
@@ -15,14 +16,15 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     [Header("New Game")]
     [SerializeField] private VideoClip introVideoClip;
-    [SerializeField, Min(0.1f)] private float introVideoPrepareTimeout = 15f;
     [SerializeField] private ChapterId firstChapter = ChapterId.Attic;
     [SerializeField] private bool loadChapterSelectAfterIntro;
 
+    [Header("Video Playback")]
+    [FormerlySerializedAs("introVideoPrepareTimeout")]
+    [SerializeField, Min(0.1f)] private float videoPrepareTimeout = 15f;
+
     [Header("Audio")]
     [SerializeField] private AudioMixerConfig mixerConfig;
-    [SerializeField] private SoundId chapterBgmSoundId = SoundId.Chapter01Bgm;
-    [SerializeField] private SoundId chapterAmbienceSoundId = SoundId.Chapter01Ambience;
 
     [Header("Scene Transition")]
     [SerializeField] private float fadeDuration = 0.35f;
@@ -30,21 +32,43 @@ public sealed class SceneFlowManager : MonoBehaviour
     [SerializeField, Min(0f)] private float minimumLoadingTime = 2f;
 
     private bool isStartingNewGame;
+    private bool isAdvancingChapter;
+    private bool isTravelling;
+    private ChapterId advancingChapterId;
     private CanvasGroup fadeCanvasGroup;
     private Image fadeImage;
     private Tween fadeTween;
-    private VideoPlayer introVideoPlayer;
-    private GameObject introVideoCameraObject;
-    private bool hasIntroVideoError;
-    private bool hasIntroVideoEnded;
+    private VideoPlayer cutsceneVideoPlayer;
+    private GameObject cutsceneVideoCanvasObject;
+    private RenderTexture cutsceneVideoTexture;
+    private bool hasVideoError;
+    private bool hasVideoEnded;
+    private bool hasVideoFrame;
     private readonly HashSet<ChapterId> completedChapters = new HashSet<ChapterId>();
+    private readonly HashSet<ChapterId> advancedChapters = new HashSet<ChapterId>();
+    private readonly HashSet<ChapterId> visitedChapters = new HashSet<ChapterId>();
 
     public ChapterId CurrentChapterId { get; private set; }
     public bool IsLoading { get; private set; }
+    public bool IsTransitioning => IsLoading || isStartingNewGame || isAdvancingChapter || isTravelling;
 
     private void OnDisable()
     {
-        CleanupIntroVideo();
+        StopAllCoroutines();
+        fadeTween?.Kill();
+        fadeTween = null;
+        CleanupVideo();
+        GameServices.UI?.HideLoadingOverlay();
+        if (fadeCanvasGroup != null)
+        {
+            SetFadeAlpha(0f);
+        }
+
+        IsLoading = false;
+        isStartingNewGame = false;
+        isAdvancingChapter = false;
+        isTravelling = false;
+        advancingChapterId = ChapterId.None;
     }
 
     public void InitializeSceneAudio(SceneId sceneId)
@@ -56,27 +80,35 @@ public sealed class SceneFlowManager : MonoBehaviour
         }
 
         CurrentChapterId = chapter.ChapterId;
-        if (chapter.ChapterId == ChapterId.Attic)
-        {
-            ApplySceneAudio(GameState.Playing);
-        }
+        visitedChapters.Add(chapter.ChapterId);
+        ApplySceneAudio(GameState.Playing);
     }
 
     public void LoadTitle()
     {
+        if (IsTransitioning)
+        {
+            return;
+        }
+
         CurrentChapterId = ChapterId.None;
         LoadScene(titleScene, GameState.Title);
     }
 
     public void LoadChapterSelect()
     {
+        if (IsTransitioning)
+        {
+            return;
+        }
+
         CurrentChapterId = ChapterId.None;
         LoadScene(chapterSelectScene, GameState.ChapterSelect);
     }
 
     public void StartNewGame()
     {
-        if (IsLoading || isStartingNewGame)
+        if (IsTransitioning)
         {
             return;
         }
@@ -86,6 +118,11 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     public void LoadChapter(ChapterId chapterId)
     {
+        if (IsTransitioning)
+        {
+            return;
+        }
+
         ChapterDefinition chapter = GameServices.Data.GetChapter(chapterId);
         if (chapter == null)
         {
@@ -101,6 +138,11 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     public void LoadEnding(string endingId)
     {
+        if (IsTransitioning)
+        {
+            return;
+        }
+
         EventBus.Publish(new EndingRequestedEvent(endingId));
         LoadScene(endingScene, GameState.Ending);
     }
@@ -108,6 +150,97 @@ public sealed class SceneFlowManager : MonoBehaviour
     public bool IsChapterCompleted(ChapterId chapterId)
     {
         return completedChapters.Contains(chapterId);
+    }
+
+    public bool IsChapterUnlocked(ChapterId chapterId)
+    {
+        if (chapterId == ChapterId.None)
+        {
+            return false;
+        }
+
+        if (chapterId == firstChapter || visitedChapters.Contains(chapterId) || completedChapters.Contains(chapterId))
+        {
+            return true;
+        }
+
+        DataRegistry data = GameServices.Data;
+        if (data != null)
+        {
+            foreach (ChapterDefinition chapter in data.Chapters)
+            {
+                if (chapter != null && chapter.NextChapterId == chapterId && IsChapterCompleted(chapter.ChapterId))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public bool CanTravelToChapter(ChapterId chapterId)
+    {
+        if (IsTransitioning || chapterId == CurrentChapterId || !IsChapterUnlocked(chapterId))
+        {
+            return false;
+        }
+
+        DataRegistry data = GameServices.Data;
+        ChapterDefinition chapter = data != null ? data.GetChapter(chapterId) : null;
+        string sceneName = chapter != null ? data.GetSceneLoadName(chapter.SceneId) : null;
+        if (string.IsNullOrWhiteSpace(sceneName))
+        {
+            return false;
+        }
+
+        int sceneIndex = SceneUtility.GetBuildIndexByScenePath(sceneName);
+        return sceneIndex >= 0
+            ? Application.CanStreamedLevelBeLoaded(sceneIndex)
+            : Application.CanStreamedLevelBeLoaded(sceneName);
+    }
+
+    public bool TryTravelToChapter(ChapterId chapterId)
+    {
+        if (!Application.isPlaying || !isActiveAndEnabled || GameServices.Manager == null || !CanTravelToChapter(chapterId))
+        {
+            return false;
+        }
+
+        ChapterDefinition chapter = GameServices.Data.GetChapter(chapterId);
+        string sceneName = GameServices.Data.GetSceneLoadName(chapter.SceneId);
+        isTravelling = true;
+        StartCoroutine(TravelToChapterRoutine(chapter, sceneName));
+        return true;
+    }
+
+    private IEnumerator TravelToChapterRoutine(ChapterDefinition chapter, string sceneName)
+    {
+        try
+        {
+            GameServices.Manager.SetState(GameState.Cutscene);
+            UIManager uiManager = GameServices.UI;
+            uiManager?.CloseAllPopups();
+            while (uiManager != null && uiManager.HasOpenPopup)
+            {
+                yield return null;
+            }
+
+            uiManager?.ClearSceneUI();
+            EventBus.Publish(new ChapterLoadRequestedEvent(chapter.ChapterId, chapter.SceneId, sceneName));
+            yield return LoadSceneRoutine(sceneName, GameState.Playing);
+        }
+        finally
+        {
+            isTravelling = false;
+        }
+    }
+
+    public void ResetChapterProgress()
+    {
+        completedChapters.Clear();
+        advancedChapters.Clear();
+        visitedChapters.Clear();
     }
 
     public bool CompleteChapter(ChapterId chapterId)
@@ -125,6 +258,85 @@ public sealed class SceneFlowManager : MonoBehaviour
         return true;
     }
 
+    public bool AdvanceChapter(ChapterId chapterId)
+    {
+        if (!Application.isPlaying || !isActiveAndEnabled || !IsChapterCompleted(chapterId))
+        {
+            return false;
+        }
+
+        if (advancedChapters.Contains(chapterId) || (isAdvancingChapter && advancingChapterId == chapterId))
+        {
+            return true;
+        }
+
+        if (IsTransitioning)
+        {
+            return false;
+        }
+
+        DataRegistry data = GameServices.Data;
+        ChapterDefinition chapter = data != null ? data.GetChapter(chapterId) : null;
+        ChapterDefinition nextChapter = chapter != null ? data.GetChapter(chapter.NextChapterId) : null;
+        string sceneName = nextChapter != null ? data.GetSceneLoadName(nextChapter.SceneId) : null;
+        if (chapter == null || nextChapter == null || chapterId == nextChapter.ChapterId ||
+            string.IsNullOrWhiteSpace(sceneName) || !Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            GameDebugger.LogError($"Cannot advance chapter {chapterId}. Check its Next Chapter Id, Scene Definition, and Build Settings.", this);
+            return false;
+        }
+
+        isAdvancingChapter = true;
+        advancingChapterId = chapterId;
+        StartCoroutine(AdvanceChapterRoutine(chapter, nextChapter, sceneName));
+        return true;
+    }
+
+    private IEnumerator AdvanceChapterRoutine(ChapterDefinition chapter, ChapterDefinition nextChapter, string sceneName)
+    {
+        // PuzzleCompleted is published before rewards and automatic popup closure finish.
+        yield return null;
+
+        try
+        {
+            GameServices.Manager.SetState(GameState.Cutscene);
+            StopSceneAudio();
+            UIManager uiManager = GameServices.UI;
+            uiManager?.CloseAllPopups();
+            yield return FadeTo(1f);
+            while (uiManager != null && uiManager.HasOpenPopup)
+            {
+                yield return null;
+            }
+
+            uiManager?.ClearSceneUI();
+            if (chapter.ClearVideoClip != null)
+            {
+                yield return PlayVideoRoutine(chapter.ClearVideoClip, true);
+            }
+
+            CurrentChapterId = nextChapter.ChapterId;
+            EventBus.Publish(new ChapterLoadRequestedEvent(nextChapter.ChapterId, nextChapter.SceneId, sceneName));
+            bool loaded = false;
+            yield return LoadSceneRoutine(sceneName, GameState.Playing, succeeded => loaded = succeeded);
+            if (loaded)
+            {
+                advancedChapters.Add(chapter.ChapterId);
+            }
+            else
+            {
+                CurrentChapterId = chapter.ChapterId;
+                GameServices.Manager.SetState(GameState.Playing);
+                ApplySceneAudio(GameState.Playing);
+            }
+        }
+        finally
+        {
+            isAdvancingChapter = false;
+            advancingChapterId = ChapterId.None;
+        }
+    }
+
     public void ReloadActiveScene()
     {
         GameManager gameManager = GameServices.Manager;
@@ -140,7 +352,7 @@ public sealed class SceneFlowManager : MonoBehaviour
             return false;
         }
 
-        if (IsLoading)
+        if (IsTransitioning)
         {
             return false;
         }
@@ -157,7 +369,7 @@ public sealed class SceneFlowManager : MonoBehaviour
             return;
         }
 
-        if (IsLoading)
+        if (IsTransitioning)
         {
             return;
         }
@@ -172,10 +384,10 @@ public sealed class SceneFlowManager : MonoBehaviour
         GameServices.FlowProgress?.ClearAll();
         GameServices.Inventory?.Clear();
         GameServices.Album?.Clear();
-        completedChapters.Clear();
+        ResetChapterProgress();
         UIManager uiManager = GameServices.UI;
         GameServices.Manager.SetState(GameState.Cutscene);
-        StopTitleAudio();
+        StopSceneAudio();
         yield return FadeTo(1f);
 
         if (uiManager != null)
@@ -186,7 +398,7 @@ public sealed class SceneFlowManager : MonoBehaviour
 
         if (introVideoClip != null)
         {
-            yield return PlayIntroVideoRoutine();
+            yield return PlayVideoRoutine(introVideoClip);
         }
 
         isStartingNewGame = false;
@@ -200,78 +412,121 @@ public sealed class SceneFlowManager : MonoBehaviour
         LoadChapter(firstChapter);
     }
 
-    private IEnumerator PlayIntroVideoRoutine()
+    private IEnumerator PlayVideoRoutine(VideoClip clip, bool showPreparationLoading = false)
     {
-        CleanupIntroVideo();
-        hasIntroVideoError = false;
-        hasIntroVideoEnded = false;
-        GameObject videoObject = new GameObject("IntroVideoPlayer");
+        CleanupVideo();
+        hasVideoError = false;
+        hasVideoEnded = false;
+        hasVideoFrame = false;
+        UIManager uiManager = GameServices.UI;
+        bool isShowingLoadingOverlay = false;
+        GameObject videoObject = new GameObject("CutsceneVideoPlayer");
         videoObject.transform.SetParent(transform, false);
         VideoPlayer videoPlayer = videoObject.AddComponent<VideoPlayer>();
-        introVideoPlayer = videoPlayer;
-        videoPlayer.errorReceived += OnIntroVideoError;
-        videoPlayer.loopPointReached += OnIntroVideoEnded;
+        cutsceneVideoPlayer = videoPlayer;
+        videoPlayer.errorReceived += OnVideoError;
+        videoPlayer.loopPointReached += OnVideoEnded;
+        videoPlayer.frameReady += OnVideoFrameReady;
 
         try
         {
-            Camera targetCamera = Camera.main;
-            if (targetCamera == null)
+            Canvas videoCanvas = CreateVideoOutput(clip);
+            if (videoCanvas == null)
             {
-                introVideoCameraObject = new GameObject("IntroVideoCamera", typeof(Camera));
-                introVideoCameraObject.transform.SetParent(transform, false);
-                targetCamera = introVideoCameraObject.GetComponent<Camera>();
-                targetCamera.clearFlags = CameraClearFlags.SolidColor;
-                targetCamera.backgroundColor = Color.black;
+                yield break;
             }
 
             videoPlayer.playOnAwake = false;
+            videoPlayer.isLooping = false;
+            videoPlayer.waitForFirstFrame = true;
+            videoPlayer.sendFrameReadyEvents = true;
             videoPlayer.source = VideoSource.VideoClip;
-            videoPlayer.clip = introVideoClip;
-            videoPlayer.renderMode = VideoRenderMode.CameraNearPlane;
-            videoPlayer.targetCamera = targetCamera;
+            videoPlayer.clip = clip;
+            videoPlayer.renderMode = VideoRenderMode.RenderTexture;
+            videoPlayer.targetTexture = cutsceneVideoTexture;
             videoPlayer.aspectRatio = VideoAspectRatio.FitInside;
-            ConfigureIntroVideoAudio(videoPlayer);
+            ConfigureVideoAudio(videoPlayer);
 
-            double prepareDeadline = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, introVideoPrepareTimeout);
-            videoPlayer.Prepare();
-            while (videoPlayer != null && !videoPlayer.isPrepared && !hasIntroVideoError)
+            double loadingDeadline = 0d;
+            if (showPreparationLoading && uiManager != null)
             {
-                if (Time.realtimeSinceStartupAsDouble >= prepareDeadline)
+                isShowingLoadingOverlay = uiManager.ShowLoadingOverlay();
+                if (isShowingLoadingOverlay)
                 {
-                    GameDebugger.LogError("Intro video preparation timed out. Continuing without the intro video.", this);
-                    yield break;
+                    yield return FadeTo(0f);
+                    loadingDeadline = Time.realtimeSinceStartupAsDouble + minimumLoadingTime;
+                }
+            }
+
+            double prepareDeadline = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, videoPrepareTimeout);
+            videoPlayer.Prepare();
+            while (videoPlayer != null && !hasVideoError &&
+                (!videoPlayer.isPrepared || Time.realtimeSinceStartupAsDouble < loadingDeadline))
+            {
+                if (!videoPlayer.isPrepared && Time.realtimeSinceStartupAsDouble >= prepareDeadline)
+                {
+                    GameDebugger.LogError($"Video preparation timed out: {clip.name}. Continuing the scene flow.", this);
+                    hasVideoError = true;
+                    break;
                 }
 
                 yield return null;
             }
 
-            if (videoPlayer == null || hasIntroVideoError)
+            if (isShowingLoadingOverlay)
+            {
+                yield return FadeTo(1f);
+                uiManager.HideLoadingOverlay();
+                isShowingLoadingOverlay = false;
+            }
+
+            if (videoPlayer == null || hasVideoError)
             {
                 yield break;
             }
 
             videoPlayer.Play();
-            double playbackDeadline = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, introVideoPrepareTimeout);
-            while (videoPlayer != null && !videoPlayer.isPlaying && !hasIntroVideoError && !hasIntroVideoEnded)
+            double playbackDeadline = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, videoPrepareTimeout);
+            while (videoPlayer != null && !hasVideoFrame && !hasVideoError && !hasVideoEnded)
             {
                 if (Time.realtimeSinceStartupAsDouble >= playbackDeadline)
                 {
-                    GameDebugger.LogError("Intro video playback did not start in time. Continuing without the intro video.", this);
-                    yield break;
+                    GameDebugger.LogError($"Video did not produce its first frame in time: {clip.name}. Continuing the scene flow.", this);
+                    hasVideoError = true;
+                    break;
                 }
 
                 yield return null;
             }
 
-            if (videoPlayer == null || hasIntroVideoError)
+            if (videoPlayer == null || hasVideoError || hasVideoEnded)
             {
                 yield break;
             }
 
+            videoPlayer.sendFrameReadyEvents = false;
+            videoCanvas.enabled = true;
             yield return FadeTo(0f);
 
-            while (videoPlayer != null && (videoPlayer.isPlaying || videoPlayer.isPaused) && !hasIntroVideoError && !hasIntroVideoEnded)
+            long previousFrame = videoPlayer.frame;
+            double previousVideoTime = videoPlayer.time;
+            double lastProgressTime = Time.realtimeSinceStartupAsDouble;
+            while (videoPlayer != null && !hasVideoError && !hasVideoEnded)
             {
+                double now = Time.realtimeSinceStartupAsDouble;
+                if (videoPlayer.isPaused || videoPlayer.frame != previousFrame ||
+                    videoPlayer.time > previousVideoTime)
+                {
+                    previousFrame = videoPlayer.frame;
+                    previousVideoTime = videoPlayer.time;
+                    lastProgressTime = now;
+                }
+                else if (now - lastProgressTime >= Mathf.Max(0.1f, videoPrepareTimeout))
+                {
+                    GameDebugger.LogError($"Video playback stalled: {clip.name}, frame={videoPlayer.frame}, time={videoPlayer.time:F3}, playing={videoPlayer.isPlaying}. Continuing the scene flow.", this);
+                    break;
+                }
+
                 yield return null;
             }
 
@@ -282,11 +537,75 @@ public sealed class SceneFlowManager : MonoBehaviour
         }
         finally
         {
-            CleanupIntroVideo();
+            if (isShowingLoadingOverlay && uiManager != null)
+            {
+                uiManager.HideLoadingOverlay();
+            }
+
+            CleanupVideo();
         }
     }
 
-    private void ConfigureIntroVideoAudio(VideoPlayer videoPlayer)
+    private Canvas CreateVideoOutput(VideoClip clip)
+    {
+        int width = Mathf.Max(1, (int)clip.width);
+        int height = Mathf.Max(1, (int)clip.height);
+        RenderTextureDescriptor descriptor = new RenderTextureDescriptor(width, height)
+        {
+            graphicsFormat = UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm,
+            depthStencilFormat = UnityEngine.Experimental.Rendering.GraphicsFormat.None,
+            msaaSamples = 1,
+            useMipMap = false,
+            autoGenerateMips = false
+        };
+        cutsceneVideoTexture = new RenderTexture(descriptor)
+        {
+            name = "CutsceneVideoTexture",
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Point,
+            anisoLevel = 0
+        };
+        if (!cutsceneVideoTexture.Create())
+        {
+            GameDebugger.LogError($"Could not create the video render texture for {clip.name}.", this);
+            return null;
+        }
+
+        cutsceneVideoCanvasObject = new GameObject("CutsceneVideoCanvas", typeof(RectTransform));
+        cutsceneVideoCanvasObject.transform.SetParent(transform, false);
+        Canvas canvas = cutsceneVideoCanvasObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = short.MaxValue - 1;
+        canvas.enabled = false;
+        cutsceneVideoCanvasObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+
+        GameObject backgroundObject = new GameObject("Background", typeof(RectTransform));
+        backgroundObject.transform.SetParent(cutsceneVideoCanvasObject.transform, false);
+        UnityEngine.UI.Image background = backgroundObject.AddComponent<UnityEngine.UI.Image>();
+        background.color = Color.black;
+        background.raycastTarget = true;
+        RectTransform backgroundRect = background.rectTransform;
+        backgroundRect.anchorMin = Vector2.zero;
+        backgroundRect.anchorMax = Vector2.one;
+        backgroundRect.offsetMin = Vector2.zero;
+        backgroundRect.offsetMax = Vector2.zero;
+
+        GameObject imageObject = new GameObject("VideoImage", typeof(RectTransform));
+        imageObject.transform.SetParent(backgroundObject.transform, false);
+        UnityEngine.UI.RawImage image = imageObject.AddComponent<UnityEngine.UI.RawImage>();
+        image.texture = cutsceneVideoTexture;
+        image.raycastTarget = false;
+        image.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        UnityEngine.UI.AspectRatioFitter fitter = imageObject.AddComponent<UnityEngine.UI.AspectRatioFitter>();
+        fitter.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.FitInParent;
+        float pixelAspect = clip.pixelAspectRatioDenominator > 0
+            ? (float)clip.pixelAspectRatioNumerator / clip.pixelAspectRatioDenominator
+            : 1f;
+        fitter.aspectRatio = width * pixelAspect / height;
+        return canvas;
+    }
+
+    private void ConfigureVideoAudio(VideoPlayer videoPlayer)
     {
         if (mixerConfig == null)
         {
@@ -297,7 +616,7 @@ public sealed class SceneFlowManager : MonoBehaviour
             mixerConfig.CinematicGroup.audioMixer != mixerConfig.Mixer)
         {
             videoPlayer.audioOutputMode = VideoAudioOutputMode.None;
-            GameDebugger.LogError("Intro video audio mixer config is missing or has an invalid Cinematic group. Video audio is muted.", this);
+            GameDebugger.LogError("Video audio mixer config is missing or has an invalid Cinematic group. Video audio is muted.", this);
             return;
         }
 
@@ -306,7 +625,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         videoPlayer.controlledAudioTrackCount = trackCount;
         for (ushort trackIndex = 0; trackIndex < trackCount; trackIndex++)
         {
-            GameObject sourceObject = new GameObject($"Intro Audio Track {trackIndex}");
+            GameObject sourceObject = new GameObject($"Video Audio Track {trackIndex}");
             sourceObject.transform.SetParent(videoPlayer.transform, false);
             AudioSource source = sourceObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
@@ -319,92 +638,129 @@ public sealed class SceneFlowManager : MonoBehaviour
         }
     }
 
-    private void OnIntroVideoError(VideoPlayer source, string message)
+    private void OnVideoError(VideoPlayer source, string message)
     {
-        hasIntroVideoError = true;
-        GameDebugger.LogError($"Intro video playback failed: {message}", this);
+        hasVideoError = true;
+        GameDebugger.LogError($"Video playback failed: {message}", this);
     }
 
-    private void OnIntroVideoEnded(VideoPlayer source)
+    private void OnVideoEnded(VideoPlayer source)
     {
-        hasIntroVideoEnded = true;
+        hasVideoEnded = true;
     }
 
-    private void CleanupIntroVideo()
+    private void OnVideoFrameReady(VideoPlayer source, long frameIndex)
     {
-        hasIntroVideoError = true;
-        if (introVideoPlayer != null)
+        hasVideoFrame = true;
+    }
+
+    private void CleanupVideo()
+    {
+        hasVideoError = true;
+        if (cutsceneVideoPlayer != null)
         {
-            introVideoPlayer.errorReceived -= OnIntroVideoError;
-            introVideoPlayer.loopPointReached -= OnIntroVideoEnded;
-            introVideoPlayer.Stop();
-            Destroy(introVideoPlayer.gameObject);
-            introVideoPlayer = null;
+            cutsceneVideoPlayer.errorReceived -= OnVideoError;
+            cutsceneVideoPlayer.loopPointReached -= OnVideoEnded;
+            cutsceneVideoPlayer.frameReady -= OnVideoFrameReady;
+            cutsceneVideoPlayer.Stop();
+            cutsceneVideoPlayer.targetTexture = null;
+            Destroy(cutsceneVideoPlayer.gameObject);
+            cutsceneVideoPlayer = null;
         }
 
-        if (introVideoCameraObject != null)
+        if (cutsceneVideoCanvasObject != null)
         {
-            Destroy(introVideoCameraObject);
-            introVideoCameraObject = null;
+            cutsceneVideoCanvasObject.SetActive(false);
+            Destroy(cutsceneVideoCanvasObject);
+            cutsceneVideoCanvasObject = null;
+        }
+
+        if (cutsceneVideoTexture != null)
+        {
+            cutsceneVideoTexture.Release();
+            Destroy(cutsceneVideoTexture);
+            cutsceneVideoTexture = null;
         }
     }
 
-    private IEnumerator LoadSceneRoutine(string sceneName, GameState stateAfterLoad)
+    private IEnumerator LoadSceneRoutine(string sceneName, GameState stateAfterLoad, System.Action<bool> onLoaded = null)
     {
         IsLoading = true;
-        GameServices.Manager.SetState(GameState.Cutscene);
-        yield return FadeTo(1f);
-
-        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
-        if (operation == null)
-        {
-            Debug.LogError($"Failed to load scene: {sceneName}");
-            IsLoading = false;
-            GameServices.Manager.SetState(GameState.Playing);
-            yield break;
-        }
-
-        operation.allowSceneActivation = false;
-
         UIManager uiManager = GameServices.UI;
-        bool isShowingLoadingOverlay = uiManager != null && uiManager.ShowLoadingOverlay();
-
-        double loadingDeadline = 0d;
-
-        if (isShowingLoadingOverlay)
+        try
         {
-            yield return FadeTo(0f);
-            loadingDeadline = Time.realtimeSinceStartupAsDouble + minimumLoadingTime;
-        }
-
-        while (operation.progress < 0.9f ||
-            (isShowingLoadingOverlay &&
-                Time.realtimeSinceStartupAsDouble < loadingDeadline))
-        {
-            yield return null;
-        }
-
-        if (isShowingLoadingOverlay)
-        {
+            GameServices.Manager.SetState(GameState.Cutscene);
+            StopSceneAudio();
             yield return FadeTo(1f);
-        }
 
-        operation.allowSceneActivation = true;
-        while (!operation.isDone)
+            AsyncOperation operation = TryBeginSceneLoad(sceneName);
+            if (operation == null)
+            {
+                yield return FadeTo(0f);
+                GameServices.Manager.SetState(stateAfterLoad);
+                onLoaded?.Invoke(false);
+                yield break;
+            }
+
+            operation.allowSceneActivation = false;
+            bool isShowingLoadingOverlay = uiManager != null && uiManager.ShowLoadingOverlay();
+            double loadingDeadline = 0d;
+            if (isShowingLoadingOverlay)
+            {
+                yield return FadeTo(0f);
+                loadingDeadline = Time.realtimeSinceStartupAsDouble + minimumLoadingTime;
+            }
+
+            while (operation.progress < 0.9f ||
+                (isShowingLoadingOverlay && Time.realtimeSinceStartupAsDouble < loadingDeadline))
+            {
+                yield return null;
+            }
+
+            if (isShowingLoadingOverlay)
+            {
+                yield return FadeTo(1f);
+            }
+
+            operation.allowSceneActivation = true;
+            while (!operation.isDone)
+            {
+                yield return null;
+            }
+
+            DataRegistry data = GameServices.Data;
+            SceneId sceneId = data != null ? data.GetSceneIdByPath(SceneManager.GetActiveScene().path) : SceneId.None;
+            ChapterDefinition loadedChapter = data != null ? data.GetChapterByScene(sceneId) : null;
+            CurrentChapterId = loadedChapter != null ? loadedChapter.ChapterId : ChapterId.None;
+            if (loadedChapter != null)
+            {
+                visitedChapters.Add(loadedChapter.ChapterId);
+            }
+
+            ApplySceneAudio(stateAfterLoad);
+            uiManager?.HideLoadingOverlay();
+            yield return FadeTo(0f);
+            GameServices.Manager.SetState(stateAfterLoad);
+            onLoaded?.Invoke(true);
+        }
+        finally
         {
-            yield return null;
+            uiManager?.HideLoadingOverlay();
+            IsLoading = false;
         }
+    }
 
-        IsLoading = false;
-        GameServices.Manager.SetState(stateAfterLoad);
-        ApplySceneAudio(stateAfterLoad);
-
-        if (isShowingLoadingOverlay)
+    private AsyncOperation TryBeginSceneLoad(string sceneName)
+    {
+        try
         {
-            uiManager.HideLoadingOverlay();
+            return SceneManager.LoadSceneAsync(sceneName);
         }
-
-        yield return FadeTo(0f);
+        catch (System.Exception exception)
+        {
+            GameDebugger.LogError($"Failed to load scene {sceneName}: {exception.Message}", this);
+            return null;
+        }
     }
 
     private IEnumerator FadeTo(float targetAlpha)
@@ -448,14 +804,14 @@ public sealed class SceneFlowManager : MonoBehaviour
         fadeCanvasObject.AddComponent<CanvasScaler>();
         fadeCanvasObject.AddComponent<GraphicRaycaster>();
         fadeCanvasGroup = fadeCanvasObject.AddComponent<CanvasGroup>();
-        fadeCanvasGroup.blocksRaycasts = false;
+        fadeCanvasGroup.blocksRaycasts = true;
         fadeCanvasGroup.interactable = false;
 
         GameObject fadeImageObject = new GameObject("FadeImage");
         fadeImageObject.transform.SetParent(fadeCanvasObject.transform, false);
         fadeImage = fadeImageObject.AddComponent<Image>();
         fadeImage.color = fadeColor;
-        fadeImage.raycastTarget = false;
+        fadeImage.raycastTarget = true;
 
         RectTransform rectTransform = fadeImage.rectTransform;
         rectTransform.anchorMin = Vector2.zero;
@@ -472,7 +828,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         fadeCanvasGroup.gameObject.SetActive(alpha > 0f);
     }
 
-    private void StopTitleAudio()
+    private void StopSceneAudio()
     {
         AudioManager audioManager = GameServices.Audio;
         if (audioManager == null)
@@ -494,14 +850,27 @@ public sealed class SceneFlowManager : MonoBehaviour
 
         if (stateAfterLoad == GameState.Playing)
         {
-            if (chapterBgmSoundId != SoundId.None)
+            DataRegistry data = GameServices.Data;
+            SceneId sceneId = data != null ? data.GetSceneIdByPath(SceneManager.GetActiveScene().path) : SceneId.None;
+            ChapterDefinition chapter = data != null ? data.GetChapterByScene(sceneId) : null;
+            SoundId bgmSoundId = chapter != null ? chapter.BgmSoundId : SoundId.None;
+            SoundId ambienceSoundId = chapter != null ? chapter.AmbienceSoundId : SoundId.None;
+            if (bgmSoundId != SoundId.None)
             {
-                audioManager.PlayBgm(chapterBgmSoundId);
+                audioManager.PlayBgm(bgmSoundId);
+            }
+            else
+            {
+                audioManager.StopBgm(0f);
             }
 
-            if (chapterAmbienceSoundId != SoundId.None)
+            if (ambienceSoundId != SoundId.None)
             {
-                audioManager.PlayAmbience(chapterAmbienceSoundId);
+                audioManager.PlayAmbience(ambienceSoundId);
+            }
+            else
+            {
+                audioManager.StopAmbience(0f);
             }
         }
         else if (stateAfterLoad == GameState.Title)

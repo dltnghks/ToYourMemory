@@ -7,6 +7,8 @@ using UnityEngine.UI;
 public sealed class PuzzleItemUseController : MonoBehaviour
 {
     [Header("Item Preview")]
+    [Tooltip("Area where the selected item replaces the cursor. Defaults to the puzzle's ContentRoot.")]
+    [SerializeField] private RectTransform itemUseArea;
     [SerializeField] private RectTransform previewRoot;
     [SerializeField] private Image previewImage;
     [SerializeField] private PuzzleItemUseAnimator itemUseAnimator;
@@ -17,6 +19,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
     [SerializeField] private float pointerIndicatorLineWidth = 3f;
 
     private Canvas previewCanvas;
+    private Canvas itemUseCanvas;
     private RectTransform previewCanvasRect;
     private GameObject pointerIndicatorObject;
     private RectTransform pointerIndicatorRect;
@@ -32,6 +35,8 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     public ItemDefinition SelectedItem => selectedItem;
     public bool IsUsingItem => selectedItem != null;
+    public bool BlocksPuzzleObjectDrag => selectedItem != null && selectedItem.BlockPuzzleObjectDrag;
+    public event Action<ItemDefinition> SelectedItemChanged;
 
     private void Awake()
     {
@@ -47,8 +52,15 @@ public sealed class PuzzleItemUseController : MonoBehaviour
             CancelUse();
         }
 
-        if (!IsUsingItem || isUseAnimationPlaying)
+        if (!IsUsingItem)
         {
+            return;
+        }
+
+        Vector2 pointerPosition = GetPointerPosition();
+        if (isUseAnimationPlaying)
+        {
+            UpdatePreviewVisibility(pointerPosition);
             return;
         }
 
@@ -59,7 +71,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
             return;
         }
 
-        UpdatePreviewPosition(GetPointerPosition());
+        UpdatePreviewPosition(pointerPosition);
     }
 
     private void OnDisable()
@@ -105,8 +117,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
             return false;
         }
 
-        selectedItem = item;
-        SetCursorVisibilitySuppressed(true);
+        SetSelectedItem(item);
         ShowPreview(item);
         UpdatePreviewPosition(GetPointerPosition());
         return true;
@@ -119,9 +130,20 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         isUseAnimationPlaying = false;
         itemUseAnimator?.Stop();
         ClearSelectedSlot();
-        selectedItem = null;
+        SetSelectedItem(null);
         HidePreview();
         SetCursorVisibilitySuppressed(false);
+    }
+
+    private void SetSelectedItem(ItemDefinition item)
+    {
+        if (selectedItem == item)
+        {
+            return;
+        }
+
+        selectedItem = item;
+        SelectedItemChanged?.Invoke(selectedItem);
     }
 
     public bool TryUseOnTarget(IPuzzleItemUseTarget target)
@@ -268,7 +290,13 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     private void UpdatePreviewPosition(Vector2 screenPosition)
     {
-        if (!IsUsingItem || previewCanvasRect == null)
+        if (!IsUsingItem)
+        {
+            return;
+        }
+
+        UpdatePreviewVisibility(screenPosition);
+        if (previewCanvasRect == null)
         {
             return;
         }
@@ -293,6 +321,28 @@ public sealed class PuzzleItemUseController : MonoBehaviour
                 previewImage.rectTransform.anchoredPosition = localPoint + GetPointerOffset();
             }
         }
+    }
+
+    private void UpdatePreviewVisibility(Vector2 screenPosition)
+    {
+        Camera eventCamera = itemUseCanvas != null && itemUseCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? itemUseCanvas.worldCamera
+            : null;
+        bool visible = itemUseArea != null && itemUseArea.gameObject.activeInHierarchy &&
+            RectTransformUtility.RectangleContainsScreenPoint(itemUseArea, screenPosition, eventCamera);
+
+        // Hiding only the graphics lets an item-use animation finish outside the area.
+        if (previewImage != null && previewImage.enabled != visible)
+        {
+            previewImage.enabled = visible;
+        }
+
+        if (pointerIndicatorGraphic != null && pointerIndicatorGraphic.enabled != visible)
+        {
+            pointerIndicatorGraphic.enabled = visible;
+        }
+
+        SetCursorVisibilitySuppressed(visible);
     }
 
     private void ShowPointerIndicator()
@@ -326,6 +376,9 @@ public sealed class PuzzleItemUseController : MonoBehaviour
     {
         previewRoot = previewRoot != null ? previewRoot : FindChildComponent<RectTransform>("ItemUsePreviewRoot");
         previewImage = previewImage != null ? previewImage : FindChildComponent<Image>("ItemUsePreview");
+        itemUseArea = itemUseArea != null ? itemUseArea : FindChildComponent<RectTransform>("ContentRoot");
+        itemUseArea = itemUseArea != null ? itemUseArea : previewRoot;
+        itemUseCanvas = itemUseArea != null ? itemUseArea.GetComponentInParent<Canvas>() : null;
 
         if (previewRoot == null)
         {

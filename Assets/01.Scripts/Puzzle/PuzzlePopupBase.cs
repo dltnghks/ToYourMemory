@@ -13,8 +13,19 @@ public abstract class PuzzlePopupBase : UIPopupBase
     [SerializeField] private bool showInventory;
     [SerializeField] private Transform inventoryRoot;
 
+    [Header("Puzzle Item Pickup")]
+    [Tooltip("Delay in real-time seconds before items can be picked up after completing this puzzle.")]
+    [Min(0f)]
+    [SerializeField] private float itemPickupDelayAfterCompletion;
+
+    private float itemPickupAvailableTime;
+
     protected PuzzleController Controller { get; private set; }
     public bool IsPuzzleCompleted => Controller != null && Controller.State == PuzzleState.Completed;
+    public bool IsPuzzleRewarded => Controller != null && Controller.State == PuzzleState.Rewarded;
+    public bool IsItemPickupEnabled => IsPuzzleCompleted && Time.unscaledTime >= itemPickupAvailableTime;
+    public bool CanClaimReward => IsItemPickupEnabled && PuzzleRewardGrantor.HasRewards(Controller.Definition) &&
+        PuzzleRewardGrantor.CanGrantRewards(Controller.Definition, GameServices.Inventory);
     public event Action<PuzzlePopupBase> Hidden;
 
     protected override void Awake()
@@ -27,6 +38,12 @@ public abstract class PuzzlePopupBase : UIPopupBase
 
     public void InitializePuzzle(PuzzleController controller)
     {
+        // Preserve a pending delay when the same completed puzzle is reopened.
+        if (Controller != controller || !IsPuzzleCompleted)
+        {
+            itemPickupAvailableTime = 0f;
+        }
+
         Controller = controller;
         RefreshCommonState();
         OnPuzzleInitialized(controller);
@@ -49,8 +66,24 @@ public abstract class PuzzlePopupBase : UIPopupBase
     {
     }
 
+    public bool ClaimReward()
+    {
+        if (!IsItemPickupEnabled || !Controller.ClaimReward())
+        {
+            return false;
+        }
+
+        RefreshCommonState();
+        return true;
+    }
+
     protected void CompletePuzzle()
     {
+        if (Controller != null && !IsPuzzleCompleted)
+        {
+            itemPickupAvailableTime = Time.unscaledTime + Mathf.Max(0f, itemPickupDelayAfterCompletion);
+        }
+
         if (Controller != null && Controller.CompletePuzzle())
         {
             RefreshCommonState();

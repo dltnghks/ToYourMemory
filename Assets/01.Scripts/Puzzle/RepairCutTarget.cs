@@ -99,6 +99,11 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (isComplete)
+        {
+            return;
+        }
+
         popup = popup != null ? popup : GetComponentInParent<RepairPuzzlePopup>();
         if (popup == null)
         {

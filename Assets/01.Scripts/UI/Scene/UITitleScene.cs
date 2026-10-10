@@ -9,6 +9,7 @@ public sealed class UITitleScene : UISceneBase
     [Header("Buttons")]
     [SerializeField] private Button gameStartButton;
     [SerializeField] private Button loadButton;
+    [SerializeField] private UnityEngine.UI.Button albumButton;
     [SerializeField] private Button optionButton;
     [SerializeField] private Button exitButton;
 
@@ -21,10 +22,12 @@ public sealed class UITitleScene : UISceneBase
     [Header("Selection")]
     [SerializeField] private GameObject gameStartSelectIcon;
     [SerializeField] private GameObject loadSelectIcon;
+    [SerializeField] private GameObject albumSelectIcon;
     [SerializeField] private GameObject optionSelectIcon;
     [SerializeField] private GameObject exitSelectIcon;
     [SerializeField] private TMP_Text gameStartText;
     [SerializeField] private TMP_Text loadText;
+    [SerializeField] private TMP_Text albumText;
     [SerializeField] private TMP_Text optionText;
     [SerializeField] private TMP_Text exitText;
 
@@ -93,6 +96,7 @@ public sealed class UITitleScene : UISceneBase
         {
             new ButtonSelection(gameStartButton, gameStartSelectIcon, gameStartText),
             new ButtonSelection(loadButton, loadSelectIcon, loadText),
+            new ButtonSelection(albumButton, albumSelectIcon, albumText),
             new ButtonSelection(optionButton, optionSelectIcon, optionText),
             new ButtonSelection(exitButton, exitSelectIcon, exitText)
         };
@@ -177,10 +181,12 @@ public sealed class UITitleScene : UISceneBase
     {
         UIButtonSound.Configure(gameStartButton, confirmSoundId);
         UIButtonSound.Configure(loadButton, confirmSoundId);
+        UIButtonSound.Configure(albumButton, confirmSoundId);
         UIButtonSound.Configure(optionButton, confirmSoundId);
         UIButtonSound.Configure(exitButton, cancelSoundId);
         AddListener(gameStartButton, OnClickGameStart);
         AddListener(loadButton, OnClickLoad);
+        AddListener(albumButton, OnClickAlbum);
         AddListener(optionButton, OnClickOption);
         AddListener(exitButton, OnClickExit);
     }
@@ -189,6 +195,7 @@ public sealed class UITitleScene : UISceneBase
     {
         RemoveListener(gameStartButton, OnClickGameStart);
         RemoveListener(loadButton, OnClickLoad);
+        RemoveListener(albumButton, OnClickAlbum);
         RemoveListener(optionButton, OnClickOption);
         RemoveListener(exitButton, OnClickExit);
     }
@@ -227,6 +234,23 @@ public sealed class UITitleScene : UISceneBase
     private void OnClickLoad()
     {
         Debug.Log("Load is not implemented yet.");
+    }
+
+    private void OnClickAlbum()
+    {
+        UIManager uiManager = GameServices.UI;
+        if (uiManager == null)
+        {
+            Debug.LogError("UITitleScene requires UIManager.");
+            return;
+        }
+
+        AlbumPopup popup = uiManager.OpenPopup<AlbumPopup>();
+        if (popup != null)
+        {
+            currentSelectedObject = null;
+            ClearSelection();
+        }
     }
 
     private void OnClickOption()

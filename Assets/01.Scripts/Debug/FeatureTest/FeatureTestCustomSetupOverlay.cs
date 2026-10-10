@@ -349,6 +349,18 @@ public sealed class FeatureTestCustomSetupOverlay : MonoBehaviour
         {
             sessionConfig.SetPuzzleState(puzzleOptions[puzzleIndex], (PuzzleState)puzzleStateIndex);
         }
+
+        GUILayout.Label("Direct play opens a puzzle after loading and skips scene-start dialogue. Supply its items and prerequisite progress above.", bodyStyle);
+        if (puzzleOptions.Count > 0 && GUILayout.Button("Open Selected Puzzle After Loading", buttonStyle, GUILayout.Height(36f)))
+        {
+            sessionConfig.PuzzleToOpen = puzzleOptions[puzzleIndex];
+            sessionConfig.SetPuzzleState(sessionConfig.PuzzleToOpen, PuzzleState.Available);
+        }
+
+        if (sessionConfig.PuzzleToOpen != null && GUILayout.Button("Use Normal Scene Entry", buttonStyle, GUILayout.Height(32f)))
+        {
+            sessionConfig.PuzzleToOpen = null;
+        }
     }
 
     private void ApplyAndLoad()
@@ -543,6 +555,8 @@ public sealed class FeatureTestCustomSetupOverlay : MonoBehaviour
         StringBuilder builder = new StringBuilder();
         builder.Append("Scene: ");
         builder.AppendLine(sessionConfig.TargetScene.ToString());
+        builder.Append("Direct puzzle: ");
+        builder.AppendLine(sessionConfig.PuzzleToOpen != null ? sessionConfig.PuzzleToOpen.DisplayName : "None (normal scene entry)");
 
         builder.Append("Items: ");
         builder.AppendLine(sessionConfig.ItemQuantities.Count.ToString());

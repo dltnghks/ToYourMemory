@@ -20,7 +20,9 @@ MonoBehaviour:
   - DialogueId: dialogue.ch01.room.curtain.line001
     GroupId: ch01.room.curtain
     Order: 10
-    SpeakerId: unknown(???)
+    SpeakerId: Sebastian
+    Name: ???
+    PortraitSide: 0
     Text: "\uC624\uB79C\uB9CC\uC5D0 \uBCF4\uB294 \uBE5B\uC774\uAD70\uC694. \n\uCEE4\uD2BC\uC744
       \uC5F4\uACE0 \uBE5B\uC744 \uB4E4\uC778 \uAC74... \uB2F9\uC2E0\uC778\uAC00\uC694?"
     Emotion: normal
@@ -32,6 +34,7 @@ MonoBehaviour:
     GroupId: ch01.room.curtain
     Order: 20
     SpeakerId: lolo
+    PortraitSide: 1
     Text: "\uC73C\uC545, \uAE5C\uC9DD\uC774\uC57C! \n\uB108\uB294... \uADF8\uB7EC\uB2C8\uAE4C,
       \uC138\uBC14\uC2A4\uCC2C \uB9DE\uC9C0?"
     Emotion: confused
@@ -43,6 +46,7 @@ MonoBehaviour:
     GroupId: ch01.room.curtain
     Order: 30
     SpeakerId: lolo
+    PortraitSide: 1
     Text: "\uB108\uB3C4 \uC6C0\uC9C1\uC77C \uC218 \uC788\uB294 \uAC70\uC57C? \n\uADF8\uBCF4\uB2E4
       \uB9C8\uC77C\uB85C\uB294 \uC5B4\uB514 \uC788\uC5B4?"
     Emotion: confused
@@ -54,6 +58,7 @@ MonoBehaviour:
     GroupId: ch01.room.curtain
     Order: 40
     SpeakerId: Sebastian
+    PortraitSide: 0
     Text: "\uCE68\uCC29\uD558\uC2ED\uC2DC\uC624, \uB85C\uB85C \uB2D8. \n\uB3C4\uB828\uB2D8\uC740
       \uC774\uC81C \uC544\uC8FC \uBA40\uB9AC \uACC4\uC2ED\uB2C8\uB2E4. \uC774\uACF3\uC740
       \uB2E4\uB77D\uBC29\uC774\uB2C8\uAE4C\uC694."
@@ -66,6 +71,7 @@ MonoBehaviour:
     GroupId: ch01.room.curtain
     Order: 50
     SpeakerId: lolo
+    PortraitSide: 1
     Text: "\uB2E4\uB77D\uBC29......? \uB9C8\uC77C\uB85C\uAC00 \uB0A0 \uC774\uB7F0
       \uC73C\uC2A4\uC2A4\uD55C \uACF3\uC5D0 \uB450\uACE0 \uAC14\uB2E8 \uB9D0\uC57C?
       \n\uB9D0\uB3C4 \uC548\uB3FC, \uB0B4\uAC00 \uC5BC\uB9C8\uB098 \uB9C8\uC77C\uB85C\uB97C
@@ -79,6 +85,7 @@ MonoBehaviour:
     GroupId: ch01.room.curtain
     Order: 60
     SpeakerId: Sebastian
+    PortraitSide: 0
     Text: "\uB3C4\uB828\uB2D8\uB3C4 \uC5B4\uCA54 \uC218 \uC5C6\uB294 \uC0AC\uC815\uC774
       \uC788\uC73C\uC168\uC744 \uAC81\uB2C8\uB2E4. \n\uD558\uC9C0\uB9CC \uAC71\uC815
       \uB9C8\uC2ED\uC2DC\uC624. \uB3C4\uB828\uB2D8\uC758 \uBC29\uC73C\uB85C \uAC08
@@ -92,12 +99,13 @@ MonoBehaviour:
     GroupId: ch01.room.curtain
     Order: 70
     SpeakerId: Sebastian
+    PortraitSide: 0
     Text: "\uB2E4\uB9CC, \uADF8\uC804\uC5D0 \uB9D0\uB791\uD55C \uBAB8\uC744 \uC6C0\uC9C1\uC774\uB294
       \uBC95\uC5D0 \uC775\uC219\uD574\uC9C0\uC154\uC57C \uD569\uB2C8\uB2E4. \n\uAC00\uBCCD\uAC8C
       \uB3C4\uC57D\uD574\uBCF4\uAC70\uB098, \uC55E\uC758 \uBB3C\uAC74\uC744 \uBC00\uC5B4
       \uBCF4\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
     Emotion: normal
     AnchorDefinition: {fileID: 0}
-    EventDefinition: {fileID: 0}
+    EventDefinition: {fileID: 11400000, guid: 0e068192a7d14da289f03dda9764a2bf, type: 2}
     EventTiming: 1
     Note: "\uAE30\uBCF8 \uC870\uC791 \uAC00\uC774\uB4DC"

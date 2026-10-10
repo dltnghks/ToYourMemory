@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(ScrollRect))]
-public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDragHandler
+public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDragHandler, IScrollHandler
 {
     [SerializeField] private ScrollRect scrollRect;
     [SerializeField] private GridLayoutGroup gridLayout;
@@ -21,8 +21,10 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
     private bool isSnapPending;
     private bool hasOriginalScrollSensitivity;
     private bool hasOriginalInertia;
+    private bool hasOriginalScrollbarSteps;
     private float originalScrollSensitivity;
     private bool originalInertia;
+    private int originalScrollbarSteps;
     private float snapStartPosition;
     private float snapTargetPosition;
     private float snapElapsed;
@@ -93,6 +95,29 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
         }
 
         SnapToNearestRow(true);
+    }
+
+    public void OnScroll(PointerEventData eventData)
+    {
+        if (!isActiveAndEnabled || !snapMouseWheelToRows || !HasValidLayout()
+            || !scrollRect.IsActive() || !scrollRect.vertical
+            || Mathf.Approximately(eventData.scrollDelta.y, 0f))
+        {
+            return;
+        }
+
+        float rowHeight = GetRowHeight();
+        if (rowHeight <= 0f)
+        {
+            return;
+        }
+
+        float currentPosition = GetNearestRowPosition(GetCurrentScrollPosition());
+        float direction = -Mathf.Sign(eventData.scrollDelta.y);
+        isSnapping = false;
+        isSnapPending = false;
+        scrollRect.StopMovement();
+        SetScrollPosition(currentPosition + direction * rowHeight);
     }
 
     public void RefreshLayout()
@@ -252,12 +277,34 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
 
         if (snapMouseWheelToRows)
         {
-            scrollRect.scrollSensitivity = GetRowHeight();
+            // ScrollRect receives the same event; only this component applies the wheel step.
+            scrollRect.scrollSensitivity = 0f;
+        }
+        else
+        {
+            scrollRect.scrollSensitivity = originalScrollSensitivity;
         }
 
         if (disableInertia)
         {
             scrollRect.inertia = false;
+        }
+
+        Scrollbar scrollbar = scrollRect.verticalScrollbar;
+        if (scrollbar != null)
+        {
+            if (!hasOriginalScrollbarSteps)
+            {
+                originalScrollbarSteps = scrollbar.numberOfSteps;
+                hasOriginalScrollbarSteps = true;
+            }
+
+            float rowHeight = GetRowHeight();
+            float rowCount = rowHeight > 0f ? GetMaximumScrollPosition() / rowHeight : 0f;
+            int wholeRowCount = Mathf.RoundToInt(rowCount);
+            scrollbar.numberOfSteps = wholeRowCount > 0 && Mathf.Approximately(rowCount, wholeRowCount)
+                ? wholeRowCount + 1
+                : 0;
         }
     }
 
@@ -276,6 +323,11 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
         if (hasOriginalInertia)
         {
             scrollRect.inertia = originalInertia;
+        }
+
+        if (hasOriginalScrollbarSteps && scrollRect.verticalScrollbar != null)
+        {
+            scrollRect.verticalScrollbar.numberOfSteps = originalScrollbarSteps;
         }
     }
 }

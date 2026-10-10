@@ -611,6 +611,10 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
         {
             summary = "Complete chapter: " + (ChapterId)first.FindPropertyRelative("chapterId").enumValueIndex;
         }
+        else if (type == FlowActionType.AdvanceChapter)
+        {
+            summary = "Clear video / next chapter: " + (ChapterId)first.FindPropertyRelative("chapterId").enumValueIndex;
+        }
 
         return actions.arraySize == 1 ? summary : summary + "  (+" + (actions.arraySize - 1) + ")";
     }
@@ -725,7 +729,7 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
                             action.FindPropertyRelative("albumEntry").objectReferenceValue == null) ||
                            (type == FlowActionType.AcquireAlbumMemory &&
                             action.FindPropertyRelative("albumMemory").objectReferenceValue == null) ||
-                           (type == FlowActionType.CompleteChapter &&
+                           ((type == FlowActionType.CompleteChapter || type == FlowActionType.AdvanceChapter) &&
                             action.FindPropertyRelative("chapterId").enumValueIndex == (int)ChapterId.None);
             if (invalid)
             {
@@ -895,6 +899,11 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             else if (type == FlowActionType.CompleteChapter)
             {
                 EditorGUILayout.PropertyField(action.FindPropertyRelative("chapterId"), new GUIContent("Chapter"));
+            }
+            else if (type == FlowActionType.AdvanceChapter)
+            {
+                EditorGUILayout.PropertyField(action.FindPropertyRelative("chapterId"), new GUIContent("Completed Chapter"));
+                EditorGUILayout.HelpBox("Plays the chapter's Clear Video Clip, then loads its Next Chapter Id. Configure both on the Chapter Definition.", MessageType.Info);
             }
 
             if (GUILayout.Button("Remove Action"))

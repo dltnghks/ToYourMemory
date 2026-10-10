@@ -70,20 +70,32 @@ public sealed class PuzzleClearPresentation : PuzzleClearPresentationBase
         SetVisible(false);
     }
 
-    private IEnumerator ShowStep(PresentationStep step)
+    public override void ShowCompleted()
     {
-        if (step.HidePreviouslyShownVisuals)
+        CacheBaseScales();
+        ResetStepVisuals();
+        SetVisible(true);
+
+        if (steps == null)
         {
-            HideShownSteps();
+            return;
         }
 
-        if (step.Visual == null)
+        for (int i = 0; i < steps.Length; i++)
+        {
+            if (steps[i] != null)
+            {
+                ShowStepVisual(steps[i]);
+            }
+        }
+    }
+
+    private IEnumerator ShowStep(PresentationStep step)
+    {
+        if (!ShowStepVisual(step))
         {
             yield break;
         }
-
-        step.Visual.SetActive(true);
-        shownSteps.Add(step);
 
         CanvasGroup visualCanvasGroup = step.VisualCanvasGroup;
         RectTransform scaleTarget = step.ScaleTarget;
@@ -145,6 +157,36 @@ public sealed class PuzzleClearPresentation : PuzzleClearPresentationBase
         }
     }
 
+    private bool ShowStepVisual(PresentationStep step)
+    {
+        if (step.HidePreviouslyShownVisuals)
+        {
+            HideShownSteps();
+        }
+
+        if (step.Visual == null)
+        {
+            return false;
+        }
+
+        step.Visual.SetActive(true);
+        shownSteps.Add(step);
+
+        if (step.VisualCanvasGroup != null)
+        {
+            step.VisualCanvasGroup.alpha = 1f;
+            step.VisualCanvasGroup.interactable = true;
+            step.VisualCanvasGroup.blocksRaycasts = true;
+        }
+
+        if (step.ScaleTarget != null)
+        {
+            step.ScaleTarget.localScale = GetBaseScale(step.ScaleTarget);
+        }
+
+        return true;
+    }
+
     private void ResetStepVisuals()
     {
         shownSteps.Clear();
@@ -179,6 +221,8 @@ public sealed class PuzzleClearPresentation : PuzzleClearPresentationBase
         if (step.VisualCanvasGroup != null)
         {
             step.VisualCanvasGroup.alpha = 0f;
+            step.VisualCanvasGroup.interactable = false;
+            step.VisualCanvasGroup.blocksRaycasts = false;
         }
 
         if (step.ScaleTarget != null)

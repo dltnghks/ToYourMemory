@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -10,11 +11,16 @@ using UnityEngine.Networking;
 public sealed class DialogueSheetImporter : EditorWindow
 {
     private const string DefaultUrl = "https://script.google.com/macros/s/AKfycbxVctR2jGfemDJGrhametKpo-pzaf2Xv4LZCmCkws-QJThQMIEtN8j08g1sf_o9Qnvrwg/exec";
+    private const string DefaultSpreadsheetUrl = "https://docs.google.com/spreadsheets/d/1kiFY4zSoW9MpKOupUYARmGhZwuOd5pP17pGVliaqpDU/edit";
     private const string DefaultAssetPath = "Assets/Resources/Data/Dialogue/DialogueDatabase.asset";
 
     private string apiUrl = DefaultUrl;
+    private string spreadsheetUrl = DefaultSpreadsheetUrl;
     private string assetPath = DefaultAssetPath;
     private UnityWebRequest request;
+    private DialogueApiResponse pendingResponse;
+    private string sheetCsvUrl;
+    private bool isDownloadingSheet;
 
     [MenuItem("Tools/Dialogue/Import Google Sheet")]
     private static void Open()
@@ -22,10 +28,25 @@ public sealed class DialogueSheetImporter : EditorWindow
         GetWindow<DialogueSheetImporter>("Dialogue Importer");
     }
 
+    private void OnDisable()
+    {
+        EditorApplication.update -= PollRequest;
+        if (request != null)
+        {
+            request.Abort();
+            request.Dispose();
+            request = null;
+        }
+
+        pendingResponse = null;
+        isDownloadingSheet = false;
+    }
+
     private void OnGUI()
     {
         EditorGUILayout.LabelField("Google Sheet Dialogue Import", EditorStyles.boldLabel);
         apiUrl = EditorGUILayout.TextField("API URL", apiUrl);
+        spreadsheetUrl = EditorGUILayout.TextField("Spreadsheet URL", spreadsheetUrl);
         assetPath = EditorGUILayout.TextField("Asset Path", assetPath);
 
         using (new EditorGUI.DisabledScope(request != null))
@@ -50,6 +71,16 @@ public sealed class DialogueSheetImporter : EditorWindow
             return;
         }
 
+        if (!TryGetSpreadsheetId(spreadsheetUrl, out string spreadsheetId))
+        {
+            EditorUtility.DisplayDialog("Dialogue Import", "A Google Spreadsheet URL is required.", "OK");
+            return;
+        }
+
+        sheetCsvUrl = "https://docs.google.com/spreadsheets/d/" + spreadsheetId +
+            "/gviz/tq?tqx=out:csv&sheet=DialogueLines";
+        pendingResponse = null;
+        isDownloadingSheet = false;
         string requestUrl = apiUrl.Contains("?") ? apiUrl + "&mode=dialogue" : apiUrl + "?mode=dialogue";
         request = UnityWebRequest.Get(requestUrl);
         request.timeout = 30;
@@ -65,43 +96,67 @@ public sealed class DialogueSheetImporter : EditorWindow
             return;
         }
 
-        EditorApplication.update -= PollRequest;
         UnityWebRequest completedRequest = request;
         request = null;
-        Repaint();
 
         try
         {
             if (completedRequest.result != UnityWebRequest.Result.Success)
             {
-                EditorUtility.DisplayDialog("Dialogue Import Failed", completedRequest.error, "OK");
+                string source = isDownloadingSheet ? "DialogueLines sheet" : "Dialogue API";
+                EditorUtility.DisplayDialog("Dialogue Import Failed", source + ": " + completedRequest.error, "OK");
                 return;
             }
 
-            ImportJson(completedRequest.downloadHandler.text);
+            if (!isDownloadingSheet)
+            {
+                pendingResponse = JsonUtility.FromJson<DialogueApiResponse>(completedRequest.downloadHandler.text);
+                if (pendingResponse == null)
+                {
+                    throw new InvalidOperationException("The API returned invalid JSON.");
+                }
+
+                if (!pendingResponse.success)
+                {
+                    string message = pendingResponse.errors == null || pendingResponse.errors.Length == 0
+                        ? "The API reported a validation failure."
+                        : string.Join("\n", pendingResponse.errors.Select(error =>
+                            error.sheet + " row " + error.row + ": " + error.message));
+                    EditorUtility.DisplayDialog("Dialogue Import Failed", message, "OK");
+                    return;
+                }
+
+                isDownloadingSheet = true;
+                request = UnityWebRequest.Get(sheetCsvUrl);
+                request.timeout = 30;
+                request.SendWebRequest();
+                return;
+            }
+
+            ImportResponse(pendingResponse, completedRequest.downloadHandler.text);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception);
+            EditorUtility.DisplayDialog("Dialogue Import Failed", exception.Message, "OK");
         }
         finally
         {
             completedRequest.Dispose();
+            if (request == null)
+            {
+                EditorApplication.update -= PollRequest;
+                pendingResponse = null;
+                isDownloadingSheet = false;
+            }
+
+            Repaint();
         }
     }
 
-    private void ImportJson(string json)
+    private void ImportResponse(DialogueApiResponse response, string sheetCsv)
     {
-        DialogueApiResponse response = JsonUtility.FromJson<DialogueApiResponse>(json);
-        if (response == null)
-        {
-            throw new InvalidOperationException("The API returned invalid JSON.");
-        }
-
-        if (!response.success)
-        {
-            string message = response.errors == null || response.errors.Length == 0
-                ? "The API reported a validation failure."
-                : string.Join("\n", response.errors.Select(error => error.message));
-            EditorUtility.DisplayDialog("Dialogue Import Failed", message, "OK");
-            return;
-        }
+        ApplyLineOverrides(response.lines, sheetCsv);
 
         DialogueDatabase database = LoadOrCreateDatabase();
         List<DialogueAnchorDefinition> anchors = ConvertAnchors(response.anchors);
@@ -117,6 +172,137 @@ public sealed class DialogueSheetImporter : EditorWindow
         Selection.activeObject = database;
         EditorGUIUtility.PingObject(database);
         EditorUtility.DisplayDialog("Dialogue Import", "Dialogue data imported successfully.", "OK");
+    }
+
+    private static void ApplyLineOverrides(DialogueApiLine[] lines, string csv)
+    {
+        List<List<string>> rows = ParseCsv(csv);
+        if (rows.Count == 0)
+        {
+            throw new InvalidOperationException("DialogueLines sheet is empty.");
+        }
+
+        int idColumn = rows[0].FindIndex(value => value.Trim() == "DialogueId");
+        int sideColumn = rows[0].FindIndex(value => value.Trim() == "PortraitSide");
+        int nameColumn = rows[0].FindIndex(value => value.Trim() == "Name");
+        if (idColumn < 0 || sideColumn < 0 || nameColumn < 0)
+        {
+            throw new InvalidOperationException("DialogueLines requires DialogueId, PortraitSide and Name columns.");
+        }
+
+        Dictionary<string, string> sidesById = new Dictionary<string, string>(StringComparer.Ordinal);
+        Dictionary<string, string> namesById = new Dictionary<string, string>(StringComparer.Ordinal);
+        for (int i = 1; i < rows.Count; i++)
+        {
+            List<string> row = rows[i];
+            string id = idColumn < row.Count ? row[idColumn].Trim() : string.Empty;
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                continue;
+            }
+
+            string side = sideColumn < row.Count ? row[sideColumn].Trim() : string.Empty;
+            if (!string.Equals(side, "Left", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(side, "Right", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("DialogueLines row " + (i + 1) +
+                    ": PortraitSide must be Left or Right.");
+            }
+
+            if (!sidesById.TryAdd(id, side))
+            {
+                throw new InvalidOperationException("DialogueLines row " + (i + 1) +
+                    ": duplicate DialogueId " + id + ".");
+            }
+
+            namesById.Add(id, nameColumn < row.Count ? row[nameColumn].Trim() : string.Empty);
+        }
+
+        foreach (DialogueApiLine line in lines ?? new DialogueApiLine[0])
+        {
+            if (!sidesById.TryGetValue(line.DialogueId, out string side))
+            {
+                throw new InvalidOperationException("PortraitSide is missing for " + line.DialogueId + ".");
+            }
+
+            line.PortraitSide = side;
+            line.Name = namesById[line.DialogueId];
+        }
+    }
+
+    private static List<List<string>> ParseCsv(string csv)
+    {
+        List<List<string>> rows = new List<List<string>>();
+        List<string> row = new List<string>();
+        StringBuilder value = new StringBuilder();
+        bool inQuotes = false;
+
+        for (int i = 0; i < csv.Length; i++)
+        {
+            char current = csv[i];
+            if (current == '"')
+            {
+                if (inQuotes && i + 1 < csv.Length && csv[i + 1] == '"')
+                {
+                    value.Append('"');
+                    i++;
+                }
+                else
+                {
+                    inQuotes = !inQuotes;
+                }
+            }
+            else if (current == ',' && !inQuotes)
+            {
+                row.Add(value.ToString());
+                value.Clear();
+            }
+            else if ((current == '\r' || current == '\n') && !inQuotes)
+            {
+                if (current == '\r' && i + 1 < csv.Length && csv[i + 1] == '\n')
+                {
+                    i++;
+                }
+
+                row.Add(value.ToString());
+                value.Clear();
+                rows.Add(row);
+                row = new List<string>();
+            }
+            else
+            {
+                value.Append(current);
+            }
+        }
+
+        if (inQuotes)
+        {
+            throw new InvalidOperationException("DialogueLines CSV has an unclosed quote.");
+        }
+
+        if (row.Count > 0 || value.Length > 0)
+        {
+            row.Add(value.ToString());
+            rows.Add(row);
+        }
+
+        return rows;
+    }
+
+    private static bool TryGetSpreadsheetId(string url, out string spreadsheetId)
+    {
+        const string marker = "/spreadsheets/d/";
+        spreadsheetId = null;
+        int markerIndex = string.IsNullOrWhiteSpace(url) ? -1 : url.IndexOf(marker, StringComparison.Ordinal);
+        if (markerIndex < 0)
+        {
+            return false;
+        }
+
+        int startIndex = markerIndex + marker.Length;
+        int endIndex = url.IndexOf('/', startIndex);
+        spreadsheetId = (endIndex < 0 ? url.Substring(startIndex) : url.Substring(startIndex, endIndex - startIndex)).Trim();
+        return !string.IsNullOrWhiteSpace(spreadsheetId);
     }
 
     private DialogueDatabase LoadOrCreateDatabase()
@@ -201,6 +387,8 @@ public sealed class DialogueSheetImporter : EditorWindow
                     GroupId = line.GroupId,
                     Order = line.Order,
                     SpeakerId = line.SpeakerId,
+                    Name = line.Name,
+                    PortraitSide = ParseEnum(line.PortraitSide, DialoguePortraitSide.Left),
                     Text = line.Text,
                     Emotion = string.IsNullOrWhiteSpace(line.Emotion) ? "normal" : line.Emotion,
                     AnchorDefinition = anchors.Find(anchor => anchor != null && anchor.AnchorId == line.AnchorId),
@@ -417,6 +605,8 @@ public sealed class DialogueSheetImporter : EditorWindow
         public string GroupId;
         public int Order;
         public string SpeakerId;
+        public string Name;
+        public string PortraitSide;
         public string Text;
         public string Emotion;
         public string AnchorId;

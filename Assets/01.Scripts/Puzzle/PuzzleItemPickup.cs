@@ -11,8 +11,11 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
 
 
     [Header("Interaction")]
+    [Tooltip("Claim the rewards on the puzzle definition instead of directly adding the item above.")]
+    [SerializeField] private bool claimPuzzleReward;
     [SerializeField] private bool requirePuzzleCompletion = true;
     [SerializeField] private bool hideAfterPickup = true;
+    [SerializeField] private bool closePopupAfterPickup;
 
     [Header("Highlight")]
     [SerializeField] private UIPickupOutline pickupOutline;
@@ -28,12 +31,12 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
 
     private void OnEnable()
     {
-        RefreshHighlight();
+        RefreshState();
     }
 
     private void LateUpdate()
     {
-        RefreshHighlight();
+        RefreshState();
     }
 
     private void OnDisable()
@@ -48,29 +51,54 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
             return;
         }
 
-        InventoryManager inventory = GameServices.Inventory;
-        if (inventory == null || !inventory.AddItem(item, quantity))
+        if (claimPuzzleReward)
         {
-            return;
+            if (!puzzlePopup.ClaimReward())
+            {
+                return;
+            }
+        }
+        else
+        {
+            InventoryManager inventory = GameServices.Inventory;
+            if (inventory == null || !inventory.AddItem(item, quantity))
+            {
+                return;
+            }
         }
 
         pickedUp = true;
-        RefreshHighlight();
+        RefreshState();
 
         if (hideAfterPickup)
         {
             gameObject.SetActive(false);
         }
+
+        if (closePopupAfterPickup)
+        {
+            puzzlePopup?.Close();
+        }
     }
 
     private bool CanPickup()
     {
-        if (pickedUp || item == null || !isActiveAndEnabled)
+        if (!isActiveAndEnabled)
         {
             return false;
         }
 
-        if (requirePuzzleCompletion && (puzzlePopup == null || !puzzlePopup.IsPuzzleCompleted))
+        if (claimPuzzleReward)
+        {
+            return puzzlePopup != null && puzzlePopup.CanClaimReward;
+        }
+
+        if (pickedUp || item == null)
+        {
+            return false;
+        }
+
+        if (requirePuzzleCompletion && (puzzlePopup == null || !puzzlePopup.IsItemPickupEnabled))
         {
             return false;
         }
@@ -79,8 +107,13 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
         return inventory != null && inventory.CanAddItem(item, quantity);
     }
 
-    private void RefreshHighlight()
+    public void RefreshState()
     {
         pickupOutline?.SetHighlighted(CanPickup());
+
+        if (claimPuzzleReward && hideAfterPickup && puzzlePopup != null && puzzlePopup.IsPuzzleRewarded)
+        {
+            gameObject.SetActive(false);
+        }
     }
 }

@@ -15,14 +15,19 @@ public sealed class UIButtonMotion : MonoBehaviour,
     [SerializeField] private UIButtonMotionPreset preset;
     [SerializeField] private RectTransform motionTarget;
     [SerializeField] private bool bringToFrontOnHover;
+    [SerializeField] private bool bringMotionTargetToFrontOnHover;
+    [SerializeField] private bool hoverWhenDisabled;
 
     private Button button;
     private Tween activeTween;
     private Vector3 restingScale;
     private bool hasRestingScale;
     private bool isPointerInside;
+    private bool isSelected;
     private int originalSiblingIndex = -1;
     private Transform originalParent;
+    private int motionTargetSiblingIndex = -1;
+    private Transform motionTargetParent;
 
     private void Awake()
     {
@@ -42,6 +47,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
         StopTween();
         RestoreRestingScale();
         RestoreSiblingOrder();
+        RestoreMotionTargetSiblingOrder();
     }
 
     private void OnDestroy()
@@ -49,15 +55,36 @@ public sealed class UIButtonMotion : MonoBehaviour,
         StopTween();
     }
 
+    public void SetSelected(bool selected)
+    {
+        if (isSelected == selected)
+        {
+            return;
+        }
+
+        isSelected = selected;
+        if (!isSelected)
+        {
+            return;
+        }
+
+        isPointerInside = false;
+        StopTween();
+        RestoreRestingScale();
+        RestoreSiblingOrder();
+        RestoreMotionTargetSiblingOrder();
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (!IsInteractable())
+        if (isSelected || button == null || (!button.IsInteractable() && !hoverWhenDisabled))
         {
             return;
         }
 
         isPointerInside = true;
         BringToFront();
+        BringMotionTargetToFront();
         TweenToScale(preset != null ? preset.HoverScale : 1f);
     }
 
@@ -65,7 +92,10 @@ public sealed class UIButtonMotion : MonoBehaviour,
     {
         isPointerInside = false;
         RestoreSiblingOrder();
-        TweenToScale(1f);
+        if (!isSelected)
+        {
+            TweenToScale(1f);
+        }
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -134,6 +164,35 @@ public sealed class UIButtonMotion : MonoBehaviour,
         originalParent = null;
     }
 
+    private void BringMotionTargetToFront()
+    {
+        if (!bringMotionTargetToFrontOnHover || motionTarget == null || motionTarget == transform ||
+            motionTargetSiblingIndex >= 0 || motionTarget.parent == null)
+        {
+            return;
+        }
+
+        motionTargetParent = motionTarget.parent;
+        motionTargetSiblingIndex = motionTarget.GetSiblingIndex();
+        motionTarget.SetAsLastSibling();
+    }
+
+    private void RestoreMotionTargetSiblingOrder()
+    {
+        if (motionTargetSiblingIndex < 0)
+        {
+            return;
+        }
+
+        if (motionTarget != null && motionTarget.parent == motionTargetParent)
+        {
+            motionTarget.SetSiblingIndex(motionTargetSiblingIndex);
+        }
+
+        motionTargetSiblingIndex = -1;
+        motionTargetParent = null;
+    }
+
     private void TweenToScale(float multiplier)
     {
         if (motionTarget == null)
@@ -146,6 +205,10 @@ public sealed class UIButtonMotion : MonoBehaviour,
         if (preset == null)
         {
             RestoreRestingScale();
+            if (!isPointerInside)
+            {
+                RestoreMotionTargetSiblingOrder();
+            }
             return;
         }
 
@@ -153,12 +216,19 @@ public sealed class UIButtonMotion : MonoBehaviour,
             .SetEase(preset.TransitionEase)
             .SetUpdate(preset.UseUnscaledTime)
             .SetLink(gameObject, LinkBehaviour.KillOnDisable)
-            .OnComplete(() => activeTween = null);
+            .OnComplete(() =>
+            {
+                activeTween = null;
+                if (!isPointerInside)
+                {
+                    RestoreMotionTargetSiblingOrder();
+                }
+            });
     }
 
     private bool IsInteractable()
     {
-        return button != null && button.IsInteractable();
+        return !isSelected && button != null && button.IsInteractable();
     }
 
     private void CacheReferences()
