@@ -376,7 +376,11 @@ public sealed class InventoryPopup : UIPopupBase
         emptyText = emptyText != null ? emptyText : FindChildComponent<TMP_Text>("EmptyText");
         closeButton = closeButton != null ? closeButton : FindChildComponent<Button>("CloseButton");
         useButton = useButton != null ? useButton : FindChildComponent<Button>("UseButton");
-        slotPrefab = slotPrefab != null ? slotPrefab : FindChildComponent<InventorySlotView>("InventorySlot");
+        if (slotPrefab == null && gridContent != null)
+        {
+            slotPrefab = gridContent.GetComponentInChildren<InventorySlotView>(true);
+        }
+
         previewImage = previewImage != null ? previewImage : FindChildComponent<Image>("PreviewImage");
         selectedNameText = selectedNameText != null ? selectedNameText : FindChildComponent<TMP_Text>("SelectedNameText");
         selectedDescriptionText = selectedDescriptionText != null ? selectedDescriptionText : FindChildComponent<TMP_Text>("SelectedDescriptionText");
