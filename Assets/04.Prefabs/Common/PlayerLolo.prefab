@@ -383,13 +383,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   collisionRadius: 0.2
-  collisionReturnDamping: 0.2
+  collisionReturnDamping: 0.35
   minimumCollisionDistance: 0.8
   collisionSearchYaw: 90
   collisionSearchElevation: 40
   collisionSearchStep: 15
-  collisionRepositionSpeed: 10
-  collisionRecoveryDelay: 0.15
+  collisionRepositionSpeed: 6
+  collisionRecoveryDelay: 0.2
   obstructionRadius: 0.15
   obstructionLayers:
     serializedVersion: 2
@@ -811,7 +811,7 @@ MonoBehaviour:
     IgnoreTag: Player
     CameraRadius: 0.2
     DampingIntoCollision: 0
-    DampingFromCollision: 0.2
+    DampingFromCollision: 0.35
 --- !u!114 &7405468388197840136
 MonoBehaviour:
   m_ObjectHideFlags: 0

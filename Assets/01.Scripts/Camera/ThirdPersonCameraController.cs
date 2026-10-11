@@ -32,7 +32,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     [Tooltip("Solid collision layers that the camera cannot pass through. Player and interaction triggers are ignored.")]
     [SerializeField] private LayerMask collisionLayers = 1;
     [SerializeField, Min(0.01f)] private float collisionRadius = 0.2f;
-    [SerializeField, Min(0f)] private float collisionReturnDamping = 0.2f;
+    [SerializeField, Min(0f)] private float collisionReturnDamping = 0.35f;
 
     [Header("Collision Minimum Distance")]
     [Tooltip("Preferred minimum distance from the orbit target during collisions. A closer user zoom takes priority; tight spaces may still require a shorter distance.")]
@@ -40,8 +40,9 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     [SerializeField, Range(0f, 120f)] private float collisionSearchYaw = 90f;
     [SerializeField, Range(0f, 60f)] private float collisionSearchElevation = 40f;
     [SerializeField, Range(5f, 30f)] private float collisionSearchStep = 15f;
-    [SerializeField, Min(0.01f)] private float collisionRepositionSpeed = 10f;
-    [SerializeField, Min(0f)] private float collisionRecoveryDelay = 0.15f;
+    [Tooltip("Interpolation rate for obstacle repositioning and recovery. Lower values produce slower, smoother transitions.")]
+    [SerializeField, Min(0.01f)] private float collisionRepositionSpeed = 6f;
+    [SerializeField, Min(0f)] private float collisionRecoveryDelay = 0.2f;
 
     [Header("Obstruction Fade")]
     [SerializeField, Min(0.01f)] private float obstructionRadius = 0.15f;

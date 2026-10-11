@@ -97,7 +97,7 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
             }
         }
 
-        Vector3 finalPosition = SmoothPosition(origin, resolvedPosition, minimumDistance, deltaTime);
+        Vector3 finalPosition = SmoothPosition(origin, resolvedPosition, nativePosition, deltaTime);
         state.PositionCorrection += finalPosition - nativePosition;
         if ((finalPosition - nativePosition).sqrMagnitude > 0.000001f)
         {
@@ -116,13 +116,21 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
     private bool TryFindPosition(Vector3 origin, Vector3 preferredDirection, float preferredDistance,
         float minimumDistance, Vector3 nativePosition, out Vector3 position)
     {
+        Vector3 pathStart = hasPreviousPosition ? previousPosition : nativePosition;
+        bool checkPath = IsCameraVolumeClear(pathStart);
+        if (!checkPath && hasPreviousPosition)
+        {
+            pathStart = nativePosition;
+            checkPath = IsCameraVolumeClear(pathStart);
+        }
+
         if (hasSearchPose)
         {
             float distance = Mathf.Clamp(selectedDistance + preferredDistance - selectedPreferredDistance,
                 minimumDistance, preferredDistance);
             Vector3 previousCandidate = GetCandidate(origin, preferredDirection, distance,
                 selectedYaw, selectedElevation);
-            if (IsCandidateClear(origin, previousCandidate, nativePosition))
+            if (IsCandidateClear(origin, previousCandidate, pathStart, checkPath))
             {
                 selectedDistance = distance;
                 selectedPreferredDistance = preferredDistance;
@@ -153,7 +161,7 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
                         score += Vector3.Distance(previousPosition, candidate) / preferredDistance * 0.25f;
                     }
 
-                    if (score >= bestScore || !IsCandidateClear(origin, candidate, nativePosition))
+                    if (score >= bestScore || !IsCandidateClear(origin, candidate, pathStart, checkPath))
                     {
                         continue;
                     }
@@ -188,41 +196,90 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
         return origin + direction * distance;
     }
 
-    private Vector3 SmoothPosition(Vector3 origin, Vector3 desiredPosition, float minimumDistance, float deltaTime)
+    private Vector3 SmoothPosition(Vector3 origin, Vector3 desiredPosition, Vector3 nativePosition, float deltaTime)
     {
         if (!hasPreviousPosition || deltaTime < 0f)
         {
             return desiredPosition;
         }
 
-        Vector3 previousOffset = previousPosition - origin;
+        Vector3 startPosition = GetSafeStartPosition(nativePosition, desiredPosition);
+        Vector3 previousOffset = startPosition - origin;
         Vector3 desiredOffset = desiredPosition - origin;
         float previousDistance = previousOffset.magnitude;
         float desiredDistance = desiredOffset.magnitude;
-        if (previousDistance < minimumDistance || desiredDistance < minimumDistance)
-        {
-            return desiredPosition;
-        }
-
+        // The comfortable minimum selects the goal; it must not bypass interpolation.
         float blend = 1f - Mathf.Exp(-controller.CollisionRepositionSpeed * Mathf.Max(0f, deltaTime));
-        Vector3 direction = Vector3.Slerp(previousOffset / previousDistance, desiredOffset / desiredDistance, blend);
-        float distance = Mathf.Lerp(previousDistance, desiredDistance, blend);
-        Vector3 smoothed = origin + direction.normalized * distance;
-        if (IsPositionClear(origin, smoothed) && IsPathClear(previousPosition, smoothed))
+        Vector3 linearStep = Vector3.Lerp(startPosition, desiredPosition, blend);
+        if (previousDistance > 0.0001f && desiredDistance > 0.0001f)
         {
-            return smoothed;
+            Vector3 direction = Vector3.Slerp(previousOffset / previousDistance, desiredOffset / desiredDistance, blend);
+            float distance = Mathf.Lerp(previousDistance, desiredDistance, blend);
+            Vector3 arcStep = origin + direction.normalized * distance;
+            if (IsCameraVolumeClear(arcStep) && IsPathClear(startPosition, arcStep))
+            {
+                return arcStep;
+            }
         }
 
-        return desiredPosition;
+        // A blocked arc can still have a safe straight or sliding step. Never jump to the goal.
+        return MoveAlongSurface(startPosition, linearStep);
     }
 
-    private bool IsCandidateClear(Vector3 origin, Vector3 position, Vector3 nativePosition)
+    private Vector3 GetSafeStartPosition(Vector3 nativePosition, Vector3 desiredPosition)
     {
-        return IsPositionClear(origin, position) &&
-            IsPathClear(hasPreviousPosition ? previousPosition : nativePosition, position);
+        if (IsCameraVolumeClear(previousPosition))
+        {
+            return previousPosition;
+        }
+
+        // A newly enabled or moving obstacle can cover the last camera pose.
+        // Exit its volume at the collision boundary before smoothing toward the new goal.
+        Vector3 anchor = IsCameraVolumeClear(nativePosition) ? nativePosition : desiredPosition;
+        if (!IsCameraVolumeClear(anchor))
+        {
+            return nativePosition;
+        }
+
+        Vector3 boundary = ClipMovement(anchor, previousPosition, out _);
+        return IsCameraVolumeClear(boundary) ? boundary : anchor;
     }
 
-    private bool IsPositionClear(Vector3 origin, Vector3 position)
+    private Vector3 MoveAlongSurface(Vector3 start, Vector3 desiredPosition)
+    {
+        Vector3 clipped = ClipMovement(start, desiredPosition, out RaycastHit hit);
+        if (hit.collider != null)
+        {
+            Vector3 slide = Vector3.ProjectOnPlane(desiredPosition - clipped, hit.normal);
+            Vector3 slid = ClipMovement(clipped, clipped + slide, out _);
+            if (IsCameraVolumeClear(slid) && IsPathClear(start, slid))
+            {
+                return slid;
+            }
+        }
+
+        return IsCameraVolumeClear(clipped) ? clipped : start;
+    }
+
+    private Vector3 ClipMovement(Vector3 start, Vector3 end, out RaycastHit hit)
+    {
+        if (!TryGetBlockingHit(start, end, out hit))
+        {
+            return end;
+        }
+
+        Vector3 offset = end - start;
+        float distance = offset.magnitude;
+        float allowedDistance = Mathf.Clamp(hit.distance - ClearanceSkin, 0f, distance);
+        return distance > 0.0001f ? start + offset / distance * allowedDistance : start;
+    }
+
+    private bool IsCandidateClear(Vector3 origin, Vector3 position, Vector3 pathStart, bool checkPath)
+    {
+        return IsPositionClear(origin, position) && (!checkPath || IsPathClear(pathStart, position));
+    }
+
+    private bool IsCameraVolumeClear(Vector3 position)
     {
         float radius = Mathf.Max(0.01f, controller.CollisionRadius - ClearanceSkin);
         int count;
@@ -240,6 +297,16 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
             }
         }
 
+        return true;
+    }
+
+    private bool IsPositionClear(Vector3 origin, Vector3 position)
+    {
+        if (!IsCameraVolumeClear(position))
+        {
+            return false;
+        }
+
         Vector3 offset = position - origin;
         float distance = offset.magnitude;
         if (distance < 0.01f)
@@ -248,6 +315,7 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
         }
 
         // The target may be close to the floor, so use a sight ray instead of a camera-sized sphere here.
+        int count;
         while ((count = Physics.RaycastNonAlloc(origin, offset / distance, hits, distance,
             controller.CollisionLayers, QueryTriggerInteraction.Ignore)) == hits.Length)
         {
@@ -267,11 +335,17 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
 
     private bool IsPathClear(Vector3 start, Vector3 end)
     {
+        return !TryGetBlockingHit(start, end, out _);
+    }
+
+    private bool TryGetBlockingHit(Vector3 start, Vector3 end, out RaycastHit blockingHit)
+    {
+        blockingHit = default;
         Vector3 offset = end - start;
         float distance = offset.magnitude;
         if (distance < 0.001f)
         {
-            return true;
+            return false;
         }
 
         float radius = Mathf.Max(0.01f, controller.CollisionRadius - ClearanceSkin);
@@ -282,15 +356,17 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
             Array.Resize(ref hits, hits.Length * 2);
         }
 
+        float nearestDistance = float.PositiveInfinity;
         for (int i = 0; i < count; i++)
         {
-            if (hits[i].distance > 0.001f && !IsIgnored(hits[i].collider))
+            if (!IsIgnored(hits[i].collider) && hits[i].distance < nearestDistance)
             {
-                return false;
+                nearestDistance = hits[i].distance;
+                blockingHit = hits[i];
             }
         }
 
-        return true;
+        return blockingHit.collider != null;
     }
 
     private bool IsIgnored(Collider collider)
