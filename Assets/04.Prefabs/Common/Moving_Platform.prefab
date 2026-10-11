@@ -64,6 +64,8 @@ MeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -85,9 +87,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!65 &4869464942783888139
 BoxCollider:
@@ -174,8 +178,8 @@ AudioSource:
   m_GameObject: {fileID: 5230550951126028021}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 24923f459557e4749beacbabe977d532, type: 3}
+  OutputAudioMixerGroup: {fileID: 6284930741028627716, guid: c0db99fd0891f8d4eb5cef3dd4c6c899, type: 2}
+  m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 24923f459557e4749beacbabe977d532, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
@@ -277,6 +281,7 @@ MonoBehaviour:
   targetTransform: {fileID: 0}
   animator: {fileID: 0}
   audioSource: {fileID: 0}
+  soundId: 10
   lastPosition: {x: 0, y: 0, z: 0}
   movementThreshold: 0.0001
   fadeOutDuration: 0.5
