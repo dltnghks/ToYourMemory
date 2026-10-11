@@ -110,7 +110,15 @@ public enum SoundId
     UiDialogueAdvance = 30,
     UiHintCheck = 31,
     UiPaperClose = 32,
-    UiPaperOpen = 33
+    UiPaperOpen = 33,
+    PlayerJump = 34,
+    BoxSlide = 35,
+    MusicBoxOpen = 36,
+    FabricSew = 37,
+    PlacementClear = 38,
+    UiDialogueText = 39,
+    UiTutorialCloseGauge = 40,
+    AlbumCardHover = 41
 }
 
 public enum FabricType

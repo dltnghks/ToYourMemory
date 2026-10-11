@@ -207,6 +207,45 @@ public sealed class AudioManagerPlaybackTests
         Assert.That(Source("Pooled SFX Source 1").timeSamples, Is.LessThan(1024));
     }
 
+    [TestCase(AudioChannel.Ui, false)]
+    [TestCase(AudioChannel.Sfx, true)]
+    public void LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio(AudioChannel channel, bool expectedPaused)
+    {
+        SerializedObject settings = new SerializedObject(definition);
+        settings.FindProperty("channel").intValue = (int)channel;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        IDisposable loop = manager.PlayLoop(SoundId.ObjectSlide);
+        try
+        {
+            loop.GetType().GetMethod("UpdateSource").Invoke(loop, new object[] { true });
+            AudioSource source = Source("Pooled SFX Source 1");
+            Assert.AreEqual(!expectedPaused, source.isPlaying);
+            Assert.AreEqual(channel == AudioChannel.Ui, source.ignoreListenerPause);
+            Assert.AreSame(channel == AudioChannel.Ui ? config.UiGroup : config.SfxGroup, source.outputAudioMixerGroup);
+        }
+        finally
+        {
+            loop.Dispose();
+        }
+    }
+
+    [Test]
+    public void PoolReuse_ResetsUiListenerPauseExceptionForWorldAudio()
+    {
+        SerializedObject settings = new SerializedObject(definition);
+        settings.FindProperty("channel").intValue = (int)AudioChannel.Ui;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        IDisposable loop = manager.PlayLoop(SoundId.ObjectSlide);
+        AudioSource source = Source("Pooled SFX Source 1");
+        Assert.IsTrue(source.ignoreListenerPause);
+        loop.Dispose();
+        settings.FindProperty("channel").intValue = (int)AudioChannel.Sfx;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        manager.Play(SoundId.ObjectSlide);
+        Assert.IsFalse(source.ignoreListenerPause);
+        Assert.AreSame(config.SfxGroup, source.outputAudioMixerGroup);
+    }
+
     private void SetRange(float start, float end, float fadeIn = 0f, float fadeOut = 0f)
     {
         SerializedObject serialized = new SerializedObject(definition);

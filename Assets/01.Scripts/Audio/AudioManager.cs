@@ -309,7 +309,7 @@ public sealed class AudioManager : MonoBehaviour
         source.transform.position = followTarget != null ? followTarget.position : transform.position;
         source.pitch = definition.GetPitch();
         source.spatialBlend = followTarget != null ? Mathf.Clamp01(definition.SpatialBlend) : 0f;
-        LoopPlayback playback = new LoopPlayback(this, source, followTarget);
+        LoopPlayback playback = new LoopPlayback(this, source, followTarget, definition.Channel != AudioChannel.Ui);
         loopPlaybacks.Add(playback);
         loopSources.Add(source);
         BeginPlayback(source, settings, definition.Channel,
@@ -757,6 +757,7 @@ public sealed class AudioManager : MonoBehaviour
     private void AssignOutputGroup(AudioSource source, AudioChannel channel)
     {
         source.outputAudioMixerGroup = GetOutputGroup(channel);
+        source.ignoreListenerPause = channel == AudioChannel.Ui;
         if (!hasValidMixerConfig)
         {
             source.volume = 0f;
@@ -904,18 +905,21 @@ public sealed class AudioManager : MonoBehaviour
         private readonly AudioSource source;
         private readonly Transform followTarget;
         private readonly bool followsTarget;
+        private readonly bool pauseWithGame;
         private bool isPaused;
 
-        public LoopPlayback(AudioManager manager, AudioSource source, Transform followTarget)
+        public LoopPlayback(AudioManager manager, AudioSource source, Transform followTarget, bool pauseWithGame)
         {
             this.manager = manager;
             this.source = source;
             this.followTarget = followTarget;
             followsTarget = followTarget != null;
+            this.pauseWithGame = pauseWithGame;
         }
 
         public bool UpdateSource(bool pause)
         {
+            pause = pause && pauseWithGame;
             if (source == null || !source.gameObject.activeInHierarchy || !source.enabled ||
                 !manager.playbackBySource.ContainsKey(source) ||
                 (followsTarget && (followTarget == null || !followTarget.gameObject.activeInHierarchy)))
