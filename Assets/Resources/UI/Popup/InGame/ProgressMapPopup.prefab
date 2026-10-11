@@ -72,7 +72,7 @@ MonoBehaviour:
   cancelSoundId: 6
   destinations:
   - chapterId: 1
-    slotButton: {fileID: 7802625989766577453}
+    slotButton: {fileID: 0}
     indexButton: {fileID: 5630145095963503326}
     progressImage: {fileID: 2257699412868357830}
     lockedOverlay: {fileID: 1014495297368290744}
@@ -349,8 +349,6 @@ GameObject:
   - component: {fileID: 1041}
   - component: {fileID: 1042}
   - component: {fileID: 1043}
-  - component: {fileID: 7802625989766577453}
-  - component: {fileID: 4013712680667999853}
   m_Layer: 5
   m_Name: MapSlotAttic
   m_TagString: Untagged
@@ -418,67 +416,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &7802625989766577453
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1040}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
-  m_Navigation:
-    m_Mode: 0
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 0
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
-  m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 1043}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &4013712680667999853
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1040}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
-  preset: {fileID: 11400000, guid: 3232cbe0dd81f9a429f5aaece4c0a086, type: 2}
-  motionTarget: {fileID: 1041}
-  bringToFrontOnHover: 0
-  bringMotionTargetToFrontOnHover: 0
-  hoverWhenDisabled: 1
 --- !u!1 &1050
 GameObject:
   m_ObjectHideFlags: 0
@@ -1055,6 +992,7 @@ GameObject:
   - component: {fileID: 1092}
   - component: {fileID: 1093}
   - component: {fileID: 5630145095963503326}
+  - component: {fileID: 6846932946784745285}
   m_Layer: 5
   m_Name: LabelAttic
   m_TagString: Untagged
@@ -1164,6 +1102,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6846932946784745285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: 3232cbe0dd81f9a429f5aaece4c0a086, type: 2}
+  motionTarget: {fileID: 1041}
+  bringToFrontOnHover: 0
+  bringMotionTargetToFrontOnHover: 0
+  hoverWhenDisabled: 1
 --- !u!1 &1100
 GameObject:
   m_ObjectHideFlags: 0

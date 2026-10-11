@@ -560,7 +560,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -269, y: -16.968}
-  m_SizeDelta: {x: 447, y: 461.0637}
+  m_SizeDelta: {x: 447, y: 516}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &800002
 MonoBehaviour:
@@ -2257,7 +2257,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -23798,6 +23798,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 545266990501000302, guid: 1c65d097c307ff54a8f49cec8a05e225, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 700001}
     - targetCorrespondingSourceObject: {fileID: 2843124048243660145, guid: 1c65d097c307ff54a8f49cec8a05e225, type: 3}
       insertIndex: 0
       addedObject: {fileID: 500001}
@@ -23816,9 +23819,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3145154401514508202, guid: 1c65d097c307ff54a8f49cec8a05e225, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3962755103691517177}
-    - targetCorrespondingSourceObject: {fileID: 545266990501000302, guid: 1c65d097c307ff54a8f49cec8a05e225, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 700001}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1c65d097c307ff54a8f49cec8a05e225, type: 3}
 --- !u!224 &1575056622009498967 stripped
