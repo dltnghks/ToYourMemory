@@ -4,6 +4,10 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
 {
+    private const string BoardPlacementPrefix = "LadderBoard";
+    private const string BracketPlacementPrefix = "LadderBracket";
+    private const string ScrewPlacementPrefix = "LadderScrew";
+
     private readonly HashSet<LadderScrewTarget> tightenedScrews = new HashSet<LadderScrewTarget>();
     private LadderScrewTarget[] screwTargets = new LadderScrewTarget[0];
     [SerializeField] private LadderScrewTarget[] initiallyTightenedScrews = new LadderScrewTarget[0];
@@ -33,6 +37,22 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
 
     protected override void OnPlacementCompleted()
     {
+        TryCompleteFromTightenedScrews();
+    }
+
+    protected override bool CanPlacePiece(PlacementPuzzlePiece piece)
+    {
+        if (BelongsToGroup(piece, BracketPlacementPrefix))
+        {
+            return ArePartsPlaced(BoardPlacementPrefix);
+        }
+
+        if (BelongsToGroup(piece, ScrewPlacementPrefix))
+        {
+            return ArePartsPlaced(BoardPlacementPrefix) && ArePartsPlaced(BracketPlacementPrefix);
+        }
+
+        return base.CanPlacePiece(piece);
     }
 
     public override void ResetPuzzle()
@@ -55,6 +75,8 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
     {
         return target != null &&
             target.IsPlaced &&
+            ArePartsPlaced(BoardPlacementPrefix) &&
+            ArePartsPlaced(BracketPlacementPrefix) &&
             Controller != null &&
             Controller.State == PuzzleState.InProgress;
     }
@@ -68,10 +90,7 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
 
         tightenedScrews.Add(target);
         Controller.SaveScrewProgress(target.ScrewId);
-        if (tightenedScrews.Count >= screwTargets.Length && screwTargets.Length > 0)
-        {
-            CompletePuzzle();
-        }
+        TryCompleteFromTightenedScrews();
     }
 
     protected override bool ApplyConfiguredInitialPlacements()
@@ -157,9 +176,38 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
 
     private void TryCompleteFromTightenedScrews()
     {
-        if (screwTargets.Length > 0 && tightenedScrews.Count >= screwTargets.Length)
+        if (screwTargets.Length > 0 && tightenedScrews.Count >= screwTargets.Length &&
+            ArePartsPlaced(BoardPlacementPrefix) && ArePartsPlaced(BracketPlacementPrefix) &&
+            ArePartsPlaced(ScrewPlacementPrefix))
         {
             CompletePuzzle();
         }
+    }
+
+    private bool ArePartsPlaced(string placementIdPrefix)
+    {
+        bool hasParts = false;
+        for (int i = 0; i < pieces.Length; i++)
+        {
+            PlacementPuzzlePiece piece = pieces[i];
+            if (!BelongsToGroup(piece, placementIdPrefix))
+            {
+                continue;
+            }
+
+            hasParts = true;
+            if (piece.CurrentSlot == null)
+            {
+                return false;
+            }
+        }
+
+        return hasParts;
+    }
+
+    private static bool BelongsToGroup(PlacementPuzzlePiece piece, string placementIdPrefix)
+    {
+        return piece != null && piece.PlacementId != null &&
+            piece.PlacementId.StartsWith(placementIdPrefix, System.StringComparison.Ordinal);
     }
 }

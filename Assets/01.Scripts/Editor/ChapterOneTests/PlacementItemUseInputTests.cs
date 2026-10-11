@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -59,6 +60,8 @@ public sealed class PlacementItemUseInputTests
         InvokeAwake(itemUse);
         InvokeAwake(popup);
         popup.InitializePuzzle(controller);
+        PlaceSupportingParts("LadderBoard");
+        PlaceSupportingParts("LadderBracket");
         piece = popup.GetComponentsInChildren<PlacementPuzzlePiece>(true)
             .First(candidate => candidate.CurrentSlot == null && candidate.GetComponent<LadderScrewTarget>() != null);
         slot = popup.GetComponentsInChildren<PlacementPuzzleSlot>(true)
@@ -215,12 +218,174 @@ public sealed class PlacementItemUseInputTests
         Assert.That(piece.CurrentSlot, Is.SameAs(slot));
     }
 
+    [Test]
+    public void Assembly_RequiresAllBoardsThenAllBracketsBeforeScrews()
+    {
+        popup.ResetPuzzle();
+        PlacementPuzzlePiece bracket = UnplacedParts("LadderBracket").First();
+        AssertPlacementBlocked(bracket);
+        AssertPlacementBlocked(piece);
+
+        PlacementPuzzlePiece[] boards = UnplacedParts("LadderBoard").Reverse().ToArray();
+        TryPlacePart(boards[0]);
+        AssertPlacementBlocked(bracket);
+        AssertPlacementBlocked(piece);
+
+        PlaceSupportingParts("LadderBoard");
+        TryPlacePart(bracket);
+        Assert.That(bracket.CurrentSlot, Is.Not.Null);
+        AssertPlacementBlocked(piece);
+
+        PlaceSupportingParts("LadderBracket");
+        PlacePiece();
+        Assert.That(piece.GetComponent<LadderScrewTarget>().CanUseItem(driver), Is.True);
+        Assert.That(controller.State, Is.EqualTo(PuzzleState.InProgress));
+    }
+
+    [TestCase("LadderBoard")]
+    [TestCase("LadderBracket")]
+    [TestCase("LadderScrew")]
+    public void Reopening_RestoresPlacementAndTheCurrentAssemblyStage(string stage)
+    {
+        popup.ResetPuzzle();
+        if (stage != "LadderBoard")
+        {
+            PlaceSupportingParts("LadderBoard");
+        }
+
+        if (stage == "LadderScrew")
+        {
+            PlaceSupportingParts("LadderBracket");
+        }
+
+        PlacementPuzzlePiece placedPart = UnplacedParts(stage).First();
+        TryPlacePart(placedPart);
+        Assert.That(placedPart.CurrentSlot, Is.Not.Null);
+        popup.Hide();
+        popup.InitializePuzzle(controller);
+        popup.Show();
+
+        Assert.That(placedPart.CurrentSlot, Is.Not.Null);
+        Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, placedPart.PlacementId, out _), Is.True);
+        if (stage == "LadderBoard")
+        {
+            AssertPlacementBlocked(UnplacedParts("LadderBracket").First());
+        }
+
+        if (stage != "LadderScrew")
+        {
+            AssertPlacementBlocked(UnplacedParts("LadderScrew").First());
+        }
+
+        PlacementPuzzlePiece nextPart = UnplacedParts(stage).Last();
+        TryPlacePart(nextPart);
+        Assert.That(nextPart.CurrentSlot, Is.Not.Null);
+    }
+
+    [TestCase("LadderBoard")]
+    [TestCase("LadderBracket")]
+    public void MissingSupport_BlocksPlacedScrewUseUntilRestored(string placementIdPrefix)
+    {
+        PlacePiece();
+        PlacementPuzzlePiece support = popup.GetComponentsInChildren<PlacementPuzzlePiece>(true)
+            .First(candidate => candidate.PlacementId.StartsWith(placementIdPrefix) &&
+                candidate.CurrentSlot != null && !IsInitialPlacement(candidate));
+        fixture.PuzzleProgress.RemovePlacement(controller.PuzzleId, support.PlacementId);
+        popup.InitializePuzzle(controller);
+
+        Assert.That(support.CurrentSlot, Is.Null);
+        Assert.That(piece.CurrentSlot, Is.SameAs(slot));
+        Assert.That(piece.GetComponent<LadderScrewTarget>().CanUseItem(driver), Is.False);
+
+        TryPlacePart(support);
+
+        Assert.That(support.CurrentSlot, Is.Not.Null);
+        Assert.That(piece.GetComponent<LadderScrewTarget>().CanUseItem(driver), Is.True);
+    }
+
+    [Test]
+    public void SavedTightenedScrews_DoNotCompletePuzzleWithAMissingBoard()
+    {
+        PlaceSupportingParts("LadderScrew");
+        foreach (LadderScrewTarget screw in popup.GetComponentsInChildren<LadderScrewTarget>(true))
+        {
+            fixture.PuzzleProgress.SaveScrewProgress(controller.PuzzleId, screw.ScrewId);
+        }
+
+        PlacementPuzzlePiece missingBoard = popup.GetComponentsInChildren<PlacementPuzzlePiece>(true)
+            .First(candidate => candidate.PlacementId.StartsWith("LadderBoard") && !IsInitialPlacement(candidate));
+        fixture.PuzzleProgress.RemovePlacement(controller.PuzzleId, missingBoard.PlacementId);
+        popup.InitializePuzzle(controller);
+
+        Assert.That(missingBoard.CurrentSlot, Is.Null);
+        Assert.That(controller.State, Is.EqualTo(PuzzleState.InProgress));
+        TryPlacePart(missingBoard);
+        Assert.That(controller.IsSolved, Is.True);
+    }
+
     private void PlacePiece()
     {
         piece.OnBeginDrag(pointer);
         slot.OnDrop(pointer);
         piece.OnEndDrag(pointer);
         Assert.That(piece.CurrentSlot, Is.SameAs(slot));
+    }
+
+    private void PlaceSupportingParts(string placementIdPrefix)
+    {
+        foreach (PlacementPuzzlePiece support in UnplacedParts(placementIdPrefix).Reverse().ToArray())
+        {
+            TryPlacePart(support);
+            Assert.That(support.CurrentSlot, Is.Not.Null, support.PlacementId);
+        }
+    }
+
+    private IEnumerable<PlacementPuzzlePiece> UnplacedParts(string placementIdPrefix)
+    {
+        return popup.GetComponentsInChildren<PlacementPuzzlePiece>(true)
+            .Where(candidate => candidate.PlacementId.StartsWith(placementIdPrefix) && candidate.CurrentSlot == null);
+    }
+
+    private void TryPlacePart(PlacementPuzzlePiece part)
+    {
+        PlacementPuzzleSlot[] availableSlots = popup.GetComponentsInChildren<PlacementPuzzleSlot>(true)
+            .Where(candidate => candidate.CurrentPiece == null &&
+                ((!string.IsNullOrEmpty(part.PlacementGroupId) && candidate.AcceptedGroupId == part.PlacementGroupId) ||
+                candidate.AcceptedPlacementId == part.PlacementId)).ToArray();
+        PlacementPuzzleSlot partSlot = availableSlots.FirstOrDefault(candidate => candidate.AcceptedPlacementId == part.PlacementId)
+            ?? availableSlots.First();
+        PointerEventData partPointer = new PointerEventData(null)
+        {
+            pointerDrag = part.gameObject
+        };
+        part.OnBeginDrag(partPointer);
+        partSlot.OnDrop(partPointer);
+        part.OnEndDrag(partPointer);
+    }
+
+    private void AssertPlacementBlocked(PlacementPuzzlePiece part)
+    {
+        Transform parent = part.transform.parent;
+        Vector2 position = part.RectTransform.anchoredPosition;
+        TryPlacePart(part);
+        Assert.That(part.CurrentSlot, Is.Null, part.PlacementId);
+        Assert.That(part.transform.parent, Is.SameAs(parent));
+        Assert.That(part.RectTransform.anchoredPosition, Is.EqualTo(position));
+        Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, part.PlacementId, out _), Is.False);
+    }
+
+    private bool IsInitialPlacement(PlacementPuzzlePiece part)
+    {
+        SerializedProperty placements = new SerializedObject(popup).FindProperty("initialPlacements");
+        for (int i = 0; i < placements.arraySize; i++)
+        {
+            if (placements.GetArrayElementAtIndex(i).FindPropertyRelative("piece").objectReferenceValue == part)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void AssertRestoredSlot(Vector2 position)

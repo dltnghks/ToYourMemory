@@ -93,7 +93,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     internal bool BeginDrag(PlacementPuzzlePiece piece, PointerEventData eventData)
     {
         if (piece == null || Controller == null || Controller.State != PuzzleState.InProgress ||
-            IsObjectDragBlocked || activePiece != null)
+            IsObjectDragBlocked || activePiece != null || !CanPlacePiece(piece))
         {
             return false;
         }
@@ -235,7 +235,8 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             return;
         }
 
-        if (slot == null || piece == null || piece != activePiece || Controller == null || Controller.State != PuzzleState.InProgress)
+        if (slot == null || piece == null || piece != activePiece || Controller == null ||
+            Controller.State != PuzzleState.InProgress || !CanPlacePiece(piece))
         {
             return;
         }
@@ -271,6 +272,11 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     protected virtual void OnPieceSnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
     {
+    }
+
+    protected virtual bool CanPlacePiece(PlacementPuzzlePiece piece)
+    {
+        return true;
     }
 
     protected virtual void OnPieceUnsnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
