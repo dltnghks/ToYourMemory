@@ -16,7 +16,17 @@ MonoBehaviour:
   channel: 3
   clips:
   - {fileID: 8300000, guid: 2155404b256e2b143a1dc1740f9c1247, type: 3}
-  - {fileID: 8300000, guid: cd43908bc61e75b439b6f22f813a5b6d, type: 3}
+  clipSettings:
+  - clip: {fileID: 8300000, guid: 2155404b256e2b143a1dc1740f9c1247, type: 3}
+    startSeconds: 0.21
+    endSeconds: 0.335
+    fadeInSeconds: 0.004
+    fadeOutSeconds: 0.025
+  - clip: {fileID: 8300000, guid: cd43908bc61e75b439b6f22f813a5b6d, type: 3}
+    startSeconds: 0.03
+    endSeconds: 0.205
+    fadeInSeconds: 0.004
+    fadeOutSeconds: 0.025
   volume: 1
-  pitchRange: {x: 0.95, y: 1.05}
+  pitchRange: {x: 0.97, y: 1.03}
   spatialBlend: 1
