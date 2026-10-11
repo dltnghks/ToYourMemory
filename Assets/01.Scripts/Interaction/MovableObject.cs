@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 [RequireComponent(typeof(Rigidbody))]
-[RequireComponent(typeof(RendererInteractionHighlight))]
 public sealed class MovableObject : MonoBehaviour, IForwardInteractable
 {
     [SerializeField] private bool canGrab = true;
@@ -37,10 +36,6 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
         grabRigidbody = GetComponent<Rigidbody>();
         lastPhysicsPosition = grabRigidbody.position;
         movementDust = GetComponent<MovementDustVfx>();
-        if (GetComponent<RendererInteractionHighlight>() == null)
-        {
-            gameObject.AddComponent<RendererInteractionHighlight>();
-        }
     }
 
     private void FixedUpdate()

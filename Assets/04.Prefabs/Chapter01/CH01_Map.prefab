@@ -1385,7 +1385,6 @@ GameObject:
   m_Component:
   - component: {fileID: 28779455872374444}
   - component: {fileID: 4149874740777911627}
-  - component: {fileID: 5923784337302094803}
   - component: {fileID: 2159193419441890641}
   - component: {fileID: 6671675614247163557}
   m_Layer: 0
@@ -1441,21 +1440,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &5923784337302094803
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 403405736994092993}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
-  targetRenderers: []
-  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
-  highlightStrength: 0.55
 --- !u!114 &2159193419441890641
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9270,7 +9254,6 @@ GameObject:
   - component: {fileID: 7192951683044795063}
   - component: {fileID: 1383269998633090816}
   - component: {fileID: 8414503929143870693}
-  - component: {fileID: 7194522501807600374}
   - component: {fileID: 2800684713455478586}
   - component: {fileID: 4179833466570763015}
   m_Layer: 0
@@ -9340,22 +9323,6 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 112
   m_CollisionDetection: 0
---- !u!114 &7194522501807600374
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4292316997463530112}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
-  targetRenderers:
-  - {fileID: 2988913704191037820}
-  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
-  highlightStrength: 0.55
 --- !u!114 &2800684713455478586
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15867,7 +15834,6 @@ GameObject:
   - component: {fileID: 2300958131649926789}
   - component: {fileID: 4035213060253420704}
   - component: {fileID: 1557869315425284225}
-  - component: {fileID: 181882278431555137}
   - component: {fileID: 1506595398457153836}
   - component: {fileID: 7202102613185241122}
   m_Layer: 0
@@ -15937,22 +15903,6 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 112
   m_CollisionDetection: 0
---- !u!114 &181882278431555137
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7259919459377644394}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
-  targetRenderers:
-  - {fileID: 173402589891875280}
-  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
-  highlightStrength: 0.55
 --- !u!114 &1506595398457153836
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17179,7 +17129,6 @@ GameObject:
   - component: {fileID: 6080394061325713282}
   - component: {fileID: 7528489402180770317}
   - component: {fileID: 3790681972207286852}
-  - component: {fileID: 5378619409892912268}
   - component: {fileID: 4751146269869806207}
   - component: {fileID: 3314346218026143464}
   m_Layer: 0
@@ -17249,22 +17198,6 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 112
   m_CollisionDetection: 0
---- !u!114 &5378619409892912268
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7732279989240644408}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4707682db27a4c77b069b4f883832cfe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RendererInteractionHighlight
-  targetRenderers:
-  - {fileID: 8852479996027664131}
-  highlightColor: {r: 1, g: 0.97, b: 0.75, a: 1}
-  highlightStrength: 0.55
 --- !u!114 &4751146269869806207
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23077,6 +23010,14 @@ PrefabInstance:
       propertyPath: ShapeModule.radiusThickness
       value: 0.3
       objectReference: {fileID: 0}
+    - target: {fileID: 4469209761434455219, guid: 2e3ba92636f0a4e46ad89c9375834d68, type: 3}
+      propertyPath: InitialModule.startSizeY.minMaxState
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4469209761434455219, guid: 2e3ba92636f0a4e46ad89c9375834d68, type: 3}
+      propertyPath: InitialModule.startSizeZ.minMaxState
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 7225525532351300406, guid: 2e3ba92636f0a4e46ad89c9375834d68, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -23247,6 +23188,14 @@ PrefabInstance:
     - target: {fileID: 4469209761434455219, guid: 2e3ba92636f0a4e46ad89c9375834d68, type: 3}
       propertyPath: ShapeModule.radiusThickness
       value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4469209761434455219, guid: 2e3ba92636f0a4e46ad89c9375834d68, type: 3}
+      propertyPath: InitialModule.startSizeY.minMaxState
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4469209761434455219, guid: 2e3ba92636f0a4e46ad89c9375834d68, type: 3}
+      propertyPath: InitialModule.startSizeZ.minMaxState
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7225525532351300406, guid: 2e3ba92636f0a4e46ad89c9375834d68, type: 3}
       propertyPath: m_LocalPosition.x
