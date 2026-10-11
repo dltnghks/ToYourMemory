@@ -1191,7 +1191,7 @@ PrefabInstance:
     - target: {fileID: -743576993245717789, guid: 5b5da6c431ba8654a979d06626a858f6, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: bd17c5ab42301ce4ba3dd6abd0961405, type: 2}
+      objectReference: {fileID: 2100000, guid: 5bf9f24659e86e94cb4f4311ec251d03, type: 2}
     - target: {fileID: -675234396959559668, guid: 5b5da6c431ba8654a979d06626a858f6, type: 3}
       propertyPath: m_LocalScale.x
       value: 8.034251
@@ -1291,7 +1291,7 @@ PrefabInstance:
     - target: {fileID: -37084852752357045, guid: 5b5da6c431ba8654a979d06626a858f6, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 4396ae6163d195141896b35abefed1b2, type: 2}
+      objectReference: {fileID: 2100000, guid: aa760de93f4e0e24dabe9168283b0231, type: 2}
     - target: {fileID: -20200458057070142, guid: 5b5da6c431ba8654a979d06626a858f6, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 2147483647
@@ -1370,7 +1370,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: c2e1a2c55e1ea80439029288d927f74f, type: 2}
     - target: {fileID: 919132149155446097, guid: 5b5da6c431ba8654a979d06626a858f6, type: 3}
       propertyPath: m_Name
-      value: wall_follr_02
+      value: Ch_02
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 5b5da6c431ba8654a979d06626a858f6, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -2597,27 +2597,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3afd9ad4bfe54dc4d9c6dbb8ee396184, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3afd9ad4bfe54dc4d9c6dbb8ee396184, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3afd9ad4bfe54dc4d9c6dbb8ee396184, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3afd9ad4bfe54dc4d9c6dbb8ee396184, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 6.36
+      value: 23.9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3afd9ad4bfe54dc4d9c6dbb8ee396184, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -3.33
+      value: 14.4
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3afd9ad4bfe54dc4d9c6dbb8ee396184, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -9.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3afd9ad4bfe54dc4d9c6dbb8ee396184, type: 3}
       propertyPath: m_LocalRotation.w
@@ -4072,8 +4072,8 @@ MonoBehaviour:
   m_IsGlobal: 1
   priority: 0
   blendDistance: 0
-  weight: 0.5
-  sharedProfile: {fileID: 11400000, guid: 2b3142f0430ce144490e7c22fcf8713b, type: 2}
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: e2d9944879e89dd459e37078def8a68c, type: 2}
 --- !u!4 &961860119
 Transform:
   m_ObjectHideFlags: 0
@@ -5029,6 +5029,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2a1d9f3630a2f6459a3d10c8e9a014e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MailoAnimationController
+  footstepSoundId: 7
+  footstepVolume: 1
 --- !u!95 &1657337593
 Animator:
   serializedVersion: 7
