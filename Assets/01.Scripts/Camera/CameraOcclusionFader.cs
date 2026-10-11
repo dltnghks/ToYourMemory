@@ -8,6 +8,7 @@ public sealed class CameraOcclusionFader : IDisposable
     private RaycastHit[] hits = new RaycastHit[32];
     private Collider[] overlaps = new Collider[16];
     private readonly HashSet<Renderer> blockedRenderers = new HashSet<Renderer>();
+    private readonly HashSet<Renderer> interactionRenderers = new HashSet<Renderer>();
     private readonly Dictionary<Renderer, FadeState> states = new Dictionary<Renderer, FadeState>();
     private readonly List<Renderer> releaseBuffer = new List<Renderer>();
 
@@ -21,6 +22,7 @@ public sealed class CameraOcclusionFader : IDisposable
             return;
         }
 
+        CollectInteractionRenderers();
         Vector3 direction = target.position - camera.position;
         float distance = direction.magnitude;
         radius = Mathf.Max(0.001f, radius);
@@ -83,7 +85,7 @@ public sealed class CameraOcclusionFader : IDisposable
         float step = Mathf.Max(0f, deltaTime);
         foreach (Renderer renderer in blocked)
         {
-            if (renderer != null && !states.ContainsKey(renderer))
+            if (renderer != null && !IsInteractionRenderer(renderer) && !states.ContainsKey(renderer))
             {
                 states.Add(renderer, new FadeState(renderer));
             }
@@ -94,6 +96,12 @@ public sealed class CameraOcclusionFader : IDisposable
         {
             FadeState state = entry.Value;
             if (entry.Key == null)
+            {
+                releaseBuffer.Add(entry.Key);
+                continue;
+            }
+
+            if (IsInteractionRenderer(entry.Key))
             {
                 releaseBuffer.Add(entry.Key);
                 continue;
@@ -132,7 +140,37 @@ public sealed class CameraOcclusionFader : IDisposable
 
         states.Clear();
         blockedRenderers.Clear();
+        interactionRenderers.Clear();
         releaseBuffer.Clear();
+    }
+
+    private void CollectInteractionRenderers()
+    {
+        interactionRenderers.Clear();
+        // Highlight mappings also cover interactive visuals stored outside the collider hierarchy.
+        IReadOnlyList<RendererInteractionHighlight> highlights = RendererInteractionHighlight.ActiveHighlights;
+        for (int i = 0; i < highlights.Count; i++)
+        {
+            Renderer[] renderers = highlights[i].TargetRenderers;
+            if (renderers == null)
+            {
+                continue;
+            }
+
+            for (int j = 0; j < renderers.Length; j++)
+            {
+                if (renderers[j] != null)
+                {
+                    interactionRenderers.Add(renderers[j]);
+                }
+            }
+        }
+    }
+
+    private bool IsInteractionRenderer(Renderer renderer)
+    {
+        return interactionRenderers.Contains(renderer) ||
+            renderer.GetComponentInParent<IInteractionTarget>(true) != null;
     }
 
     private sealed class FadeState

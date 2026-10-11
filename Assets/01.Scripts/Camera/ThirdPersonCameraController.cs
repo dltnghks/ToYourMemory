@@ -1,3 +1,4 @@
+using StarterAssets;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -6,20 +7,16 @@ using UnityEngine.InputSystem;
 // Update the orbit target before CinemachineBrain evaluates its cameras at order 100.
 [DefaultExecutionOrder(50)]
 [DisallowMultipleComponent]
-[RequireComponent(typeof(QuarterViewCameraController))]
-public sealed class ThirdPersonCameraTestController : MonoBehaviour
+public sealed class ThirdPersonCameraController : MonoBehaviour
 {
     [Header("Camera References")]
-    [SerializeField] private QuarterViewCameraController fixedViewController;
     [SerializeField] private CinemachineCamera thirdPersonCamera;
     [SerializeField] private CinemachineThirdPersonFollow thirdPersonFollow;
     [SerializeField] private Transform orbitTarget;
     [SerializeField] private Transform playerRoot;
     [SerializeField] private Transform cameraTransform;
 
-    [Header("Test Controls")]
-    [SerializeField] private bool startInThirdPerson;
-    [SerializeField] private Key toggleKey = Key.F4;
+    [Header("Orbit Controls")]
     [Tooltip("Hold the right mouse button to orbit without locking the interaction cursor.")]
     [SerializeField] private Vector2 orbitSensitivity = new Vector2(0.12f, 0.12f);
     [SerializeField] private float initialPitch = 20f;
@@ -32,6 +29,12 @@ public sealed class ThirdPersonCameraTestController : MonoBehaviour
     [SerializeField, Min(0.1f)] private float minimumDistance = 0.65f;
     [SerializeField, Min(0.1f)] private float maximumDistance = 2.5f;
 
+    [Header("Obstacle Avoidance")]
+    [Tooltip("Solid collision layers that the camera cannot pass through. Player and interaction triggers are ignored.")]
+    [SerializeField] private LayerMask collisionLayers = 1;
+    [SerializeField, Min(0.01f)] private float collisionRadius = 0.2f;
+    [SerializeField, Min(0f)] private float collisionReturnDamping = 0.2f;
+
     [Header("Obstruction Fade")]
     [SerializeField, Min(0.01f)] private float obstructionRadius = 0.15f;
     [SerializeField] private LayerMask obstructionLayers = ~0;
@@ -42,45 +45,49 @@ public sealed class ThirdPersonCameraTestController : MonoBehaviour
     private readonly CameraOcclusionFader occlusionFader = new CameraOcclusionFader();
     private PlayerStateController playerState;
     private bool initialized;
-    private bool fixedViewWasEnabled;
-    private bool isThirdPersonActive;
     private float orbitPitch;
     private float orbitYaw;
     private float zoomDistance;
 
-    public bool IsThirdPersonActive => isThirdPersonActive;
-
     private void Awake()
     {
-        if (fixedViewController == null)
-        {
-            fixedViewController = GetComponent<QuarterViewCameraController>();
-        }
-
         if (playerRoot == null)
         {
             playerRoot = transform;
         }
 
-        if (fixedViewController == null || thirdPersonCamera == null || thirdPersonFollow == null ||
+        if (thirdPersonCamera == null || thirdPersonFollow == null ||
             orbitTarget == null || cameraTransform == null)
         {
-            Debug.LogError("Third person test camera references are missing.", this);
+            Debug.LogError("Third person camera references are missing.", this);
             enabled = false;
             return;
         }
 
         playerState = GetComponent<PlayerStateController>();
-        fixedViewWasEnabled = fixedViewController.enabled;
+        ThirdPersonController movement = GetComponent<ThirdPersonController>();
+        if (movement != null)
+        {
+            movement.LockCameraPosition = true;
+        }
+
         initialized = true;
     }
 
     private void OnEnable()
     {
-        if (initialized)
+        if (!initialized)
         {
-            SetThirdPersonActive(startInThirdPerson);
+            return;
         }
+
+        orbitPitch = Mathf.Clamp(initialPitch, minimumPitch, maximumPitch);
+        orbitYaw = playerRoot.eulerAngles.y;
+        zoomDistance = Mathf.Clamp(initialDistance, minimumDistance, maximumDistance);
+        ApplyOrbitPose();
+        thirdPersonCamera.enabled = true;
+        thirdPersonCamera.PreviousStateIsValid = false;
+        CinemachineCore.CameraUpdatedEvent.AddListener(HandleCameraUpdated);
     }
 
     private void Update()
@@ -90,14 +97,8 @@ public sealed class ThirdPersonCameraTestController : MonoBehaviour
             return;
         }
 
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && toggleKey != Key.None && keyboard[toggleKey].wasPressedThisFrame)
-        {
-            ToggleCamera();
-        }
-
         Mouse mouse = Mouse.current;
-        if (!isThirdPersonActive || mouse == null ||
+        if (mouse == null ||
             (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
         {
             return;
@@ -125,70 +126,43 @@ public sealed class ThirdPersonCameraTestController : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!isThirdPersonActive)
+        if (!initialized)
         {
             return;
         }
 
         ApplyOrbitPose();
+    }
+
+    private void HandleCameraUpdated(CinemachineBrain brain)
+    {
+        if (!initialized || brain == null || brain.transform != cameraTransform)
+        {
+            return;
+        }
+
         occlusionFader.Update(cameraTransform, orbitTarget, playerRoot, obstructionRadius,
             obstructionLayers, fadeAlpha, fadeSpeed, fadeReleaseDelay, Time.deltaTime);
     }
 
     private void OnDisable()
     {
+        CinemachineCore.CameraUpdatedEvent.RemoveListener(HandleCameraUpdated);
         occlusionFader.Dispose();
         if (!initialized)
         {
             return;
         }
 
-        isThirdPersonActive = false;
         if (thirdPersonCamera != null)
         {
             thirdPersonCamera.enabled = false;
-        }
-
-        if (fixedViewController != null)
-        {
-            fixedViewController.enabled = fixedViewWasEnabled;
-        }
-    }
-
-    [ContextMenu("Toggle Test Camera (Play Mode)")]
-    public void ToggleCamera()
-    {
-        SetThirdPersonActive(!isThirdPersonActive);
-    }
-
-    public void SetThirdPersonActive(bool active)
-    {
-        if (!Application.isPlaying || !initialized || !isActiveAndEnabled)
-        {
-            return;
-        }
-
-        if (active && !isThirdPersonActive)
-        {
-            orbitPitch = Mathf.Clamp(initialPitch, minimumPitch, maximumPitch);
-            orbitYaw = playerRoot.eulerAngles.y;
-            zoomDistance = Mathf.Clamp(initialDistance, minimumDistance, maximumDistance);
-            ApplyOrbitPose();
-            thirdPersonCamera.PreviousStateIsValid = false;
-        }
-
-        isThirdPersonActive = active;
-        fixedViewController.enabled = active ? false : fixedViewWasEnabled;
-        thirdPersonCamera.enabled = active;
-        if (!active)
-        {
-            occlusionFader.Dispose();
         }
     }
 
     public void AdjustZoom(float steps)
     {
-        if (!isThirdPersonActive)
+        if (!initialized)
         {
             return;
         }
@@ -203,12 +177,21 @@ public sealed class ThirdPersonCameraTestController : MonoBehaviour
     {
         orbitTarget.rotation = Quaternion.Euler(orbitPitch, orbitYaw, 0f);
         thirdPersonFollow.CameraDistance = zoomDistance;
+        thirdPersonFollow.AvoidObstacles.Enabled = true;
+        thirdPersonFollow.AvoidObstacles.CollisionFilter = collisionLayers;
+        thirdPersonFollow.AvoidObstacles.IgnoreTag = "Player";
+        thirdPersonFollow.AvoidObstacles.CameraRadius = collisionRadius;
+        thirdPersonFollow.AvoidObstacles.DampingIntoCollision = 0f;
+        thirdPersonFollow.AvoidObstacles.DampingFromCollision = collisionReturnDamping;
     }
 
     private bool CanReadInput()
     {
         UIManager ui = GameServices.UI;
-        return Time.timeScale > 0f && (ui == null || !ui.HasOpenPopup) &&
+        GameManager manager = GameServices.Manager;
+        return initialized && Time.timeScale > 0f &&
+            (manager == null || manager.CurrentState == GameState.Playing) &&
+            (ui == null || !ui.HasOpenPopup) &&
             (playerState == null || !playerState.HasLockState);
     }
 
@@ -221,5 +204,7 @@ public sealed class ThirdPersonCameraTestController : MonoBehaviour
         initialDistance = Mathf.Clamp(initialDistance, minimumDistance, maximumDistance);
         orbitSensitivity.x = Mathf.Max(0f, orbitSensitivity.x);
         orbitSensitivity.y = Mathf.Max(0f, orbitSensitivity.y);
+        collisionRadius = Mathf.Max(0.01f, collisionRadius);
+        collisionReturnDamping = Mathf.Max(0f, collisionReturnDamping);
     }
 }

@@ -748,7 +748,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
-  fadeEnabled: 1
+  fadeEnabled: 0
   renderers:
   - {fileID: 6726861650646036778}
   - {fileID: 3620839686264858364}
@@ -2403,6 +2403,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4199950052028233857}
   - component: {fileID: 7803566242622693178}
+  - component: {fileID: 8658948675432080237}
   m_Layer: 0
   m_Name: Collision
   m_TagString: Untagged
@@ -2446,6 +2447,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.6567441, y: 0.4734305, z: 0.33765447}
   m_Center: {x: -0.15954494, y: 0.0066581666, z: 0}
+--- !u!114 &8658948675432080237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1040885297726182006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
+  fadeEnabled: 1
+  renderers:
+  - {fileID: 5062358350740933906}
 --- !u!1 &1045485355147039976
 GameObject:
   m_ObjectHideFlags: 0
@@ -4594,6 +4610,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8504773970548570978}
   - component: {fileID: 5923888113892533968}
+  - component: {fileID: 4824788704404043899}
   m_Layer: 0
   m_Name: Collision
   m_TagString: Untagged
@@ -4637,6 +4654,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.33933055, y: 0.46830148, z: 0.15563397}
   m_Center: {x: -0.0005776435, y: -0.0005776435, z: 0}
+--- !u!114 &4824788704404043899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1805743459653023523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
+  fadeEnabled: 1
+  renderers:
+  - {fileID: 6354579042833746654}
 --- !u!1 &1807702165476283562
 GameObject:
   m_ObjectHideFlags: 0
@@ -5889,7 +5921,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
-  fadeEnabled: 1
+  fadeEnabled: 0
   renderers:
   - {fileID: 6726861650646036778}
   - {fileID: 3620839686264858364}
@@ -7425,6 +7457,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5086622111008501865}
   - component: {fileID: 8899931224376917910}
+  - component: {fileID: 3693964940160426487}
   m_Layer: 0
   m_Name: Collision
   m_TagString: Untagged
@@ -7468,6 +7501,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.25295684, y: 0.3446988, z: 0.2242378}
   m_Center: {x: 0, y: -0.000000007450581, z: -0.014359474}
+--- !u!114 &3693964940160426487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3516549625296676634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
+  fadeEnabled: 1
+  renderers:
+  - {fileID: 437511482726766}
 --- !u!1 &3570554817554743212
 GameObject:
   m_ObjectHideFlags: 0
@@ -9262,7 +9310,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
-  fadeEnabled: 1
+  fadeEnabled: 0
   renderers:
   - {fileID: 2988913704191037820}
 --- !u!54 &8414503929143870693
@@ -9426,7 +9474,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
-  fadeEnabled: 1
+  fadeEnabled: 0
   renderers:
   - {fileID: 8154508430629547479}
   - {fileID: 4596286775484895610}
@@ -14844,7 +14892,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
-  fadeEnabled: 1
+  fadeEnabled: 0
   renderers:
   - {fileID: 735513124959181165}
 --- !u!114 &7679947326764644226
@@ -15555,7 +15603,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
-  fadeEnabled: 1
+  fadeEnabled: 0
   renderers:
   - {fileID: 2433756353442352475}
   - {fileID: 8865402424261750305}
@@ -15859,7 +15907,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
-  fadeEnabled: 1
+  fadeEnabled: 0
   renderers:
   - {fileID: 173402589891875280}
 --- !u!54 &1557869315425284225
@@ -16100,6 +16148,7 @@ GameObject:
   m_Component:
   - component: {fileID: 605103979203137061}
   - component: {fileID: 3884895162871701421}
+  - component: {fileID: 6365745441261118692}
   m_Layer: 0
   m_Name: Collision
   m_TagString: Untagged
@@ -16144,6 +16193,21 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 7cbaeafb79845ce40a3beebed85135a0, type: 2}
+--- !u!114 &6365745441261118692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7295628292844344829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
+  fadeEnabled: 1
+  renderers:
+  - {fileID: 4067361563706728934}
 --- !u!1 &7297437022301457276
 GameObject:
   m_ObjectHideFlags: 0
@@ -17155,7 +17219,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
-  fadeEnabled: 1
+  fadeEnabled: 0
   renderers:
   - {fileID: 8852479996027664131}
 --- !u!54 &3790681972207286852
@@ -19775,9 +19839,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eafb1a4f359086469ea941bbc86ac78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraOccluder
-  fadeEnabled: 1
-  renderers:
-  - {fileID: 0}
+  fadeEnabled: 0
+  renderers: []
 --- !u!1 &9070625858676411153
 GameObject:
   m_ObjectHideFlags: 0

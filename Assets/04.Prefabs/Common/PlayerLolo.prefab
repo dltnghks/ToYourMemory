@@ -45,7 +45,6 @@ GameObject:
   - component: {fileID: 1309464965436692904}
   - component: {fileID: 2237971069409349437}
   - component: {fileID: 7087115294835411253}
-  - component: {fileID: 6338420939911754407}
   - component: {fileID: 95637063402773209}
   - component: {fileID: 7254295100076653453}
   - component: {fileID: 8686162658379940400}
@@ -197,32 +196,6 @@ MonoBehaviour:
   debugContactTarget: 
   debugBlockReason: 
   debugGrabHoldTimer: 0
---- !u!114 &6338420939911754407
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 937053939631399678}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a3e4bbfcb8d4c9ea68cf7efb7bc0a91, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  cameraTransform: {fileID: 717910603088811657}
-  thirdPersonFollow: {fileID: 3746516437621341071}
-  target: {fileID: 7124448869107500046}
-  targetRoot: {fileID: 7974919199771058684}
-  pitch: 15
-  yaw: 0
-  fixedCameraDistance: 3
-  obstructionRadius: 0.25
-  fadeAlpha: 0.35
-  fadeSpeed: 12
-  obstructionLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  fadeReleaseDelay: 0.12
 --- !u!114 &95637063402773209
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -357,7 +330,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   yThreshold: -5
-  vCam: {fileID: 3783886470883851258}
+  vCam: {fileID: 6904787933881424522}
   respawnSoundId: 9
   resetCameraOnRespawn: 0
 --- !u!114 &2784292453850770678
@@ -392,15 +365,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4552b7daf6d7d7f4a8232ff3416a431f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCameraTestController
-  fixedViewController: {fileID: 6338420939911754407}
+  m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCameraController
   thirdPersonCamera: {fileID: 6904787933881424522}
   thirdPersonFollow: {fileID: 8460765343346939281}
   orbitTarget: {fileID: 731630981269451128}
   playerRoot: {fileID: 7974919199771058684}
   cameraTransform: {fileID: 717910603088811657}
-  startInThirdPerson: 0
-  toggleKey: 97
   orbitSensitivity: {x: 0.12, y: 0.12}
   initialPitch: 20
   minimumPitch: -15
@@ -409,6 +379,11 @@ MonoBehaviour:
   initialDistance: 1.4
   minimumDistance: 0.65
   maximumDistance: 2.5
+  collisionLayers:
+    serializedVersion: 2
+    m_Bits: 1
+  collisionRadius: 0.2
+  collisionReturnDamping: 0.2
   obstructionRadius: 0.15
   obstructionLayers:
     serializedVersion: 2
@@ -490,7 +465,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 717910603088811657}
-  - {fileID: 204594443782932832}
   - {fileID: 3442256066234571414}
   m_Father: {fileID: 3591354356267311450}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -729,126 +703,6 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6771989979830673253}
   m_Enabled: 1
---- !u!1 &8838547987369936309
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 204594443782932832}
-  - component: {fileID: 3783886470883851258}
-  - component: {fileID: 3746516437621341071}
-  - component: {fileID: 990345033302883369}
-  m_Layer: 0
-  m_Name: PlayerFollowCamera
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &204594443782932832
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8838547987369936309}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0.1305262, y: 0, z: 0, w: 0.9914449}
-  m_LocalPosition: {x: 0, y: 0.78391063, z: -1.7925012}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6134422141879130814}
-  m_LocalEulerAnglesHint: {x: -0.09, y: 0, z: 0}
---- !u!114 &3783886470883851258
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8838547987369936309}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Priority:
-    Enabled: 1
-    m_Value: 10
-  OutputChannel: 1
-  StandbyUpdate: 2
-  m_StreamingVersion: 20241001
-  m_LegacyPriority: 0
-  Target:
-    TrackingTarget: {fileID: 7124448869107500046}
-    LookAtTarget: {fileID: 0}
-    CustomLookAtTarget: 0
-  Lens:
-    FieldOfView: 40
-    OrthographicSize: 10
-    NearClipPlane: 0.2
-    FarClipPlane: 500
-    Dutch: 0
-    ModeOverride: 0
-    PhysicalProperties:
-      GateFit: 2
-      SensorSize: {x: 1, y: 1}
-      LensShift: {x: 0, y: 0}
-      FocusDistance: 10
-      Iso: 200
-      ShutterSpeed: 0.005
-      Aperture: 16
-      BladeCount: 5
-      Curvature: {x: 2, y: 11}
-      BarrelClipping: 0.25
-      Anamorphism: 0
-  BlendHint: 0
---- !u!114 &3746516437621341071
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8838547987369936309}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 625c14eee3ad46c99df7c7c891ef668a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Damping: {x: 0, y: 0.25, z: 0.6}
-  ShoulderOffset: {x: 0, y: -4.2, z: 0.07}
-  VerticalArmLength: 4
-  CameraSide: 0
-  CameraDistance: 3
-  AvoidObstacles:
-    Enabled: 0
-    CollisionFilter:
-      serializedVersion: 2
-      m_Bits: 1
-    IgnoreTag: Player
-    CameraRadius: 0.15
-    DampingIntoCollision: 0
-    DampingFromCollision: 0
---- !u!114 &990345033302883369
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8838547987369936309}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  NoiseProfile: {fileID: 11400000, guid: 46965f9cbaf525742a6da4c2172a99cd, type: 2}
-  PivotOffset: {x: 0, y: 0, z: 1}
-  AmplitudeGain: 0.5
-  FrequencyGain: 0.3
-  m_NoiseOffsets: {x: -451.37964, y: 684.7062, z: 648.0488}
 --- !u!1 &9161639411587616669
 GameObject:
   m_ObjectHideFlags: 0
@@ -861,7 +715,7 @@ GameObject:
   - component: {fileID: 6904787933881424522}
   - component: {fileID: 8460765343346939281}
   m_Layer: 0
-  m_Name: PlayerThirdPersonTestCamera
+  m_Name: PlayerFollowCamera
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -889,7 +743,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9161639411587616669}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
   m_Name: 
@@ -908,7 +762,7 @@ MonoBehaviour:
   Lens:
     FieldOfView: 55
     OrthographicSize: 10
-    NearClipPlane: 0.2
+    NearClipPlane: 0.1
     FarClipPlane: 500
     Dutch: 0
     ModeOverride: 0
@@ -943,14 +797,14 @@ MonoBehaviour:
   CameraSide: 1
   CameraDistance: 1.4
   AvoidObstacles:
-    Enabled: 0
+    Enabled: 1
     CollisionFilter:
       serializedVersion: 2
       m_Bits: 1
     IgnoreTag: Player
-    CameraRadius: 0.1
+    CameraRadius: 0.2
     DampingIntoCollision: 0
-    DampingFromCollision: 0.5
+    DampingFromCollision: 0.2
 --- !u!1001 &5039624516883906868
 PrefabInstance:
   m_ObjectHideFlags: 0
