@@ -31,6 +31,8 @@ public sealed class CursorManager : MonoBehaviour
     private readonly HashSet<Component> cursorVisibilitySuppressionSources = new HashSet<Component>();
     private readonly HashSet<Component> mouseLookSources = new HashSet<Component>();
     private bool wasMouseLookCaptured;
+    private bool hasMouseLookCursorPosition;
+    private Vector2 mouseLookCursorPosition;
     private Texture2D appliedCursor;
 
     public bool IsMouseLookActive => HasActiveMouseLookSource() && CanCaptureMouseLook();
@@ -80,12 +82,7 @@ public sealed class CursorManager : MonoBehaviour
     private void OnDisable()
     {
         mouseLookSources.Clear();
-        if (wasMouseLookCaptured)
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-            wasMouseLookCaptured = false;
-        }
+        ReleaseMouseLookCursor();
     }
 
     public void SetMouseLookActive(Component source, bool active)
@@ -125,12 +122,7 @@ public sealed class CursorManager : MonoBehaviour
         GameManager manager = GameServices.Manager;
         UIManager ui = GameServices.UI;
         DialogueManager dialogue = GameServices.Dialogue;
-        bool cursorReleased = false;
-#if ENABLE_INPUT_SYSTEM
-        Keyboard keyboard = Keyboard.current;
-        cursorReleased = keyboard != null && (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed);
-#endif
-        return isActiveAndEnabled && Application.isFocused && Time.timeScale > 0f && !cursorReleased &&
+        return isActiveAndEnabled && Application.isFocused && Time.timeScale > 0f &&
             !cursorVisibilitySuppressed && cursorVisibilitySuppressionSources.Count == 0 &&
             (manager == null || (!manager.IsPaused && manager.CurrentState == GameState.Playing)) &&
             (ui == null || !ui.HasOpenPopup) && (dialogue == null || !dialogue.IsPlaying);
@@ -239,6 +231,13 @@ public sealed class CursorManager : MonoBehaviour
     {
         if (IsMouseLookActive)
         {
+#if ENABLE_INPUT_SYSTEM
+            if (!wasMouseLookCaptured && Mouse.current != null)
+            {
+                mouseLookCursorPosition = Mouse.current.position.ReadValue();
+                hasMouseLookCursorPosition = true;
+            }
+#endif
             if (Cursor.lockState != CursorLockMode.Locked)
             {
                 Cursor.lockState = CursorLockMode.Locked;
@@ -249,12 +248,7 @@ public sealed class CursorManager : MonoBehaviour
             return;
         }
 
-        if (wasMouseLookCaptured)
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-            wasMouseLookCaptured = false;
-        }
+        ReleaseMouseLookCursor();
 
         if (cursorVisibilitySuppressed || cursorVisibilitySuppressionSources.Count > 0)
         {
@@ -268,5 +262,24 @@ public sealed class CursorManager : MonoBehaviour
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
+    }
+
+    private void ReleaseMouseLookCursor()
+    {
+        if (!wasMouseLookCaptured)
+        {
+            return;
+        }
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        wasMouseLookCaptured = false;
+#if ENABLE_INPUT_SYSTEM
+        if (hasMouseLookCursorPosition && Application.isFocused && Mouse.current != null)
+        {
+            Mouse.current.WarpCursorPosition(mouseLookCursorPosition);
+        }
+#endif
+        hasMouseLookCursorPosition = false;
     }
 }

@@ -372,24 +372,36 @@ MonoBehaviour:
   playerRoot: {fileID: 7974919199771058684}
   cameraTransform: {fileID: 717910603088811657}
   orbitSensitivity: {x: 0.12, y: 0.12}
-  initialPitch: 20
-  minimumPitch: -15
-  maximumPitch: 60
+  initialPitch: 0
+  minimumPitch: -45
+  maximumPitch: 30
   invertVerticalLook: 0
-  initialDistance: 1.4
+  initialDistance: 1.1
   minimumDistance: 0.65
   maximumDistance: 2.5
   collisionLayers:
     serializedVersion: 2
     m_Bits: 1
-  collisionRadius: 0.2
+  collisionRadius: 0.08
+  collisionAnticipationDistance: 0.08
   collisionReturnDamping: 0.35
-  minimumCollisionDistance: 0.8
-  collisionSearchYaw: 90
-  collisionSearchElevation: 40
-  collisionSearchStep: 15
-  collisionRepositionSpeed: 6
+  collisionRepositionSpeed: 18
   collisionRecoveryDelay: 0.2
+  playerFadeRenderers:
+  - {fileID: 1715793110902722691}
+  - {fileID: 3119866348380695030}
+  - {fileID: 3561261351545691473}
+  - {fileID: 6427690954908771014}
+  - {fileID: 3484911803225442305}
+  - {fileID: 5077776368938279683}
+  - {fileID: 4820058204365387253}
+  - {fileID: 8649634597195571200}
+  - {fileID: 649591531704032251}
+  - {fileID: 5173534951351391613}
+  playerFadeStartDistance: 0.45
+  playerFadeEndDistance: 0.2
+  playerMinimumAlpha: 0.1
+  playerFadeSpeed: 12
   obstructionRadius: 0.15
   obstructionLayers:
     serializedVersion: 2
@@ -434,8 +446,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5219610559984807156}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.1736482, y: 0, z: 0, w: 0.9848078}
-  m_LocalPosition: {x: 0, y: 0.75, z: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.7, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -605,9 +617,9 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.2
+  near clip plane: 0.03
   far clip plane: 500
-  field of view: 40
+  field of view: 60
   orthographic: 0
   orthographic size: 10
   m_Depth: -1
@@ -767,9 +779,9 @@ MonoBehaviour:
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
-    FieldOfView: 55
+    FieldOfView: 60
     OrthographicSize: 10
-    NearClipPlane: 0.1
+    NearClipPlane: 0.03
     FarClipPlane: 500
     Dutch: 0
     ModeOverride: 0
@@ -799,19 +811,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineThirdPersonFollow
   Damping: {x: 0, y: 0.1, z: 0.15}
-  ShoulderOffset: {x: 0.12, y: 0.08, z: 0}
-  VerticalArmLength: 0.1
+  ShoulderOffset: {x: 0, y: 0, z: 0}
+  VerticalArmLength: 0
   CameraSide: 1
-  CameraDistance: 1.4
+  CameraDistance: 1.1
   AvoidObstacles:
     Enabled: 1
     CollisionFilter:
       serializedVersion: 2
       m_Bits: 1
     IgnoreTag: Player
-    CameraRadius: 0.2
+    CameraRadius: 0.08
     DampingIntoCollision: 0
-    DampingFromCollision: 0.35
+    DampingFromCollision: 0
 --- !u!114 &7405468388197840136
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -975,6 +987,41 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 5091180100892171582}
   m_SourcePrefab: {fileID: 100100000, guid: 62400c45515370745b32086f428b1add, type: 3}
+--- !u!137 &649591531704032251 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -4373592168899352408, guid: 62400c45515370745b32086f428b1add, type: 3}
+  m_PrefabInstance: {fileID: 5354270978824270675}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &1715793110902722691 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6737817872966067152, guid: 62400c45515370745b32086f428b1add, type: 3}
+  m_PrefabInstance: {fileID: 5354270978824270675}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &3119866348380695030 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6991219380573821605, guid: 62400c45515370745b32086f428b1add, type: 3}
+  m_PrefabInstance: {fileID: 5354270978824270675}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &3484911803225442305 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8796328061958191954, guid: 62400c45515370745b32086f428b1add, type: 3}
+  m_PrefabInstance: {fileID: 5354270978824270675}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &3561261351545691473 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8872677593367031298, guid: 62400c45515370745b32086f428b1add, type: 3}
+  m_PrefabInstance: {fileID: 5354270978824270675}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &4820058204365387253 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 624443922519099046, guid: 62400c45515370745b32086f428b1add, type: 3}
+  m_PrefabInstance: {fileID: 5354270978824270675}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &5077776368938279683 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 880967894923513936, guid: 62400c45515370745b32086f428b1add, type: 3}
+  m_PrefabInstance: {fileID: 5354270978824270675}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &5084380118865792514 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 62400c45515370745b32086f428b1add, type: 3}
@@ -1022,8 +1069,23 @@ MonoBehaviour:
   idleSitDelaySeconds: 5
   footstepSoundId: 7
   footstepVolume: 1
+--- !u!137 &5173534951351391613 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 973384136337057326, guid: 62400c45515370745b32086f428b1add, type: 3}
+  m_PrefabInstance: {fileID: 5354270978824270675}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5603753830349903032 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 62400c45515370745b32086f428b1add, type: 3}
+  m_PrefabInstance: {fileID: 5354270978824270675}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &6427690954908771014 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 1404436749867078037, guid: 62400c45515370745b32086f428b1add, type: 3}
+  m_PrefabInstance: {fileID: 5354270978824270675}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &8649634597195571200 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 3623037877208060755, guid: 62400c45515370745b32086f428b1add, type: 3}
   m_PrefabInstance: {fileID: 5354270978824270675}
   m_PrefabAsset: {fileID: 0}

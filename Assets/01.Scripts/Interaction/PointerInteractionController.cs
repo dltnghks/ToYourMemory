@@ -82,7 +82,7 @@ public sealed class PointerInteractionController : MonoBehaviour
     {
         hasLastHit = false;
 
-        if (!CanProcessInteraction() || targetCamera == null || IsPointerOverUi())
+        if (!CanProcessPointerInteraction() || targetCamera == null || IsPointerOverUi())
         {
             SetCurrentTarget(null, 0f);
             return;
@@ -121,7 +121,7 @@ public sealed class PointerInteractionController : MonoBehaviour
     private void TryPointerInteract()
     {
         RefreshTarget();
-        if (!CanProcessInteraction() || IsPointerOverUi() || currentTarget == null)
+        if (!CanProcessPointerInteraction() || IsPointerOverUi() || currentTarget == null)
         {
             return;
         }
@@ -135,6 +135,25 @@ public sealed class PointerInteractionController : MonoBehaviour
         currentTarget.PointerInteract(InteractionActor);
         GameServices.Audio?.Play(SoundId.UiObjectClick);
         RefreshTarget();
+    }
+
+    private bool CanProcessPointerInteraction()
+    {
+        if (Cursor.lockState == CursorLockMode.Locked)
+        {
+            return false;
+        }
+
+#if ENABLE_INPUT_SYSTEM
+        // Restoring the cursor after a drag takes effect on the next input update.
+        Mouse mouse = Mouse.current;
+        if (mouse != null && (mouse.rightButton.isPressed || mouse.rightButton.wasReleasedThisFrame))
+        {
+            return false;
+        }
+#endif
+
+        return CanProcessInteraction();
     }
 
     private bool CanProcessInteraction()
@@ -311,11 +330,6 @@ public sealed class PointerInteractionController : MonoBehaviour
 
     private Vector2 GetPointerPosition()
     {
-        if (Cursor.lockState == CursorLockMode.Locked && targetCamera != null)
-        {
-            return targetCamera.pixelRect.center;
-        }
-
 #if ENABLE_INPUT_SYSTEM
         if (Mouse.current != null)
         {
