@@ -317,6 +317,10 @@ public sealed class FlowSystem : MonoBehaviour
                 return condition.PuzzleDefinition != null &&
                     TryGetPuzzleState(condition.PuzzleDefinition.PuzzleId, out PuzzleState completedState) &&
                     (completedState == PuzzleState.Completed || completedState == PuzzleState.Rewarded);
+            case FlowConditionType.PuzzleSolved:
+                return condition.PuzzleDefinition != null &&
+                    TryGetPuzzleState(condition.PuzzleDefinition.PuzzleId, out PuzzleState solvedState) &&
+                    (solvedState == PuzzleState.Solved || solvedState == PuzzleState.Completed || solvedState == PuzzleState.Rewarded);
             case FlowConditionType.ItemOwned:
                 return condition.ItemDefinition != null &&
                     GameServices.Inventory != null &&

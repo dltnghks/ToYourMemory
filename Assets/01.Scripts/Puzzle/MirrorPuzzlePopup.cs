@@ -76,7 +76,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         base.OnPuzzleInitialized(controller);
 
         bool isCompleted = controller != null &&
-            (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded);
+            controller.IsSolved;
         phase = isCompleted ? MirrorPhase.Completed : MirrorPhase.Rotating;
         SetYaw(isCompleted ? reflectionCompletionYaw : initialYaw);
         RefreshPhasePresentation();

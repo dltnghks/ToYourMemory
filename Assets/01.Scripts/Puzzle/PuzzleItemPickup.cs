@@ -13,7 +13,11 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
     [Header("Interaction")]
     [Tooltip("Claim the rewards on the puzzle definition instead of directly adding the item above.")]
     [SerializeField] private bool claimPuzzleReward;
+    [InspectorName("Require Puzzle Solved")]
+    [Tooltip("Wait until the puzzle is solved before allowing this item to be picked up.")]
     [SerializeField] private bool requirePuzzleCompletion = true;
+    [Tooltip("Complete a puzzle waiting for item pickup only after this item is successfully acquired.")]
+    [SerializeField] private bool completePuzzleOnPickup;
     [SerializeField] private bool hideAfterPickup = true;
     [SerializeField] private bool closePopupAfterPickup;
 
@@ -68,6 +72,11 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
         }
 
         pickedUp = true;
+        if (completePuzzleOnPickup)
+        {
+            puzzlePopup?.CompleteFromItemPickup();
+        }
+
         RefreshState();
 
         if (hideAfterPickup)
@@ -88,12 +97,17 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
             return false;
         }
 
+        if (completePuzzleOnPickup && (puzzlePopup == null || !puzzlePopup.IsItemPickupEnabled))
+        {
+            return false;
+        }
+
         if (claimPuzzleReward)
         {
             return puzzlePopup != null && puzzlePopup.CanClaimReward;
         }
 
-        if (pickedUp || item == null)
+        if (pickedUp || item == null || WasCompletionPickupCollected())
         {
             return false;
         }
@@ -111,9 +125,16 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
     {
         pickupOutline?.SetHighlighted(CanPickup());
 
-        if (claimPuzzleReward && hideAfterPickup && puzzlePopup != null && puzzlePopup.IsPuzzleRewarded)
+        if (hideAfterPickup && ((claimPuzzleReward && puzzlePopup != null && puzzlePopup.IsPuzzleRewarded) ||
+            WasCompletionPickupCollected()))
         {
             gameObject.SetActive(false);
         }
+    }
+
+    private bool WasCompletionPickupCollected()
+    {
+        return completePuzzleOnPickup && puzzlePopup != null &&
+            (puzzlePopup.IsPuzzleCompleted || puzzlePopup.IsPuzzleRewarded);
     }
 }

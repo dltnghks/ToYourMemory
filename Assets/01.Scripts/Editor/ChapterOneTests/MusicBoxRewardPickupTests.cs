@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -18,6 +19,7 @@ public sealed class MusicBoxRewardPickupTests
     {
         fixture = new ChapterOneFlowTestFixture();
         controller = fixture.Puzzle("attic_musicbox");
+        fixture.SeedPuzzleState(controller.PuzzleId, PuzzleState.InProgress);
         sewingKit = controller.Definition.Rewards.Single().Item;
         popup = Object.Instantiate(controller.Definition.PopupPrefab) as MusicBoxPuzzlePopup;
         Assert.That(popup, Is.Not.Null);
@@ -43,17 +45,20 @@ public sealed class MusicBoxRewardPickupTests
     {
         int acquiredEvents = 0;
         int rewardedEvents = 0;
+        int completedEvents = 0;
         EventBus.Subscribe<ItemAcquiredEvent>(_ => acquiredEvents++);
         EventBus.Subscribe<PuzzleRewardedEvent>(_ => rewardedEvents++);
+        EventBus.Subscribe<PuzzleCompletedEvent>(_ => completedEvents++);
         Assert.That(controller.Definition.AutoGrantRewardsOnComplete, Is.False);
-        Assert.That(controller.Definition.AutoClosePopupOnComplete, Is.False);
+        Assert.That(controller.Definition.AutoClosePopupOnComplete, Is.True);
 
-        Assert.That(controller.CompletePuzzle(), Is.True);
+        Assert.That(controller.SolvePuzzle(), Is.True);
         popup.InitializePuzzle(controller);
 
-        Assert.That(controller.State, Is.EqualTo(PuzzleState.Completed));
+        Assert.That(controller.State, Is.EqualTo(PuzzleState.Solved));
         Assert.That(fixture.Inventory.GetQuantity(sewingKit), Is.Zero);
         Assert.That(acquiredEvents, Is.Zero);
+        Assert.That(completedEvents, Is.Zero);
         Assert.That(pickup.gameObject.activeInHierarchy, Is.True);
         Assert.That(pickup.GetComponent<UnityEngine.UI.Image>().raycastTarget, Is.True);
         CanvasGroup rewardCanvas = pickup.GetComponent<CanvasGroup>();
@@ -67,6 +72,7 @@ public sealed class MusicBoxRewardPickupTests
         Assert.That(controller.State, Is.EqualTo(PuzzleState.Rewarded));
         Assert.That(acquiredEvents, Is.EqualTo(1));
         Assert.That(rewardedEvents, Is.EqualTo(1));
+        Assert.That(completedEvents, Is.EqualTo(1));
         Assert.That(pickup.gameObject.activeSelf, Is.False);
         Assert.That(popup.gameObject.activeSelf, Is.False, "Collecting the reward closes the rhythm popup.");
     }
@@ -88,7 +94,7 @@ public sealed class MusicBoxRewardPickupTests
     [Test]
     public void CloseBeforePickup_ReopeningRestoresTheRewardWithoutReplayingRhythm()
     {
-        controller.CompletePuzzle();
+        controller.SolvePuzzle();
         popup.InitializePuzzle(controller);
         popup.Close();
 
@@ -109,7 +115,7 @@ public sealed class MusicBoxRewardPickupTests
     [Test]
     public void RewardedPuzzle_ReopeningHidesTheCollectedImageAndCannotGrantAgain()
     {
-        controller.CompletePuzzle();
+        controller.SolvePuzzle();
         popup.InitializePuzzle(controller);
         pickup.OnPointerClick(null);
 
@@ -128,12 +134,12 @@ public sealed class MusicBoxRewardPickupTests
     public void FullItemStack_KeepsRewardPendingUntilItCanBeCollected()
     {
         Assert.That(fixture.Inventory.AddItem(sewingKit, sewingKit.MaxStack), Is.True);
-        controller.CompletePuzzle();
+        controller.SolvePuzzle();
         popup.InitializePuzzle(controller);
 
         pickup.OnPointerClick(null);
 
-        Assert.That(controller.State, Is.EqualTo(PuzzleState.Completed));
+        Assert.That(controller.State, Is.EqualTo(PuzzleState.Solved));
         Assert.That(pickup.gameObject.activeInHierarchy, Is.True);
         Assert.That(popup.CanClaimReward, Is.False);
         Assert.That(fixture.Inventory.RemoveItem(sewingKit, sewingKit.MaxStack), Is.True);
@@ -145,7 +151,7 @@ public sealed class MusicBoxRewardPickupTests
     [Test]
     public void CompletedReward_CanvasGroupsAllowPointerInput()
     {
-        controller.CompletePuzzle();
+        controller.SolvePuzzle();
         popup.InitializePuzzle(controller);
         Vector2 screenPosition = RectTransformUtility.WorldToScreenPoint(null, pickup.transform.position);
         UnityEngine.UI.Image rewardImage = pickup.GetComponent<UnityEngine.UI.Image>();
@@ -157,11 +163,15 @@ public sealed class MusicBoxRewardPickupTests
     }
 
     [Test]
-    public void ExistingPuzzleWithoutNewSetting_StillGrantsItsRewardAutomatically()
+    public void DefaultCompletionTiming_StillGrantsItsRewardAutomatically()
     {
         PuzzleController deskLock = fixture.Puzzle("attic_desklock");
+        SerializedObject settings = new SerializedObject(deskLock.Definition);
+        settings.FindProperty("completionTiming").enumValueIndex = (int)PuzzleCompletionTiming.WhenSolved;
+        settings.FindProperty("autoGrantRewardsOnComplete").boolValue = true;
+        settings.ApplyModifiedPropertiesWithoutUndo();
         Assert.That(deskLock.Definition.AutoGrantRewardsOnComplete, Is.True);
-        deskLock.CompletePuzzle();
+        deskLock.SolvePuzzle();
 
         Assert.That(deskLock.State, Is.EqualTo(PuzzleState.Rewarded));
         foreach (PuzzleReward reward in deskLock.Definition.Rewards)

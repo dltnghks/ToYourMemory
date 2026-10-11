@@ -102,7 +102,7 @@ public sealed class TreasureChestPuzzlePopup : PuzzlePopupBase
             }
         }
 
-        if (Controller.CompletePuzzle())
+        if (CompletePuzzle())
         {
             GameServices.Audio?.Play(SoundId.BoxOpen);
             RefreshCommonState();

@@ -72,7 +72,7 @@ MonoBehaviour:
   closeButton: {fileID: 7780312584747357125}
   showInventory: 0
   inventoryRoot: {fileID: 7780312584747260263}
-  itemPickupDelayAfterCompletion: 1
+  itemPickupDelayAfterCompletion: 0.5
   puzzleArea: {fileID: 800001}
   leftCurtain: {fileID: 1000001}
   curtainImage: {fileID: 1000002}
@@ -404,6 +404,10 @@ PrefabInstance:
     - target: {fileID: 911495215415421885, guid: b7d90e3ae86284147ba6e146ec68baae, type: 3}
       propertyPath: m_Name
       value: Duster
+      objectReference: {fileID: 0}
+    - target: {fileID: 4776164691912911631, guid: b7d90e3ae86284147ba6e146ec68baae, type: 3}
+      propertyPath: completePuzzleOnPickup
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9119017916301135975, guid: b7d90e3ae86284147ba6e146ec68baae, type: 3}
       propertyPath: m_Pivot.x
@@ -771,6 +775,8 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 7780312584747357127}
   bringToFrontOnHover: 0
+  bringMotionTargetToFrontOnHover: 0
+  hoverWhenDisabled: 0
 --- !u!224 &7780312584747357127 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 420001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}

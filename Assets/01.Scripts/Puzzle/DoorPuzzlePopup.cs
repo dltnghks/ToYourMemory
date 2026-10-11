@@ -29,7 +29,7 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
         base.OnPuzzleInitialized(controller);
         RebuildReferences();
 
-        if (controller != null && (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded))
+        if (controller != null && controller.IsSolved)
         {
             hasDoorknob = true;
             repairedPointCount = repairPoints.Length;

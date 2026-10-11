@@ -1,4 +1,4 @@
-﻿public enum GameState
+public enum GameState
 {
     Boot,
     Title,
@@ -52,7 +52,8 @@ public enum PuzzleState
     Available,
     InProgress,
     Completed,
-    Rewarded
+    Rewarded,
+    Solved
 }
 
 public enum PlayerMoveState

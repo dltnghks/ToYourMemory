@@ -99,7 +99,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
         StopClearSequence();
         StopPlayback();
 
-        if (controller != null && (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded))
+        if (controller != null && controller.IsSolved)
         {
             clearPresentation?.ShowCompleted();
             PuzzleItemPickup[] pickups = GetComponentsInChildren<PuzzleItemPickup>(true);
@@ -150,7 +150,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     public void StartPlayback()
     {
-        if (Controller == null || Controller.State == PuzzleState.Completed || Controller.State == PuzzleState.Rewarded)
+        if (Controller == null || Controller.IsSolved)
         {
             return;
         }

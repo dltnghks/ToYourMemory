@@ -39,7 +39,7 @@ public sealed class MirrorCleaningPuzzlePopup : PuzzlePopupBase
             return;
         }
 
-        bool completed = controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded;
+        bool completed = controller.IsSolved || controller.State == PuzzleState.Rewarded;
         foreach (MirrorStainTarget stain in stains)
         {
             if (stain != null && (completed || wasCompleted))

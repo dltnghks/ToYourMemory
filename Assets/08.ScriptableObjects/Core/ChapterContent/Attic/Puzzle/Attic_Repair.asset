@@ -17,10 +17,12 @@ MonoBehaviour:
   initialState: 0
   popupPrefab: {fileID: 8390542048325444692, guid: 3a33d28c781ed914eb26c64561f23cbe, type: 3}
   consumeRequirementsOnStart: 0
+  completionTiming: 1
   autoClosePopupOnComplete: 1
   disableControllerAfterReward: 0
   startRequirements: []
   missingRequirementsMessage: You do not have the required item.
+  autoGrantRewardsOnComplete: 1
   rewards:
   - item: {fileID: 11400000, guid: a424c67c5c2512f499a839c6e29a4f04, type: 2}
     quantity: 1

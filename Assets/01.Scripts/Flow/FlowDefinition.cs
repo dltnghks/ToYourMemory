@@ -40,7 +40,8 @@ public enum FlowConditionType
     FlagValue,
     PuzzleCompleted,
     ItemOwned,
-    Custom
+    Custom,
+    PuzzleSolved
 }
 
 public enum FlowActionType

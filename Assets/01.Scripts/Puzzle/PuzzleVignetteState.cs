@@ -92,7 +92,7 @@ public sealed class PuzzleVignetteState : MonoBehaviour
 
         if (runtimeProfile.TryGet(out Vignette vignette))
         {
-            bool completed = state == PuzzleState.Completed || state == PuzzleState.Rewarded;
+            bool completed = state == PuzzleState.Solved || state == PuzzleState.Completed || state == PuzzleState.Rewarded;
             vignette.active = true;
             vignette.intensity.overrideState = true;
             vignette.intensity.value = completed ? afterIntensity : beforeIntensity;

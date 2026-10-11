@@ -19,7 +19,7 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
         ResetScrewState();
         base.OnPuzzleInitialized(controller);
         if (controller != null &&
-            (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded))
+            controller.IsSolved)
         {
             ApplyCompletedScrewState();
         }

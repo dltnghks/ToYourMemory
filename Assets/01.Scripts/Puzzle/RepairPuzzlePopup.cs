@@ -12,6 +12,8 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
     [SerializeField] private Button resetButton;
 
     private bool isCutting;
+    private RepairedSuitFabricData pendingSuitData;
+    private ItemDefinition pendingSuitItem;
 
     public bool IsCutting => isCutting;
 
@@ -38,7 +40,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         ResetCutTargets();
         ResetSewTargets();
         base.OnPuzzleInitialized(controller);
-        if (controller != null && (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded))
+        if (controller != null && controller.IsSolved)
         {
             isCutting = false;
             for (int i = 0; i < cutTargets.Length; i++)
@@ -234,11 +236,13 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         }
 
         isCutting = false;
-        if (Controller.CompletePuzzle())
+        pendingSuitData = suitData;
+        pendingSuitItem = suitItem;
+        if (CompletePuzzle())
         {
-            if (!inventory.SetItemData(suitItem, suitData))
+            if (Controller.State != PuzzleState.Solved)
             {
-                Debug.LogError("[RepairPuzzlePopup] Could not store the repaired suit fabrics.", this);
+                StorePendingSuitData();
             }
 
             if (this != null && isActiveAndEnabled)
@@ -300,6 +304,43 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
 
         return true;
     }
+
+    public override bool ClaimReward()
+    {
+        if (pendingSuitData == null && IsPuzzleSolved)
+        {
+            TryCaptureSuitData(out pendingSuitData);
+            pendingSuitItem = FindSuitReward(Controller);
+        }
+
+        bool claimed = base.ClaimReward();
+        if (claimed)
+        {
+            StorePendingSuitData();
+        }
+
+        return claimed;
+    }
+
+    private void StorePendingSuitData()
+    {
+        if (pendingSuitItem == null || pendingSuitData == null)
+        {
+            return;
+        }
+
+        InventoryManager inventory = GameServices.Inventory;
+        if (inventory != null && inventory.SetItemData(pendingSuitItem, pendingSuitData))
+        {
+            pendingSuitItem = null;
+            pendingSuitData = null;
+        }
+        else
+        {
+            Debug.LogError("[RepairPuzzlePopup] Could not store the repaired suit fabrics.", this);
+        }
+    }
+
 
     private static ItemDefinition FindSuitReward(PuzzleController controller)
     {

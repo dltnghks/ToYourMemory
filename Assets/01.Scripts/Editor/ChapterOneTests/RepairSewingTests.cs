@@ -136,7 +136,7 @@ public sealed class RepairSewingTests
 
     [TestCase(false)]
     [TestCase(true)]
-    public void ThirdSewnGarment_GrantsOneSuitWithTheChosenFabricCombination(bool correctCombination)
+    public void ThirdSewnGarment_AutomaticallyGrantsOneSuitWithTheChosenFabricCombination(bool correctCombination)
     {
         PlaceAllFabrics(correctCombination);
         int acquiredEvents = 0;
@@ -168,6 +168,35 @@ public sealed class RepairSewingTests
 
         Assert.That(((RepairPuzzleDefinition)controller.Definition).IsCorrect(data), Is.EqualTo(correctCombination));
         Assert.That(acquiredEvents, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void ItemPickupCompletion_WaitsForClaimAndRetainsChosenSuitFabricsAfterReopening()
+    {
+        SerializedObject settings = new SerializedObject(controller.Definition);
+        settings.FindProperty("completionTiming").enumValueIndex = (int)PuzzleCompletionTiming.AfterItemPickup;
+        settings.FindProperty("autoGrantRewardsOnComplete").boolValue = false;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        PlaceAllFabrics(true);
+        foreach (RepairSewTarget target in targets)
+        {
+            Cut(target);
+            ClickToSew(target);
+        }
+
+        Assert.That(controller.State, Is.EqualTo(PuzzleState.Solved));
+        Assert.That(fixture.Inventory.HasItem(suit), Is.False);
+        popup.Close();
+        popup.gameObject.SetActive(true);
+        popup.InitializePuzzle(controller);
+        Assert.That(popup.ClaimReward(), Is.True);
+
+        Assert.That(controller.State, Is.EqualTo(PuzzleState.Rewarded));
+        Assert.That(fixture.Inventory.GetQuantity(suit), Is.EqualTo(1));
+        Assert.That(fixture.Inventory.TryGetItemData(suit, out RepairedSuitFabricData data), Is.True);
+        Assert.That(((RepairPuzzleDefinition)controller.Definition).IsCorrect(data), Is.True);
+        Assert.That(popup.ClaimReward(), Is.False);
+        Assert.That(fixture.Inventory.GetQuantity(suit), Is.EqualTo(1));
     }
 
     [Test]

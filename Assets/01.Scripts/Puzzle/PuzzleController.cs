@@ -19,6 +19,7 @@ public class PuzzleController : MonoBehaviour
     public PuzzleDefinition Definition => definition;
     public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
     public PuzzleState State => state;
+    public bool IsSolved => state == PuzzleState.Solved || state == PuzzleState.Completed || state == PuzzleState.Rewarded;
     public bool IsPuzzleOpen => activeRunner != null;
     public GameObject ActiveActor => activeActor;
     public string PuzzleId => definition != null ? definition.PuzzleId : name;
@@ -103,6 +104,12 @@ public class PuzzleController : MonoBehaviour
                 EventBus.Publish(new PuzzleStartedEvent(this, Definition));
             }
 
+            if (state == PuzzleState.Solved && definition != null && definition.AutoGrantRewardsOnComplete &&
+                PuzzleRewardGrantor.HasRewards(definition) && CanGrantRewards())
+            {
+                SolvePuzzle();
+            }
+
             return true;
         }
 
@@ -120,7 +127,36 @@ public class PuzzleController : MonoBehaviour
         return false;
     }
 
+    public bool SolvePuzzle()
+    {
+        if (definition == null || definition.CompletionTiming == PuzzleCompletionTiming.WhenSolved)
+        {
+            return CompletePuzzle();
+        }
+
+        if (state == PuzzleState.Locked || state == PuzzleState.Completed || state == PuzzleState.Rewarded)
+        {
+            return false;
+        }
+
+        bool newlySolved = state != PuzzleState.Solved;
+        if (newlySolved)
+        {
+            SetPuzzleState(PuzzleState.Solved);
+        }
+        if (definition.AutoGrantRewardsOnComplete && PuzzleRewardGrantor.HasRewards(definition))
+        {
+            return ClaimReward();
+        }
+        return newlySolved;
+    }
+
     public bool CompletePuzzle()
+    {
+        return CompletePuzzle(true, true);
+    }
+
+    private bool CompletePuzzle(bool grantRewards, bool closePopup)
     {
         if (state == PuzzleState.Rewarded)
         {
@@ -133,12 +169,12 @@ public class PuzzleController : MonoBehaviour
             EventBus.Publish(new PuzzleCompletedEvent(this, Definition));
         }
 
-        if (definition != null && definition.AutoGrantRewardsOnComplete && PuzzleRewardGrantor.HasRewards(definition))
+        if (grantRewards && definition != null && definition.AutoGrantRewardsOnComplete && PuzzleRewardGrantor.HasRewards(definition))
         {
             ClaimReward();
         }
 
-        if (definition != null && definition.AutoClosePopupOnComplete)
+        if (closePopup && definition != null && definition.AutoClosePopupOnComplete)
         {
             ClosePuzzle();
         }
@@ -159,7 +195,9 @@ public class PuzzleController : MonoBehaviour
 
     public bool ClaimReward()
     {
-        if (state != PuzzleState.Completed)
+        bool completesPuzzle = state == PuzzleState.Solved && definition != null &&
+            definition.CompletionTiming == PuzzleCompletionTiming.AfterItemPickup;
+        if (state != PuzzleState.Completed && !completesPuzzle)
         {
             return false;
         }
@@ -176,6 +214,11 @@ public class PuzzleController : MonoBehaviour
         }
 
         GrantRewards();
+        if (completesPuzzle)
+        {
+            CompletePuzzle(false, false);
+        }
+
         SetPuzzleState(PuzzleState.Rewarded);
         EventBus.Publish(new PuzzleRewardedEvent(this, PuzzleId));
 
@@ -184,7 +227,11 @@ public class PuzzleController : MonoBehaviour
             enabled = false;
         }
 
-        if (activeRunner == null)
+        if (completesPuzzle && definition.AutoClosePopupOnComplete)
+        {
+            ClosePuzzle();
+        }
+        else if (activeRunner == null)
         {
             RestoreGameStateIfNeeded();
         }

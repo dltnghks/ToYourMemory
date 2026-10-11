@@ -14,16 +14,19 @@ public abstract class PuzzlePopupBase : UIPopupBase
     [SerializeField] private Transform inventoryRoot;
 
     [Header("Puzzle Item Pickup")]
-    [Tooltip("Delay in real-time seconds before items can be picked up after completing this puzzle.")]
+    [Tooltip("Delay in real-time seconds before items can be picked up after solving this puzzle.")]
     [Min(0f)]
     [SerializeField] private float itemPickupDelayAfterCompletion;
 
     private float itemPickupAvailableTime;
 
     protected PuzzleController Controller { get; private set; }
+    public bool IsPuzzleSolved => Controller != null && Controller.IsSolved;
     public bool IsPuzzleCompleted => Controller != null && Controller.State == PuzzleState.Completed;
     public bool IsPuzzleRewarded => Controller != null && Controller.State == PuzzleState.Rewarded;
-    public bool IsItemPickupEnabled => IsPuzzleCompleted && Time.unscaledTime >= itemPickupAvailableTime;
+    public bool IsItemPickupEnabled => Controller != null &&
+        (Controller.State == PuzzleState.Solved || Controller.State == PuzzleState.Completed) &&
+        Time.unscaledTime >= itemPickupAvailableTime;
     public bool CanClaimReward => IsItemPickupEnabled && PuzzleRewardGrantor.HasRewards(Controller.Definition) &&
         PuzzleRewardGrantor.CanGrantRewards(Controller.Definition, GameServices.Inventory);
     public event Action<PuzzlePopupBase> Hidden;
@@ -38,8 +41,8 @@ public abstract class PuzzlePopupBase : UIPopupBase
 
     public void InitializePuzzle(PuzzleController controller)
     {
-        // Preserve a pending delay when the same completed puzzle is reopened.
-        if (Controller != controller || !IsPuzzleCompleted)
+        // Preserve a pending delay when the same solved puzzle is reopened.
+        if (Controller != controller || !IsPuzzleSolved)
         {
             itemPickupAvailableTime = 0f;
         }
@@ -66,7 +69,7 @@ public abstract class PuzzlePopupBase : UIPopupBase
     {
     }
 
-    public bool ClaimReward()
+    public virtual bool ClaimReward()
     {
         if (!IsItemPickupEnabled || !Controller.ClaimReward())
         {
@@ -77,17 +80,36 @@ public abstract class PuzzlePopupBase : UIPopupBase
         return true;
     }
 
-    protected void CompletePuzzle()
+    public bool CompleteFromItemPickup()
     {
-        if (Controller != null && !IsPuzzleCompleted)
+        if (Controller == null || Controller.State != PuzzleState.Solved)
+        {
+            return false;
+        }
+
+        bool completed = Controller.CompletePuzzle();
+        if (completed)
+        {
+            RefreshCommonState();
+        }
+
+        return completed;
+    }
+
+    protected bool CompletePuzzle()
+    {
+        if (Controller != null && !IsPuzzleSolved)
         {
             itemPickupAvailableTime = Time.unscaledTime + Mathf.Max(0f, itemPickupDelayAfterCompletion);
         }
 
-        if (Controller != null && Controller.CompletePuzzle())
+        if (Controller != null && Controller.SolvePuzzle())
         {
             RefreshCommonState();
+            return true;
         }
+
+        return false;
     }
 
     protected void RefreshCommonState()
@@ -100,7 +122,6 @@ public abstract class PuzzlePopupBase : UIPopupBase
         }
 
         ApplyInventoryVisibility();
-
     }
 
     private void BindCommonButtons()

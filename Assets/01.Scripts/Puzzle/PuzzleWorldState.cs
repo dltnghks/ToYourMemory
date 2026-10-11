@@ -73,7 +73,9 @@ public sealed class PuzzleWorldState : MonoBehaviour
 
     private void ApplyState(PuzzleState state)
     {
-        bool completed = state == PuzzleState.Rewarded || (!waitForReward && state == PuzzleState.Completed);
+        bool completed = state == PuzzleState.Rewarded ||
+            (!waitForReward && (state == PuzzleState.Solved || state == PuzzleState.Completed));
+        bool disableInteraction = state == PuzzleState.Rewarded || (!waitForReward && state == PuzzleState.Completed);
         SetObjectsActive(beforeCompletionObjects, !completed);
         SetObjectsActive(afterCompletionObjects, completed);
 
@@ -81,7 +83,7 @@ public sealed class PuzzleWorldState : MonoBehaviour
         {
             if (behaviour != null && behaviour != this)
             {
-                behaviour.enabled = !completed;
+                behaviour.enabled = !disableInteraction;
             }
         }
 

@@ -54,6 +54,7 @@ public sealed class PuzzleWorldStateTests
         Assert.IsFalse(after.activeSelf);
     }
 
+    [TestCase(PuzzleState.Solved)]
     [TestCase(PuzzleState.Completed)]
     [TestCase(PuzzleState.Rewarded)]
     public void ExistingCompletion_RestoresTheWorldWithoutAnotherCompletionEvent(PuzzleState state)
@@ -64,6 +65,24 @@ public sealed class PuzzleWorldStateTests
 
         Assert.IsFalse(before.activeSelf);
         Assert.IsTrue(after.activeSelf);
+    }
+
+    [Test]
+    public void SolvedPuzzle_UpdatesItsAppearanceButKeepsInteractionUntilPickup()
+    {
+        Light interaction = root.AddComponent<Light>();
+        SerializedObject settings = new SerializedObject(worldState);
+        SetArray(settings, "disableOnCompletion", interaction);
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        SetState(controller, PuzzleState.Solved);
+
+        worldState.RefreshState();
+
+        Assert.IsFalse(before.activeSelf);
+        Assert.IsTrue(after.activeSelf);
+        Assert.IsTrue(interaction.enabled);
+        controller.CompletePuzzle();
+        Assert.IsFalse(interaction.enabled);
     }
 
     [Test]

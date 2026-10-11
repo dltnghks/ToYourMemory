@@ -72,6 +72,7 @@ MonoBehaviour:
   closeButton: {fileID: 7780312584747357125}
   showInventory: 1
   inventoryRoot: {fileID: 0}
+  itemPickupDelayAfterCompletion: 0
   dragRoot: {fileID: 936950317583493044}
   pieces:
   - {fileID: 9100006}
@@ -2899,8 +2900,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleItemPickup
   item: {fileID: 11400000, guid: 6d8b1f3a5c7e4b9d8a2f0c6e1b4d7f90, type: 2}
   quantity: 1
+  claimPuzzleReward: 0
   requirePuzzleCompletion: 1
+  completePuzzleOnPickup: 1
   hideAfterPickup: 1
+  closePopupAfterPickup: 1
   pickupOutline: {fileID: 2589446076193698774}
 --- !u!114 &2589446076193698774
 MonoBehaviour:
@@ -10642,6 +10646,8 @@ MonoBehaviour:
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 7780312584747357127}
   bringToFrontOnHover: 0
+  bringMotionTargetToFrontOnHover: 0
+  hoverWhenDisabled: 0
 --- !u!224 &7780312584747357127 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 420001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}

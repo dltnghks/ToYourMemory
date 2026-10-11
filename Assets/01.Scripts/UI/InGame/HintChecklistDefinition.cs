@@ -77,7 +77,8 @@ public enum HintChecklistConditionType
     PuzzleCompleted,
     ItemAcquired,
     DialogueCompleted,
-    PuzzleMilestone
+    PuzzleMilestone,
+    PuzzleSolved
 }
 
 [Serializable]
@@ -100,6 +101,10 @@ public sealed class HintChecklistEntry
                 return puzzle != null && puzzles != null &&
                     puzzles.TryGetState(puzzle.PuzzleId, out PuzzleState state) &&
                     (state == PuzzleState.Completed || state == PuzzleState.Rewarded);
+            case HintChecklistConditionType.PuzzleSolved:
+                return puzzle != null && puzzles != null &&
+                    puzzles.TryGetState(puzzle.PuzzleId, out PuzzleState solvedState) &&
+                    (solvedState == PuzzleState.Solved || solvedState == PuzzleState.Completed || solvedState == PuzzleState.Rewarded);
             case HintChecklistConditionType.ItemAcquired:
                 return item != null && ((flow != null && flow.WasItemAcquired(item)) ||
                     (inventory != null && inventory.HasItem(item)));

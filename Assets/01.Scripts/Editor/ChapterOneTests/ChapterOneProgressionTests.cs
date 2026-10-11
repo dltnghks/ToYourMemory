@@ -41,7 +41,8 @@ public sealed class ChapterOneProgressionTests
         fixture.CompletePuzzle("attic_winder");
         fixture.CompletePuzzle("attic_musicbox");
         AssertMemoryAcquired("ch01.album.photo.music_box");
-        Assert.That(fixture.Puzzle("attic_musicbox").ClaimReward(), Is.True, "Collect the sewing kit before starting the repair puzzle.");
+        Assert.That(fixture.Inventory.HasItem(fixture.Puzzle("attic_musicbox").Definition.Rewards.Single().Item), Is.True,
+            "Collect the sewing kit before starting the repair puzzle.");
         fixture.CompletePuzzle("attic_repair");
         fixture.AttachCorrectSuitDataToReward();
 

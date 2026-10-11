@@ -167,7 +167,22 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
         Assert.That(puzzle.IsPuzzleOpen, Is.True,
             puzzleId + " cannot be opened. State=" + puzzle.State + ", dialogue=" + (Dialogue.CurrentGroup != null ? Dialogue.CurrentGroup.GroupId : "none"));
         Assert.That(puzzle.State, Is.EqualTo(PuzzleState.InProgress), puzzleId);
-        Assert.That(puzzle.CompletePuzzle(), Is.True, puzzleId);
+        Assert.That(puzzle.SolvePuzzle(), Is.True, puzzleId);
+        if (puzzle.State == PuzzleState.Solved)
+        {
+            if (PuzzleRewardGrantor.HasRewards(puzzle.Definition))
+            {
+                Assert.That(puzzle.ClaimReward(), Is.True, puzzleId + " reward pickup");
+            }
+            else
+            {
+                PuzzleItemPickup pickup = puzzle.Definition.PopupPrefab.GetComponentsInChildren<PuzzleItemPickup>(true).Single();
+                SerializedObject settings = new SerializedObject(pickup);
+                ItemDefinition item = settings.FindProperty("item").objectReferenceValue as ItemDefinition;
+                Assert.That(Inventory.AddItem(item, settings.FindProperty("quantity").intValue), Is.True, puzzleId + " item pickup");
+                Assert.That(puzzle.CompletePuzzle(), Is.True, puzzleId);
+            }
+        }
         Assert.That(puzzle.State == PuzzleState.Completed || puzzle.State == PuzzleState.Rewarded, Is.True, puzzleId);
         puzzle.ClosePuzzle();
     }

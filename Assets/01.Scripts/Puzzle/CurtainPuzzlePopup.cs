@@ -43,7 +43,7 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
         StopCurtainMovementSound();
         isDraggingCurtain = false;
 
-        float initialProgress = controller != null && controller.State == PuzzleState.Completed ? 1f : 0f;
+        float initialProgress = controller != null && controller.IsSolved ? 1f : 0f;
         SetOpenProgress(initialProgress);
     }
 

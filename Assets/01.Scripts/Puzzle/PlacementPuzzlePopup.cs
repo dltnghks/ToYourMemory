@@ -49,7 +49,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     {
         base.OnPuzzleInitialized(controller);
         bool showCompletedLayout = ShowCompletedPlacementLayout && controller != null &&
-            (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded);
+            controller.IsSolved;
         ResetLayout(showCompletedLayout);
     }
 

@@ -543,7 +543,7 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             summary = "Own " + GetReferenceName(first.FindPropertyRelative("itemDefinition")) +
                 " x" + first.FindPropertyRelative("itemQuantity").intValue;
         }
-        else if (type == FlowConditionType.PuzzleState || type == FlowConditionType.PuzzleCompleted)
+        else if (type == FlowConditionType.PuzzleState || type == FlowConditionType.PuzzleCompleted || type == FlowConditionType.PuzzleSolved)
         {
             summary = GetReferenceName(first.FindPropertyRelative("puzzleDefinition")) + " " + type;
         }
@@ -683,7 +683,7 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
         {
             SerializedProperty condition = conditions.GetArrayElementAtIndex(i);
             FlowConditionType type = (FlowConditionType)condition.FindPropertyRelative("type").enumValueIndex;
-            if (((type == FlowConditionType.PuzzleState || type == FlowConditionType.PuzzleCompleted) &&
+            if (((type == FlowConditionType.PuzzleState || type == FlowConditionType.PuzzleCompleted || type == FlowConditionType.PuzzleSolved) &&
                  condition.FindPropertyRelative("puzzleDefinition").objectReferenceValue == null) ||
                 (type == FlowConditionType.ItemOwned &&
                  condition.FindPropertyRelative("itemDefinition").objectReferenceValue == null) ||
@@ -809,7 +809,7 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
                 EditorGUILayout.PropertyField(condition.FindPropertyRelative("puzzleDefinition"), new GUIContent("Puzzle"));
                 EditorGUILayout.PropertyField(condition.FindPropertyRelative("puzzleState"), new GUIContent("State"));
             }
-            else if (type == FlowConditionType.PuzzleCompleted)
+            else if (type == FlowConditionType.PuzzleCompleted || type == FlowConditionType.PuzzleSolved)
             {
                 EditorGUILayout.PropertyField(condition.FindPropertyRelative("puzzleDefinition"), new GUIContent("Puzzle"));
             }
