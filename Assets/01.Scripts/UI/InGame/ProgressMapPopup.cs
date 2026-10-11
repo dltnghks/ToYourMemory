@@ -12,10 +12,34 @@ public sealed class ProgressMapPopup : InGameMenuPopup
         [SerializeField] private ChapterId chapterId;
         [SerializeField] private Button slotButton;
         [SerializeField] private Button indexButton;
+        [SerializeField] private UnityEngine.UI.Image progressImage;
+        [SerializeField] private GameObject lockedOverlay;
+        [SerializeField] private Sprite beforeImage;
+        [SerializeField] private Sprite afterImage;
 
         public ChapterId ChapterId => chapterId;
         public Button SlotButton => slotButton;
         public Button IndexButton => indexButton;
+
+        public void Refresh(bool unlocked, bool canTravel)
+        {
+            if (slotButton != null)
+            {
+                slotButton.interactable = canTravel;
+            }
+            if (indexButton != null)
+            {
+                indexButton.interactable = canTravel;
+            }
+            if (progressImage != null)
+            {
+                progressImage.sprite = unlocked ? afterImage : beforeImage;
+            }
+            if (lockedOverlay != null)
+            {
+                lockedOverlay.SetActive(!unlocked);
+            }
+        }
     }
 
     [SerializeField] private Destination[] destinations = new Destination[0];
@@ -32,11 +56,20 @@ public sealed class ProgressMapPopup : InGameMenuPopup
     {
         base.OnShow();
         BindDestinations();
+        EventBus.Unsubscribe<ChapterCompletedEvent>(HandleChapterCompleted);
+        EventBus.Subscribe<ChapterCompletedEvent>(HandleChapterCompleted);
         RefreshDestinations();
+    }
+
+    protected override void OnHide()
+    {
+        EventBus.Unsubscribe<ChapterCompletedEvent>(HandleChapterCompleted);
+        base.OnHide();
     }
 
     private void OnDestroy()
     {
+        EventBus.Unsubscribe<ChapterCompletedEvent>(HandleChapterCompleted);
         UnbindDestinations();
     }
 
@@ -62,17 +95,17 @@ public sealed class ProgressMapPopup : InGameMenuPopup
                 continue;
             }
 
+            bool unlocked = sceneFlow != null
+                ? sceneFlow.IsChapterUnlocked(destination.ChapterId)
+                : destination.ChapterId == ChapterId.Attic;
             bool canTravel = sceneFlow != null && sceneFlow.CanTravelToChapter(destination.ChapterId);
-            if (destination.SlotButton != null)
-            {
-                destination.SlotButton.interactable = canTravel;
-            }
-
-            if (destination.IndexButton != null)
-            {
-                destination.IndexButton.interactable = canTravel;
-            }
+            destination.Refresh(unlocked, canTravel);
         }
+    }
+
+    private void HandleChapterCompleted(ChapterCompletedEvent eventData)
+    {
+        RefreshDestinations();
     }
 
     private void BindDestinations()

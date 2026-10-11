@@ -144,4 +144,129 @@ public sealed class ProgressMapTests
         serialized.ApplyModifiedPropertiesWithoutUndo();
         return popupObject.GetComponent<ProgressMapPopup>();
     }
+
+    [Test]
+    public void Prefab_WiresEveryCardAndKeepsLockGraphicsPassive()
+    {
+        ProgressMapPopup popup = CreatePopup();
+        SerializedProperty destinations = new SerializedObject(popup).FindProperty("destinations");
+        for (int i = 0; i < destinations.arraySize; i++)
+        {
+            SerializedProperty destination = destinations.GetArrayElementAtIndex(i);
+            ChapterId chapter = (ChapterId)destination.FindPropertyRelative("chapterId").enumValueIndex;
+            UnityEngine.UI.Image image = destination.FindPropertyRelative("progressImage").objectReferenceValue as UnityEngine.UI.Image;
+            GameObject overlay = destination.FindPropertyRelative("lockedOverlay").objectReferenceValue as GameObject;
+            Sprite before = destination.FindPropertyRelative("beforeImage").objectReferenceValue as Sprite;
+            Sprite after = destination.FindPropertyRelative("afterImage").objectReferenceValue as Sprite;
+            Assert.That(image, Is.Not.Null);
+            Assert.That(overlay, Is.Not.Null);
+            Assert.That(before, Is.Not.Null);
+            Assert.That(after, Is.Not.Null);
+            Assert.That(AssetDatabase.GetAssetPath(after), Is.EqualTo(ArtPath("AfterClear", chapter)));
+            Assert.That(AssetDatabase.GetAssetPath(before), Is.EqualTo(ArtPath(chapter == ChapterId.Attic ? "AfterClear" : "BeforeClear", chapter)));
+            Assert.That(image.raycastTarget, Is.False);
+            Assert.That(image.preserveAspect, Is.True);
+            Assert.That(overlay.activeSelf, Is.EqualTo(chapter != ChapterId.Attic));
+            Assert.That(image.sprite, Is.SameAs(chapter == ChapterId.Attic ? after : before));
+            foreach (UnityEngine.UI.Graphic graphic in overlay.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+            {
+                Assert.That(graphic.raycastTarget, Is.False);
+            }
+            UnityEngine.UI.Image icon = overlay.transform.Find("LockIcon").GetComponent<UnityEngine.UI.Image>();
+            Assert.That(AssetDatabase.GetAssetPath(icon.sprite), Is.EqualTo("Assets/06.UI/MainUI/Map/GUI_UI_IconLock_01.png"));
+        }
+    }
+
+    [Test]
+    public void NewProgress_ShowsOnlyTheAtticUnlocked()
+    {
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter01Attic);
+        ProgressMapPopup popup = CreatePopup();
+        popup.Show();
+        AssertCard(popup, ChapterId.Attic, true);
+        AssertCard(popup, ChapterId.Stairs, false);
+        AssertCard(popup, ChapterId.LivingRoom, false);
+        AssertCard(popup, ChapterId.Hallway, false);
+        AssertCard(popup, ChapterId.OwnerRoom, false);
+    }
+
+    [Test]
+    public void CurrentChapter_StaysVisuallyUnlockedWhenTravelIsDisabled()
+    {
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter02Stairs);
+        ProgressMapPopup popup = CreatePopup();
+        popup.Show();
+        AssertCard(popup, ChapterId.Attic, true);
+        AssertCard(popup, ChapterId.Stairs, true);
+        UnityEngine.UI.Button button = (UnityEngine.UI.Button)GetDestination(popup, ChapterId.Stairs)
+            .FindPropertyRelative("slotButton").objectReferenceValue;
+        Assert.That(button.interactable, Is.False);
+    }
+
+    [Test]
+    public void ChapterCompletion_RefreshesTheNextCardWithoutReopening()
+    {
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter01Attic);
+        ProgressMapPopup popup = CreatePopup();
+        popup.Show();
+        AssertCard(popup, ChapterId.Stairs, false);
+        fixture.SceneFlow.CompleteChapter(ChapterId.Attic);
+        AssertCard(popup, ChapterId.Stairs, true);
+        UnityEngine.UI.Button button = (UnityEngine.UI.Button)GetDestination(popup, ChapterId.Stairs)
+            .FindPropertyRelative("slotButton").objectReferenceValue;
+        Assert.That(button.interactable, Is.True);
+    }
+
+    [Test]
+    public void VisitedChapter_StaysUnlockedAfterReturningToTheAttic()
+    {
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter03LivingRoom);
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter01Attic);
+        ProgressMapPopup popup = CreatePopup();
+        popup.Show();
+        AssertCard(popup, ChapterId.LivingRoom, true);
+    }
+
+    [Test]
+    public void ResetProgress_RestoresLocksWhenThePopupIsReopened()
+    {
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter02Stairs);
+        ProgressMapPopup popup = CreatePopup();
+        popup.Show();
+        AssertCard(popup, ChapterId.Stairs, true);
+        popup.Close();
+        fixture.SceneFlow.ResetChapterProgress();
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter01Attic);
+        popup.Show();
+        AssertCard(popup, ChapterId.Stairs, false);
+    }
+
+    private static SerializedProperty GetDestination(ProgressMapPopup popup, ChapterId chapter)
+    {
+        SerializedProperty destinations = new SerializedObject(popup).FindProperty("destinations");
+        for (int i = 0; i < destinations.arraySize; i++)
+        {
+            SerializedProperty destination = destinations.GetArrayElementAtIndex(i);
+            if ((ChapterId)destination.FindPropertyRelative("chapterId").enumValueIndex == chapter)
+            {
+                return destination;
+            }
+        }
+        Assert.Fail("Missing map destination: " + chapter);
+        return null;
+    }
+
+    private static void AssertCard(ProgressMapPopup popup, ChapterId chapter, bool unlocked)
+    {
+        SerializedProperty destination = GetDestination(popup, chapter);
+        UnityEngine.UI.Image image = (UnityEngine.UI.Image)destination.FindPropertyRelative("progressImage").objectReferenceValue;
+        GameObject overlay = (GameObject)destination.FindPropertyRelative("lockedOverlay").objectReferenceValue;
+        Assert.That(overlay.activeSelf, Is.EqualTo(!unlocked));
+        Assert.That(AssetDatabase.GetAssetPath(image.sprite), Is.EqualTo(ArtPath(unlocked ? "AfterClear" : "BeforeClear", chapter)));
+    }
+
+    private static string ArtPath(string state, ChapterId chapter)
+    {
+        return "Assets/06.UI/MainUI/Map/" + state + "/Chap_" + ((int)chapter).ToString("00") + "_image.png";
+    }
 }
