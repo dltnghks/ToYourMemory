@@ -270,7 +270,7 @@ public static class VfxSetup
             glow.GetComponent<RectTransform>().anchoredPosition = icon.anchoredPosition;
             glow.transform.SetSiblingIndex(icon.GetSiblingIndex());
             glow.Configure(AssetDatabase.LoadAssetAtPath<GameObject>(GlowPath),
-                compositeMaterial, 22f, 1f);
+                compositeMaterial, 22f, 1f, resolution: 1024, padding: 400f);
             UIParticleEffect burst = CreateUIEffect(contents.transform, "AcquisitionBurst", new Vector2(640f, 640f));
             burst.transform.SetAsLastSibling();
             burst.Configure(AssetDatabase.LoadAssetAtPath<GameObject>(BurstPath),

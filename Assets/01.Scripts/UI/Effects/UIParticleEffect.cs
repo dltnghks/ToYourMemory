@@ -15,6 +15,8 @@ public sealed class UIParticleEffect : MonoBehaviour
     [SerializeField, Min(0.01f)] private float effectScale = 28f;
     [SerializeField, Min(0f)] private float prewarmSeconds;
     [SerializeField, Range(128, 1024)] private int textureResolution = 512;
+    [Tooltip("Extra UI units on each capture edge. The camera and output expand together to preserve effect size.")]
+    [SerializeField, Min(0f)] private float capturePadding;
 
     private static readonly int whiteTextureId = Shader.PropertyToID("_WhiteTex");
     private static readonly List<UIParticleEffect> renderSlots = new List<UIParticleEffect>();
@@ -34,7 +36,7 @@ public sealed class UIParticleEffect : MonoBehaviour
 
     public bool IsPlaying => isPlaying;
 
-    public void Configure(GameObject prefab, Material compositeTemplate, float scale, float prewarm = 0f, int resolution = 512)
+    public void Configure(GameObject prefab, Material compositeTemplate, float scale, float prewarm = 0f, int resolution = 512, float padding = 0f)
     {
         Stop();
         effectPrefab = prefab;
@@ -42,6 +44,7 @@ public sealed class UIParticleEffect : MonoBehaviour
         effectScale = Mathf.Max(0.01f, scale);
         prewarmSeconds = Mathf.Max(0f, prewarm);
         textureResolution = Mathf.Clamp(resolution, 128, 1024);
+        capturePadding = Mathf.Max(0f, padding);
     }
 
     public void Play()
@@ -210,8 +213,8 @@ public sealed class UIParticleEffect : MonoBehaviour
         cameraData.requiresColorOption = CameraOverrideOption.Off;
         cameraData.requiresDepthOption = CameraOverrideOption.Off;
 
-        float width = Mathf.Max(1f, effectRect.rect.width);
-        float height = Mathf.Max(1f, effectRect.rect.height);
+        float width = Mathf.Max(1f, effectRect.rect.width + 2f * capturePadding);
+        float height = Mathf.Max(1f, effectRect.rect.height + 2f * capturePadding);
         int pixelWidth = width >= height ? textureResolution : Mathf.Max(1, Mathf.RoundToInt(textureResolution * width / height));
         int pixelHeight = height >= width ? textureResolution : Mathf.Max(1, Mathf.RoundToInt(textureResolution * height / width));
         blackTexture = CreateTexture(pixelWidth, pixelHeight, " Black Capture");
@@ -228,12 +231,13 @@ public sealed class UIParticleEffect : MonoBehaviour
         imageRect.SetParent(transform, false);
         imageRect.anchorMin = Vector2.zero;
         imageRect.anchorMax = Vector2.one;
-        imageRect.offsetMin = Vector2.zero;
-        imageRect.offsetMax = Vector2.zero;
+        imageRect.offsetMin = Vector2.one * -capturePadding;
+        imageRect.offsetMax = Vector2.one * capturePadding;
         outputImage = imageObject.AddComponent<UnityEngine.UI.RawImage>();
         outputImage.texture = blackTexture;
         outputImage.material = outputMaterial;
         outputImage.raycastTarget = false;
+        UpdateCameraBounds();
         runtimeRoot.SetActive(true);
         return true;
     }
@@ -245,8 +249,7 @@ public sealed class UIParticleEffect : MonoBehaviour
             return;
         }
 
-        renderCamera.orthographicSize = Mathf.Max(0.01f, effectRect.rect.height / (2f * effectScale));
-        renderCamera.aspect = Mathf.Max(1f, effectRect.rect.width) / Mathf.Max(1f, effectRect.rect.height);
+        UpdateCameraBounds();
         RenderTexture previousActive = RenderTexture.active;
         try
         {
@@ -263,6 +266,14 @@ public sealed class UIParticleEffect : MonoBehaviour
             renderCamera.targetTexture = null;
             RenderTexture.active = previousActive;
         }
+    }
+
+    private void UpdateCameraBounds()
+    {
+        // Match the padded output so capture margin never shrinks the visible particles.
+        Rect bounds = outputImage.rectTransform.rect;
+        renderCamera.orthographicSize = Mathf.Max(0.01f, bounds.height / (2f * effectScale));
+        renderCamera.aspect = Mathf.Max(1f, bounds.width) / Mathf.Max(1f, bounds.height);
     }
 
     private RenderTexture CreateTexture(int width, int height, string suffix)

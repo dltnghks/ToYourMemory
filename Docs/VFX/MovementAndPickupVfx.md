@@ -25,10 +25,12 @@
 
 카메라는 검은 배경과 흰 배경의 RenderTexture 두 장을 렌더링한다. 검은 배경 결과에는 효과의 색이, 두 결과의 차이에는 배경이 통과하는 비율이 담긴다. UI 합성 셰이더는 이를 이용해 알파 혼합과 가산 혼합이 함께 있는 효과를 팝업 배경 위에 표시한다. RawImage의 형제 순서로 중앙 효과는 최상단, 글로우는 아이콘 뒤에 둔다.
 
-합성 셰이더는 `ToYourMemory/UI/ParticleCameraComposite`, 머티리얼은 `Assets/06.UI/Materials/VFX/UIParticleCameraComposite.mat`이다. 출력 해상도는 기본 최장 변 512픽셀이고 출력 영역의 종횡비를 유지한다. HDR ARGBHalf RenderTexture를 사용하며, 해상도를 높이면 작은 입자의 표현과 RenderTexture 메모리·렌더링 비용이 함께 증가한다.
+합성 셰이더는 `ToYourMemory/UI/ParticleCameraComposite`, 머티리얼은 `Assets/06.UI/Materials/VFX/UIParticleCameraComposite.mat`이다. 출력 해상도는 기본 최장 변 512픽셀이고 출력 영역의 종횡비를 유지한다. 글로우는 확장된 촬영 영역의 표현을 보완하기 위해 1024픽셀을 사용한다. HDR ARGBHalf RenderTexture를 사용하며, 해상도를 높이면 작은 입자의 표현과 RenderTexture 메모리·렌더링 비용이 함께 증가한다.
+
+`capturePadding`은 출력 사각형의 각 변에 추가할 UI 단위 여백이다. 카메라 촬영 범위와 RawImage 크기를 함께 넓혀 `effectScale`과 팝업 배치를 유지한다. 글로우는 520×520 영역에 각 변 400의 여백을 더해 1320×1320으로 촬영·표시하며, 원래 크기에서 잘리던 입자 가장자리를 담는다.
 
 ```csharp
-effect.Configure(prefab, compositeTemplate, scale, prewarm, resolution: 512);
+effect.Configure(prefab, compositeTemplate, scale, prewarm, resolution: 512, padding: 0f);
 ```
 
 팝업 진입 완료 시점에만 재생하며, 글로우의 1초 예열과 일시 정지 중 재생을 유지한다. 중앙 효과와 글로우는 각각 자체 카메라·RenderTexture 수명을 관리한다. 변경 후 실제 색상·투명도·늘어진 입자와 화면 해상도별 결과는 아래 검증 상태를 확인한다.
@@ -44,6 +46,7 @@ effect.Configure(prefab, compositeTemplate, scale, prewarm, resolution: 512);
 | 오브젝트 발생 반경 | 각 MovementDustAnchor 아래 파티클의 Shape — Box03 0.16, RoundStool 0.24, 나머지 0.28 |
 | 중앙 효과 크기 | 팝업 AcquisitionBurst의 UIParticleEffect.effectScale = 28 |
 | 글로우 크기 / 예열 | 팝업 IconGlow의 effectScale = 22, prewarmSeconds = 1 |
+| 글로우 촬영 여백 / 해상도 | 팝업 IconGlow의 capturePadding = 400, textureResolution = 1024 |
 
 현재 저장된 팝업 프리팹은 중앙 효과와 글로우의 `effectScale`이 모두 55로 조정되어 있다. 위 표는 재적용 메뉴의 초기값이다.
 
@@ -52,6 +55,15 @@ effect.Configure(prefab, compositeTemplate, scale, prewarm, resolution: 512);
 UI 효과만 다시 연결할 때는 `ToYourMemory > VFX > Apply Pickup Camera Effects` 메뉴 또는 `VfxSetup.ApplyPickupEffects()`를 사용한다. 이동 연기 설정은 건드리지 않는다.
 
 새 이동 오브젝트에는 MovementDustVfx와 바닥 위치의 MovementDustAnchor를 추가하고 ObjectMovementDust의 ParticleSystem을 연결한다.
+
+## 글로우 사각형 잘림 수정 검증 (2026-10-12)
+
+- 기존 520×520 출력에서 `effectScale=55`인 글로우가 카메라 경계를 넘어가 사각형으로 잘렸다. 검은/흰 배경 GPU 캡처에서 1·1.5·3·5·10초 모두 경계 2044픽셀 전체에 색 또는 불투명도가 남아 있었다.
+- 저장된 팝업의 IconGlow에 각 변 400의 여백을 적용했다. 같은 randomSeed와 5개 시점에서 확장된 1024픽셀 캡처의 경계 RGB와 복원 불투명도는 모두 0이다.
+- 출력 영역과 카메라의 비율은 수평·수직 모두 UI 단위/원본 단위 = 55다. 잘림 수정은 IconGlow의 원래 RectTransform 520×520과 원본 파티클 머티리얼을 유지한다. 최종 프리팹에는 별도 위치 튜닝으로 글로우 Y 좌표 92→100도 반영했다.
+- 주 Editor에서 스크립트 컴파일 완료. 별도 임시 Unity 6000.4.2f1 환경에서 EditMode 테스트 **11개 모두 통과**했다. 새 회귀 검증은 정사각형·직사각형 출력에서 여백을 추가해도 입자 크기와 원래 UI 배치를 유지하는지 확인한다. 음수 여백의 범위 제한도 확인했다. 결과: [Tests.xml](../../Artifacts/VFX/GlowPadding/Tests.xml).
+- 실제 팝업 프리팹과 드라이버 아이콘을 별도 Preview Scene의 WorldSpace Canvas에 합성해 같은 입자 상태의 [수정 전](../../Artifacts/VFX/GlowPadding/Before.png) / [수정 후](../../Artifacts/VFX/GlowPadding/After.png) 화면을 비교했다. 사각형 경계가 사라지고 글로우가 자연스럽게 이어지는 것을 확인했다. 이 비교는 Play Mode의 실제 아이템 획득 이벤트를 실행한 결과가 아니다.
+- 검증용 카메라·Canvas·파티클과 Preview Scene은 정리했다. Player 빌드는 실행하지 않았다.
 
 ## UI 렌더러 변경 검증 (2026-10-10)
 

@@ -112,6 +112,28 @@ public sealed class ItemAcquiredPopupVfxTests
         Assert.That(material.shader.name, Is.EqualTo("ToYourMemory/UI/ParticleCameraComposite"));
     }
 
+    [TestCase(520f, 520f)]
+    [TestCase(640f, 360f)]
+    public void CapturePadding_ExpandsOutputWithoutChangingParticleScaleOrLayout(float width, float height)
+    {
+        RectTransform owner = (RectTransform)effect.transform;
+        owner.sizeDelta = new Vector2(width, height);
+        effect.Configure(sourcePrefab, compositeMaterial, 55f, 0f, 256, padding: 400f);
+
+        Assert.That(CreateResources(), Is.True);
+        Camera camera = RuntimeField<Camera>("renderCamera");
+        RectTransform output = RuntimeField<UnityEngine.UI.RawImage>("outputImage").rectTransform;
+        float verticalScale = output.rect.height / (2f * camera.orthographicSize);
+        float horizontalScale = output.rect.width / (2f * camera.orthographicSize * camera.aspect);
+
+        Assert.That(output.rect.width, Is.EqualTo(width + 800f));
+        Assert.That(output.rect.height, Is.EqualTo(height + 800f));
+        Assert.That(output.localPosition, Is.EqualTo(Vector3.zero));
+        Assert.That(owner.sizeDelta, Is.EqualTo(new Vector2(width, height)));
+        Assert.That(verticalScale, Is.EqualTo(55f).Within(0.0001f));
+        Assert.That(horizontalScale, Is.EqualTo(55f).Within(0.0001f));
+    }
+
     [Test]
     public void Stop_ReleasesOwnedRenderingResourcesAndAllowsASecondActivation()
     {
@@ -176,7 +198,7 @@ public sealed class ItemAcquiredPopupVfxTests
     [TestCase(2048, 1024)]
     public void InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive(int requestedResolution, int expectedResolution)
     {
-        effect.Configure(sourcePrefab, compositeMaterial, 0f, -1f, requestedResolution);
+        effect.Configure(sourcePrefab, compositeMaterial, 0f, -1f, requestedResolution, padding: -100f);
 
         Assert.That(CreateResources(), Is.True);
         RenderTexture black = RuntimeField<RenderTexture>("blackTexture");
@@ -188,6 +210,7 @@ public sealed class ItemAcquiredPopupVfxTests
         Assert.That(white.width, Is.EqualTo(expectedResolution));
         Assert.That(image.rectTransform.rect.width, Is.GreaterThan(0f));
         Assert.That(image.rectTransform.rect.height, Is.GreaterThan(0f));
+        Assert.That(image.rectTransform.rect.size, Is.EqualTo(((RectTransform)effect.transform).rect.size));
         Assert.That(camera.orthographicSize, Is.GreaterThan(0f));
         Assert.That(float.IsNaN(camera.orthographicSize), Is.False);
         Assert.That(float.IsInfinity(camera.orthographicSize), Is.False);

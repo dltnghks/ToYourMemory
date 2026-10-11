@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="11" result="Passed" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.0877566">
+  <test-suite type="TestSuite" id="1000" name="ToYourMemoryVfxValidation_4d78a077647d4a718e99b296f82ab45b" fullname="ToYourMemoryVfxValidation_4d78a077647d4a718e99b296f82ab45b" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.087757" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1016" name="Assembly-CSharp-Editor.dll" fullname="C:/Users/leeso/AppData/Local/Temp/ToYourMemoryVfxValidation_4d78a077647d4a718e99b296f82ab45b/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.083279" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="34020" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="ItemAcquiredPopupVfxTests" fullname="ItemAcquiredPopupVfxTests" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.082725" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1003" name="CameraOutput_UsesTwoOwnedTexturesAndDoesNotBlockPopupInput" fullname="ItemAcquiredPopupVfxTests.CameraOutput_UsesTwoOwnedTexturesAndDoesNotBlockPopupInput" methodname="CameraOutput_UsesTwoOwnedTexturesAndDoesNotBlockPopupInput" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="1731358345" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.048326" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1006" name="CapturePadding_ExpandsOutputWithoutChangingParticleScaleOrLayout" fullname="ItemAcquiredPopupVfxTests.CapturePadding_ExpandsOutputWithoutChangingParticleScaleOrLayout" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.009621" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1004" name="CapturePadding_ExpandsOutputWithoutChangingParticleScaleOrLayout(520.0f,520.0f)" fullname="ItemAcquiredPopupVfxTests.CapturePadding_ExpandsOutputWithoutChangingParticleScaleOrLayout(520.0f,520.0f)" methodname="CapturePadding_ExpandsOutputWithoutChangingParticleScaleOrLayout" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="1272014458" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.004449" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1005" name="CapturePadding_ExpandsOutputWithoutChangingParticleScaleOrLayout(640.0f,360.0f)" fullname="ItemAcquiredPopupVfxTests.CapturePadding_ExpandsOutputWithoutChangingParticleScaleOrLayout(640.0f,360.0f)" methodname="CapturePadding_ExpandsOutputWithoutChangingParticleScaleOrLayout" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="1853264770" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.001698" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1008" name="Disable_CleansRenderingResourcesAndRepeatedCleanupIsSafe" fullname="ItemAcquiredPopupVfxTests.Disable_CleansRenderingResourcesAndRepeatedCleanupIsSafe" methodname="Disable_CleansRenderingResourcesAndRepeatedCleanupIsSafe" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="2146699751" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.002215" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1014" name="InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive" fullname="ItemAcquiredPopupVfxTests.InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.005374" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1012" name="InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive(-256,128)" fullname="ItemAcquiredPopupVfxTests.InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive(-256,128)" methodname="InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="726736999" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.003492" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1013" name="InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive(2048,1024)" fullname="ItemAcquiredPopupVfxTests.InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive(2048,1024)" methodname="InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="1334196296" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.001233" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1011" name="MissingConfiguration_FailsWithoutCreatingPartialRenderingResources" fullname="ItemAcquiredPopupVfxTests.MissingConfiguration_FailsWithoutCreatingPartialRenderingResources" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.004143" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1009" name="MissingConfiguration_FailsWithoutCreatingPartialRenderingResources(True)" fullname="ItemAcquiredPopupVfxTests.MissingConfiguration_FailsWithoutCreatingPartialRenderingResources(True)" methodname="MissingConfiguration_FailsWithoutCreatingPartialRenderingResources" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="1473969983" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.002684" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[UI particle camera effect requires a source prefab and a composite material.
+]]></output>
+          </test-case>
+          <test-case id="1010" name="MissingConfiguration_FailsWithoutCreatingPartialRenderingResources(False)" fullname="ItemAcquiredPopupVfxTests.MissingConfiguration_FailsWithoutCreatingPartialRenderingResources(False)" methodname="MissingConfiguration_FailsWithoutCreatingPartialRenderingResources" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="1433303462" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.000851" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[UI particle camera effect requires a source prefab and a composite material.
+]]></output>
+          </test-case>
+        </test-suite>
+        <test-case id="1002" name="NativeParticleSource_PreservesOriginalMaterialAndStretchedBillboardSettings" fullname="ItemAcquiredPopupVfxTests.NativeParticleSource_PreservesOriginalMaterialAndStretchedBillboardSettings" methodname="NativeParticleSource_PreservesOriginalMaterialAndStretchedBillboardSettings" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="852986745" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.002420" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1015" name="PublicPlay_InEditModeDoesNotCreateRuntimeEffects" fullname="ItemAcquiredPopupVfxTests.PublicPlay_InEditModeDoesNotCreateRuntimeEffects" methodname="PublicPlay_InEditModeDoesNotCreateRuntimeEffects" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="1640720762" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.000619" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1007" name="Stop_ReleasesOwnedRenderingResourcesAndAllowsASecondActivation" fullname="ItemAcquiredPopupVfxTests.Stop_ReleasesOwnedRenderingResourcesAndAllowsASecondActivation" methodname="Stop_ReleasesOwnedRenderingResourcesAndAllowsASecondActivation" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="78001675" result="Passed" start-time="2026-10-11 14:58:23Z" end-time="2026-10-11 14:58:23Z" duration="0.001912" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/leeso/AppData/LocalLow/DefaultCompany/ToYourMemoryVfxValidation_4d78a077647d4a718e99b296f82ab45b\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
