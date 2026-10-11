@@ -102,6 +102,25 @@ public sealed class UITitleScene : UISceneBase
         };
     }
 
+    public void SelectHoveredButton(Button button)
+    {
+        EventSystem eventSystem = EventSystem.current;
+        if (!isActiveAndEnabled || eventSystem == null || button == null
+            || !button.IsActive() || !button.IsInteractable() || IsPopupOpen())
+        {
+            return;
+        }
+
+        InitializeButtonSelections();
+        if (!IsTitleButton(button.gameObject) || eventSystem.currentSelectedGameObject == button.gameObject)
+        {
+            return;
+        }
+
+        eventSystem.SetSelectedGameObject(button.gameObject);
+        RefreshSelection();
+    }
+
     private void SelectDefaultButton()
     {
         EventSystem eventSystem = EventSystem.current;
@@ -179,11 +198,12 @@ public sealed class UITitleScene : UISceneBase
 
     private void AddButtonListeners()
     {
-        UIButtonSound.Configure(gameStartButton, confirmSoundId);
-        UIButtonSound.Configure(loadButton, confirmSoundId);
-        UIButtonSound.Configure(albumButton, confirmSoundId);
-        UIButtonSound.Configure(optionButton, confirmSoundId);
-        UIButtonSound.Configure(exitButton, cancelSoundId);
+        // Selection changes play the same sound for both hover and keyboard navigation.
+        UIButtonSound.Configure(gameStartButton, confirmSoundId, SoundId.None);
+        UIButtonSound.Configure(loadButton, confirmSoundId, SoundId.None);
+        UIButtonSound.Configure(albumButton, confirmSoundId, SoundId.None);
+        UIButtonSound.Configure(optionButton, confirmSoundId, SoundId.None);
+        UIButtonSound.Configure(exitButton, cancelSoundId, SoundId.None);
         AddListener(gameStartButton, OnClickGameStart);
         AddListener(loadButton, OnClickLoad);
         AddListener(albumButton, OnClickAlbum);
