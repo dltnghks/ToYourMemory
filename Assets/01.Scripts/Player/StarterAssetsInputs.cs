@@ -87,6 +87,14 @@ namespace StarterAssets
 
 		private void SetCursorState(bool newState)
 		{
+            ThirdPersonCameraController cameraController = GetComponent<ThirdPersonCameraController>();
+            CursorManager cursorManager = GameServices.Cursor;
+            if (cameraController != null && cameraController.isActiveAndEnabled && cursorManager != null)
+            {
+                cursorManager.RefreshCursorVisibility();
+                return;
+            }
+
 			Cursor.lockState = newState ? CursorLockMode.Locked : CursorLockMode.None;
 			Cursor.visible = !newState;  
 			

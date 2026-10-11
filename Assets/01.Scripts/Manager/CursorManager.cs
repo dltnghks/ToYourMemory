@@ -29,7 +29,11 @@ public sealed class CursorManager : MonoBehaviour
     private readonly HashSet<Component> interactionAvailabilitySources = new HashSet<Component>();
     private bool cursorVisibilitySuppressed;
     private readonly HashSet<Component> cursorVisibilitySuppressionSources = new HashSet<Component>();
+    private readonly HashSet<Component> mouseLookSources = new HashSet<Component>();
+    private bool wasMouseLookCaptured;
     private Texture2D appliedCursor;
+
+    public bool IsMouseLookActive => HasActiveMouseLookSource() && CanCaptureMouseLook();
 
     private void Awake()
     {
@@ -60,6 +64,76 @@ public sealed class CursorManager : MonoBehaviour
         pressedCursor = pressedTexture;
         hotspot = cursorHotspot;
         ApplyCursor(isPressed, true);
+    }
+
+    public void RefreshCursorVisibility()
+    {
+        ApplyCursorVisibility();
+    }
+
+    private void LateUpdate()
+    {
+        // Popups or dialogue may have opened after the camera's Update.
+        ApplyCursorVisibility();
+    }
+
+    private void OnDisable()
+    {
+        mouseLookSources.Clear();
+        if (wasMouseLookCaptured)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            wasMouseLookCaptured = false;
+        }
+    }
+
+    public void SetMouseLookActive(Component source, bool active)
+    {
+        if (source == null)
+        {
+            return;
+        }
+
+        if (active)
+        {
+            mouseLookSources.Add(source);
+        }
+        else
+        {
+            mouseLookSources.Remove(source);
+        }
+
+        ApplyCursorVisibility();
+    }
+
+    private bool HasActiveMouseLookSource()
+    {
+        foreach (Component source in mouseLookSources)
+        {
+            if (source != null && (!(source is Behaviour behaviour) || behaviour.isActiveAndEnabled))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool CanCaptureMouseLook()
+    {
+        GameManager manager = GameServices.Manager;
+        UIManager ui = GameServices.UI;
+        DialogueManager dialogue = GameServices.Dialogue;
+        bool cursorReleased = false;
+#if ENABLE_INPUT_SYSTEM
+        Keyboard keyboard = Keyboard.current;
+        cursorReleased = keyboard != null && (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed);
+#endif
+        return isActiveAndEnabled && Application.isFocused && Time.timeScale > 0f && !cursorReleased &&
+            !cursorVisibilitySuppressed && cursorVisibilitySuppressionSources.Count == 0 &&
+            (manager == null || (!manager.IsPaused && manager.CurrentState == GameState.Playing)) &&
+            (ui == null || !ui.HasOpenPopup) && (dialogue == null || !dialogue.IsPlaying);
     }
 
     public void SetInteractionAvailable(bool available)
@@ -163,6 +237,25 @@ public sealed class CursorManager : MonoBehaviour
 
     private void ApplyCursorVisibility()
     {
+        if (IsMouseLookActive)
+        {
+            if (Cursor.lockState != CursorLockMode.Locked)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+            }
+
+            Cursor.visible = false;
+            wasMouseLookCaptured = true;
+            return;
+        }
+
+        if (wasMouseLookCaptured)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            wasMouseLookCaptured = false;
+        }
+
         if (cursorVisibilitySuppressed || cursorVisibilitySuppressionSources.Count > 0)
         {
             Cursor.lockState = CursorLockMode.None;

@@ -301,11 +301,21 @@ public sealed class PointerInteractionController : MonoBehaviour
 
     private bool IsPointerOverUi()
     {
+        if (Cursor.lockState == CursorLockMode.Locked)
+        {
+            return false;
+        }
+
         return IgnoreWhenPointerOverUi && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
     }
 
     private Vector2 GetPointerPosition()
     {
+        if (Cursor.lockState == CursorLockMode.Locked && targetCamera != null)
+        {
+            return targetCamera.pixelRect.center;
+        }
+
 #if ENABLE_INPUT_SYSTEM
         if (Mouse.current != null)
         {

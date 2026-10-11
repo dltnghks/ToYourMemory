@@ -1,11 +1,10 @@
 using StarterAssets;
 using Unity.Cinemachine;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// Update the orbit target before CinemachineBrain evaluates its cameras at order 100.
-[DefaultExecutionOrder(50)]
+// Read mouse orbit before locomotion; apply its target before CinemachineBrain evaluates at order 100.
+[DefaultExecutionOrder(-50)]
 [DisallowMultipleComponent]
 public sealed class ThirdPersonCameraController : MonoBehaviour
 {
@@ -17,7 +16,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
 
     [Header("Orbit Controls")]
-    [Tooltip("Hold the right mouse button to orbit without locking the interaction cursor.")]
+    [Tooltip("Move the mouse to look around and steer movement. Hold Alt to release the cursor for HUD buttons.")]
     [SerializeField] private Vector2 orbitSensitivity = new Vector2(0.12f, 0.12f);
     [SerializeField] private float initialPitch = 20f;
     [SerializeField] private float minimumPitch = -15f;
@@ -53,12 +52,17 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
 
     private readonly CameraOcclusionFader occlusionFader = new CameraOcclusionFader();
     private PlayerStateController playerState;
+    private CursorManager cursorManager;
     private bool initialized;
+    private bool wasReadingMouseLook;
+    private bool ownsFallbackCursor;
     private float orbitPitch;
     private float orbitYaw;
     private float zoomDistance;
 
     internal bool IsInitialized => initialized;
+    // Collision avoidance can change the rendered view without steering movement.
+    internal float MovementReferenceYaw => orbitYaw;
     internal Transform OrbitTarget => orbitTarget;
     internal Transform PlayerRoot => playerRoot;
     internal LayerMask CollisionLayers => collisionLayers;
@@ -116,6 +120,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         orbitPitch = Mathf.Clamp(initialPitch, minimumPitch, maximumPitch);
         orbitYaw = playerRoot.eulerAngles.y;
         zoomDistance = Mathf.Clamp(initialDistance, minimumDistance, maximumDistance);
+        wasReadingMouseLook = false;
         ApplyOrbitPose();
         thirdPersonCamera.enabled = true;
         thirdPersonCamera.PreviousStateIsValid = false;
@@ -124,30 +129,36 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
 
     private void Update()
     {
-        if (!CanReadInput())
-        {
-            return;
-        }
-
         Mouse mouse = Mouse.current;
-        if (mouse == null ||
-            (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
+        bool canReadMouseLook = mouse != null && CanReadInput() && !IsCursorReleaseHeld();
+        UpdateCursorCapture(canReadMouseLook);
+        if (cursorManager != null)
         {
+            canReadMouseLook &= cursorManager.IsMouseLookActive;
+        }
+
+        if (!canReadMouseLook)
+        {
+            wasReadingMouseLook = false;
             return;
         }
 
-        if (mouse.rightButton.isPressed)
+        if (!wasReadingMouseLook)
         {
-            Vector2 delta = mouse.delta.ReadValue();
-            SettingsManager settings = GameServices.Settings;
-            float sensitivity = settings != null
-                ? Mathf.Lerp(0.1f, 1f, settings.Current.Control.MouseSensitivity)
-                : 1f;
-            orbitYaw = Mathf.Repeat(orbitYaw + delta.x * orbitSensitivity.x * sensitivity, 360f);
-            float verticalDirection = invertVerticalLook ? 1f : -1f;
-            orbitPitch = Mathf.Clamp(orbitPitch + delta.y * orbitSensitivity.y * sensitivity * verticalDirection,
-                minimumPitch, maximumPitch);
+            // Ignore the cursor warp when gameplay resumes after UI or a focus change.
+            wasReadingMouseLook = true;
+            return;
         }
+
+        Vector2 delta = mouse.delta.ReadValue();
+        SettingsManager settings = GameServices.Settings;
+        float sensitivity = settings != null
+            ? Mathf.Lerp(0.1f, 1f, settings.Current.Control.MouseSensitivity)
+            : 1f;
+        orbitYaw = Mathf.Repeat(orbitYaw + delta.x * orbitSensitivity.x * sensitivity, 360f);
+        float verticalDirection = invertVerticalLook ? 1f : -1f;
+        orbitPitch = Mathf.Clamp(orbitPitch + delta.y * orbitSensitivity.y * sensitivity * verticalDirection,
+            minimumPitch, maximumPitch);
 
         float scroll = mouse.scroll.ReadValue().y;
         if (Mathf.Abs(scroll) > 0.01f)
@@ -163,7 +174,63 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
             return;
         }
 
+        bool canReadMouseLook = Mouse.current != null && CanReadInput() && !IsCursorReleaseHeld();
+        UpdateCursorCapture(canReadMouseLook);
+        if (!canReadMouseLook || (cursorManager != null && !cursorManager.IsMouseLookActive))
+        {
+            wasReadingMouseLook = false;
+        }
+
         ApplyOrbitPose();
+    }
+
+    private void UpdateCursorCapture(bool active)
+    {
+        CursorManager nextManager = GameServices.Cursor;
+        if (cursorManager != nextManager)
+        {
+            if (cursorManager != null)
+            {
+                cursorManager.SetMouseLookActive(this, false);
+            }
+
+            cursorManager = nextManager;
+        }
+
+        if (cursorManager != null)
+        {
+            cursorManager.SetMouseLookActive(this, active);
+            ownsFallbackCursor = false;
+            return;
+        }
+
+        if (active)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            ownsFallbackCursor = true;
+        }
+        else if (ownsFallbackCursor)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            ownsFallbackCursor = false;
+        }
+    }
+
+    private bool IsCursorReleaseHeld()
+    {
+        Keyboard keyboard = Keyboard.current;
+        return keyboard != null && (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed);
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        wasReadingMouseLook = false;
+        if (!hasFocus)
+        {
+            UpdateCursorCapture(false);
+        }
     }
 
     private void HandleCameraUpdated(CinemachineBrain brain)
@@ -179,6 +246,8 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
 
     private void OnDisable()
     {
+        UpdateCursorCapture(false);
+        wasReadingMouseLook = false;
         CinemachineCore.CameraUpdatedEvent.RemoveListener(HandleCameraUpdated);
         occlusionFader.Dispose();
         if (!initialized)
@@ -221,9 +290,11 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     {
         UIManager ui = GameServices.UI;
         GameManager manager = GameServices.Manager;
-        return initialized && Time.timeScale > 0f &&
-            (manager == null || manager.CurrentState == GameState.Playing) &&
+        DialogueManager dialogue = GameServices.Dialogue;
+        return initialized && Application.isFocused && Time.timeScale > 0f &&
+            (manager == null || (!manager.IsPaused && manager.CurrentState == GameState.Playing)) &&
             (ui == null || !ui.HasOpenPopup) &&
+            (dialogue == null || !dialogue.IsPlaying) &&
             (playerState == null || !playerState.HasLockState);
     }
 

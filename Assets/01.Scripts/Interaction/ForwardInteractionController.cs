@@ -33,7 +33,6 @@ public sealed class ForwardInteractionController : MonoBehaviour
     private PlayerStateController stateController;
     private StarterAssetsInputs input;
     private CharacterController characterController;
-    private Transform mainCameraTransform;
     private Renderer[] tintedRenderers;
     private Rigidbody tintedRigidbody;
     private float grabHoldTimer;
@@ -63,8 +62,6 @@ public sealed class ForwardInteractionController : MonoBehaviour
         stateController = GetComponent<PlayerStateController>();
         input = GetComponent<StarterAssetsInputs>();
         characterController = GetComponent<CharacterController>();
-        GameObject mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
-        mainCameraTransform = mainCamera != null ? mainCamera.transform : null;
         tintedRenderers = emptyRenderers;
         tintedRigidbody = null;
         currentGrabMode = ForwardInteractionMode.Push;
@@ -639,16 +636,7 @@ public sealed class ForwardInteractionController : MonoBehaviour
 
     private Vector3 GetWorldMoveInputDirection()
     {
-        if (input == null || input.move.sqrMagnitude <= 0.0001f)
-        {
-            return Vector3.zero;
-        }
-
-        Vector3 inputDirection = new Vector3(input.move.x, 0f, input.move.y).normalized;
-        float yaw = mainCameraTransform != null ? mainCameraTransform.eulerAngles.y : 0f;
-        Vector3 worldDirection = Quaternion.Euler(0f, yaw, 0f) * inputDirection;
-        worldDirection.y = 0f;
-        return worldDirection.sqrMagnitude > 0.0001f ? worldDirection.normalized : Vector3.zero;
+        return movementController != null ? movementController.GetWorldMoveInputDirection() : Vector3.zero;
     }
 
     private Vector3 GetGrabAxisDirection()
@@ -685,7 +673,7 @@ public sealed class ForwardInteractionController : MonoBehaviour
         }
 
         direction.Normalize();
-        float yaw = mainCameraTransform != null ? mainCameraTransform.eulerAngles.y : 0f;
+        float yaw = movementController != null ? movementController.GetMovementReferenceYaw() : transform.eulerAngles.y;
         Vector3 cameraForward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
         Vector3 cameraRight = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
         cameraForward.y = 0f;

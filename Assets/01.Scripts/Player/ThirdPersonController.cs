@@ -91,6 +91,9 @@ namespace StarterAssets
         private bool hasMoveAxisConstraint;
         private Vector3 moveAxisConstraint;
         private float moveAxisInputThreshold;
+        private ThirdPersonCameraController thirdPersonCameraController;
+        private bool hasMovementReference;
+        private float movementReferenceYaw;
 
         public PlayerMoveState CurrentMoveState => stateController != null ? stateController.CurrentState : PlayerMoveState.Idle;
 
@@ -174,6 +177,8 @@ public bool IsRespawning { get; set; } = false;
         {
             _controller = GetComponent<CharacterController>();
             groundedStepOffset = _controller.stepOffset;
+            thirdPersonCameraController = GetComponent<ThirdPersonCameraController>();
+            _input = GetComponent<StarterAssetsInputs>();
 
             // get a reference to our main camera
             if (_mainCamera == null)
@@ -317,6 +322,7 @@ public bool IsRespawning { get; set; } = false;
 
         private void OnDisable()
         {
+            hasMovementReference = false;
             if (_controller != null)
             {
                 _controller.stepOffset = groundedStepOffset;
@@ -374,8 +380,8 @@ public bool IsRespawning { get; set; } = false;
             float targetSpeed = ResolvedMoveSpeed * Mathf.Max(0.0f, SpeedMultiplier);
             bool movementInputBlocked = IsMovementInputBlocked();
             Vector2 moveInput = movementInputBlocked ? Vector2.zero : _input.move;
-            Vector3 inputDirection = new Vector3(moveInput.x, 0.0f, moveInput.y).normalized;
-            bool hasMoveInput = moveInput != Vector2.zero;
+            Vector3 inputDirection = GetWorldMoveInputDirection();
+            bool hasMoveInput = inputDirection.sqrMagnitude > 0.0001f;
             float inputMagnitude = _input.analogMovement ? moveInput.magnitude : 1f;
             float targetRotation = _targetRotation;
 
@@ -407,8 +413,7 @@ public bool IsRespawning { get; set; } = false;
             // if there is a move input rotate player when the player is moving
             if (hasMoveInput)
             {
-                targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
-                                 _mainCamera.transform.eulerAngles.y;
+                targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg;
 
                 if (!LockMoveRotation)
                 {
@@ -416,7 +421,7 @@ public bool IsRespawning { get; set; } = false;
                     float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
                         ResolvedRotationSmoothTime);
 
-                    // rotate to face input direction relative to camera position
+                    // Face the shared direction without using collision-adjusted camera rotation.
                     transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
                 }
             }
@@ -473,6 +478,56 @@ public bool IsRespawning { get; set; } = false;
         public void ResetVerticalVelocity()
         {
             _verticalVelocity = 0.0f;
+            hasMovementReference = false;
+        }
+
+        public Vector3 GetWorldMoveInputDirection()
+        {
+            if (_input == null || IsMovementInputBlocked())
+            {
+                hasMovementReference = false;
+                return Vector3.zero;
+            }
+
+            Vector2 moveInput = _input.move;
+            float yaw = GetMovementReferenceYaw();
+            if (moveInput.sqrMagnitude <= 0.0001f)
+            {
+                return Vector3.zero;
+            }
+
+            Vector3 inputDirection = new Vector3(moveInput.x, 0f, moveInput.y).normalized;
+            return Quaternion.Euler(0f, yaw, 0f) * inputDirection;
+        }
+
+        public float GetMovementReferenceYaw()
+        {
+            bool usesRearCamera = thirdPersonCameraController != null &&
+                thirdPersonCameraController.isActiveAndEnabled && thirdPersonCameraController.IsInitialized;
+            float sourceYaw = usesRearCamera
+                ? thirdPersonCameraController.MovementReferenceYaw
+                : (_mainCamera != null ? _mainCamera.transform.eulerAngles.y : transform.eulerAngles.y);
+            if (!usesRearCamera)
+            {
+                hasMovementReference = false;
+                return sourceYaw;
+            }
+
+            Vector2 moveInput = _input != null && !IsMovementInputBlocked() ? _input.move : Vector2.zero;
+            if (moveInput.sqrMagnitude <= 0.0001f && !LockMoveRotation)
+            {
+                hasMovementReference = false;
+                return sourceYaw;
+            }
+
+            if (!hasMovementReference || !LockMoveRotation)
+            {
+                // Follow mouse look during locomotion; grabbing keeps its original input frame.
+                movementReferenceYaw = sourceYaw;
+                hasMovementReference = true;
+            }
+
+            return movementReferenceYaw;
         }
 
         public void SetMovementProfile(PlayerMovementProfile profile)
@@ -523,6 +578,9 @@ public bool IsRespawning { get; set; } = false;
                 return;
             }
 
+            // Preserve the input frame before a grab turns the player toward its target.
+            movementReferenceYaw = GetMovementReferenceYaw();
+            hasMovementReference = true;
             _targetRotation = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
             _rotationVelocity = 0.0f;
             transform.rotation = Quaternion.Euler(0.0f, _targetRotation, 0.0f);
