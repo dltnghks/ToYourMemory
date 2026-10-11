@@ -35,6 +35,12 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     [SerializeField] private float hitWindow = 0.16f;
     [SerializeField] private int maxMistakes = 3;
 
+    [Header("Miss Feedback")]
+    [SerializeField] private SoundId missSoundId = SoundId.MusicBoxMiss;
+    [SerializeField, Min(0.01f)] private float missFeedbackDuration = 0.24f;
+    [SerializeField, Range(0f, 1f)] private float missFrequencyHeightRatio = 0.9f;
+    [SerializeField, Range(0f, 1f)] private float missFrequencyJitter = 0.75f;
+
     [Header("Clear Presentation")]
     [SerializeField] private PuzzleClearPresentationBase clearPresentation;
 
@@ -61,6 +67,8 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private bool isClearing;
     private Coroutine clearSequenceRoutine;
     private readonly List<RectTransform> frequencyBlocks = new List<RectTransform>();
+    private float[] frequencyHeights = Array.Empty<float>();
+    private float missFeedbackStartTime = float.NegativeInfinity;
     [SerializeField] private float[] spectrumData;
 
     public MusicBoxRhythmChart RhythmChart => rhythmChart;
@@ -338,7 +346,6 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
         if (bestNote == null || bestOffset > hitWindow)
         {
-            GameServices.Audio?.Play(SoundId.MusicBoxMiss);
             RecordJudgement(bestNote != null ? bestNote.HitTime : float.NaN,
                 bestNote != null ? inputTime - bestNote.HitTime : float.NaN, false, true);
             RegisterMistake();
@@ -356,6 +363,16 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private void RegisterMistake()
     {
         mistakeCount++;
+        PlayMissFeedback();
+    }
+
+    private void PlayMissFeedback()
+    {
+        missFeedbackStartTime = Time.unscaledTime;
+        if (missSoundId != SoundId.None)
+        {
+            GameServices.Audio?.Play(missSoundId);
+        }
     }
 
     private void RecordJudgement(float targetTime, float offsetSeconds, bool succeeded, bool wasInput)
@@ -369,28 +386,36 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     private void UpdateFrequency()
     {
-        // 데이터가 없거나 음악이 재생 중이 아니면 종료
-        if (frequencyBlocks.Count == 0 || musicSource == null ||
-            spectrumData == null || !musicSource.isPlaying)
+        if (frequencyBlocks.Count == 0)
         {
             return;
         }
 
-        // Spectrum 데이터 추출
-        musicSource.GetSpectrumData(spectrumData, 0, FFTWindow.BlackmanHarris);
+        EnsureFrequencyHeights();
+        bool hasSpectrum = musicSource != null && musicSource.isPlaying &&
+            spectrumData != null && spectrumData.Length > 1;
+        if (hasSpectrum)
+        {
+            musicSource.GetSpectrumData(spectrumData, 0, FFTWindow.BlackmanHarris);
+        }
+
+        float missProgress = (Time.unscaledTime - missFeedbackStartTime) / Mathf.Max(0.01f, missFeedbackDuration);
+        float missWeight = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(missProgress));
 
         for (int i = 0; i < frequencyBlocks.Count; i++)
         {
             int bandIndex = i;
 
             // 로그 스케일 대역 계산
-            float bandStart = Mathf.Pow((float)bandIndex / frequencyBlocks.Count, 2f);
-            float bandEnd = Mathf.Pow((float)(bandIndex + 1) / frequencyBlocks.Count, 2f);
-            int startIndex = Mathf.Clamp(Mathf.FloorToInt(bandStart * spectrumData.Length), 1, spectrumData.Length - 1);
-            int endIndex = Mathf.Clamp(Mathf.CeilToInt(bandEnd * spectrumData.Length), startIndex + 1, spectrumData.Length);
-
-            // 해당 대역의 평균 에너지 계산
-            float energy = GetSpectrumEnergy(startIndex, endIndex);
+            float energy = 0f;
+            if (hasSpectrum)
+            {
+                float bandStart = Mathf.Pow((float)bandIndex / frequencyBlocks.Count, 2f);
+                float bandEnd = Mathf.Pow((float)(bandIndex + 1) / frequencyBlocks.Count, 2f);
+                int startIndex = Mathf.Clamp(Mathf.FloorToInt(bandStart * spectrumData.Length), 1, spectrumData.Length - 1);
+                int endIndex = Mathf.Clamp(Mathf.CeilToInt(bandEnd * spectrumData.Length), startIndex + 1, spectrumData.Length);
+                energy = GetSpectrumEnergy(startIndex, endIndex);
+            }
 
             // 목표 높이 계산
             float normalizedEnergy = energy < frequencyNoiseGate
@@ -404,8 +429,19 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
                 Mathf.Pow(bandPosition, highFrequencyCurve));
             float targetHeight = Mathf.Clamp01(normalizedEnergy * highFrequencyBoost) * frequencyMaxHeight;
             Vector2 size = frequencyBlocks[i].sizeDelta;
-            float speed = targetHeight > size.y ? frequencyRiseSpeed : frequencyFallSpeed;
-            size.y = Mathf.MoveTowards(size.y, targetHeight, speed * Time.unscaledDeltaTime);
+            float speed = targetHeight > frequencyHeights[i] ? frequencyRiseSpeed : frequencyFallSpeed;
+            frequencyHeights[i] = Mathf.MoveTowards(frequencyHeights[i], targetHeight, speed * Time.unscaledDeltaTime);
+            size.y = frequencyHeights[i];
+            if (missWeight > 0f)
+            {
+                float zigzag = ((i + mistakeCount) & 1) == 0 ? 1f : 0f;
+                float noise = Mathf.PerlinNoise(i * 3.17f + mistakeCount * 11.37f, missProgress * 9f + 0.53f);
+                float heightVariation = zigzag * 0.7f + noise * 0.3f;
+                float spikeHeight = Mathf.Clamp01(missFrequencyHeightRatio -
+                    (1f - heightVariation) * missFrequencyJitter) * frequencyMaxHeight;
+                // Keep the music envelope separate so the miss pulse cannot lengthen its recovery.
+                size.y = Mathf.Lerp(size.y, spikeHeight, missWeight);
+            }
             frequencyBlocks[i].sizeDelta = size;
         }
     }
@@ -424,8 +460,19 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
         return energy / (safeEnd - safeStart);
     }
 
+    private void EnsureFrequencyHeights()
+    {
+        if (frequencyHeights == null || frequencyHeights.Length != frequencyBlocks.Count)
+        {
+            frequencyHeights = new float[frequencyBlocks.Count];
+        }
+    }
+
     private void ResetFrequency()
     {
+        missFeedbackStartTime = float.NegativeInfinity;
+        EnsureFrequencyHeights();
+        Array.Clear(frequencyHeights, 0, frequencyHeights.Length);
         for (int i = 0; i < frequencyBlocks.Count; i++)
         {
             Vector2 size = frequencyBlocks[i].sizeDelta;
@@ -437,6 +484,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
     private void RebuildFrequencyBlocks()
     {
         frequencyBlocks.Clear();
+        frequencyHeights = Array.Empty<float>();
         if (frequencyGroup == null)
         {
             return;
@@ -452,6 +500,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             }
         }
 
+        frequencyHeights = new float[frequencyBlocks.Count];
         for (int i = 0; i < frequencyBlocks.Count; i++)
         {
             RectTransform block = frequencyBlocks[i];
@@ -597,6 +646,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
         }
 
         hasPlaybackGain = false;
+        ResetFrequency();
         ResetAllNodes();
         activeNotes.Clear();
     }
