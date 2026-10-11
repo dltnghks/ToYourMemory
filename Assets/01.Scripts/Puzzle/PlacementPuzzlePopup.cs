@@ -477,7 +477,10 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     protected virtual void OnPlacementCompleted()
     {
-        CompletePuzzle();
+        if (Controller != null && Controller.State == PuzzleState.InProgress && CompletePuzzle())
+        {
+            GameServices.Audio?.Play(SoundId.PlacementClear);
+        }
     }
 
     private PlacementPuzzleSlot FindSlot(string placementId)

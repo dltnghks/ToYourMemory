@@ -14,6 +14,11 @@ public sealed class UIButtonSound : MonoBehaviour, IPointerEnterHandler
 
     public static void Configure(Button target, SoundId clickSound)
     {
+        Configure(target, clickSound, null);
+    }
+
+    public static void Configure(Button target, SoundId clickSound, SoundId? hoverSound)
+    {
         UIButtonSound sound = Ensure(target);
         if (sound == null)
         {
@@ -22,6 +27,10 @@ public sealed class UIButtonSound : MonoBehaviour, IPointerEnterHandler
 
         sound.clickSoundId = clickSound;
         sound.configured = true;
+        if (hoverSound.HasValue)
+        {
+            sound.hoverSoundId = hoverSound.Value;
+        }
     }
 
     public static void ConfigureDefault(Button target)
@@ -31,10 +40,20 @@ public sealed class UIButtonSound : MonoBehaviour, IPointerEnterHandler
 
     public static void ConfigureDefault(Button target, SoundId clickSound)
     {
+        ConfigureDefault(target, clickSound, null);
+    }
+
+    public static void ConfigureDefault(Button target, SoundId clickSound, SoundId? hoverSound)
+    {
         UIButtonSound sound = Ensure(target);
         if (sound != null && !sound.configured && clickSound != SoundId.UiConfirm)
         {
             sound.clickSoundId = clickSound;
+        }
+
+        if (sound != null && hoverSound.HasValue)
+        {
+            sound.hoverSoundId = hoverSound.Value;
         }
     }
 

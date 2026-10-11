@@ -690,6 +690,8 @@ public bool IsRespawning { get; set; } = false;
             _jumpBufferDelta = 0.0f;
             _coyoteTimeDelta = 0.0f;
 
+            GameServices.Audio?.PlayAt(SoundId.PlayerJump, transform.position);
+
             if (_hasAnimator)
             {
                 _animator.SetBool(_animIDJump, true);

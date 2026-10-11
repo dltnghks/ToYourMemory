@@ -22,6 +22,7 @@ public sealed class PuzzleClearPresentation : PuzzleClearPresentationBase
         [SerializeField] private bool hidePreviouslyShownVisuals;
         [SerializeField, Min(0f)] private float fadeDuration;
         [SerializeField, Range(0.1f, 1f)] private float initialScale = 1f;
+        [SerializeField] private SoundId sound;
 
         public GameObject Visual => visual;
         public CanvasGroup VisualCanvasGroup => visualCanvasGroup;
@@ -30,6 +31,7 @@ public sealed class PuzzleClearPresentation : PuzzleClearPresentationBase
         public bool HidePreviouslyShownVisuals => hidePreviouslyShownVisuals;
         public float FadeDuration => fadeDuration;
         public float InitialScale => initialScale;
+        public SoundId Sound => sound;
     }
 
     public override IEnumerator Play()
@@ -95,6 +97,11 @@ public sealed class PuzzleClearPresentation : PuzzleClearPresentationBase
         if (!ShowStepVisual(step))
         {
             yield break;
+        }
+
+        if (step.Sound != SoundId.None)
+        {
+            GameServices.Audio?.Play(step.Sound);
         }
 
         CanvasGroup visualCanvasGroup = step.VisualCanvasGroup;

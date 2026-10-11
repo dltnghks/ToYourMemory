@@ -7,6 +7,7 @@ public class MotionAudioController : MonoBehaviour
     [SerializeField] private Transform targetTransform;
     [SerializeField] private Animator animator;
     [SerializeField] private AudioSource audioSource;
+    [SerializeField] private SoundId soundId = SoundId.ObjectMove;
     [SerializeField] private Vector3 lastPosition;
 
     [SerializeField, Tooltip("Threshold for movement detection. Adjust as needed.")]
@@ -18,6 +19,9 @@ public class MotionAudioController : MonoBehaviour
     private bool wasMoving = false;
     private Coroutine fadeCoroutine;
     private float sourceGain;
+    private float playbackGain;
+    private bool repeats;
+    private SoundPlaybackSettings playbackSettings;
     private AudioManager routedAudioManager;
 
     private void Start()
@@ -27,6 +31,8 @@ public class MotionAudioController : MonoBehaviour
             audioSource = GetComponent<AudioSource>();
         }
         sourceGain = audioSource.volume;
+        playbackGain = sourceGain;
+        repeats = audioSource.loop;
 
         if (animator == null)
         {
@@ -77,11 +83,13 @@ public class MotionAudioController : MonoBehaviour
                 fadeCoroutine = null;
             }
             
-            audioSource.volume = sourceGain;
+            playbackGain = sourceGain;
             
             // Start playing audio only when movement starts
             if (!audioSource.isPlaying)
             {
+                SeekToRangeStart();
+                ApplyPlaybackGain();
                 audioSource.Play();
             }
         }
@@ -98,6 +106,8 @@ public class MotionAudioController : MonoBehaviour
                 fadeCoroutine = StartCoroutine(FadeOut());
             }
         }
+
+        UpdatePlaybackRange(isMoving || fadeCoroutine != null);
 
         // Update movement state
         wasMoving = isMoving;
@@ -123,7 +133,7 @@ public class MotionAudioController : MonoBehaviour
         {
             return false;
         }
-        if (routedAudioManager == manager)
+        if (routedAudioManager == manager && playbackSettings.Clip == audioSource.clip)
         {
             return true;
         }
@@ -132,7 +142,58 @@ public class MotionAudioController : MonoBehaviour
             return false;
         }
         routedAudioManager = manager;
+        playbackSettings = manager.GetPlaybackSettings(soundId, audioSource.clip);
+        audioSource.loop = repeats && !playbackSettings.HasCustomRange;
         return true;
+    }
+
+    private void SeekToRangeStart()
+    {
+        if (playbackSettings.Clip != null)
+        {
+            audioSource.timeSamples = audioSource.pitch < 0f
+                ? playbackSettings.EndSample - 1 : playbackSettings.StartSample;
+        }
+    }
+
+    private void UpdatePlaybackRange(bool shouldPlay)
+    {
+        if (playbackSettings.Clip == null || !shouldPlay)
+        {
+            return;
+        }
+
+        int sample = audioSource.timeSamples;
+        bool reverse = audioSource.pitch < 0f;
+        bool crossedEnd = reverse ? sample < playbackSettings.StartSample : sample >= playbackSettings.EndSample;
+        if (crossedEnd || !audioSource.isPlaying)
+        {
+            if (!repeats)
+            {
+                audioSource.Stop();
+                return;
+            }
+
+            int length = playbackSettings.EndSample - playbackSettings.StartSample;
+            int offset = audioSource.isPlaying
+                ? Mathf.Max(0, reverse ? playbackSettings.StartSample - sample - 1 : sample - playbackSettings.EndSample) % length
+                : 0;
+            audioSource.timeSamples = reverse
+                ? playbackSettings.EndSample - 1 - offset : playbackSettings.StartSample + offset;
+            if (!audioSource.isPlaying)
+            {
+                audioSource.Play();
+            }
+        }
+
+        ApplyPlaybackGain();
+    }
+
+    private void ApplyPlaybackGain()
+    {
+        float rangeGain = playbackSettings.Clip != null
+            ? playbackSettings.GetGain((float)audioSource.timeSamples / playbackSettings.Clip.frequency) : 1f;
+        audioSource.volume = playbackGain * rangeGain;
     }
 
     private void StopMovementAudio()
@@ -151,13 +212,14 @@ public class MotionAudioController : MonoBehaviour
 
     private IEnumerator FadeOut()
     {
-        float startVolume = audioSource.volume;
+        float startVolume = playbackGain;
         float currentTime = 0;
 
         while (currentTime < fadeOutDuration)
         {
             currentTime += Time.deltaTime;
-            audioSource.volume = Mathf.Lerp(startVolume, 0, currentTime / fadeOutDuration);
+            playbackGain = Mathf.Lerp(startVolume, 0, currentTime / fadeOutDuration);
+            ApplyPlaybackGain();
             yield return null;
         }
 

@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RepairCutTarget))]
-public sealed class RepairSewTarget : MonoBehaviour, IPointerDownHandler, IPointerClickHandler, IPuzzleItemUseTarget
+public sealed class RepairSewTarget : MonoBehaviour, IPointerDownHandler, IPointerClickHandler, IPuzzleItemUseTarget, IPuzzleItemUseSoundTarget
 {
     [SerializeField] private RepairCutTarget cutTarget;
     [SerializeField] private ItemDefinition acceptedTool;
@@ -22,6 +22,7 @@ public sealed class RepairSewTarget : MonoBehaviour, IPointerDownHandler, IPoint
     public bool IsComplete => isComplete;
     public bool IsReadyToSew => cutTarget != null && cutTarget.IsComplete && !isComplete;
     public bool ConsumeItem => false;
+    public SoundId UseSound => SoundId.FabricSew;
 
     private void Awake()
     {

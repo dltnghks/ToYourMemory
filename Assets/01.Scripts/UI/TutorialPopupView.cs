@@ -29,6 +29,7 @@ public sealed class TutorialPopupView : MonoBehaviour
     private float holdElapsedSeconds;
     private bool pointerHoldingCloseButton;
     private bool canClose;
+    private IDisposable closeHoldSound;
 
     private void Awake()
     {
@@ -65,6 +66,7 @@ public sealed class TutorialPopupView : MonoBehaviour
 
     private void OnDestroy()
     {
+        StopCloseHoldSound();
         StopEntryAnimation();
         StopExitAnimation();
         closedCallback = null;
@@ -74,6 +76,13 @@ public sealed class TutorialPopupView : MonoBehaviour
     {
         if (!canClose || closedCallback == null)
         {
+            StopCloseHoldSound();
+            return;
+        }
+
+        if (confirmButton != null && !confirmButton.IsInteractable())
+        {
+            ResetHoldProgress();
             return;
         }
 
@@ -84,8 +93,15 @@ public sealed class TutorialPopupView : MonoBehaviour
             return;
         }
 
+        float deltaTime = Time.unscaledDeltaTime;
+        if (deltaTime <= 0f)
+        {
+            StopCloseHoldSound();
+            return;
+        }
+
         float duration = Mathf.Max(0.1f, holdToCloseDurationSeconds);
-        holdElapsedSeconds += Time.unscaledDeltaTime;
+        holdElapsedSeconds += deltaTime;
         if (closeHoldFill != null)
         {
             closeHoldFill.fillAmount = Mathf.Clamp01(holdElapsedSeconds / duration);
@@ -94,6 +110,12 @@ public sealed class TutorialPopupView : MonoBehaviour
         if (holdElapsedSeconds >= duration)
         {
             BeginClose();
+            return;
+        }
+
+        if (closeHoldSound == null)
+        {
+            closeHoldSound = GameServices.Audio?.PlayLoop(SoundId.UiTutorialCloseGauge);
         }
     }
 
@@ -169,6 +191,7 @@ public sealed class TutorialPopupView : MonoBehaviour
         }
 
         canClose = false;
+        StopCloseHoldSound();
         GameServices.Audio?.Play(SoundId.UiPaperClose);
         pointerHoldingCloseButton = false;
         if (closeHoldFill != null)
@@ -221,11 +244,18 @@ public sealed class TutorialPopupView : MonoBehaviour
 
     private void ResetHoldProgress()
     {
+        StopCloseHoldSound();
         holdElapsedSeconds = 0f;
         if (closeHoldFill != null)
         {
             closeHoldFill.fillAmount = 0f;
         }
+    }
+
+    private void StopCloseHoldSound()
+    {
+        closeHoldSound?.Dispose();
+        closeHoldSound = null;
     }
 
     private void ConfigureCloseButtonHoldEvents()

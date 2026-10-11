@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,6 +12,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
     private const float SlowCharactersPerSecond = 28f;
     private const float NormalCharactersPerSecond = 52f;
     private const float FastCharactersPerSecond = 88f;
+    private const float TypewriterSoundGraceSeconds = 0.06f;
 
     [SerializeField] private RectTransform root;
     [SerializeField] private CanvasGroup canvasGroup;
@@ -26,6 +28,8 @@ public abstract class DialoguePresenterBase : MonoBehaviour
     private float defaultDialogueFontSize;
     private float defaultSpeakerFontSize;
     private FontSizeLevel appliedFontSize = (FontSizeLevel)(-1);
+    private IDisposable typewriterSound;
+    private float typewriterSoundStopTime;
 
     public bool IsVisible => isVisible;
     public bool IsTyping => typewriter.IsRevealing;
@@ -45,8 +49,19 @@ public abstract class DialoguePresenterBase : MonoBehaviour
         UpdateTypewriter();
     }
 
+    protected virtual void OnDisable()
+    {
+        StopTypewriterSound();
+    }
+
+    protected virtual void OnDestroy()
+    {
+        StopTypewriterSound();
+    }
+
     public void ShowLine(DialogueLineDefinition line, string text, string displayName = null, Sprite portrait = null)
     {
+        StopTypewriterSound();
         EnsureView();
         if (line == null || dialogueText == null || canvasGroup == null || presenterObject == null)
         {
@@ -103,6 +118,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
         }
 
         typewriter.Complete();
+        StopTypewriterSound();
         ApplyVisibleCharacterCount();
         return true;
     }
@@ -117,6 +133,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
 
         if (hidden)
         {
+            StopTypewriterSound();
             presentation?.Stop();
             presentation?.RestoreRestingPose();
             canvasGroup.blocksRaycasts = false;
@@ -133,6 +150,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
 
     public void Hide()
     {
+        StopTypewriterSound();
         EnsureView();
         if (canvasGroup == null || presenterObject == null)
         {
@@ -188,13 +206,67 @@ public abstract class DialoguePresenterBase : MonoBehaviour
 
     private void UpdateTypewriter()
     {
-        if (!isVisible || dialogueText == null || !typewriter.IsRevealing)
+        if (!isVisible || dialogueText == null)
         {
+            StopTypewriterSound();
             return;
         }
 
+        if (!typewriter.IsRevealing)
+        {
+            StopTypewriterSound();
+            return;
+        }
+
+        int previousCharacterCount = typewriter.VisibleCharacterCount;
         typewriter.Tick(Time.unscaledDeltaTime, GetCharactersPerSecond());
         ApplyVisibleCharacterCount();
+        PlayTypewriterSound(previousCharacterCount);
+    }
+
+    private void PlayTypewriterSound(int previousCharacterCount)
+    {
+        if (!HasTypedTextCharacters(previousCharacterCount))
+        {
+            if (Time.unscaledTime >= typewriterSoundStopTime)
+            {
+                StopTypewriterSound();
+            }
+
+            return;
+        }
+
+        typewriterSoundStopTime = Time.unscaledTime + TypewriterSoundGraceSeconds;
+        if (typewriterSound == null)
+        {
+            typewriterSound = GameServices.Audio?.PlayLoop(SoundId.UiDialogueText);
+        }
+    }
+
+    private void StopTypewriterSound()
+    {
+        typewriterSound?.Dispose();
+        typewriterSound = null;
+        typewriterSoundStopTime = 0f;
+    }
+
+    private bool HasTypedTextCharacters(int previousCharacterCount)
+    {
+        TMP_TextInfo textInfo = dialogueText.textInfo;
+        int visibleCharacterCount = Mathf.Min(typewriter.VisibleCharacterCount, textInfo.characterCount);
+        for (int i = previousCharacterCount; i < visibleCharacterCount; i++)
+        {
+            TMP_CharacterInfo characterInfo = textInfo.characterInfo[i];
+            // TMP mesh visibility still describes the previous reveal count during Update.
+            if (characterInfo.elementType == TMP_TextElementType.Character &&
+                !char.IsWhiteSpace(characterInfo.character) && !char.IsControl(characterInfo.character) &&
+                char.GetUnicodeCategory(characterInfo.character) != UnicodeCategory.Format)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private float GetCharactersPerSecond()

@@ -15,7 +15,7 @@ public sealed class AlbumSlotView : MonoBehaviour
     private void Awake()
     {
         button = GetComponent<Button>();
-        UIButtonSound.ConfigureDefault(button);
+        UIButtonSound.ConfigureDefault(button, SoundId.UiConfirm, SoundId.AlbumCardHover);
         button.onClick.AddListener(HandleClick);
     }
 
