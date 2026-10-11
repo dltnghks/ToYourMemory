@@ -13,6 +13,10 @@ public sealed class UITitleScene : UISceneBase
     [SerializeField] private Button optionButton;
     [SerializeField] private Button exitButton;
 
+    [Header("Popup Prefabs")]
+    [SerializeField] private AlbumPopup albumPopupPrefab;
+    [SerializeField] private UISettingPopup settingPopupPrefab;
+
     [Header("Audio")]
     [SerializeField] private SoundId titleBgmSoundId = SoundId.TitleBgm;
     [SerializeField] private SoundId selectSoundId = SoundId.UiSelect;
@@ -265,7 +269,9 @@ public sealed class UITitleScene : UISceneBase
             return;
         }
 
-        AlbumPopup popup = uiManager.OpenPopup<AlbumPopup>();
+        AlbumPopup popup = albumPopupPrefab != null
+            ? uiManager.OpenPopup(albumPopupPrefab)
+            : uiManager.OpenPopup<AlbumPopup>();
         if (popup != null)
         {
             currentSelectedObject = null;
@@ -288,7 +294,14 @@ public sealed class UITitleScene : UISceneBase
             return;
         }
 
-        uiManager.OpenPopup<UISettingPopup>();
+        if (settingPopupPrefab != null)
+        {
+            uiManager.OpenPopup(settingPopupPrefab);
+        }
+        else
+        {
+            uiManager.OpenPopup<UISettingPopup>();
+        }
         currentSelectedObject = null;
         ClearSelection();
     }
