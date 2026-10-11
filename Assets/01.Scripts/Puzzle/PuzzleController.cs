@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -15,6 +16,7 @@ public class PuzzleController : MonoBehaviour
     private GameObject activeActor;
     private GameState stateBeforePuzzle = GameState.Playing;
     private bool hasStateBeforePuzzle;
+    private Coroutine autoCloseRoutine;
 
     public PuzzleDefinition Definition => definition;
     public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
@@ -40,6 +42,20 @@ public class PuzzleController : MonoBehaviour
         }
 
         ResolveRunner();
+    }
+
+    private void OnDisable()
+    {
+        // Reward claiming disables this component while the popup can still be open.
+        if (!gameObject.activeInHierarchy)
+        {
+            CancelAutomaticClose();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        CancelAutomaticClose();
     }
 
     public bool CanOpenPuzzle(GameObject actor)
@@ -71,6 +87,8 @@ public class PuzzleController : MonoBehaviour
             PublishBlocked(MissingRequirementsMessage);
             return false;
         }
+
+        CancelAutomaticClose();
 
         PuzzleContext context = CreateContext(actor);
         IPuzzleRunner resolvedRunner = ResolveRunner();
@@ -176,7 +194,7 @@ public class PuzzleController : MonoBehaviour
 
         if (closePopup && definition != null && definition.AutoClosePopupOnComplete)
         {
-            ClosePuzzle();
+            ScheduleAutomaticClose();
         }
 
         return true;
@@ -184,6 +202,7 @@ public class PuzzleController : MonoBehaviour
 
     public void ClosePuzzle()
     {
+        CancelAutomaticClose();
         if (activeRunner != null)
         {
             activeRunner.Close(CreateContext(activeActor));
@@ -229,7 +248,7 @@ public class PuzzleController : MonoBehaviour
 
         if (completesPuzzle && definition.AutoClosePopupOnComplete)
         {
-            ClosePuzzle();
+            ScheduleAutomaticClose();
         }
         else if (activeRunner == null)
         {
@@ -347,6 +366,7 @@ public class PuzzleController : MonoBehaviour
             return;
         }
 
+        CancelAutomaticClose();
         activeRunner = null;
         activeActor = null;
         if (activePuzzle == this)
@@ -369,10 +389,54 @@ public class PuzzleController : MonoBehaviour
             return;
         }
 
+        if (nextState != PuzzleState.Completed && nextState != PuzzleState.Rewarded)
+        {
+            CancelAutomaticClose();
+        }
+
         PuzzleState previousState = state;
         state = nextState;
         GameServices.PuzzleProgress?.SetState(PuzzleId, nextState);
         EventBus.Publish(new PuzzleStateChangedEvent(this, previousState, nextState));
+    }
+
+    private void ScheduleAutomaticClose()
+    {
+        if (autoCloseRoutine != null)
+        {
+            return;
+        }
+
+        float delay = definition.AutoClosePopupDelay;
+        if (delay <= 0f)
+        {
+            ClosePuzzle();
+            return;
+        }
+
+        if (activeRunner != null)
+        {
+            autoCloseRoutine = StartCoroutine(CloseAutomaticallyAfterDelay(activeRunner, delay));
+        }
+    }
+
+    private IEnumerator CloseAutomaticallyAfterDelay(IPuzzleRunner scheduledRunner, float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        autoCloseRoutine = null;
+        if (activeRunner == scheduledRunner && definition != null && definition.AutoClosePopupOnComplete)
+        {
+            ClosePuzzle();
+        }
+    }
+
+    private void CancelAutomaticClose()
+    {
+        if (autoCloseRoutine != null)
+        {
+            StopCoroutine(autoCloseRoutine);
+            autoCloseRoutine = null;
+        }
     }
 
     private bool HasStartRequirements()

@@ -217,6 +217,7 @@ public sealed class PuzzlePickupCompletionTests
             "Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Puzzle/Attic_" + puzzleName + ".asset");
         definition = Object.Instantiate(source);
         ownedAssets.Add(definition);
+        Set(definition, "autoClosePopupDelay", 0f);
         Set(controller, "definition", definition);
         Object.DestroyImmediate(popup.gameObject);
         popup = Object.Instantiate(definition.PopupPrefab, root.transform);
@@ -253,6 +254,7 @@ public sealed class PuzzlePickupCompletionTests
         Assert.IsFalse(inventory.HasItem(item));
         popup.Close();
         popup.InitializePuzzle(controller);
+        Set(controller, "activeRunner", runner);
         popup.Show();
         Assert.IsTrue(pickup.gameObject.activeInHierarchy);
         pickup.OnPointerClick(null);

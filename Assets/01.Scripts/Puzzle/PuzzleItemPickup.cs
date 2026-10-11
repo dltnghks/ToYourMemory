@@ -86,7 +86,7 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
 
         if (closePopupAfterPickup)
         {
-            puzzlePopup?.Close();
+            puzzlePopup?.CloseAfterItemPickup();
         }
     }
 

@@ -16,6 +16,9 @@ public class PuzzleDefinition : ScriptableObject
     [SerializeField] private PuzzleCompletionTiming completionTiming;
     [Tooltip("Automatically close the puzzle popup after this puzzle is completed.")]
     [SerializeField] private bool autoClosePopupOnComplete = false;
+    [Tooltip("Real-time seconds to wait before automatically closing the completed puzzle popup. Zero closes immediately.")]
+    [Min(0f)]
+    [SerializeField] private float autoClosePopupDelay = 0f;
     [SerializeField] private bool disableControllerAfterReward = true;
 
     [Header("Requirements")]
@@ -35,6 +38,7 @@ public class PuzzleDefinition : ScriptableObject
     public bool ConsumeRequirementsOnStart => consumeRequirementsOnStart;
     public PuzzleCompletionTiming CompletionTiming => completionTiming;
     public bool AutoClosePopupOnComplete => autoClosePopupOnComplete;
+    public float AutoClosePopupDelay => Mathf.Max(0f, autoClosePopupDelay);
     public bool DisableControllerAfterReward => disableControllerAfterReward;
     public IReadOnlyList<InventoryRequirement> StartRequirements => startRequirements;
     public string MissingRequirementsMessage => missingRequirementsMessage;

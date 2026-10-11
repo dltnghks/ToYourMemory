@@ -96,6 +96,18 @@ public abstract class PuzzlePopupBase : UIPopupBase
         return completed;
     }
 
+    public void CloseAfterItemPickup()
+    {
+        // Completed puzzles follow the automatic close timing on their definition.
+        if (Controller != null && Controller.Definition != null && Controller.Definition.AutoClosePopupOnComplete &&
+            (IsPuzzleCompleted || IsPuzzleRewarded))
+        {
+            return;
+        }
+
+        Close();
+    }
+
     protected bool CompletePuzzle()
     {
         if (Controller != null && !IsPuzzleSolved)
