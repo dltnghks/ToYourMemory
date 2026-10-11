@@ -9,6 +9,7 @@ public enum ForwardInteractionMode
 public interface IForwardInteractable : IInteractionTarget
 {
     bool CanForwardInteract(GameObject actor);
+    bool IsForwardInteractionCollider(Collider source);
     Rigidbody ForwardInteractionRigidbody { get; }
     void BeginForwardInteraction(GameObject actor, ForwardInteractionMode mode);
     void MoveDuringForwardInteraction(Vector3 direction, float speed, ForwardInteractionMode mode);

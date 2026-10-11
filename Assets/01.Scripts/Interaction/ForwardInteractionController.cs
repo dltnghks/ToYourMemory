@@ -584,6 +584,12 @@ public sealed class ForwardInteractionController : MonoBehaviour
         {
             if (behaviours[i] is IForwardInteractable candidate)
             {
+                if (!candidate.IsForwardInteractionCollider(source))
+                {
+                    movable = null;
+                    return false;
+                }
+
                 movable = candidate;
                 return true;
             }

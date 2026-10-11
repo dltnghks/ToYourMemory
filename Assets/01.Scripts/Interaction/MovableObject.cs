@@ -12,7 +12,14 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     [SerializeField] private float stopDamping = 20f;
     [SerializeField] private SoundId slideSoundId = SoundId.ObjectSlide;
 
+    [Header("Grab Interaction")]
+    [Tooltip("Colliders that can start a grab. Leave empty to accept all child colliders. Other colliders still provide physical collision.")]
+    [SerializeField] private Collider[] interactionColliders = Array.Empty<Collider>();
+    [Tooltip("Prevents grabbing when the character's center is at or above the top of the interaction colliders.")]
+    [SerializeField] private bool blockInteractionFromAbove;
+
     private Rigidbody grabRigidbody;
+    private Collider[] grabColliders;
     private GameObject currentActor;
     private ForwardInteractionMode currentMode;
     private Vector3 pendingDirection;
@@ -34,6 +41,9 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     private void Awake()
     {
         grabRigidbody = GetComponent<Rigidbody>();
+        grabColliders = interactionColliders != null && interactionColliders.Length > 0
+            ? interactionColliders
+            : GetComponentsInChildren<Collider>(true);
         lastPhysicsPosition = grabRigidbody.position;
         movementDust = GetComponent<MovementDustVfx>();
     }
@@ -110,7 +120,65 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
 
     public bool CanForwardInteract(GameObject actor)
     {
-        return CanMove && (currentActor == null || currentActor == actor);
+        return CanMove && (currentActor == null || currentActor == actor) && CanInteractAtActorHeight(actor);
+    }
+
+    public bool IsForwardInteractionCollider(Collider source)
+    {
+        if (source == null)
+        {
+            return false;
+        }
+
+        if (interactionColliders == null || interactionColliders.Length == 0)
+        {
+            return true;
+        }
+
+        for (int i = 0; i < interactionColliders.Length; i++)
+        {
+            if (interactionColliders[i] == source)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool CanInteractAtActorHeight(GameObject actor)
+    {
+        if (!blockInteractionFromAbove)
+        {
+            return true;
+        }
+
+        if (actor == null || grabColliders == null)
+        {
+            return false;
+        }
+
+        CharacterController actorController = actor.GetComponent<CharacterController>();
+        float actorHeight = actorController != null && actorController.enabled
+            ? actorController.bounds.center.y
+            : actor.transform.position.y;
+
+        for (int i = 0; i < grabColliders.Length; i++)
+        {
+            Collider source = grabColliders[i];
+            if (source == null || !source.enabled || !source.gameObject.activeInHierarchy ||
+                source.attachedRigidbody != grabRigidbody)
+            {
+                continue;
+            }
+
+            if (actorHeight < source.bounds.max.y)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void BeginForwardInteraction(GameObject actor, ForwardInteractionMode mode)
