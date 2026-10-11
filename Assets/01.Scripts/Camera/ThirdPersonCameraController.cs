@@ -35,6 +35,15 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     [SerializeField, Min(0.01f)] private float collisionRadius = 0.2f;
     [SerializeField, Min(0f)] private float collisionReturnDamping = 0.2f;
 
+    [Header("Collision Minimum Distance")]
+    [Tooltip("Preferred minimum distance from the orbit target during collisions. A closer user zoom takes priority; tight spaces may still require a shorter distance.")]
+    [SerializeField, Min(0.1f)] private float minimumCollisionDistance = 0.8f;
+    [SerializeField, Range(0f, 120f)] private float collisionSearchYaw = 90f;
+    [SerializeField, Range(0f, 60f)] private float collisionSearchElevation = 40f;
+    [SerializeField, Range(5f, 30f)] private float collisionSearchStep = 15f;
+    [SerializeField, Min(0.01f)] private float collisionRepositionSpeed = 10f;
+    [SerializeField, Min(0f)] private float collisionRecoveryDelay = 0.15f;
+
     [Header("Obstruction Fade")]
     [SerializeField, Min(0.01f)] private float obstructionRadius = 0.15f;
     [SerializeField] private LayerMask obstructionLayers = ~0;
@@ -48,6 +57,29 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     private float orbitPitch;
     private float orbitYaw;
     private float zoomDistance;
+
+    internal bool IsInitialized => initialized;
+    internal Transform OrbitTarget => orbitTarget;
+    internal Transform PlayerRoot => playerRoot;
+    internal LayerMask CollisionLayers => collisionLayers;
+    internal float CollisionRadius => collisionRadius;
+    internal float MinimumCollisionDistance => minimumCollisionDistance;
+    internal float CollisionSearchYaw => collisionSearchYaw;
+    internal float CollisionSearchElevation => collisionSearchElevation;
+    internal float CollisionSearchStep => collisionSearchStep;
+    internal float CollisionRepositionSpeed => collisionRepositionSpeed;
+    internal float CollisionRecoveryDelay => collisionRecoveryDelay;
+
+    internal void GetPreferredCameraPose(out Vector3 position, out Vector3 focus)
+    {
+        Quaternion rotation = orbitTarget.rotation;
+        Quaternion heading = Quaternion.Euler(0f, orbitTarget.eulerAngles.y, 0f);
+        Vector3 shoulderOffset = thirdPersonFollow.ShoulderOffset;
+        shoulderOffset.x = Mathf.Lerp(-shoulderOffset.x, shoulderOffset.x, thirdPersonFollow.CameraSide);
+        focus = orbitTarget.position + heading * shoulderOffset +
+            rotation * (Vector3.up * thirdPersonFollow.VerticalArmLength);
+        position = focus - orbitTarget.forward * zoomDistance;
+    }
 
     private void Awake()
     {
@@ -206,5 +238,11 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         orbitSensitivity.y = Mathf.Max(0f, orbitSensitivity.y);
         collisionRadius = Mathf.Max(0.01f, collisionRadius);
         collisionReturnDamping = Mathf.Max(0f, collisionReturnDamping);
+        minimumCollisionDistance = Mathf.Max(0.1f, minimumCollisionDistance);
+        collisionSearchYaw = Mathf.Clamp(collisionSearchYaw, 0f, 120f);
+        collisionSearchElevation = Mathf.Clamp(collisionSearchElevation, 0f, 60f);
+        collisionSearchStep = Mathf.Clamp(collisionSearchStep, 5f, 30f);
+        collisionRepositionSpeed = Mathf.Max(0.01f, collisionRepositionSpeed);
+        collisionRecoveryDelay = Mathf.Max(0f, collisionRecoveryDelay);
     }
 }

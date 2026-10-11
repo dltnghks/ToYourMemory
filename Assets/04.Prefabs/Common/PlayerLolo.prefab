@@ -384,6 +384,12 @@ MonoBehaviour:
     m_Bits: 1
   collisionRadius: 0.2
   collisionReturnDamping: 0.2
+  minimumCollisionDistance: 0.8
+  collisionSearchYaw: 90
+  collisionSearchElevation: 40
+  collisionSearchStep: 15
+  collisionRepositionSpeed: 10
+  collisionRecoveryDelay: 0.15
   obstructionRadius: 0.15
   obstructionLayers:
     serializedVersion: 2
@@ -714,6 +720,7 @@ GameObject:
   - component: {fileID: 3442256066234571414}
   - component: {fileID: 6904787933881424522}
   - component: {fileID: 8460765343346939281}
+  - component: {fileID: 7405468388197840136}
   m_Layer: 0
   m_Name: PlayerFollowCamera
   m_TagString: Untagged
@@ -805,6 +812,19 @@ MonoBehaviour:
     CameraRadius: 0.2
     DampingIntoCollision: 0
     DampingFromCollision: 0.2
+--- !u!114 &7405468388197840136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9161639411587616669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e51ca95e6db0454eb59db4d0db3b45a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraMinimumDistanceResolver
+  controller: {fileID: 5697359786445569746}
 --- !u!1001 &5039624516883906868
 PrefabInstance:
   m_ObjectHideFlags: 0
