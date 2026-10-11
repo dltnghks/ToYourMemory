@@ -170,10 +170,16 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
     {
         FlowSystem flow = GameServices.Flow;
         FlowProgressManager progress = GameServices.FlowProgress;
-        if (!IsRepairSuitCorrect() ||
+        InventoryManager inventory = GameServices.Inventory;
+        if (inventory == null || !IsRepairSuitCorrect() ||
             sebastianCasualAttire == null || sebastianFormalAttire == null ||
             flow == null || flow.Definition == null ||
             progress == null || repairedSuitAcceptedFlag == null)
+        {
+            return false;
+        }
+
+        if (!inventory.RemoveItem(repairedSuitItem))
         {
             return false;
         }
