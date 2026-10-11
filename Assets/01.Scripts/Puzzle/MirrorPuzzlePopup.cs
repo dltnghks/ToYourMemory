@@ -99,11 +99,16 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
             return;
         }
 
+        float previousYaw = currentYaw;
         SetYaw(currentYaw + eventData.delta.x * degreesPerDragPixel);
+        if (!Mathf.Approximately(currentYaw, previousYaw))
+        {
+            GameServices.FlowProgress?.MarkPuzzleMilestoneCompleted(Controller.PuzzleId, ReflectionMilestoneId);
+        }
+
         RenderStage();
         if (Mathf.Abs(currentYaw - reflectionCompletionYaw) <= reflectionCompletionTolerance)
         {
-            GameServices.FlowProgress?.MarkPuzzleMilestoneCompleted(Controller.PuzzleId, ReflectionMilestoneId);
             phase = MirrorPhase.Completed;
             CompletePuzzle();
         }

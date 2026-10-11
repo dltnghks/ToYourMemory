@@ -94,7 +94,7 @@ public sealed class HintChecklistTests
         CompletePuzzle("Attic_Ladder");
         AssertPage(2);
         CompletePuzzle("Attic_MirrorCleaning");
-        CompletePuzzle("Attic_Mirror");
+        flow.MarkPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.ReflectionMilestoneId);
         AssertPage(2);
         CompletePuzzle("Attic_MusicBox");
         AssertPage(3);
@@ -118,7 +118,7 @@ public sealed class HintChecklistTests
         AssertPage(2);
         CompletePuzzle("Attic_MusicBox");
         CompletePuzzle("Attic_MirrorCleaning");
-        CompletePuzzle("Attic_Mirror");
+        flow.MarkPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.ReflectionMilestoneId);
         AssertPage(3);
         Assert.That(definition.Pages[3].IsCompleted(puzzles, flow, null), Is.True);
     }
@@ -276,9 +276,20 @@ public sealed class HintChecklistTests
         popupRoot.transform.SetParent(root.transform);
         MirrorPuzzlePopup popup = popupRoot.AddComponent<MirrorPuzzlePopup>();
         popup.InitializePuzzle(controller);
+        popup.OnBeginDrag(new PointerEventData(null));
+        popup.OnDrag(null);
+        popup.OnDrag(new PointerEventData(null) { delta = new Vector2(0f, 10f) });
+        Assert.That(definition.Pages[2].Entries[1].IsCompleted(puzzles, flow, null), Is.False);
+        int rotationNotifications = 0;
+        Action<FlowProgressChangedEvent> rotationHandler = _ => rotationNotifications++;
+        EventBus.Subscribe(rotationHandler);
         popup.OnDrag(new PointerEventData(null) { delta = new Vector2(10f, 0f) });
         Assert.That(controller.State, Is.EqualTo(PuzzleState.InProgress));
-        Assert.That(flow.WasPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.ReflectionMilestoneId), Is.False);
+        Assert.That(flow.WasPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.ReflectionMilestoneId), Is.True);
+        Assert.That(definition.Pages[2].Entries[1].IsCompleted(puzzles, flow, null), Is.True);
+        popup.OnDrag(new PointerEventData(null) { delta = new Vector2(10f, 0f) });
+        Assert.That(rotationNotifications, Is.EqualTo(1));
+        EventBus.Unsubscribe(rotationHandler);
         popup.OnDrag(new PointerEventData(null) { delta = new Vector2(200f, 0f) });
         Assert.That(flow.WasPuzzleMilestoneCompleted("attic_mirror", MirrorPuzzlePopup.ReflectionMilestoneId), Is.True);
         Assert.That(controller.State, Is.EqualTo(PuzzleState.Completed));
