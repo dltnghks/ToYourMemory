@@ -299,12 +299,14 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
                 hasOriginalScrollbarSteps = true;
             }
 
-            float rowHeight = GetRowHeight();
-            float rowCount = rowHeight > 0f ? GetMaximumScrollPosition() / rowHeight : 0f;
-            int wholeRowCount = Mathf.RoundToInt(rowCount);
-            scrollbar.numberOfSteps = wholeRowCount > 0 && Mathf.Approximately(rowCount, wholeRowCount)
-                ? wholeRowCount + 1
-                : 0;
+            // Keep dragging continuous; the relay snaps only after the handle is released.
+            scrollbar.numberOfSteps = 0;
+            ScrollbarRowSnapDragRelay relay = scrollbar.GetComponent<ScrollbarRowSnapDragRelay>();
+            if (relay == null)
+            {
+                relay = scrollbar.gameObject.AddComponent<ScrollbarRowSnapDragRelay>();
+            }
+            relay.SetRowSnap(this);
         }
     }
 
