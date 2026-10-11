@@ -222,7 +222,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 0
+  m_characterSpacing: -5
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -292,7 +292,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 285.15002, y: -186}
-  m_SizeDelta: {x: 1076.9454, y: 119.4394}
+  m_SizeDelta: {x: 1221.8, y: 119.4394}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &7896878379941134998
 CanvasRenderer:
@@ -322,10 +322,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uB2E4\uB77D\uBC29 \uBB38\uC744 \uC5F4 \uC218 \uC788\uB294 \uC18C\uC911\uD55C
-    \uBB3C\uAC74\uB4E4\uC744 \uCC28\uADFC\uCC28\uADFC \uCC3E\uC544\uBCF4\uC2DC\uC9C0\uC694.
-    \n\uADF8\uB9AC\uACE0, \uC774 \uC190\uC218\uAC74\uC744 \uBC1B\uC544\uC8FC\uC2ED\uC2DC\uC624.
-    \uBD84\uBA85 \uC5B4\uB518\uAC00\uC5D0\uC11C \uC4F8\uBAA8\uAC00 \uC788\uC744 \uAC81\uB2C8\uB2E4."
+  m_text: "\uC624\uB79C\uB9CC\uC5D0 \uBCF4\uB294 \uBE5B\uC774\uAD70\uC694. \n\uCEE4\uD2BC\uC744
+    \uC5F4\uACE0 \uBE5B\uC744 \uB4E4\uC778 \uAC74... \uB2F9\uC2E0\uC778\uAC00\uC694?"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 75d9679b6d254c146903891315d265df, type: 2}
   m_sharedMaterial: {fileID: 2177819684332432052, guid: 75d9679b6d254c146903891315d265df, type: 2}
@@ -362,7 +360,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
   m_textAlignment: 65535
-  m_characterSpacing: 0
+  m_characterSpacing: -5
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -453,7 +451,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -483,7 +481,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 276ad7aaca6467545b96754a50aa354f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialoguePortraitView
   portraitImage: {fileID: 248265707242159312}
   useNativeSize: 1
