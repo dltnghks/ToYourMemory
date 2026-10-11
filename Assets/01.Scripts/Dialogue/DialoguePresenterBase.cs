@@ -72,7 +72,8 @@ public abstract class DialoguePresenterBase : MonoBehaviour
         OnBeforeShowLine(line);
         UpdateEmotionIndicators(line.Emotion);
         ApplyFontSize();
-        dialogueText.text = text ?? string.Empty;
+        dialogueText.richText = true;
+        dialogueText.text = DialogueTextFormatter.WrapWords(text);
         dialogueText.ForceMeshUpdate();
         typewriter.Begin(dialogueText.textInfo.characterCount);
         ApplyVisibleCharacterCount();
