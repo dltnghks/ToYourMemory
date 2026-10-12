@@ -39,7 +39,7 @@ public sealed class SceneFlowManager : MonoBehaviour
     private Image fadeImage;
     private Tween fadeTween;
     private VideoPlayer cutsceneVideoPlayer;
-    private GameObject cutsceneVideoCanvasObject;
+    private UICutsceneVideo cutsceneVideoUI;
     private RenderTexture cutsceneVideoTexture;
     private bool hasVideoError;
     private bool hasVideoEnded;
@@ -430,8 +430,8 @@ public sealed class SceneFlowManager : MonoBehaviour
 
         try
         {
-            Canvas videoCanvas = CreateVideoOutput(clip);
-            if (videoCanvas == null)
+            UICutsceneVideo videoUI = CreateVideoOutput(clip);
+            if (videoUI == null)
             {
                 yield break;
             }
@@ -485,6 +485,7 @@ public sealed class SceneFlowManager : MonoBehaviour
                 yield break;
             }
 
+            hasVideoFrame = false;
             videoPlayer.Play();
             double playbackDeadline = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, videoPrepareTimeout);
             while (videoPlayer != null && !hasVideoFrame && !hasVideoError && !hasVideoEnded)
@@ -505,8 +506,9 @@ public sealed class SceneFlowManager : MonoBehaviour
             }
 
             videoPlayer.sendFrameReadyEvents = false;
-            videoCanvas.enabled = true;
+            videoUI.Show();
             yield return FadeTo(0f);
+            videoUI.SetSkipAvailable(!hasVideoError && !hasVideoEnded);
 
             long previousFrame = videoPlayer.frame;
             double previousVideoTime = videoPlayer.time;
@@ -530,6 +532,7 @@ public sealed class SceneFlowManager : MonoBehaviour
                 yield return null;
             }
 
+            videoUI.SetSkipAvailable(false);
             if (videoPlayer != null)
             {
                 yield return FadeTo(1f);
@@ -546,7 +549,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         }
     }
 
-    private Canvas CreateVideoOutput(VideoClip clip)
+    private UICutsceneVideo CreateVideoOutput(VideoClip clip)
     {
         int width = Mathf.Max(1, (int)clip.width);
         int height = Mathf.Max(1, (int)clip.height);
@@ -571,38 +574,21 @@ public sealed class SceneFlowManager : MonoBehaviour
             return null;
         }
 
-        cutsceneVideoCanvasObject = new GameObject("CutsceneVideoCanvas", typeof(RectTransform));
-        cutsceneVideoCanvasObject.transform.SetParent(transform, false);
-        Canvas canvas = cutsceneVideoCanvasObject.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = short.MaxValue - 1;
-        canvas.enabled = false;
-        cutsceneVideoCanvasObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+        UIManager uiManager = GameServices.UI;
+        cutsceneVideoUI = uiManager != null ? uiManager.CreateOverlay<UICutsceneVideo>() : null;
+        if (cutsceneVideoUI == null)
+        {
+            GameDebugger.LogError("Cutscene video UI is missing. Check the UI prefab catalog.", this);
+            return null;
+        }
 
-        GameObject backgroundObject = new GameObject("Background", typeof(RectTransform));
-        backgroundObject.transform.SetParent(cutsceneVideoCanvasObject.transform, false);
-        UnityEngine.UI.Image background = backgroundObject.AddComponent<UnityEngine.UI.Image>();
-        background.color = Color.black;
-        background.raycastTarget = true;
-        RectTransform backgroundRect = background.rectTransform;
-        backgroundRect.anchorMin = Vector2.zero;
-        backgroundRect.anchorMax = Vector2.one;
-        backgroundRect.offsetMin = Vector2.zero;
-        backgroundRect.offsetMax = Vector2.zero;
-
-        GameObject imageObject = new GameObject("VideoImage", typeof(RectTransform));
-        imageObject.transform.SetParent(backgroundObject.transform, false);
-        UnityEngine.UI.RawImage image = imageObject.AddComponent<UnityEngine.UI.RawImage>();
-        image.texture = cutsceneVideoTexture;
-        image.raycastTarget = false;
-        image.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        UnityEngine.UI.AspectRatioFitter fitter = imageObject.AddComponent<UnityEngine.UI.AspectRatioFitter>();
-        fitter.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.FitInParent;
+        cutsceneVideoUI.Initialize(uiManager);
         float pixelAspect = clip.pixelAspectRatioDenominator > 0
             ? (float)clip.pixelAspectRatioNumerator / clip.pixelAspectRatioDenominator
             : 1f;
-        fitter.aspectRatio = width * pixelAspect / height;
-        return canvas;
+        cutsceneVideoUI.Configure(cutsceneVideoTexture, width * pixelAspect / height);
+        cutsceneVideoUI.SkipRequested += OnVideoSkipRequested;
+        return cutsceneVideoUI;
     }
 
     private void ConfigureVideoAudio(VideoPlayer videoPlayer)
@@ -649,6 +635,17 @@ public sealed class SceneFlowManager : MonoBehaviour
         hasVideoEnded = true;
     }
 
+    private void OnVideoSkipRequested()
+    {
+        if (cutsceneVideoPlayer == null || hasVideoError || hasVideoEnded)
+        {
+            return;
+        }
+
+        hasVideoEnded = true;
+        cutsceneVideoPlayer.Pause();
+    }
+
     private void OnVideoFrameReady(VideoPlayer source, long frameIndex)
     {
         hasVideoFrame = true;
@@ -668,11 +665,12 @@ public sealed class SceneFlowManager : MonoBehaviour
             cutsceneVideoPlayer = null;
         }
 
-        if (cutsceneVideoCanvasObject != null)
+        if (cutsceneVideoUI != null)
         {
-            cutsceneVideoCanvasObject.SetActive(false);
-            Destroy(cutsceneVideoCanvasObject);
-            cutsceneVideoCanvasObject = null;
+            cutsceneVideoUI.SkipRequested -= OnVideoSkipRequested;
+            cutsceneVideoUI.Hide();
+            Destroy(cutsceneVideoUI.gameObject);
+            cutsceneVideoUI = null;
         }
 
         if (cutsceneVideoTexture != null)
