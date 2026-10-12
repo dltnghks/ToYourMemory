@@ -4,8 +4,8 @@ using UnityEngine;
 public sealed class RepairPuzzleDefinition : PuzzleDefinition
 {
     [Header("Repair Suit Answer")]
-    [SerializeField] private FabricType cardiganAnswer = FabricType.Striped;
-    [SerializeField] private FabricType necktieAnswer = FabricType.Dot;
+    [SerializeField] private FabricType cardiganAnswer = FabricType.Dot;
+    [SerializeField] private FabricType necktieAnswer = FabricType.Striped;
     [SerializeField] private FabricType pantsAnswer = FabricType.Check;
 
     public bool IsCorrect(RepairedSuitFabricData suitData)
