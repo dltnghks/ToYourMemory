@@ -40,6 +40,7 @@ public sealed class UIManager : MonoBehaviour
     public RectTransform PopupRoot => popupRoot;
     public RectTransform OverlayRoot => overlayRoot;
     public bool HasOpenPopup => popupStack.Count > 0;
+    public UIPopupBase TopPopup => popupStack.Count > 0 ? popupStack[popupStack.Count - 1] : null;
 
     private void Awake()
     {

@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 [DisallowMultipleComponent]
+[RequireComponent(typeof(InGameInputGate))]
 public sealed class InGameMenuPresenter : UIPresenterBase
 {
     [Header("Audio")]
@@ -13,6 +14,56 @@ public sealed class InGameMenuPresenter : UIPresenterBase
     private readonly Dictionary<UIPopupBase, InGameMenuSection> menuPopupSections = new Dictionary<UIPopupBase, InGameMenuSection>();
     private UIPopupBase activeMenuPopup;
     private PuzzlePresentationGate presentationGate;
+
+    public bool IsMenuInputAvailable => menu != null && menu.IsOpen && !menu.IsTransitioning &&
+        menu.gameObject.activeInHierarchy && (presentationGate == null || presentationGate.IsUnlocked);
+
+    public bool IsManagedMenuPopup(UIPopupBase popup)
+    {
+        return popup != null && popup == activeMenuPopup && menuPopupSections.ContainsKey(popup);
+    }
+
+    public bool TryToggleMenuSection(InGameMenuSection section)
+    {
+        InGameInputGate inputGate = GetComponent<InGameInputGate>();
+        if (inputGate == null || !inputGate.CanUseMenuShortcuts || Manager == null)
+        {
+            return false;
+        }
+
+        if (IsMenuSectionOpen(section))
+        {
+            Manager.ClosePopup(activeMenuPopup);
+            GameServices.Audio?.Play(cancelSoundId);
+            return true;
+        }
+
+        switch (section)
+        {
+            case InGameMenuSection.ProgressMap:
+                OpenProgressMap();
+                break;
+            case InGameMenuSection.Album:
+                OpenAlbum();
+                break;
+            case InGameMenuSection.Inventory:
+                OpenInventory();
+                break;
+            case InGameMenuSection.Settings:
+                OpenSettings();
+                break;
+            default:
+                return false;
+        }
+
+        bool opened = IsMenuSectionOpen(section);
+        if (opened)
+        {
+            GameServices.Audio?.Play(confirmSoundId);
+        }
+
+        return opened;
+    }
 
     private void OnEnable()
     {
