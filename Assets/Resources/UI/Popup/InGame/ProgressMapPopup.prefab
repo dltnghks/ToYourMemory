@@ -428,7 +428,6 @@ GameObject:
   - component: {fileID: 1052}
   - component: {fileID: 1053}
   - component: {fileID: 2721328317863545468}
-  - component: {fileID: 851445225887396437}
   m_Layer: 5
   m_Name: MapSlotStairs
   m_TagString: Untagged
@@ -540,23 +539,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &851445225887396437
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1050}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
-  preset: {fileID: 11400000, guid: 3232cbe0dd81f9a429f5aaece4c0a086, type: 2}
-  motionTarget: {fileID: 1051}
-  bringToFrontOnHover: 0
-  bringMotionTargetToFrontOnHover: 0
-  hoverWhenDisabled: 1
 --- !u!1 &1060
 GameObject:
   m_ObjectHideFlags: 0
@@ -569,7 +551,6 @@ GameObject:
   - component: {fileID: 1062}
   - component: {fileID: 1063}
   - component: {fileID: 1919371203147012651}
-  - component: {fileID: 8967918053521146082}
   m_Layer: 5
   m_Name: MapSlotLivingroom
   m_TagString: Untagged
@@ -681,23 +662,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &8967918053521146082
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1060}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
-  preset: {fileID: 11400000, guid: 3232cbe0dd81f9a429f5aaece4c0a086, type: 2}
-  motionTarget: {fileID: 1061}
-  bringToFrontOnHover: 0
-  bringMotionTargetToFrontOnHover: 0
-  hoverWhenDisabled: 1
 --- !u!1 &1070
 GameObject:
   m_ObjectHideFlags: 0
@@ -710,7 +674,6 @@ GameObject:
   - component: {fileID: 1072}
   - component: {fileID: 1073}
   - component: {fileID: 6593213852386390349}
-  - component: {fileID: 6202749598976044174}
   m_Layer: 5
   m_Name: MapSlotMastersRoom
   m_TagString: Untagged
@@ -822,23 +785,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &6202749598976044174
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1070}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
-  preset: {fileID: 11400000, guid: 3232cbe0dd81f9a429f5aaece4c0a086, type: 2}
-  motionTarget: {fileID: 1071}
-  bringToFrontOnHover: 0
-  bringMotionTargetToFrontOnHover: 0
-  hoverWhenDisabled: 1
 --- !u!1 &1080
 GameObject:
   m_ObjectHideFlags: 0
@@ -851,7 +797,6 @@ GameObject:
   - component: {fileID: 1082}
   - component: {fileID: 1083}
   - component: {fileID: 4790739283700045474}
-  - component: {fileID: 8477570402476237389}
   m_Layer: 5
   m_Name: MapSlotHallway
   m_TagString: Untagged
@@ -963,23 +908,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &8477570402476237389
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1080}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
-  preset: {fileID: 11400000, guid: 3232cbe0dd81f9a429f5aaece4c0a086, type: 2}
-  motionTarget: {fileID: 1081}
-  bringToFrontOnHover: 0
-  bringMotionTargetToFrontOnHover: 0
-  hoverWhenDisabled: 1
 --- !u!1 &1090
 GameObject:
   m_ObjectHideFlags: 0
@@ -1115,7 +1043,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
   preset: {fileID: 11400000, guid: 3232cbe0dd81f9a429f5aaece4c0a086, type: 2}
-  motionTarget: {fileID: 1041}
+  motionTarget: {fileID: 1091}
   bringToFrontOnHover: 0
   bringMotionTargetToFrontOnHover: 0
   hoverWhenDisabled: 1
@@ -1131,6 +1059,7 @@ GameObject:
   - component: {fileID: 1102}
   - component: {fileID: 1103}
   - component: {fileID: 9165957515714299004}
+  - component: {fileID: 7755591056038699918}
   m_Layer: 5
   m_Name: LabelStairs
   m_TagString: Untagged
@@ -1240,6 +1169,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7755591056038699918
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: 3232cbe0dd81f9a429f5aaece4c0a086, type: 2}
+  motionTarget: {fileID: 1101}
+  bringToFrontOnHover: 0
+  bringMotionTargetToFrontOnHover: 0
+  hoverWhenDisabled: 1
 --- !u!1 &1110
 GameObject:
   m_ObjectHideFlags: 0
@@ -1252,6 +1198,7 @@ GameObject:
   - component: {fileID: 1112}
   - component: {fileID: 1113}
   - component: {fileID: 3391421853348915134}
+  - component: {fileID: 3002664927028638868}
   m_Layer: 5
   m_Name: LabelLivingroom
   m_TagString: Untagged
@@ -1361,6 +1308,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3002664927028638868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: 3232cbe0dd81f9a429f5aaece4c0a086, type: 2}
+  motionTarget: {fileID: 1111}
+  bringToFrontOnHover: 0
+  bringMotionTargetToFrontOnHover: 0
+  hoverWhenDisabled: 1
 --- !u!1 &1120
 GameObject:
   m_ObjectHideFlags: 0
@@ -1373,6 +1337,7 @@ GameObject:
   - component: {fileID: 1122}
   - component: {fileID: 1123}
   - component: {fileID: 2926116440243506593}
+  - component: {fileID: 4897324449141358336}
   m_Layer: 5
   m_Name: LabelMastersRoom
   m_TagString: Untagged
@@ -1482,6 +1447,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &4897324449141358336
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: 3232cbe0dd81f9a429f5aaece4c0a086, type: 2}
+  motionTarget: {fileID: 1121}
+  bringToFrontOnHover: 0
+  bringMotionTargetToFrontOnHover: 0
+  hoverWhenDisabled: 1
 --- !u!1 &1130
 GameObject:
   m_ObjectHideFlags: 0
@@ -1494,6 +1476,7 @@ GameObject:
   - component: {fileID: 1132}
   - component: {fileID: 1133}
   - component: {fileID: 5717121728233849573}
+  - component: {fileID: 6478353748110821268}
   m_Layer: 5
   m_Name: LabelHallway
   m_TagString: Untagged
@@ -1603,6 +1586,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6478353748110821268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1aff8a2b9ba3644b5e9b5d9c3dd3aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
+  preset: {fileID: 11400000, guid: 3232cbe0dd81f9a429f5aaece4c0a086, type: 2}
+  motionTarget: {fileID: 1131}
+  bringToFrontOnHover: 0
+  bringMotionTargetToFrontOnHover: 0
+  hoverWhenDisabled: 1
 --- !u!1 &1140
 GameObject:
   m_ObjectHideFlags: 0
