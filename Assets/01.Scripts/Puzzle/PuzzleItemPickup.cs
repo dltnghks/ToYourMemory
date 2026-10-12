@@ -65,7 +65,15 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
         else
         {
             InventoryManager inventory = GameServices.Inventory;
-            if (inventory == null || !inventory.AddItem(item, quantity))
+            if (inventory == null)
+            {
+                return;
+            }
+
+            bool acquired = puzzlePopup != null
+                ? puzzlePopup.AcquireItem(item, quantity)
+                : inventory.AddItem(item, quantity);
+            if (!acquired)
             {
                 return;
             }

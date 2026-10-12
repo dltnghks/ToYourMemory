@@ -5,7 +5,24 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
 {
-    private readonly Queue<ItemAcquiredEvent> pendingAcquisitions = new Queue<ItemAcquiredEvent>();
+    private readonly struct PendingAcquisition
+    {
+        public PendingAcquisition(ItemAcquiredEvent acquiredEvent)
+        {
+            Event = acquiredEvent;
+            PuzzleController puzzle = acquiredEvent.Source as PuzzleController;
+            WaitingPuzzle = puzzle != null && puzzle.Definition != null &&
+                puzzle.Definition.ShowItemPopupAfterAutoClose && puzzle.IsSolved && puzzle.IsPuzzleOpen
+                ? puzzle
+                : null;
+        }
+
+        public ItemAcquiredEvent Event { get; }
+        private PuzzleController WaitingPuzzle { get; }
+        public bool IsWaitingForPuzzleClose => WaitingPuzzle != null && WaitingPuzzle.IsPuzzleOpen;
+    }
+
+    private readonly Queue<PendingAcquisition> pendingAcquisitions = new Queue<PendingAcquisition>();
     private ItemAcquiredPopup activePopup;
     private DialogueManager suppressedDialogue;
     private Coroutine popupWaitRoutine;
@@ -40,6 +57,14 @@ public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
         }
     }
 
+    private void LateUpdate()
+    {
+        if (pendingAcquisitions.Count > 0)
+        {
+            TryShowNextPopup();
+        }
+    }
+
     private void HandleItemAcquired(ItemAcquiredEvent acquiredEvent)
     {
         if (acquiredEvent.Item == null || acquiredEvent.Quantity <= 0)
@@ -47,7 +72,7 @@ public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
             return;
         }
 
-        pendingAcquisitions.Enqueue(acquiredEvent);
+        pendingAcquisitions.Enqueue(new PendingAcquisition(acquiredEvent));
         TryShowNextPopup();
     }
 
@@ -58,7 +83,13 @@ public sealed class ItemAcquiredPopupPresenter : UIPresenterBase
             return;
         }
 
-        ItemAcquiredEvent acquiredEvent = pendingAcquisitions.Dequeue();
+        // Runner closure is acknowledged after the puzzle popup's hide transition.
+        if (pendingAcquisitions.Peek().IsWaitingForPuzzleClose)
+        {
+            return;
+        }
+
+        ItemAcquiredEvent acquiredEvent = pendingAcquisitions.Dequeue().Event;
         activePopup = Manager.GetPopup<ItemAcquiredPopup>();
         if (activePopup == null)
         {

@@ -12,6 +12,7 @@ public sealed class PuzzleDefinitionEditor : Editor
         SerializedProperty autoClose = serializedObject.FindProperty("autoClosePopupOnComplete");
         SerializedProperty iterator = serializedObject.GetIterator();
         PropertyField delayField = null;
+        PropertyField itemPopupTimingField = null;
         bool enterChildren = true;
         while (iterator.NextVisible(enterChildren))
         {
@@ -26,12 +27,19 @@ public sealed class PuzzleDefinitionEditor : Editor
                 delayField = field;
                 field.SetEnabled(!autoClose.hasMultipleDifferentValues && autoClose.boolValue);
             }
+            if (iterator.propertyPath == "showItemPopupAfterAutoClose")
+            {
+                itemPopupTimingField = field;
+                field.SetEnabled(!autoClose.hasMultipleDifferentValues && autoClose.boolValue);
+            }
             root.Add(field);
         }
 
         root.TrackPropertyValue(autoClose, property =>
         {
-            delayField.SetEnabled(!property.hasMultipleDifferentValues && property.boolValue);
+            bool enabled = !property.hasMultipleDifferentValues && property.boolValue;
+            delayField?.SetEnabled(enabled);
+            itemPopupTimingField?.SetEnabled(enabled);
         });
         return root;
     }

@@ -125,13 +125,20 @@ public readonly struct ItemQuantityChangedEvent
 public readonly struct ItemAcquiredEvent
 {
     public ItemAcquiredEvent(ItemDefinition item, int quantity)
+        : this(item, quantity, null)
+    {
+    }
+
+    public ItemAcquiredEvent(ItemDefinition item, int quantity, UnityEngine.Object source)
     {
         Item = item;
         Quantity = quantity;
+        Source = source;
     }
 
     public ItemDefinition Item { get; }
     public int Quantity { get; }
+    public UnityEngine.Object Source { get; }
 }
 
 public readonly struct PuzzleStartedEvent

@@ -80,6 +80,12 @@ public abstract class PuzzlePopupBase : UIPopupBase
         return true;
     }
 
+    public bool AcquireItem(ItemDefinition item, int quantity = 1)
+    {
+        InventoryManager inventory = GameServices.Inventory;
+        return inventory != null && inventory.AddItem(item, quantity, Controller);
+    }
+
     public bool CompleteFromItemPickup()
     {
         if (Controller == null || Controller.State != PuzzleState.Solved)

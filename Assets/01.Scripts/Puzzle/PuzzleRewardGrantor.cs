@@ -61,6 +61,11 @@ public static class PuzzleRewardGrantor
 
     public static void GrantRewards(PuzzleDefinition definition, InventoryManager inventory)
     {
+        GrantRewards(definition, inventory, null);
+    }
+
+    public static void GrantRewards(PuzzleDefinition definition, InventoryManager inventory, PuzzleController source)
+    {
         IReadOnlyList<PuzzleReward> rewards = definition != null ? definition.Rewards : null;
         if (rewards == null || rewards.Count == 0 || inventory == null)
         {
@@ -72,7 +77,7 @@ public static class PuzzleRewardGrantor
             PuzzleReward reward = rewards[i];
             if (reward != null && reward.Item != null)
             {
-                inventory.AddItem(reward.Item, reward.Quantity);
+                inventory.AddItem(reward.Item, reward.Quantity, source);
             }
         }
     }

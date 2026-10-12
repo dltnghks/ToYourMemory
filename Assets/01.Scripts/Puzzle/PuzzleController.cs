@@ -456,7 +456,7 @@ public class PuzzleController : MonoBehaviour
 
     private void GrantRewards()
     {
-        PuzzleRewardGrantor.GrantRewards(definition, GameServices.Inventory);
+        PuzzleRewardGrantor.GrantRewards(definition, GameServices.Inventory, this);
     }
 
     private void EnterPuzzleState()
