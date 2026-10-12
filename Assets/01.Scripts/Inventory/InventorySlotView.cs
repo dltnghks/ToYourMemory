@@ -11,9 +11,9 @@ public sealed class InventorySlotView : MonoBehaviour
     [SerializeField] private Image iconImage;
     [SerializeField] private TMP_Text quantityText;
     [SerializeField] private UIButtonStateVisual stateVisual;
+    [SerializeField] private InventorySelectionBorder selectionBorder;
 
     private Button button;
-    private Outline selectionOutline;
     private bool isSelected;
     private InventoryItemStack currentStack;
     private System.Action<InventorySlotView, InventoryItemStack> clicked;
@@ -75,9 +75,9 @@ public sealed class InventorySlotView : MonoBehaviour
             stateVisual.SetSelected(isSelected);
         }
 
-        if (selectionOutline != null)
+        if (selectionBorder != null)
         {
-            selectionOutline.enabled = isSelected;
+            selectionBorder.enabled = isSelected;
         }
 
     }
@@ -96,15 +96,31 @@ public sealed class InventorySlotView : MonoBehaviour
         iconImage = iconImage != null ? iconImage : FindChildComponent<Image>("IconImage");
         quantityText = quantityText != null ? quantityText : FindChildComponent<TMP_Text>("QuantityText");
         stateVisual = stateVisual != null ? stateVisual : GetComponent<UIButtonStateVisual>();
-        selectionOutline = selectionOutline != null ? selectionOutline : GetComponent<Outline>();
-        if (selectionOutline == null)
+        selectionBorder = selectionBorder != null
+            ? selectionBorder
+            : FindChildComponent<InventorySelectionBorder>("SelectionBorder");
+        if (selectionBorder == null)
         {
-            selectionOutline = gameObject.AddComponent<Outline>();
+            GameObject borderObject = new GameObject("SelectionBorder", typeof(RectTransform), typeof(InventorySelectionBorder));
+            borderObject.layer = gameObject.layer;
+            RectTransform borderRect = (RectTransform)borderObject.transform;
+            borderRect.SetParent(transform, false);
+            borderRect.anchorMin = Vector2.zero;
+            borderRect.anchorMax = Vector2.one;
+            borderRect.offsetMin = Vector2.zero;
+            borderRect.offsetMax = Vector2.zero;
+            selectionBorder = borderObject.GetComponent<InventorySelectionBorder>();
+            selectionBorder.color = new Color(1f, 0.78f, 0.12f, 1f);
+            selectionBorder.raycastTarget = false;
         }
 
-        selectionOutline.effectColor = new Color(1f, 0.78f, 0.12f, 1f);
-        selectionOutline.effectDistance = new Vector2(3f, 3f);
-        selectionOutline.enabled = isSelected;
+        Outline legacyOutline = GetComponent<Outline>();
+        if (legacyOutline != null)
+        {
+            legacyOutline.enabled = false;
+        }
+
+        selectionBorder.enabled = isSelected;
 
     }
 
