@@ -11,6 +11,7 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
     [SerializeField] private ItemDefinition ladderItem;
     [SerializeField] private GameObject brokenParts;
     [SerializeField] private GameObject completeLadder;
+    [SerializeField] private WorldObjectActivationGuard placementGuard;
 
     [Header("Door Placement")]
     [SerializeField] private Transform placementAnchor;
@@ -21,6 +22,8 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
 
     private bool hasStarted;
     private Transform playerTransform;
+    private bool pendingActivation;
+    private float nextActivationRetry;
 
     private bool IsPuzzleCompleted => ladderPuzzle != null &&
         (ladderPuzzle.State == PuzzleState.Completed || ladderPuzzle.State == PuzzleState.Rewarded);
@@ -58,10 +61,21 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
         EventBus.Unsubscribe<InventoryItemUseRequest>(HandleItemUse);
     }
 
+    private void Update()
+    {
+        if (pendingActivation && Time.realtimeSinceStartup >= nextActivationRetry)
+        {
+            nextActivationRetry = Time.realtimeSinceStartup + 0.2f;
+            RefreshState();
+        }
+    }
+
     public void RefreshState()
     {
         bool completed = IsPuzzleCompleted;
         bool placed = completed && IsPlaced;
+        bool canActivate = !placed || placementGuard == null || placementGuard.TryPrepareActivation();
+        pendingActivation = placed && !canActivate;
 
         if (brokenParts != null)
         {
@@ -70,10 +84,10 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
 
         if (completeLadder != null)
         {
-            completeLadder.SetActive(placed);
+            completeLadder.SetActive(placed && canActivate);
         }
 
-        GameServices.FlowProgress?.SetFlag(flowDefinition, ladderPlacedFlag, placed);
+        GameServices.FlowProgress?.SetFlag(flowDefinition, ladderPlacedFlag, placed && canActivate);
     }
 
     private void HandlePuzzleStateChanged(PuzzleStateChangedEvent eventData)
@@ -97,6 +111,12 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
             request.Inventory == null || !request.Inventory.HasItem(ladderItem) ||
             !IsPuzzleCompleted ||
             IsPlaced || GameServices.PuzzleProgress == null || !IsPlayerInPlacementRange())
+        {
+            return;
+        }
+
+        CharacterController player = playerTransform != null ? playerTransform.GetComponent<CharacterController>() : null;
+        if (placementGuard != null && !placementGuard.TryPrepareActivation(player))
         {
             return;
         }

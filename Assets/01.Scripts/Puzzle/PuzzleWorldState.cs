@@ -31,8 +31,11 @@ public sealed class PuzzleWorldState : MonoBehaviour
     [Tooltip("Enabled before completion and disabled afterwards. Keep this component outside the toggled objects.")]
     [SerializeField] private Behaviour[] disableOnCompletion = new Behaviour[0];
     [SerializeField] private TransformState[] transformStates = new TransformState[0];
+    [SerializeField] private WorldObjectActivationGuard completionGuard;
 
     private bool hasStarted;
+    private bool pendingActivation;
+    private float nextActivationRetry;
 
     private void OnEnable()
     {
@@ -52,6 +55,15 @@ public sealed class PuzzleWorldState : MonoBehaviour
     private void OnDisable()
     {
         EventBus.Unsubscribe<PuzzleStateChangedEvent>(HandleStateChanged);
+    }
+
+    private void Update()
+    {
+        if (pendingActivation && Time.realtimeSinceStartup >= nextActivationRetry)
+        {
+            nextActivationRetry = Time.realtimeSinceStartup + 0.2f;
+            RefreshState();
+        }
     }
 
     public void RefreshState()
@@ -76,8 +88,12 @@ public sealed class PuzzleWorldState : MonoBehaviour
         bool completed = state == PuzzleState.Rewarded ||
             (!waitForReward && (state == PuzzleState.Solved || state == PuzzleState.Completed));
         bool disableInteraction = state == PuzzleState.Rewarded || (!waitForReward && state == PuzzleState.Completed);
-        SetObjectsActive(beforeCompletionObjects, !completed);
-        SetObjectsActive(afterCompletionObjects, completed);
+        bool canActivate = !completed || completionGuard == null ||
+            completionGuard.TryPrepareActivation(null, beforeCompletionObjects);
+        pendingActivation = completed && !canActivate;
+        bool applyCompletion = completed && canActivate;
+        SetObjectsActive(beforeCompletionObjects, !applyCompletion);
+        SetObjectsActive(afterCompletionObjects, applyCompletion);
 
         foreach (Behaviour behaviour in disableOnCompletion)
         {
@@ -89,7 +105,7 @@ public sealed class PuzzleWorldState : MonoBehaviour
 
         foreach (TransformState transformState in transformStates)
         {
-            transformState?.Apply(completed);
+            transformState?.Apply(applyCompletion);
         }
     }
 

@@ -195,6 +195,11 @@ public sealed class ChapterOneLadderPlacementTests
         SetPuzzleState(PuzzleState.Rewarded);
         inventory.AddItem(item);
         actor.gameObject.AddComponent<ForwardInteractionController>();
+        CharacterController character = actor.GetComponent<CharacterController>();
+        character.radius = 0.13f;
+        character.height = 0.3f;
+        character.center = new Vector3(0f, 0.15f, 0f);
+        character.skinWidth = 0.01f;
         typeof(ChapterOneLadderPlacement).GetField("playerTransform", BindingFlags.Instance | BindingFlags.NonPublic)
             .SetValue(placement, null);
 
@@ -376,6 +381,30 @@ public sealed class ChapterOneLadderPlacementTests
         return request;
     }
 
+    [Test]
+    public void OccupiedInstallationWithoutASafePoint_PreservesLadderItemAndDoorGate()
+    {
+        WorldObjectActivationGuard guard = new SerializedObject(placement)
+            .FindProperty("placementGuard").objectReferenceValue as WorldObjectActivationGuard;
+        Assert.That(guard, Is.Not.Null);
+        CharacterController character = actor.gameObject.AddComponent<CharacterController>();
+        character.radius = 0.13f;
+        character.height = 0.3f;
+        character.center = new Vector3(0f, 0.15f, 0f);
+        actor.position = guard.transform.position;
+        SerializedObject settings = new SerializedObject(guard);
+        settings.FindProperty("safePoints").arraySize = 0;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        SetPuzzleState(PuzzleState.Rewarded);
+        inventory.AddItem(item);
+
+        Assert.That(UseItem().Handled, Is.False);
+        Assert.That(inventory.GetQuantity(item), Is.EqualTo(1));
+        Assert.That(placement.IsPlaced, Is.False);
+        Assert.That(assembled.activeSelf, Is.False);
+        Assert.That(flowProgress.GetFlag(flowDefinition, placedFlag), Is.False);
+    }
+
     private void SetPuzzleState(PuzzleState state)
     {
         PuzzleState previous = puzzle.State;
@@ -383,6 +412,32 @@ public sealed class ChapterOneLadderPlacementTests
         settings.FindProperty("state").enumValueIndex = (int)state;
         settings.ApplyModifiedPropertiesWithoutUndo();
         EventBus.Publish(new PuzzleStateChangedEvent(puzzle, previous, state));
+    }
+
+    [Test]
+    public void RestoredOccupiedLadder_DefersAppearanceAndDoorAccessUntilThePlayerClears()
+    {
+        WorldObjectActivationGuard guard = new SerializedObject(placement)
+            .FindProperty("placementGuard").objectReferenceValue as WorldObjectActivationGuard;
+        CharacterController character = actor.gameObject.AddComponent<CharacterController>();
+        actor.gameObject.tag = "Player";
+        character.radius = 0.13f;
+        character.height = 0.3f;
+        character.center = new Vector3(0f, 0.15f, 0f);
+        actor.position = guard.transform.position;
+        SerializedObject settings = new SerializedObject(guard);
+        settings.FindProperty("safePoints").arraySize = 0;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        SetPuzzleState(PuzzleState.Rewarded);
+        GameServices.PuzzleProgress.SavePlacement("attic_ladder_world", "ladder", "installed");
+        placement.RefreshState();
+        Assert.That(placement.IsPlaced, Is.True, "Deferred restoration must preserve saved placement.");
+        Assert.That(assembled.activeSelf, Is.False);
+        Assert.That(flowProgress.GetFlag(flowDefinition, placedFlag), Is.False);
+        actor.position = guard.transform.position + Vector3.left * 2f;
+        placement.RefreshState();
+        Assert.That(assembled.activeSelf, Is.True);
+        Assert.That(flowProgress.GetFlag(flowDefinition, placedFlag), Is.True);
     }
 
     private static Object SwapService(string name, Object value)
