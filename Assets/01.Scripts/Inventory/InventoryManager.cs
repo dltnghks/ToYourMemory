@@ -13,6 +13,7 @@ public sealed class InventoryManager : MonoBehaviour
     private readonly Dictionary<ItemDefinition, int> quantities = new Dictionary<ItemDefinition, int>();
     private readonly Dictionary<ItemDefinition, IInventoryItemData> itemData =
         new Dictionary<ItemDefinition, IInventoryItemData>();
+    private readonly List<ItemDefinition> acquisitionOrder = new List<ItemDefinition>();
     private readonly List<InventoryItemStack> snapshot = new List<InventoryItemStack>();
 
     public IReadOnlyList<InventoryItemStack> Items
@@ -103,6 +104,11 @@ public sealed class InventoryManager : MonoBehaviour
             return false;
         }
 
+        if (current == 0)
+        {
+            acquisitionOrder.Add(item);
+        }
+
         quantities[item] = next;
         PublishChanged(item, next);
         EventBus.Publish(new ItemAcquiredEvent(item, next - current, source));
@@ -140,6 +146,7 @@ public sealed class InventoryManager : MonoBehaviour
         {
             quantities.Remove(item);
             itemData.Remove(item);
+            acquisitionOrder.Remove(item);
         }
         else
         {
@@ -164,6 +171,7 @@ public sealed class InventoryManager : MonoBehaviour
 
         quantities.Clear();
         itemData.Clear();
+        acquisitionOrder.Clear();
         RebuildSnapshot();
         EventBus.Publish(new InventoryChangedEvent(this));
     }
@@ -291,11 +299,12 @@ public sealed class InventoryManager : MonoBehaviour
     private void RebuildSnapshot()
     {
         snapshot.Clear();
-        foreach (KeyValuePair<ItemDefinition, int> pair in quantities)
+        for (int i = 0; i < acquisitionOrder.Count; i++)
         {
-            if (pair.Key != null && pair.Value > 0)
+            ItemDefinition item = acquisitionOrder[i];
+            if (item != null && GetQuantity(item) > 0)
             {
-                snapshot.Add(GetItemStack(pair.Key));
+                snapshot.Add(GetItemStack(item));
             }
         }
     }

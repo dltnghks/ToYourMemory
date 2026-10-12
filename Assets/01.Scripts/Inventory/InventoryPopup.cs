@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -140,8 +139,6 @@ public sealed class InventoryPopup : UIPopupBase
                 displayItems.Add(stack);
             }
         }
-
-        displayItems.Sort(CompareItemStacks);
     }
 
     private void ValidateSelection()
@@ -431,13 +428,6 @@ public sealed class InventoryPopup : UIPopupBase
         }
 
         return null;
-    }
-
-    private static int CompareItemStacks(InventoryItemStack left, InventoryItemStack right)
-    {
-        string leftId = left.Item != null ? left.Item.ItemId : string.Empty;
-        string rightId = right.Item != null ? right.Item.ItemId : string.Empty;
-        return string.Compare(leftId, rightId, StringComparison.Ordinal);
     }
 
     private string UnavailableUseMessage => string.IsNullOrWhiteSpace(unavailableUseMessage)
