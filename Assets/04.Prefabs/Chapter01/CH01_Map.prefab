@@ -9206,12 +9206,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4219504547352775054}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.27, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.7071069, y: -0, z: -0, w: 0.7071067}
+  m_LocalPosition: {x: -0.003335495, y: -0.0025823019, z: -0.0007188791}
+  m_LocalScale: {x: 0.01, y: 0.01, z: 0.01}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4899827194989654468}
+  m_Father: {fileID: 1959203622069773009}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4225760660476029389
 GameObject:
@@ -9587,9 +9587,6 @@ GameObject:
   - component: {fileID: 1300341744443209558}
   - component: {fileID: 3772003811740455837}
   - component: {fileID: 4452537182546734963}
-  - component: {fileID: 7747750335924852885}
-  - component: {fileID: 8115675004622088981}
-  - component: {fileID: 4164129193090053669}
   m_Layer: 0
   m_Name: Ladder
   m_TagString: Untagged
@@ -9611,7 +9608,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5520097185969538437}
-  - {fileID: 6849847112675002418}
   m_Father: {fileID: 6336382300426402778}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5663060193352132148
@@ -9726,65 +9722,10 @@ MonoBehaviour:
   ladderItem: {fileID: 11400000, guid: b225b5d814153814b852dcaa38cbef1b, type: 2}
   brokenParts: {fileID: 6254937132490455989}
   completeLadder: {fileID: 3346957180262206101}
---- !u!54 &7747750335924852885
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4358643098817329952}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
---- !u!114 &8115675004622088981
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4358643098817329952}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c448df41331147fdb74a8d7cc9608326, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MovableObject
-  canGrab: 1
-  interactionPrompt: Move
-  grabMoveSpeed: 1.5
-  stopDamping: 20
-  slideSoundId: 12
-  interactionColliders: []
-  blockInteractionFromAbove: 0
---- !u!114 &4164129193090053669
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4358643098817329952}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dbc6c872b8025354e87730d8ca1e9b53, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MovementDustVfx
-  dustSystem: {fileID: 0}
+  placementAnchor: {fileID: 3474398097391013761}
+  placementRange: 2.5
+  flowDefinition: {fileID: 11400000, guid: 2fa1100a79092d048b99d7200694859c, type: 2}
+  ladderPlacedFlag: {fileID: 11400000, guid: 267ac1c2e20b48146911e1bf8aab0790, type: 2}
 --- !u!1 &4366407041910507702
 GameObject:
   m_ObjectHideFlags: 0
@@ -12076,7 +12017,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8599785135601272135}
-  - component: {fileID: 5839648009837806345}
+  - component: {fileID: 4505767857233473864}
   m_Layer: 0
   m_Name: Collision
   m_TagString: Untagged
@@ -12092,15 +12033,15 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5516542293253619306}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0000000023841857, y: -0.0000000011641532, z: -0.000089569985}
-  m_LocalScale: {x: 0.01, y: 0.01, z: 0.01}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2888428711411735825}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &5839648009837806345
-BoxCollider:
+--- !u!64 &4505767857233473864
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -12117,9 +12058,10 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.5363711, y: 0.5543485, z: 0.6015332}
-  m_Center: {x: 0, y: 0, z: 0}
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 5181791958326765184, guid: 09e2434c195be834ba6c0c9a6e1ac68d, type: 3}
 --- !u!1 &5529901341136826176
 GameObject:
   m_ObjectHideFlags: 0
@@ -14299,6 +14241,9 @@ GameObject:
   - component: {fileID: 1959203622069773009}
   - component: {fileID: 5064598547463895332}
   - component: {fileID: 4596286775484895610}
+  - component: {fileID: 2662782843292750118}
+  - component: {fileID: 6008717333185722305}
+  - component: {fileID: 4351410900096419491}
   m_Layer: 0
   m_Name: CH01_PROP_Ladder_Parts
   m_TagString: Untagged
@@ -14320,6 +14265,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5670031821270195369}
+  - {fileID: 6849847112675002418}
   m_Father: {fileID: 5520097185969538437}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5064598547463895332
@@ -14379,6 +14325,65 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!54 &2662782843292750118
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6254937132490455989}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!114 &6008717333185722305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6254937132490455989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c448df41331147fdb74a8d7cc9608326, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovableObject
+  canGrab: 1
+  interactionPrompt: Move
+  grabMoveSpeed: 1.5
+  stopDamping: 20
+  slideSoundId: 12
+  interactionColliders: []
+  blockInteractionFromAbove: 0
+--- !u!114 &4351410900096419491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6254937132490455989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbc6c872b8025354e87730d8ca1e9b53, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovementDustVfx
+  dustSystem: {fileID: 0}
 --- !u!1 &6277515924903342468
 GameObject:
   m_ObjectHideFlags: 0

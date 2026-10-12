@@ -46,6 +46,7 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
     public GameObject SebastianFormalAttire { get; private set; }
     public ItemDefinition InspectedSuit { get; private set; }
     public ItemDefinition Doorknob { get; private set; }
+    public ChapterOneLadderPlacement LadderPlacement { get; private set; }
     public IReadOnlyList<string> StartedDialogues => startedDialogues;
     public int ChapterCompletedCount { get; private set; }
 
@@ -158,6 +159,19 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
     public void ClickPuzzle(string puzzleId)
     {
         interactions[puzzleId].PointerInteract(actor);
+    }
+
+    public void PlaceLadder()
+    {
+        SeedPuzzleState("attic_ladder", PuzzleState.Rewarded);
+        ItemDefinition ladderItem = ReadReference(LadderPlacement, "ladderItem") as ItemDefinition;
+        Inventory.AddItem(ladderItem);
+        actor.transform.position = interactions["attic_door"].transform.position;
+        InventoryItemUseRequest request = new InventoryItemUseRequest(Inventory, ladderItem);
+        EventBus.Publish(request);
+        Assert.That(request.Handled, Is.True, "The rewarded ladder must be usable at the door.");
+        Assert.That(LadderPlacement.IsPlaced, Is.True);
+        Assert.That(Inventory.GetQuantity(ladderItem), Is.Zero, "The installed ladder must leave the inventory.");
     }
 
     public void CompletePuzzle(string puzzleId)
@@ -370,6 +384,20 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
         serializedFlow.ApplyModifiedPropertiesWithoutUndo();
         SetReference(Flow, "definition", flowDefinition);
         SetReference(Flow, "extensionBehaviour", Tutorial);
+
+        GameObject currentMap = LoadAsset<GameObject>("Assets/04.Prefabs/Chapter01/CH01_Map.prefab");
+        ChapterOneLadderPlacement sourcePlacement = currentMap.GetComponentInChildren<ChapterOneLadderPlacement>(true);
+        Assert.That(sourcePlacement, Is.Not.Null);
+        LadderPlacement = CreateChild("LadderPlacement").AddComponent<ChapterOneLadderPlacement>();
+        EditorUtility.CopySerialized(sourcePlacement, LadderPlacement);
+        SetReference(LadderPlacement, "ladderPuzzle", puzzles["attic_ladder"]);
+        SetReference(LadderPlacement, "brokenParts", CreateChild("LadderDebris"));
+        SetReference(LadderPlacement, "completeLadder", CreateChild("PlacedLadder"));
+        SetReference(LadderPlacement, "placementAnchor", interactions["attic_door"].transform);
+        SetReference(LadderPlacement, "flowDefinition", flowDefinition);
+        SetField(LadderPlacement, "playerTransform", actor.transform);
+        ActivateListener(LadderPlacement);
+        LadderPlacement.RefreshState();
 
         Scene preview = EditorSceneManager.OpenPreviewScene(ScenePath);
         try

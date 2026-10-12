@@ -12,7 +12,18 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
     [SerializeField] private GameObject brokenParts;
     [SerializeField] private GameObject completeLadder;
 
+    [Header("Door Placement")]
+    [SerializeField] private Transform placementAnchor;
+    [Min(0f)]
+    [SerializeField] private float placementRange = 2.5f;
+    [SerializeField] private FlowDefinition flowDefinition;
+    [SerializeField] private FlowFlagKey ladderPlacedFlag;
+
     private bool hasStarted;
+    private Transform playerTransform;
+
+    private bool IsPuzzleCompleted => ladderPuzzle != null &&
+        (ladderPuzzle.State == PuzzleState.Completed || ladderPuzzle.State == PuzzleState.Rewarded);
 
     public bool IsPlaced
     {
@@ -49,12 +60,12 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
 
     public void RefreshState()
     {
-        bool rewarded = ladderPuzzle != null && ladderPuzzle.State == PuzzleState.Rewarded;
-        bool placed = rewarded && IsPlaced;
+        bool completed = IsPuzzleCompleted;
+        bool placed = completed && IsPlaced;
 
         if (brokenParts != null)
         {
-            brokenParts.SetActive(!rewarded);
+            brokenParts.SetActive(!completed);
         }
 
         if (completeLadder != null)
@@ -62,6 +73,7 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
             completeLadder.SetActive(placed);
         }
 
+        GameServices.FlowProgress?.SetFlag(flowDefinition, ladderPlacedFlag, placed);
     }
 
     private void HandlePuzzleStateChanged(PuzzleStateChangedEvent eventData)
@@ -71,7 +83,7 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
             return;
         }
 
-        if (eventData.CurrentState != PuzzleState.Rewarded)
+        if (eventData.CurrentState != PuzzleState.Completed && eventData.CurrentState != PuzzleState.Rewarded)
         {
             GameServices.PuzzleProgress?.RemovePlacement(PlacementProgressId, PlacementPieceId);
         }
@@ -83,8 +95,13 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
     {
         if (request.Handled || request.Item != ladderItem ||
             request.Inventory == null || !request.Inventory.HasItem(ladderItem) ||
-            ladderPuzzle == null || ladderPuzzle.State != PuzzleState.Rewarded ||
-            IsPlaced || GameServices.PuzzleProgress == null)
+            !IsPuzzleCompleted ||
+            IsPlaced || GameServices.PuzzleProgress == null || !IsPlayerInPlacementRange())
+        {
+            return;
+        }
+
+        if (!request.Inventory.UseItem(ladderItem))
         {
             return;
         }
@@ -92,5 +109,31 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
         GameServices.PuzzleProgress.SavePlacement(PlacementProgressId, PlacementPieceId, PlacementSlotId);
         RefreshState();
         request.MarkHandled();
+    }
+
+    private bool IsPlayerInPlacementRange()
+    {
+        if (placementAnchor == null)
+        {
+            return false;
+        }
+
+        if (playerTransform == null || !playerTransform.gameObject.activeInHierarchy || playerTransform.gameObject.scene != gameObject.scene)
+        {
+            playerTransform = null;
+            ForwardInteractionController[] players = FindObjectsByType<ForwardInteractionController>(FindObjectsSortMode.None);
+            for (int i = 0; i < players.Length; i++)
+            {
+                if (players[i].gameObject.scene == gameObject.scene)
+                {
+                    playerTransform = players[i].transform;
+                    break;
+                }
+            }
+        }
+
+        float range = Mathf.Max(0f, placementRange);
+        return playerTransform != null &&
+            (playerTransform.position - placementAnchor.position).sqrMagnitude <= range * range;
     }
 }

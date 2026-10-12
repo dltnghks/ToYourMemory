@@ -52,7 +52,8 @@ public sealed class ChapterOneProgressionTests
         Assert.That(fixture.Inventory.HasItem(fixture.Doorknob), Is.True);
 
         fixture.CompletePuzzle("attic_ladder");
-        Assert.That(fixture.Inventory.HasItem(DoorItem("Attic_Ladder")), Is.True, "Completing the ladder must grant the required ladder item.");
+        Assert.That(fixture.Inventory.HasItem(LadderItem), Is.True, "Completing the ladder must grant the required ladder item.");
+        fixture.PlaceLadder();
         fixture.ClickPuzzle("attic_door");
         fixture.FinishDialogue("ch01.room.door");
         Assert.That(fixture.Album.IsAcquired(fixture.Rule("ch01.album.card.sebastian").SuccessActions.Single().AlbumEntry), Is.False);
@@ -280,7 +281,8 @@ public sealed class ChapterOneProgressionTests
         }
         if (hasLadder)
         {
-            fixture.Inventory.AddItem(DoorItem("Attic_Ladder"));
+            fixture.Inventory.AddItem(LadderItem);
+            fixture.PlaceLadder();
         }
 
         FlowRule door = fixture.Rule("ch01.door.introduction");
@@ -297,7 +299,8 @@ public sealed class ChapterOneProgressionTests
         PrepareLightRoom();
         fixture.SeedPuzzleState("attic_repair", PuzzleState.Completed);
         fixture.Inventory.AddItem(DoorItem("attic_doorknob"));
-        fixture.Inventory.AddItem(DoorItem("Attic_Ladder"));
+        fixture.Inventory.AddItem(LadderItem);
+        fixture.PlaceLadder();
         fixture.Puzzle("attic_door").SetAvailable();
         fixture.ClickPuzzle("attic_door");
         fixture.FinishDialogue("ch01.room.door");
@@ -342,11 +345,56 @@ public sealed class ChapterOneProgressionTests
         fixture.CompletePuzzle("attic_curtains");
     }
 
+    [Test]
+    public void DoorInteraction_OwnedLadderDoesNotAllowAccessUntilPlaced()
+    {
+        PrepareLightRoom();
+        fixture.SeedPuzzleState("attic_repair", PuzzleState.Completed);
+        fixture.Inventory.AddItem(fixture.Doorknob);
+        fixture.Inventory.AddItem(LadderItem);
+        fixture.Puzzle("attic_door").SetAvailable();
+
+        fixture.ClickPuzzle("attic_door");
+
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False);
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        Assert.That(fixture.FlowProgress.WasExecuted(fixture.Flow.Definition, "ch01.door.introduction"), Is.False);
+
+        fixture.PlaceLadder();
+        fixture.ClickPuzzle("attic_door");
+
+        Assert.That(fixture.Inventory.HasItem(LadderItem), Is.False);
+        Assert.That(fixture.Dialogue.CurrentGroup, Is.Not.Null, "The installed ladder must unlock the door after its item is consumed.");
+        Assert.That(fixture.Dialogue.CurrentGroup.GroupId, Is.EqualTo("ch01.room.door"));
+        fixture.FinishDialogue("ch01.room.door");
+        fixture.ConfirmTutorial("CH01_Tutorial_Inventory");
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.True);
+    }
+
+    [Test]
+    public void DoorInteraction_RechecksPlacementAfterIntroductionHasExecuted()
+    {
+        PrepareLightRoom();
+        fixture.PlaceLadder();
+        fixture.FlowProgress.MarkExecuted(fixture.Flow.Definition, "ch01.door.introduction");
+        fixture.Puzzle("attic_ladder").ResetProgressToAvailable();
+        fixture.Puzzle("attic_door").SetAvailable();
+
+        fixture.ClickPuzzle("attic_door");
+
+        Assert.That(fixture.LadderPlacement.IsPlaced, Is.False);
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False);
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+    }
+
     private void AssertSebastianAttire(bool formal)
     {
         Assert.That(fixture.SebastianCasualAttire.activeSelf, Is.EqualTo(!formal));
         Assert.That(fixture.SebastianFormalAttire.activeSelf, Is.EqualTo(formal));
     }
+
+    private ItemDefinition LadderItem => ChapterOneFlowTestFixture.ReadReference(fixture.LadderPlacement, "ladderItem") as ItemDefinition;
 
     private ItemDefinition DoorItem(string name)
     {
