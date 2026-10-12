@@ -3557,7 +3557,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 2, y: -180}
+  m_AnchoredPosition: {x: 1.5, y: -180}
   m_SizeDelta: {x: 120, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1360002
@@ -25358,6 +25358,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 100001}
     m_Modifications:
+    - target: {fileID: 4770381057961911148, guid: 1c65d097c307ff54a8f49cec8a05e225, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6622185263493561109, guid: 1c65d097c307ff54a8f49cec8a05e225, type: 3}
       propertyPath: tabs.Array.size
       value: 1

@@ -48,7 +48,7 @@ MonoBehaviour:
     executionPolicy: 0
   - ruleId: ch01.room.dark.before_curtain
     displayName: Dark room puzzle hint
-    editorPosition: {x: 38.99034, y: 760}
+    editorPosition: {x: 386, y: 40}
     trigger:
       type: 0
       interactionTiming: 0
@@ -91,7 +91,7 @@ MonoBehaviour:
   - ruleId: ch01.curtain.show_sebastian
     displayName: "\uCEE4\uD2BC \uC644\uB8CC \u2192 \uD37C\uC990 \uC7A0\uAE08 \uD574\uC81C
       \uBC0F \uC138\uBC14\uC2A4\uCC2C \uB4F1\uC7A5"
-    editorPosition: {x: 386, y: 40}
+    editorPosition: {x: 40, y: 220}
     trigger:
       type: 2
       interactionTiming: 0
@@ -137,7 +137,7 @@ MonoBehaviour:
     executionPolicy: 0
   - ruleId: ch01.sebastian.repair_success
     displayName: Repair suit accepted
-    editorPosition: {x: 40, y: 220}
+    editorPosition: {x: 386, y: 220}
     trigger:
       type: 0
       interactionTiming: 0
@@ -201,7 +201,7 @@ MonoBehaviour:
     executionPolicy: 1
   - ruleId: ch01.sebastian.repair_failure
     displayName: Repair suit rejected
-    editorPosition: {x: 386, y: 220}
+    editorPosition: {x: 40, y: 400}
     trigger:
       type: 0
       interactionTiming: 0
@@ -265,7 +265,7 @@ MonoBehaviour:
     executionPolicy: 1
   - ruleId: ch01.sebastian.introduction
     displayName: Meet Sebastian
-    editorPosition: {x: 40, y: 400}
+    editorPosition: {x: 386, y: 400}
     trigger:
       type: 0
       interactionTiming: 0
@@ -307,7 +307,7 @@ MonoBehaviour:
     executionPolicy: 0
   - ruleId: ch01.curtain.guide_after
     displayName: Show controls tutorial
-    editorPosition: {x: 386, y: 400}
+    editorPosition: {x: 40, y: 580}
     trigger:
       type: 3
       interactionTiming: 0
@@ -338,53 +338,9 @@ MonoBehaviour:
       flagValue: 0
     failureActions: []
     executionPolicy: 0
-  - ruleId: ch01.door.require_ladder_placement
-    displayName: "\uBB38 \uD37C\uC990 \uC811\uADFC: \uC0AC\uB2E4\uB9AC \uC124\uCE58
-      \uD544\uC694"
-    editorPosition: {x: 40, y: 820}
-    trigger:
-      type: 0
-      interactionTiming: 0
-      objectDefinition: {fileID: 11400000, guid: 43445566778899aabbccddeeff001122, type: 2}
-      matchAnyObject: 0
-      excludedObjectDefinition: {fileID: 0}
-      interactionType: 1
-      puzzleDefinition: {fileID: 0}
-      dialogueGroup: {fileID: 0}
-      previousPuzzleState: 2
-      currentPuzzleState: 1
-      tutorialDefinition: {fileID: 0}
-      chapterId: 0
-    conditions:
-    - type: 1
-      puzzleDefinition: {fileID: 0}
-      puzzleState: 3
-      itemDefinition: {fileID: 0}
-      itemQuantity: 1
-      conditionKey: {fileID: 0}
-      invert: 0
-      flagKey: {fileID: 11400000, guid: 267ac1c2e20b48146911e1bf8aab0790, type: 2}
-      flagValue: 1
-    successActions: []
-    failureActions:
-    - type: 3
-      dialogueGroup: {fileID: 0}
-      followupDialogueGroup: {fileID: 0}
-      sequence: {fileID: 0}
-      tutorialDefinition: {fileID: 0}
-      actionKey: {fileID: 0}
-      albumEntry: {fileID: 0}
-      albumMemory: {fileID: 0}
-      chapterId: 0
-      message: "\uBB38 \uC55E\uC5D0\uC11C \uC0AC\uB2E4\uB9AC\uB97C \uC0AC\uC6A9\uD574
-        \uBA3C\uC800 \uC124\uCE58\uD558\uC790."
-      blockInteraction: 1
-      flagKey: {fileID: 0}
-      flagValue: 1
-    executionPolicy: 1
   - ruleId: ch01.door.introduction
     displayName: Open door
-    editorPosition: {x: 40, y: 580}
+    editorPosition: {x: 40, y: 760}
     trigger:
       type: 0
       interactionTiming: 0
@@ -426,7 +382,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 11400000, guid: 267ac1c2e20b48146911e1bf8aab0790, type: 2}
       flagValue: 1
-    successActions:
+    successActions: []
+    failureActions:
     - type: 0
       dialogueGroup: {fileID: 11400000, guid: c1c1cf69613ee8241a38d9f99420d1b4, type: 2}
       followupDialogueGroup: {fileID: 0}
@@ -436,29 +393,15 @@ MonoBehaviour:
       albumEntry: {fileID: 0}
       albumMemory: {fileID: 0}
       chapterId: 0
-      message: 
-      blockInteraction: 0
-      flagKey: {fileID: 0}
-      flagValue: 0
-    failureActions:
-    - type: 3
-      dialogueGroup: {fileID: 0}
-      followupDialogueGroup: {fileID: 0}
-      sequence: {fileID: 0}
-      tutorialDefinition: {fileID: 0}
-      actionKey: {fileID: 0}
-      albumEntry: {fileID: 0}
-      albumMemory: {fileID: 0}
-      chapterId: 0
       message: "\uC218\uC120\uC744 \uB9C8\uCE58\uACE0 \uBB38\uACE0\uB9AC\uB97C \uC900\uBE44\uD55C
         \uB4A4, \uBB38 \uC55E\uC5D0 \uC0AC\uB2E4\uB9AC\uB97C \uC124\uCE58\uD558\uC790."
-      blockInteraction: 1
+      blockInteraction: 0
       flagKey: {fileID: 0}
       flagValue: 0
     executionPolicy: 0
   - ruleId: ch01.door.miss
     displayName: Door attempt failed
-    editorPosition: {x: 387.0097, y: 580}
+    editorPosition: {x: 386, y: 760}
     trigger:
       type: 4
       interactionTiming: 0
@@ -492,7 +435,7 @@ MonoBehaviour:
   - ruleId: ch01.album.card.lolo
     displayName: "\uCE74\uB4DC \uD68D\uB4DD: \uB85C\uB85C (\uAE30\uBCF8 \uC870\uC791
       \uD29C\uD1A0\uB9AC\uC5BC)"
-    editorPosition: {x: 740, y: 40}
+    editorPosition: {x: 40, y: 940}
     trigger:
       type: 6
       interactionTiming: 1
@@ -526,7 +469,7 @@ MonoBehaviour:
   - ruleId: ch01.album.card.sebastian
     displayName: "\uCE74\uB4DC \uD68D\uB4DD: \uC138\uBC14\uC2A4\uCC2C (\uC778\uBCA4\uD1A0\uB9AC
       \uD29C\uD1A0\uB9AC\uC5BC)"
-    editorPosition: {x: 1086, y: 40}
+    editorPosition: {x: 386, y: 940}
     trigger:
       type: 6
       interactionTiming: 1
@@ -560,7 +503,7 @@ MonoBehaviour:
   - ruleId: ch01.album.photo.sebastian_lolo
     displayName: "\uC0AC\uC9C4 \uD68D\uB4DD: \uC138\uBC14\uC2A4\uCC2C\uACFC \uB85C\uB85C
       (\uCEE4\uD2BC)"
-    editorPosition: {x: 1432, y: 40}
+    editorPosition: {x: 40, y: 1120}
     trigger:
       type: 2
       interactionTiming: 1
@@ -594,7 +537,7 @@ MonoBehaviour:
   - ruleId: ch01.album.photo.height_chart
     displayName: "\uC0AC\uC9C4 \uD68D\uB4DD: \uD0A4\uB97C \uC7AC\uB294 \uC8FC\uC778
       (\uD0A4\uC7AC\uAE30\uD310)"
-    editorPosition: {x: 740, y: 220}
+    editorPosition: {x: 386, y: 1120}
     trigger:
       type: 2
       interactionTiming: 1
@@ -628,7 +571,7 @@ MonoBehaviour:
   - ruleId: ch01.album.photo.music_box
     displayName: "\uC0AC\uC9C4 \uD68D\uB4DD: \uC8FC\uC778\uACFC \uB85C\uB85C\uC758
       \uC624\uB974\uACE8 (\uB9AC\uB4EC)"
-    editorPosition: {x: 1086, y: 220}
+    editorPosition: {x: 40, y: 1300}
     trigger:
       type: 2
       interactionTiming: 1
@@ -662,7 +605,7 @@ MonoBehaviour:
   - ruleId: ch01.chapter.complete
     displayName: "CH1 \uD074\uB9AC\uC5B4: \uBB38 \uC190\uC7A1\uC774 \uD37C\uC990
       \uC644\uB8CC"
-    editorPosition: {x: 1432, y: 220}
+    editorPosition: {x: 386, y: 1300}
     trigger:
       type: 2
       interactionTiming: 1
@@ -709,7 +652,7 @@ MonoBehaviour:
   - ruleId: ch01.album.photo.bed
     displayName: "\uC0AC\uC9C4 \uD68D\uB4DD: \uCE68\uB300\uC758 \uC8FC\uC778\uACFC
       \uB85C\uB85C (CH1 \uD074\uB9AC\uC5B4)"
-    editorPosition: {x: 1432, y: 400}
+    editorPosition: {x: 40, y: 1480}
     trigger:
       type: 7
       interactionTiming: 1
