@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
@@ -13,7 +14,7 @@ public sealed class PuzzlePresentationGateTests
     private PuzzlePresentationGate gate;
     private InGameMenu menu;
     private InGameMenuPresenter presenter;
-    private RendererInteractionHighlight highlight;
+    private readonly List<RendererInteractionHighlight> highlights = new List<RendererInteractionHighlight>();
 
     [SetUp]
     public void SetUp()
@@ -40,10 +41,14 @@ public sealed class PuzzlePresentationGateTests
     {
         try
         {
-            if (highlight != null)
+            foreach (RendererInteractionHighlight highlight in highlights)
             {
-                Invoke(highlight, "OnDisable");
+                if (highlight != null)
+                {
+                    Invoke(highlight, "OnDisable");
+                }
             }
+            highlights.Clear();
 
             if (presenter != null)
             {
@@ -132,10 +137,7 @@ public sealed class PuzzlePresentationGateTests
         target.transform.localPosition = Vector3.right;
         MovableObject movable = target.AddComponent<MovableObject>();
         Invoke(movable, "Awake");
-        highlight = target.GetComponent<RendererInteractionHighlight>();
-        Invoke(highlight, "Awake");
-        Invoke(highlight, "OnDisable");
-        Invoke(highlight, "OnEnable");
+        RegisterHighlight(target);
         PointerInteractionController pointer = root.AddComponent<PointerInteractionController>();
         SetReference(pointer, "playerTransform", root.transform);
         SetReference(pointer, "presentationGate", gate);
@@ -158,6 +160,65 @@ public sealed class PuzzlePresentationGateTests
     }
 
     [Test]
+    public void LockedGate_HighlightsOnlyItsUnlockPuzzle()
+    {
+        GameObject curtain = CreatePuzzleTarget(CurtainId, Vector3.right);
+        GameObject otherPuzzle = CreatePuzzleTarget("attic_desklock", Vector3.left);
+        GameObject movableTarget = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        movableTarget.transform.SetParent(root.transform);
+        movableTarget.transform.localPosition = Vector3.forward;
+        MovableObject movable = movableTarget.AddComponent<MovableObject>();
+        Invoke(movable, "Awake");
+        RendererInteractionHighlight movableHighlight = RegisterHighlight(movableTarget);
+        movableHighlight.SetHighlighted(true);
+        PointerInteractionController pointer = CreatePointer();
+
+        Invoke(pointer, "RefreshNearbyHighlights");
+
+        Assert.That(gate.IsUnlocked, Is.False);
+        AssertHighlight(curtain.GetComponent<Renderer>(), true);
+        AssertHighlight(otherPuzzle.GetComponent<Renderer>(), false);
+        AssertHighlight(movableTarget.GetComponent<Renderer>(), false);
+        Assert.That(movable.CanForwardInteract(root), Is.True);
+    }
+
+    [TestCase(5f, true)]
+    [TestCase(1f, false)]
+    public void LockedGate_CurtainExceptionStillRequiresRangeAndCollider(float distance, bool colliderEnabled)
+    {
+        GameObject curtain = CreatePuzzleTarget(CurtainId, Vector3.right * distance);
+        curtain.GetComponent<Collider>().enabled = colliderEnabled;
+        PointerInteractionController pointer = CreatePointer();
+
+        Invoke(pointer, "RefreshNearbyHighlights");
+
+        AssertHighlight(curtain.GetComponent<Renderer>(), false);
+    }
+
+    [Test]
+    public void LockedGate_CurtainExceptionStillRespectsDisabledHighlights()
+    {
+        GameObject curtain = CreatePuzzleTarget(CurtainId, Vector3.right);
+        PointerInteractionController pointer = CreatePointer();
+        PointerInteractionSettings settings = ScriptableObject.CreateInstance<PointerInteractionSettings>();
+        try
+        {
+            SerializedObject settingsData = new SerializedObject(settings);
+            settingsData.FindProperty("enableNearbyHighlights").boolValue = false;
+            settingsData.ApplyModifiedPropertiesWithoutUndo();
+            SetReference(pointer, "settings", settings);
+
+            Invoke(pointer, "RefreshNearbyHighlights");
+
+            AssertHighlight(curtain.GetComponent<Renderer>(), false);
+        }
+        finally
+        {
+            Object.DestroyImmediate(settings);
+        }
+    }
+
+    [Test]
     public void UnlockingControls_RespectsDisabledAutoHintSetting()
     {
         GameObject settingsRoot = new GameObject("Settings");
@@ -175,6 +236,39 @@ public sealed class PuzzlePresentationGateTests
 
         Assert.That(menu.transform.Find("MenuIcon").gameObject.activeSelf, Is.True);
         Assert.That(menu.transform.Find("HintChecklist").gameObject.activeSelf, Is.False);
+    }
+
+    private GameObject CreatePuzzleTarget(string puzzleId, Vector3 localPosition)
+    {
+        GameObject target = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        target.transform.SetParent(root.transform);
+        target.transform.localPosition = localPosition;
+        PuzzleInteractable interactable = target.AddComponent<PuzzleInteractable>();
+        interactable.SetPuzzleController(fixture.Puzzle(puzzleId));
+        RegisterHighlight(target);
+        return target;
+    }
+
+    private RendererInteractionHighlight RegisterHighlight(GameObject target)
+    {
+        RendererInteractionHighlight highlight = target.GetComponent<RendererInteractionHighlight>();
+        if (highlight == null)
+        {
+            highlight = target.AddComponent<RendererInteractionHighlight>();
+        }
+        Invoke(highlight, "Awake");
+        Invoke(highlight, "OnDisable");
+        Invoke(highlight, "OnEnable");
+        highlights.Add(highlight);
+        return highlight;
+    }
+
+    private PointerInteractionController CreatePointer()
+    {
+        PointerInteractionController pointer = root.AddComponent<PointerInteractionController>();
+        SetReference(pointer, "playerTransform", root.transform);
+        SetReference(pointer, "presentationGate", gate);
+        return pointer;
     }
 
     private void AssertControls(bool expected)

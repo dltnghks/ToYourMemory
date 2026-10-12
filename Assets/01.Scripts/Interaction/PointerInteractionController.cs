@@ -11,7 +11,7 @@ public sealed class PointerInteractionController : MonoBehaviour
     [SerializeField] private PointerInteractionSettings settings;
     [SerializeField] private Camera targetCamera;
     [SerializeField] private Transform playerTransform;
-    [Tooltip("Nearby outlines remain hidden until this scene's presentation gate is unlocked.")]
+    [Tooltip("Nearby outlines remain hidden until this scene's presentation gate is unlocked, except for its unlock puzzle.")]
     [SerializeField] private PuzzlePresentationGate presentationGate;
 
     [Header("Debug State")]
@@ -193,10 +193,10 @@ public sealed class PointerInteractionController : MonoBehaviour
 
     private void RefreshNearbyHighlights()
     {
-        bool canHighlight = EnableNearbyHighlights && (presentationGate == null || presentationGate.IsUnlocked) &&
-            playerTransform != null && CanProcessInteraction() &&
+        bool canHighlight = EnableNearbyHighlights && playerTransform != null && CanProcessInteraction() &&
             (GameServices.Dialogue == null || !GameServices.Dialogue.IsPlaying) &&
             (GameServices.UI == null || !GameServices.UI.HasOpenPopup);
+        bool gateUnlocked = presentationGate == null || presentationGate.IsUnlocked;
         IReadOnlyList<RendererInteractionHighlight> highlights = RendererInteractionHighlight.ActiveHighlights;
         for (int i = highlights.Count - 1; i >= 0; i--)
         {
@@ -207,6 +207,7 @@ public sealed class PointerInteractionController : MonoBehaviour
             }
 
             highlight.SetHighlighted(canHighlight &&
+                (gateUnlocked || highlight.IsForPuzzle(presentationGate.UnlockPuzzle)) &&
                 highlight.CanHighlight(InteractionActor, playerTransform.position, PlayerInteractionRange, InteractableLayers));
         }
     }

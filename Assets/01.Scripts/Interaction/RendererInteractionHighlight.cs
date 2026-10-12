@@ -57,6 +57,29 @@ public sealed class RendererInteractionHighlight : MonoBehaviour, IInteractionHi
         }
     }
 
+    internal bool IsForPuzzle(PuzzleController controller)
+    {
+        if (controller == null)
+        {
+            return false;
+        }
+
+        if (interactionBehaviours == null)
+        {
+            interactionBehaviours = GetComponents<MonoBehaviour>();
+        }
+
+        for (int i = 0; i < interactionBehaviours.Length; i++)
+        {
+            if (interactionBehaviours[i] is PuzzleInteractable puzzle && puzzle.PuzzleController == controller)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     internal bool CanHighlight(GameObject actor, Vector3 playerPosition, float range, LayerMask interactionLayers)
     {
         if (!isActiveAndEnabled || actor == null)
