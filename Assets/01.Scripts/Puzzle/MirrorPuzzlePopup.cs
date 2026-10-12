@@ -7,7 +7,6 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 {
     private const int MirrorLayer = 2;
     private const int StageLayer = 0;
-    private const string Ch1MirrorModelName = "CH01_PROP_Mirror_01_v01";
     private static readonly int StainOpacityId = Shader.PropertyToID("_StainOpacity");
     private static readonly Vector3 RuntimeStagePosition = new Vector3(10000f, -10000f, 10000f);
     public const string ReflectionMilestoneId = "mirror.reflection_viewed";
@@ -20,8 +19,6 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     [SerializeField] private float maximumYaw = 45f;
     [SerializeField] private float initialYaw = 0f;
     [SerializeField] private float degreesPerDragPixel = 0.35f;
-    [SerializeField] private float reflectionCompletionYaw = 45f;
-    [SerializeField, Min(0f)] private float reflectionCompletionTolerance = 2f;
 
     [Header("3D Presentation")]
     [SerializeField] private GameObject stageRoot;
@@ -40,18 +37,16 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     [SerializeField] private RenderTexture reflectionRenderTexture;
 
     private float currentYaw;
-    private MirrorPhase phase;
     private bool isStageBuilt;
     private GameObject fixedStageInstance;
     private MaterialPropertyBlock mirrorProperties;
 
-    public bool IsRotating => phase == MirrorPhase.Rotating;
+    public bool IsRotating => CanRotate();
 
     protected override void Awake()
     {
         base.Awake();
         SetYaw(initialYaw);
-        phase = MirrorPhase.Rotating;
     }
 
     protected override void OnShow()
@@ -75,10 +70,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     {
         base.OnPuzzleInitialized(controller);
 
-        bool isCompleted = controller != null &&
-            controller.IsSolved;
-        phase = isCompleted ? MirrorPhase.Completed : MirrorPhase.Rotating;
-        SetYaw(isCompleted ? reflectionCompletionYaw : initialYaw);
+        SetYaw(initialYaw);
         RefreshPhasePresentation();
     }
 
@@ -107,11 +99,6 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         }
 
         RenderStage();
-        if (Mathf.Abs(currentYaw - reflectionCompletionYaw) <= reflectionCompletionTolerance)
-        {
-            phase = MirrorPhase.Completed;
-            CompletePuzzle();
-        }
     }
 
     private void OnDestroy()
@@ -179,7 +166,6 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         fixedStageInstance = Instantiate(fixedStagePrefab, fixedStageAnchor, false);
         fixedStageInstance.name = "CH1 Fixed Mirror Stage";
         SetStageLayer(fixedStageInstance.transform);
-        HideSourceMirror(fixedStageInstance.transform);
     }
 
     private static void SetStageLayer(Transform root)
@@ -187,18 +173,6 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
         {
             child.gameObject.layer = StageLayer;
-        }
-    }
-
-    private static void HideSourceMirror(Transform root)
-    {
-        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
-        {
-            if (child.name == Ch1MirrorModelName)
-            {
-                child.gameObject.SetActive(false);
-                return;
-            }
         }
     }
 
@@ -227,7 +201,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
     private bool CanRotate()
     {
-        return phase == MirrorPhase.Rotating && Controller != null && Controller.State == PuzzleState.InProgress;
+        return IsOpen && Controller != null && Controller.IsPuzzleOpen;
     }
 
     private void RenderStage()
@@ -237,43 +211,9 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
             return;
         }
 
-        UpdateReflectionCameraPose();
+        MirrorReflectionCamera.UpdatePose(stageCamera, reflectionCamera, mirrorPivot);
         reflectionCamera.Render();
         stageCamera.Render();
-    }
-
-    private void UpdateReflectionCameraPose()
-    {
-        GetReflectionCameraPose(out Vector3 position, out Quaternion rotation);
-        reflectionCamera.transform.SetPositionAndRotation(position, rotation);
-        // Clip geometry behind the mirror where the virtual camera is located.
-        reflectionCamera.ResetProjectionMatrix();
-        Vector3 normal = -mirrorPivot.forward;
-        Vector3 planePoint = mirrorPivot.position + normal * 0.02f;
-        Matrix4x4 view = reflectionCamera.worldToCameraMatrix;
-        Vector3 cameraPoint = view.MultiplyPoint(planePoint);
-        Vector3 cameraNormal = view.MultiplyVector(normal).normalized;
-        Vector4 clipPlane = new Vector4(cameraNormal.x, cameraNormal.y, cameraNormal.z,
-            -Vector3.Dot(cameraPoint, cameraNormal));
-        reflectionCamera.projectionMatrix = reflectionCamera.CalculateObliqueMatrix(clipPlane);
-    }
-
-    private void GetReflectionCameraPose(out Vector3 position, out Quaternion rotation)
-    {
-        if (stageCamera == null || mirrorPivot == null)
-        {
-            position = Vector3.zero;
-            rotation = Quaternion.identity;
-            return;
-        }
-
-        Vector3 mirrorNormal = -mirrorPivot.forward;
-        Vector3 cameraOffset = stageCamera.transform.position - mirrorPivot.position;
-        position = mirrorPivot.position + Vector3.Reflect(cameraOffset, mirrorNormal);
-
-        Vector3 forward = Vector3.Reflect(stageCamera.transform.forward, mirrorNormal);
-        Vector3 up = Vector3.Reflect(stageCamera.transform.up, mirrorNormal);
-        rotation = Quaternion.LookRotation(forward, up);
     }
 
     private void SetStageActive(bool active)
@@ -300,14 +240,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         camera.clearFlags = CameraClearFlags.SolidColor;
         camera.backgroundColor = new Color(0.04f, 0.06f, 0.1f, 1f);
         camera.cullingMask = cullingMask;
-        camera.fieldOfView = 32f;
         camera.nearClipPlane = 0.1f;
         camera.farClipPlane = 30f;
-    }
-
-    private enum MirrorPhase
-    {
-        Rotating,
-        Completed
     }
 }

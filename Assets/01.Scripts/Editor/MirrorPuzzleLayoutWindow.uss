@@ -1,0 +1,75 @@
+.mirror-layout-root {
+    flex-grow: 1;
+}
+
+.mirror-layout-toolbar {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(128, 128, 128, 0.4);
+}
+
+.mirror-layout-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    margin-right: 12px;
+}
+
+.mirror-layout-dirty {
+    flex-grow: 1;
+    color: rgb(205, 132, 30);
+}
+
+.mirror-layout-toolbar > Button {
+    margin-left: 4px;
+    padding: 5px 8px;
+}
+
+.mirror-layout-save {
+    -unity-font-style: bold;
+}
+
+.mirror-layout-split {
+    flex-grow: 1;
+}
+
+.mirror-layout-controls {
+    min-width: 310px;
+    padding: 8px;
+}
+
+.mirror-layout-heading {
+    -unity-font-style: bold;
+    font-size: 13px;
+    margin-top: 16px;
+    margin-bottom: 8px;
+}
+
+.mirror-layout-field {
+    margin-bottom: 8px;
+}
+
+.mirror-layout-field > .unity-base-field__label {
+    min-width: 95px;
+    width: 95px;
+}
+
+.mirror-layout-description {
+    white-space: normal;
+    margin-bottom: 8px;
+    opacity: 0.8;
+}
+
+.mirror-layout-display {
+    flex-grow: 1;
+    min-width: 0;
+    padding: 12px;
+}
+
+.mirror-layout-preview {
+    flex-grow: 1;
+    min-height: 200px;
+    background-color: rgb(11, 16, 24);
+    margin-bottom: 12px;
+}
