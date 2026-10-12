@@ -205,7 +205,11 @@ public sealed class UISettingPopup : UIPopupBase
                 continue;
             }
 
-            tabButton.SetSelected(tabButton.Category == category);
+            if (tabButton.Category == category)
+            {
+                tabButton.SetSelected(true);
+                break;
+            }
         }
     }
 

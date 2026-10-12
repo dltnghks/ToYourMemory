@@ -27,17 +27,12 @@ public sealed class AlbumPopup : UIPopupBase
     [SerializeField] private Button nextButton;
     [SerializeField] private Button cardsButton;
     [SerializeField] private Button photosButton;
-    [SerializeField] private UIButtonStateVisual cardsVisual;
-    [SerializeField] private UIButtonStateVisual photosVisual;
-    [SerializeField] private Transform tabBackLayer;
-    [SerializeField] private Transform tabFrontLayer;
-    [SerializeField] private float selectedTabOffset = -18f;
+    [SerializeField] private PopupTabButton cardsTab;
+    [SerializeField] private PopupTabButton photosTab;
 
     private AlbumCollection collection;
     private AlbumEntryDefinition selectedCardEntry;
     private AlbumMemoryDefinition selectedMemory;
-    private Vector2 cardsPosition;
-    private Vector2 photosPosition;
     private bool isPhotoTab;
     private int pageIndex;
 
@@ -54,8 +49,6 @@ public sealed class AlbumPopup : UIPopupBase
             photoPageView = GetComponentInChildren<AlbumPhotoPageView>(true);
         }
 
-        cardsPosition = ((RectTransform)cardsButton.transform).anchoredPosition;
-        photosPosition = ((RectTransform)photosButton.transform).anchoredPosition;
         UIButtonSound.Configure(closeButton, SoundId.UiCancel);
         UIButtonSound.Configure(returnButton, SoundId.UiCancel);
         Bind(closeButton, CloseWithSound);
@@ -187,14 +180,8 @@ public sealed class AlbumPopup : UIPopupBase
         detailView.gameObject.SetActive(showDetail);
         previousButton.gameObject.SetActive(!showDetail && pageIndex > 0);
         nextButton.gameObject.SetActive(!showDetail && pageIndex < PageCount - 1);
-        cardsVisual.SetSelected(!isPhotoTab);
-        photosVisual.SetSelected(isPhotoTab);
-        cardsButton.transform.SetParent(isPhotoTab ? tabBackLayer : tabFrontLayer, false);
-        photosButton.transform.SetParent(isPhotoTab ? tabFrontLayer : tabBackLayer, false);
-        ((RectTransform)cardsButton.transform).anchoredPosition =
-            cardsPosition + (!isPhotoTab ? Vector2.right * selectedTabOffset : Vector2.zero);
-        ((RectTransform)photosButton.transform).anchoredPosition =
-            photosPosition + (isPhotoTab ? Vector2.right * selectedTabOffset : Vector2.zero);
+        PopupTabButton selectedTab = isPhotoTab ? photosTab : cardsTab;
+        selectedTab?.Select();
 
         if (showDetail)
         {
