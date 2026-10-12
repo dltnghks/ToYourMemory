@@ -39,11 +39,16 @@ public sealed class UIButtonMotion : MonoBehaviour,
         CacheReferences();
         CaptureRestingScale();
         isPointerInside = false;
+        if (originalSiblingIndex >= 0 || motionTargetSiblingIndex >= 0)
+        {
+            Canvas.preWillRenderCanvases += RestorePendingSiblingOrder;
+        }
     }
 
     private void OnDisable()
     {
         isPointerInside = false;
+        Canvas.preWillRenderCanvases -= RestorePendingSiblingOrder;
         StopTween();
         RestoreRestingScale();
         RestoreSiblingOrder();
@@ -52,6 +57,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
 
     private void OnDestroy()
     {
+        Canvas.preWillRenderCanvases -= RestorePendingSiblingOrder;
         StopTween();
     }
 
@@ -82,6 +88,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
             return;
         }
 
+        RestorePendingSiblingOrder();
         isPointerInside = true;
         BringToFront();
         BringMotionTargetToFront();
@@ -92,6 +99,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
     {
         isPointerInside = false;
         RestoreSiblingOrder();
+        RestoreMotionTargetSiblingOrder();
         if (!isSelected)
         {
             TweenToScale(1f);
@@ -150,7 +158,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
 
     private void RestoreSiblingOrder()
     {
-        if (originalSiblingIndex < 0)
+        if (originalSiblingIndex < 0 || !gameObject.activeInHierarchy)
         {
             return;
         }
@@ -179,7 +187,7 @@ public sealed class UIButtonMotion : MonoBehaviour,
 
     private void RestoreMotionTargetSiblingOrder()
     {
-        if (motionTargetSiblingIndex < 0)
+        if (motionTargetSiblingIndex < 0 || !gameObject.activeInHierarchy)
         {
             return;
         }
@@ -191,6 +199,17 @@ public sealed class UIButtonMotion : MonoBehaviour,
 
         motionTargetSiblingIndex = -1;
         motionTargetParent = null;
+    }
+
+    private void RestorePendingSiblingOrder()
+    {
+        Canvas.preWillRenderCanvases -= RestorePendingSiblingOrder;
+        if (!isPointerInside)
+        {
+            // Unity forbids sibling changes while a parent is being deactivated.
+            RestoreSiblingOrder();
+            RestoreMotionTargetSiblingOrder();
+        }
     }
 
     private void TweenToScale(float multiplier)
