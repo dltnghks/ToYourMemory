@@ -6,6 +6,8 @@ using UnityEngine.UI;
 public sealed class SimplePuzzlePopup : PuzzlePopupBase
 {
     [SerializeField] private Button completeButton;
+    [Tooltip("Complete this inspection puzzle once its popup is fully visible.")]
+    [SerializeField] private bool completeWhenViewed;
 
     protected override void Awake()
     {
@@ -24,6 +26,20 @@ public sealed class SimplePuzzlePopup : PuzzlePopupBase
     {
         base.OnShow();
         RefreshState();
+    }
+
+    private void LateUpdate()
+    {
+        if (!completeWhenViewed || !IsOpen || PresentationState != UIPresentationState.Visible ||
+            Controller == null || !Controller.IsPuzzleOpen || Controller.State != PuzzleState.InProgress)
+        {
+            return;
+        }
+
+        if (CompletePuzzle())
+        {
+            RefreshState();
+        }
     }
 
     public static SimplePuzzlePopup Create(RectTransform parent)
