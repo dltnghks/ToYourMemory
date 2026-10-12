@@ -21,8 +21,12 @@ MonoBehaviour:
   autoClosePopupOnComplete: 0
   autoClosePopupDelay: 0
   disableControllerAfterReward: 0
-  startRequirements: []
+  startRequirements:
+  - item: {fileID: 11400000, guid: 9672a2bc714586d40ad2a274080f1b2c, type: 2}
+    quantity: 1
+    consumeOnUse: 0
   missingRequirementsMessage: You do not have the required item.
-  autoGrantRewardsOnComplete: 1
+  autoGrantRewardsOnComplete: 0
+  showItemPopupAfterAutoClose: 1
   rewards: []
   rewardBlockedMessage: You cannot receive the reward.
