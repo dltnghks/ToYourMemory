@@ -6,7 +6,6 @@ public sealed class MirrorCleaningPuzzlePopup : PuzzlePopupBase
     public const string CleaningMilestoneId = "mirror.cleaned";
 
     [SerializeField] private MirrorStainTarget[] stains;
-    private bool wasCompleted;
 
     protected override void Awake()
     {
@@ -42,20 +41,21 @@ public sealed class MirrorCleaningPuzzlePopup : PuzzlePopupBase
         bool completed = controller.IsSolved || controller.State == PuzzleState.Rewarded;
         foreach (MirrorStainTarget stain in stains)
         {
-            if (stain != null && (completed || wasCompleted))
+            if (stain != null)
             {
-                stain.gameObject.SetActive(!completed);
+                stain.gameObject.SetActive(!completed && !controller.IsTargetCompleted(stain.ProgressId));
             }
         }
-        wasCompleted = completed;
     }
 
-    private void HandleStainCleaned(MirrorStainTarget _)
+    private void HandleStainCleaned(MirrorStainTarget cleanedStain)
     {
         if (Controller == null || Controller.State != PuzzleState.InProgress || stains == null)
         {
             return;
         }
+
+        Controller.SaveTargetProgress(cleanedStain.ProgressId);
 
         foreach (MirrorStainTarget stain in stains)
         {
@@ -66,7 +66,6 @@ public sealed class MirrorCleaningPuzzlePopup : PuzzlePopupBase
         }
 
         GameServices.FlowProgress?.MarkPuzzleMilestoneCompleted(Controller.PuzzleId, CleaningMilestoneId);
-        wasCompleted = true;
         CompletePuzzle();
     }
 

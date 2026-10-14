@@ -69,6 +69,7 @@ public sealed class InventoryManager : MonoBehaviour
 
         itemData[item] = data;
         EventBus.Publish(new InventoryChangedEvent(this));
+        EventBus.Publish(new SessionProgressChangedEvent());
         return true;
     }
 
@@ -174,6 +175,7 @@ public sealed class InventoryManager : MonoBehaviour
         acquisitionOrder.Clear();
         RebuildSnapshot();
         EventBus.Publish(new InventoryChangedEvent(this));
+        EventBus.Publish(new SessionProgressChangedEvent());
     }
 
     public bool HasRequirements(IReadOnlyList<InventoryRequirement> requirements)
@@ -205,6 +207,66 @@ public sealed class InventoryManager : MonoBehaviour
         }
 
         return true;
+    }
+
+    public List<GameSaveData.InventoryItem> CaptureState()
+    {
+        List<GameSaveData.InventoryItem> result = new List<GameSaveData.InventoryItem>();
+        foreach (InventoryItemStack stack in Items)
+        {
+            GameSaveData.InventoryItem saved = new GameSaveData.InventoryItem { itemId = stack.Item.ItemId, quantity = stack.Quantity };
+            if (stack.Data is RepairedSuitFabricData suit)
+            {
+                saved.payloadType = "repaired_suit.v1";
+                foreach (string garmentId in new[] { RepairedSuitFabricData.CardiganId, RepairedSuitFabricData.NecktieId, RepairedSuitFabricData.PantsId })
+                {
+                    if (suit.TryGetFabric(garmentId, out FabricType fabric))
+                    {
+                        saved.fabrics.Add(new GameSaveData.Fabric { garmentId = garmentId, fabric = fabric });
+                    }
+                }
+            }
+            else if (stack.Data != null)
+            {
+                throw new System.InvalidOperationException("Unsupported inventory save data: " + stack.Item.ItemId);
+            }
+            result.Add(saved);
+        }
+        return result;
+    }
+
+    public void RestoreState(List<GameSaveData.InventoryItem> savedItems, SaveAssetCatalog catalog)
+    {
+        Dictionary<ItemDefinition, int> restored = new Dictionary<ItemDefinition, int>();
+        Dictionary<ItemDefinition, IInventoryItemData> restoredData = new Dictionary<ItemDefinition, IInventoryItemData>();
+        List<ItemDefinition> order = new List<ItemDefinition>();
+        foreach (GameSaveData.InventoryItem saved in savedItems)
+        {
+            ItemDefinition item = catalog.GetItem(saved.itemId);
+            if (item == null || saved.quantity <= 0 || saved.quantity > item.MaxStack || restored.ContainsKey(item))
+            {
+                throw new System.InvalidOperationException("Invalid saved inventory item: " + saved.itemId);
+            }
+            restored.Add(item, saved.quantity);
+            order.Add(item);
+            if (saved.payloadType == "repaired_suit.v1")
+            {
+                Dictionary<string, FabricType> fabrics = new Dictionary<string, FabricType>();
+                foreach (GameSaveData.Fabric fabric in saved.fabrics) { fabrics.Add(fabric.garmentId, fabric.fabric); }
+                restoredData.Add(item, new RepairedSuitFabricData(fabrics));
+            }
+            else if (!string.IsNullOrEmpty(saved.payloadType))
+            {
+                throw new System.InvalidOperationException("Unsupported saved item payload: " + saved.payloadType);
+            }
+        }
+        quantities.Clear();
+        itemData.Clear();
+        acquisitionOrder.Clear();
+        foreach (KeyValuePair<ItemDefinition, int> pair in restored) { quantities.Add(pair.Key, pair.Value); }
+        foreach (KeyValuePair<ItemDefinition, IInventoryItemData> pair in restoredData) { itemData.Add(pair.Key, pair.Value); }
+        acquisitionOrder.AddRange(order);
+        RebuildSnapshot();
     }
 
     public bool TryConsumeRequirements(IReadOnlyList<InventoryRequirement> requirements)
@@ -294,6 +356,7 @@ public sealed class InventoryManager : MonoBehaviour
         RebuildSnapshot();
         EventBus.Publish(new ItemQuantityChangedEvent(item, quantity));
         EventBus.Publish(new InventoryChangedEvent(this));
+        EventBus.Publish(new SessionProgressChangedEvent());
     }
 
     private void RebuildSnapshot()

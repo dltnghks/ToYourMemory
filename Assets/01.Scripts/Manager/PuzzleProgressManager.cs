@@ -41,7 +41,10 @@ public sealed class PuzzleProgressManager : MonoBehaviour
             return;
         }
 
-        GetOrCreateProgress(puzzleId).State = state;
+        PuzzleProgressData progress = GetOrCreateProgress(puzzleId);
+        if (progress.State == state) { return; }
+        progress.State = state;
+        EventBus.Publish(new SessionProgressChangedEvent());
     }
 
     public bool HasPlacementProgress(string puzzleId)
@@ -59,6 +62,7 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         }
 
         GetOrCreateProgress(puzzleId).PlacementByPiece[pieceId] = slotId;
+        EventBus.Publish(new SessionProgressChangedEvent());
     }
 
     public void SaveScrewProgress(string puzzleId, string screwId)
@@ -68,7 +72,7 @@ public sealed class PuzzleProgressManager : MonoBehaviour
             return;
         }
 
-        GetOrCreateProgress(puzzleId).TightenedScrewIds.Add(screwId);
+        if (GetOrCreateProgress(puzzleId).TightenedScrewIds.Add(screwId)) { EventBus.Publish(new SessionProgressChangedEvent()); }
     }
 
     public bool IsScrewTightened(string puzzleId, string screwId)
@@ -85,7 +89,7 @@ public sealed class PuzzleProgressManager : MonoBehaviour
             return;
         }
 
-        GetOrCreateProgress(puzzleId).CompletedCutTargetIds.Add(cutTargetId);
+        if (GetOrCreateProgress(puzzleId).CompletedCutTargetIds.Add(cutTargetId)) { EventBus.Publish(new SessionProgressChangedEvent()); }
     }
 
     public bool IsCutCompleted(string puzzleId, string cutTargetId)
@@ -105,6 +109,7 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         PuzzleProgressData progress = GetOrCreateProgress(puzzleId);
         progress.CompletedCutTargetIds.Add(targetId);
         progress.CompletedSewTargetIds.Add(targetId);
+        EventBus.Publish(new SessionProgressChangedEvent());
     }
 
     public bool IsSewCompleted(string puzzleId, string targetId)
@@ -112,6 +117,30 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         return TryGetProgress(puzzleId, out PuzzleProgressData progress) &&
             !string.IsNullOrWhiteSpace(targetId) &&
             progress.CompletedSewTargetIds.Contains(targetId);
+    }
+
+    public void SaveTargetProgress(string puzzleId, string targetId)
+    {
+        if (string.IsNullOrWhiteSpace(puzzleId) || string.IsNullOrWhiteSpace(targetId)) { return; }
+        if (GetOrCreateProgress(puzzleId).CompletedTargetIds.Add(targetId))
+        {
+            EventBus.Publish(new SessionProgressChangedEvent());
+        }
+    }
+
+    public bool IsTargetCompleted(string puzzleId, string targetId)
+    {
+        return TryGetProgress(puzzleId, out PuzzleProgressData progress) &&
+            !string.IsNullOrWhiteSpace(targetId) && progress.CompletedTargetIds.Contains(targetId);
+    }
+
+    public void ClearTargetProgress(string puzzleId)
+    {
+        if (TryGetProgress(puzzleId, out PuzzleProgressData progress) && progress.CompletedTargetIds.Count > 0)
+        {
+            progress.CompletedTargetIds.Clear();
+            EventBus.Publish(new SessionProgressChangedEvent());
+        }
     }
 
     public bool TryGetPlacement(string puzzleId, string pieceId, out string slotId)
@@ -129,7 +158,7 @@ public sealed class PuzzleProgressManager : MonoBehaviour
     {
         if (TryGetProgress(puzzleId, out PuzzleProgressData progress) && !string.IsNullOrWhiteSpace(pieceId))
         {
-            progress.PlacementByPiece.Remove(pieceId);
+            if (progress.PlacementByPiece.Remove(pieceId)) { EventBus.Publish(new SessionProgressChangedEvent()); }
         }
     }
 
@@ -138,6 +167,7 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         if (TryGetProgress(puzzleId, out PuzzleProgressData progress))
         {
             progress.PlacementByPiece.Clear();
+            EventBus.Publish(new SessionProgressChangedEvent());
         }
     }
 
@@ -146,6 +176,7 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         if (TryGetProgress(puzzleId, out PuzzleProgressData progress))
         {
             progress.TightenedScrewIds.Clear();
+            EventBus.Publish(new SessionProgressChangedEvent());
         }
     }
 
@@ -155,6 +186,7 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         {
             progress.CompletedCutTargetIds.Clear();
             progress.CompletedSewTargetIds.Clear();
+            EventBus.Publish(new SessionProgressChangedEvent());
         }
     }
 
@@ -163,12 +195,55 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         if (TryGetProgress(puzzleId, out PuzzleProgressData progress))
         {
             progress.CompletedSewTargetIds.Clear();
+            EventBus.Publish(new SessionProgressChangedEvent());
         }
     }
 
     public void ClearAll()
     {
         progressByPuzzle.Clear();
+        EventBus.Publish(new SessionProgressChangedEvent());
+    }
+
+    public List<GameSaveData.PuzzleProgress> CaptureState()
+    {
+        List<GameSaveData.PuzzleProgress> result = new List<GameSaveData.PuzzleProgress>();
+        foreach (KeyValuePair<string, PuzzleProgressData> pair in progressByPuzzle)
+        {
+            PuzzleProgressData progress = pair.Value;
+            GameSaveData.PuzzleProgress saved = new GameSaveData.PuzzleProgress
+            {
+                progressKey = pair.Key,
+                state = progress.State,
+                screws = new List<string>(progress.TightenedScrewIds),
+                cuts = new List<string>(progress.CompletedCutTargetIds),
+                seams = new List<string>(progress.CompletedSewTargetIds),
+                completedTargets = new List<string>(progress.CompletedTargetIds)
+            };
+            foreach (KeyValuePair<string, string> placement in progress.PlacementByPiece)
+            {
+                saved.placements.Add(new GameSaveData.Placement { pieceId = placement.Key, slotId = placement.Value });
+            }
+            result.Add(saved);
+        }
+        return result;
+    }
+
+    public void RestoreState(List<GameSaveData.PuzzleProgress> records)
+    {
+        Dictionary<string, PuzzleProgressData> restored = new Dictionary<string, PuzzleProgressData>();
+        foreach (GameSaveData.PuzzleProgress saved in records)
+        {
+            PuzzleProgressData progress = new PuzzleProgressData { State = saved.state };
+            foreach (GameSaveData.Placement placement in saved.placements) { progress.PlacementByPiece.Add(placement.pieceId, placement.slotId); }
+            progress.TightenedScrewIds.UnionWith(saved.screws);
+            progress.CompletedCutTargetIds.UnionWith(saved.cuts);
+            progress.CompletedSewTargetIds.UnionWith(saved.seams);
+            progress.CompletedTargetIds.UnionWith(saved.completedTargets);
+            restored.Add(saved.progressKey, progress);
+        }
+        progressByPuzzle.Clear();
+        foreach (KeyValuePair<string, PuzzleProgressData> pair in restored) { progressByPuzzle.Add(pair.Key, pair.Value); }
     }
 
     private bool TryGetProgress(string puzzleId, out PuzzleProgressData progress)
@@ -200,5 +275,6 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         public readonly HashSet<string> TightenedScrewIds = new HashSet<string>();
         public readonly HashSet<string> CompletedCutTargetIds = new HashSet<string>();
         public readonly HashSet<string> CompletedSewTargetIds = new HashSet<string>();
+        public readonly HashSet<string> CompletedTargetIds = new HashSet<string>();
     }
 }

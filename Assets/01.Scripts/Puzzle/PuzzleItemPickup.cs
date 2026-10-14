@@ -5,6 +5,7 @@ using UnityEngine.EventSystems;
 public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
 {
     [Header("Item")]
+    [SerializeField] private string progressId;
     [SerializeField] private ItemDefinition item;
     [Min(1)]
     [SerializeField] private int quantity = 1;
@@ -26,6 +27,17 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
 
     private PuzzlePopupBase puzzlePopup;
     private bool pickedUp;
+    public string ProgressId => progressId;
+
+    public void RestoreProgress(PuzzlePopupBase popup, PuzzleController controller)
+    {
+        puzzlePopup = popup;
+        pickupOutline = pickupOutline != null ? pickupOutline : GetComponentInChildren<UIPickupOutline>(true);
+        pickedUp = controller != null && controller.IsTargetCompleted(progressId) ||
+            claimPuzzleReward && puzzlePopup != null && puzzlePopup.IsPuzzleRewarded || WasCompletionPickupCollected();
+        gameObject.SetActive(!hideAfterPickup || !pickedUp);
+        RefreshState();
+    }
 
     private void Awake()
     {
@@ -80,6 +92,7 @@ public sealed class PuzzleItemPickup : MonoBehaviour, IPointerClickHandler
         }
 
         pickedUp = true;
+        puzzlePopup?.SavePickupProgress(progressId);
         if (completePuzzleOnPickup)
         {
             puzzlePopup?.CompleteFromItemPickup();

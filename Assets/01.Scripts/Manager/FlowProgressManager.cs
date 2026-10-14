@@ -35,7 +35,7 @@ public sealed class FlowProgressManager : MonoBehaviour
             presentedChecklistEntries.Add(definition, entries);
         }
 
-        entries.Add(entry);
+        if (entries.Add(entry)) { EventBus.Publish(new SessionProgressChangedEvent()); }
     }
 
     private void OnEnable()
@@ -106,7 +106,7 @@ public sealed class FlowProgressManager : MonoBehaviour
             executedRules.Add(definition, ruleIds);
         }
 
-        ruleIds.Add(ruleId);
+        if (ruleIds.Add(ruleId)) { EventBus.Publish(new SessionProgressChangedEvent()); }
     }
 
     public bool GetFlag(FlowDefinition definition, FlowFlagKey flagKey)
@@ -129,7 +129,9 @@ public sealed class FlowProgressManager : MonoBehaviour
             flags.Add(definition, values);
         }
 
+        if (values.TryGetValue(flagKey, out bool previous) && previous == value) { return; }
         values[flagKey] = value;
+        EventBus.Publish(new SessionProgressChangedEvent());
     }
 
     public void ClearAll()
@@ -162,5 +164,77 @@ public sealed class FlowProgressManager : MonoBehaviour
     private void PublishChanged(bool isReset = false)
     {
         EventBus.Publish(new FlowProgressChangedEvent(this, isReset));
+        EventBus.Publish(new SessionProgressChangedEvent());
+    }
+
+    public void CaptureState(GameSaveData data)
+    {
+        data.acquiredItems = new List<string>();
+        data.completedDialogues = new List<string>();
+        data.milestones = new List<GameSaveData.Milestone>();
+        data.presentedChecklistEntries = new List<GameSaveData.ChecklistEntry>();
+        Dictionary<FlowDefinition, GameSaveData.FlowProgress> savedFlows = new Dictionary<FlowDefinition, GameSaveData.FlowProgress>();
+        foreach (KeyValuePair<FlowDefinition, HashSet<string>> pair in executedRules)
+        {
+            savedFlows.Add(pair.Key, new GameSaveData.FlowProgress { flowId = pair.Key.FlowId, executedRules = new List<string>(pair.Value) });
+        }
+        foreach (KeyValuePair<FlowDefinition, Dictionary<FlowFlagKey, bool>> pair in flags)
+        {
+            if (!savedFlows.TryGetValue(pair.Key, out GameSaveData.FlowProgress saved))
+            {
+                saved = new GameSaveData.FlowProgress { flowId = pair.Key.FlowId };
+                savedFlows.Add(pair.Key, saved);
+            }
+            foreach (KeyValuePair<FlowFlagKey, bool> flag in pair.Value)
+            {
+                saved.flags.Add(new GameSaveData.Flag { flagId = flag.Key.FlagId, value = flag.Value });
+            }
+        }
+        data.flows = new List<GameSaveData.FlowProgress>(savedFlows.Values);
+        foreach (ItemDefinition item in acquiredItems) { data.acquiredItems.Add(item.ItemId); }
+        foreach (DialogueGroupAsset dialogue in completedDialogues) { data.completedDialogues.Add(dialogue.GroupId); }
+        foreach (KeyValuePair<string, HashSet<string>> pair in completedMilestones)
+        {
+            data.milestones.Add(new GameSaveData.Milestone { puzzleId = pair.Key, completedIds = new List<string>(pair.Value) });
+        }
+        foreach (KeyValuePair<HintChecklistDefinition, HashSet<HintChecklistEntry>> pair in presentedChecklistEntries)
+        {
+            foreach (HintChecklistEntry entry in pair.Value)
+            {
+                data.presentedChecklistEntries.Add(new GameSaveData.ChecklistEntry { checklistId = pair.Key.ChecklistId, entryId = entry.EntryId });
+            }
+        }
+    }
+
+    public void RestoreState(GameSaveData data, SaveAssetCatalog catalog)
+    {
+        // SaveDataValidator resolves every ID before the session is replaced.
+        executedRules.Clear();
+        flags.Clear();
+        acquiredItems.Clear();
+        completedDialogues.Clear();
+        completedMilestones.Clear();
+        presentedChecklistEntries.Clear();
+        foreach (GameSaveData.FlowProgress saved in data.flows)
+        {
+            FlowDefinition definition = catalog.GetFlow(saved.flowId);
+            executedRules.Add(definition, new HashSet<string>(saved.executedRules));
+            Dictionary<FlowFlagKey, bool> values = new Dictionary<FlowFlagKey, bool>();
+            foreach (GameSaveData.Flag flag in saved.flags) { values.Add(catalog.GetFlag(flag.flagId), flag.value); }
+            flags.Add(definition, values);
+        }
+        foreach (string id in data.acquiredItems) { acquiredItems.Add(catalog.GetItem(id)); }
+        foreach (string id in data.completedDialogues) { completedDialogues.Add(catalog.GetDialogue(id)); }
+        foreach (GameSaveData.Milestone milestone in data.milestones) { completedMilestones.Add(milestone.puzzleId, new HashSet<string>(milestone.completedIds)); }
+        foreach (GameSaveData.ChecklistEntry saved in data.presentedChecklistEntries)
+        {
+            HintChecklistDefinition definition = catalog.GetChecklist(saved.checklistId);
+            if (!presentedChecklistEntries.TryGetValue(definition, out HashSet<HintChecklistEntry> entries))
+            {
+                entries = new HashSet<HintChecklistEntry>();
+                presentedChecklistEntries.Add(definition, entries);
+            }
+            entries.Add(catalog.GetChecklistEntry(saved.checklistId, saved.entryId));
+        }
     }
 }

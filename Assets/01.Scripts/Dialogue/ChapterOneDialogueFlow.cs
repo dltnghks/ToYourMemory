@@ -64,7 +64,8 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
 
         InventoryManager inventory = GameServices.Inventory;
         hasReceivedDoorknob = inventory != null &&
-            doorknobItem != null && inventory.HasItem(doorknobItem);
+            doorknobItem != null && (inventory.HasItem(doorknobItem) ||
+                (GameServices.FlowProgress != null && GameServices.FlowProgress.WasItemAcquired(doorknobItem)));
 
         PuzzleController curtainPuzzle = FindPuzzle(curtainPuzzleDefinition);
         if (curtainPuzzle != null &&

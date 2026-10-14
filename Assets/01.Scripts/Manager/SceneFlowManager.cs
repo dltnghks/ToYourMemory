@@ -49,6 +49,7 @@ public sealed class SceneFlowManager : MonoBehaviour
     private readonly HashSet<ChapterId> visitedChapters = new HashSet<ChapterId>();
 
     public ChapterId CurrentChapterId { get; private set; }
+    public ChapterEntryMode EntryMode { get; private set; }
     public bool IsLoading { get; private set; }
     public bool IsTransitioning => IsLoading || isStartingNewGame || isAdvancingChapter || isTravelling;
 
@@ -116,7 +117,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         StartCoroutine(StartNewGameRoutine());
     }
 
-    public void LoadChapter(ChapterId chapterId)
+    public void LoadChapter(ChapterId chapterId, ChapterEntryMode entryMode = ChapterEntryMode.Travel)
     {
         if (IsTransitioning)
         {
@@ -133,7 +134,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         CurrentChapterId = chapter.ChapterId;
         string sceneName = GameServices.Data.GetSceneLoadName(chapter.SceneId);
         EventBus.Publish(new ChapterLoadRequestedEvent(chapter.ChapterId, chapter.SceneId, sceneName));
-        LoadScene(chapter.SceneId, GameState.Playing);
+        LoadScene(sceneName, GameState.Playing, entryMode);
     }
 
     public void LoadEnding(string endingId)
@@ -243,6 +244,34 @@ public sealed class SceneFlowManager : MonoBehaviour
         visitedChapters.Clear();
     }
 
+    public void CaptureChapterProgress(GameSaveData data)
+    {
+        data.visitedChapters = new List<ChapterId>(visitedChapters);
+        data.completedChapters = new List<ChapterId>(completedChapters);
+        data.advancedChapters = new List<ChapterId>(advancedChapters);
+    }
+
+    public void RestoreChapterProgress(GameSaveData data)
+    {
+        CurrentChapterId = data.currentChapterId;
+        completedChapters.Clear();
+        completedChapters.UnionWith(data.completedChapters);
+        advancedChapters.Clear();
+        advancedChapters.UnionWith(data.advancedChapters);
+        visitedChapters.Clear();
+        visitedChapters.UnionWith(data.visitedChapters);
+    }
+
+    public IEnumerator LoadSavedChapter(ChapterId chapterId, System.Action<bool> onLoaded)
+    {
+        ChapterDefinition chapter = GameServices.Data.GetChapter(chapterId);
+        if (chapter == null || IsTransitioning) { onLoaded?.Invoke(false); yield break; }
+        GameServices.UI.CloseAllPopups();
+        while (GameServices.UI.HasOpenPopup) { yield return null; }
+        GameServices.UI.ClearSceneUI();
+        yield return LoadSceneRoutine(GameServices.Data.GetSceneLoadName(chapter.SceneId), GameState.Playing, onLoaded, ChapterEntryMode.LoadGame);
+    }
+
     public bool CompleteChapter(ChapterId chapterId)
     {
         if (chapterId == ChapterId.None)
@@ -253,6 +282,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         if (completedChapters.Add(chapterId))
         {
             EventBus.Publish(new ChapterCompletedEvent(chapterId));
+            EventBus.Publish(new SessionProgressChangedEvent());
         }
 
         return true;
@@ -361,7 +391,7 @@ public sealed class SceneFlowManager : MonoBehaviour
         return true;
     }
 
-    private void LoadScene(string sceneName, GameState stateAfterLoad)
+    private void LoadScene(string sceneName, GameState stateAfterLoad, ChapterEntryMode entryMode = ChapterEntryMode.Travel)
     {
         if (string.IsNullOrWhiteSpace(sceneName))
         {
@@ -374,12 +404,13 @@ public sealed class SceneFlowManager : MonoBehaviour
             return;
         }
 
-        StartCoroutine(LoadSceneRoutine(sceneName, stateAfterLoad));
+        StartCoroutine(LoadSceneRoutine(sceneName, stateAfterLoad, null, entryMode));
     }
 
     private IEnumerator StartNewGameRoutine()
     {
         isStartingNewGame = true;
+        GameServices.Save?.ResetSession();
         GameServices.PuzzleProgress?.ClearAll();
         GameServices.FlowProgress?.ClearAll();
         GameServices.Inventory?.Clear();
@@ -409,7 +440,7 @@ public sealed class SceneFlowManager : MonoBehaviour
             yield break;
         }
 
-        LoadChapter(firstChapter);
+        LoadChapter(firstChapter, ChapterEntryMode.NewGame);
     }
 
     private IEnumerator PlayVideoRoutine(VideoClip clip, bool showPreparationLoading = false)
@@ -681,8 +712,10 @@ public sealed class SceneFlowManager : MonoBehaviour
         }
     }
 
-    private IEnumerator LoadSceneRoutine(string sceneName, GameState stateAfterLoad, System.Action<bool> onLoaded = null)
+    private IEnumerator LoadSceneRoutine(string sceneName, GameState stateAfterLoad, System.Action<bool> onLoaded = null, ChapterEntryMode entryMode = ChapterEntryMode.Travel)
     {
+        if (entryMode != ChapterEntryMode.NewGame) { GameServices.Save?.CaptureActiveWorld(); }
+        EntryMode = entryMode;
         IsLoading = true;
         UIManager uiManager = GameServices.UI;
         try
@@ -733,12 +766,33 @@ public sealed class SceneFlowManager : MonoBehaviour
             if (loadedChapter != null)
             {
                 visitedChapters.Add(loadedChapter.ChapterId);
+                ChapterSceneBindings bindings = ChapterSceneBindings.FindIn(SceneManager.GetActiveScene());
+                if (bindings == null && entryMode == ChapterEntryMode.LoadGame)
+                {
+                    onLoaded?.Invoke(false);
+                    yield break;
+                }
+                float readyDeadline = Time.realtimeSinceStartup + 15f;
+                while (bindings != null && !bindings.IsReady && string.IsNullOrEmpty(bindings.RestoreError) && Time.realtimeSinceStartup < readyDeadline)
+                {
+                    yield return null;
+                }
+                if (bindings != null && !bindings.IsReady)
+                {
+                    onLoaded?.Invoke(false);
+                    yield break;
+                }
+                foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+                {
+                    foreach (FlowSystem flow in root.GetComponentsInChildren<FlowSystem>(true)) { flow.CompleteChapterEntry(entryMode); }
+                }
             }
 
             ApplySceneAudio(stateAfterLoad);
             uiManager?.HideLoadingOverlay();
             yield return FadeTo(0f);
             GameServices.Manager.SetState(stateAfterLoad);
+            if (loadedChapter != null) { GameServices.Save?.NotifyChapterReady(); }
             onLoaded?.Invoke(true);
         }
         finally

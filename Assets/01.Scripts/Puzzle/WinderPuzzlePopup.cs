@@ -61,12 +61,9 @@ public sealed class WinderPuzzlePopup : PuzzlePopupBase
     {
         base.OnPuzzleInitialized(controller);
         StopRotation();
-        if (controller != null && controller.IsSolved)
-        {
-            isHandleConnected = true;
-            SetConnectedHandleVisible(true);
-        }
-        GameDebugger.Log(controller.State.ToString());
+        isHandleConnected = controller != null && controller.IsSolved;
+        SetConnectedHandleVisible(isHandleConnected);
+        SetSide(isHandleConnected ? handleSideIndex : 0);
         SetButtonsInteractable(controller != null && controller.State == PuzzleState.Available);
     }
 

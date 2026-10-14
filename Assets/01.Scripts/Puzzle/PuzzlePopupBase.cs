@@ -31,6 +31,8 @@ public abstract class PuzzlePopupBase : UIPopupBase
         PuzzleRewardGrantor.CanGrantRewards(Controller.Definition, GameServices.Inventory);
     public event Action<PuzzlePopupBase> Hidden;
 
+    internal void SavePickupProgress(string progressId) => Controller?.SaveTargetProgress(progressId);
+
     protected override void Awake()
     {
         base.Awake();
@@ -50,6 +52,10 @@ public abstract class PuzzlePopupBase : UIPopupBase
         Controller = controller;
         RefreshCommonState();
         OnPuzzleInitialized(controller);
+        foreach (PuzzleItemPickup pickup in GetComponentsInChildren<PuzzleItemPickup>(true))
+        {
+            pickup.RestoreProgress(this, controller);
+        }
     }
 
     protected override void OnShow()

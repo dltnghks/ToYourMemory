@@ -38,7 +38,18 @@ public sealed class AlbumCollection : MonoBehaviour
 
         acquiredIds.Clear();
         Changed?.Invoke();
+        EventBus.Publish(new SessionProgressChangedEvent());
     }
+
+    public List<string> CaptureState() => new List<string>(acquiredIds);
+
+    public void RestoreState(List<string> ids)
+    {
+        acquiredIds.Clear();
+        acquiredIds.UnionWith(ids);
+    }
+
+    public void NotifyRestored() => Changed?.Invoke();
 
     private bool IsAcquired(string collectionId)
     {
@@ -59,6 +70,7 @@ public sealed class AlbumCollection : MonoBehaviour
         }
 
         Changed?.Invoke();
+        EventBus.Publish(new SessionProgressChangedEvent());
         return true;
     }
 }

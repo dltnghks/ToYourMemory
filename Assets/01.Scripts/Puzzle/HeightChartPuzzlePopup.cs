@@ -39,7 +39,22 @@ public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
         HeightChartDustTarget[] targets = GetComponentsInChildren<HeightChartDustTarget>(true);
         for (int i = 0; i < targets.Length; i++)
         {
+            targets[i].Used -= HandleDustCleaned;
             targets[i].Used += HandleDustCleaned;
+        }
+    }
+
+    protected override void OnPuzzleInitialized(PuzzleController controller)
+    {
+        base.OnPuzzleInitialized(controller);
+        RebuildReferences();
+        foreach (Image dust in dustLayers)
+        {
+            if (dust == null) { continue; }
+            HeightChartDustTarget target = dust.GetComponent<HeightChartDustTarget>();
+            bool cleaned = controller != null && (controller.IsSolved ||
+                target != null && controller.IsTargetCompleted(target.ProgressId));
+            dust.gameObject.SetActive(!cleaned);
         }
     }
 
@@ -57,6 +72,8 @@ public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
         }
 
         dust.gameObject.SetActive(false);
+        HeightChartDustTarget target = dust.GetComponent<HeightChartDustTarget>();
+        if (target != null) { HandleDustCleaned(target); }
         return true;
     }
 
@@ -96,9 +113,19 @@ public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
 
     private void HandleDustCleaned(HeightChartDustTarget target)
     {
+        if (Controller == null || Controller.State != PuzzleState.InProgress) { return; }
+        Controller.SaveTargetProgress(target.ProgressId);
         if (!HasDustRemaining)
         {
             CompletePuzzle();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        foreach (HeightChartDustTarget target in GetComponentsInChildren<HeightChartDustTarget>(true))
+        {
+            target.Used -= HandleDustCleaned;
         }
     }
 }

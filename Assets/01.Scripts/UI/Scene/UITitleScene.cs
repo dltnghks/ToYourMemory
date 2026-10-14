@@ -42,6 +42,8 @@ public sealed class UITitleScene : UISceneBase
     {
         InitializeButtonSelections();
         AddButtonListeners();
+        RefreshLoadAvailability();
+        if (GameServices.Save != null) { GameServices.Save.OperationCompleted += HandleSaveCompleted; }
         PlayTitleBgm();
 
         if (!IsPopupOpen())
@@ -55,6 +57,7 @@ public sealed class UITitleScene : UISceneBase
     private void OnDisable()
     {
         RemoveButtonListeners();
+        if (GameServices.Save != null) { GameServices.Save.OperationCompleted -= HandleSaveCompleted; }
     }
 
     private void Update()
@@ -255,10 +258,20 @@ public sealed class UITitleScene : UISceneBase
         GameServices.SceneFlow.StartNewGame();
     }
 
-    private void OnClickLoad()
+    private async void OnClickLoad()
     {
-        Debug.Log("Load is not implemented yet.");
+        SaveManager save = GameServices.Save;
+        if (save == null) { return; }
+        SaveResult result = await save.LoadLatestAsync();
+        if (!result.Success) { EventBus.Publish(new InteractionBlockedEvent(result.Message)); }
     }
+
+    private void RefreshLoadAvailability()
+    {
+        if (loadButton != null) { loadButton.interactable = GameServices.Save != null && !GameServices.Save.IsBusy && GameServices.Save.GetLatestSave() != null; }
+    }
+
+    private void HandleSaveCompleted(SaveResult result) => RefreshLoadAvailability();
 
     private void OnClickAlbum()
     {

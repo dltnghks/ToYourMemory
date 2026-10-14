@@ -67,8 +67,10 @@ public enum FlowExecutionPolicy
 [CreateAssetMenu(menuName = "ToYourMemory/Flow/Flow Definition", fileName = "FlowDefinition")]
 public sealed class FlowDefinition : ScriptableObject
 {
+    [SerializeField] private string flowId;
     [SerializeField] private List<FlowRule> rules = new List<FlowRule>();
 
+    public string FlowId => flowId;
     public IReadOnlyList<FlowRule> Rules => rules;
 }
 

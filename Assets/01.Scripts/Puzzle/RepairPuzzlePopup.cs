@@ -36,6 +36,8 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
 
     protected override void OnPuzzleInitialized(PuzzleController controller)
     {
+        pendingSuitData = null;
+        pendingSuitItem = null;
         RebuildCutTargets();
         ResetCutTargets();
         ResetSewTargets();

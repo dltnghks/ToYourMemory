@@ -16,6 +16,7 @@ public static class GameServices
     private static SettingsManager settings;
     private static FlowSystem flow;
     private static FlowProgressManager flowProgress;
+    private static SaveManager save;
 
     public static GameManager Manager => GameManager.Instance;
 
@@ -33,6 +34,7 @@ public static class GameServices
     public static SettingsManager Settings => Resolve(ref settings);
     public static FlowSystem Flow => Resolve(ref flow);
     public static FlowProgressManager FlowProgress => Resolve(ref flowProgress);
+    public static SaveManager Save => Resolve(ref save);
 
     public static void ValidateCoreServices()
     {
