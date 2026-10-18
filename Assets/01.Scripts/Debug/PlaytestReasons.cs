@@ -1,0 +1,39 @@
+public static class PlaytestReasons
+{
+    public const string AlreadyRewarded = "already_rewarded";
+    public const string AnimationInProgress = "animation_in_progress";
+    public const string AnotherPuzzleOpen = "another_puzzle_open";
+    public const string ApplicationQuit = "application_quit";
+    public const string BusyOrUnsafeState = "busy_or_unsafe_state";
+    public const string ControllerDisabled = "controller_disabled";
+    public const string Decrease = "decrease";
+    public const string IncompatibleSlot = "incompatible_slot";
+    public const string Increase = "increase";
+    public const string InputOrGameState = "input_or_game_state";
+    public const string InventoryCapacityOrRequirements = "inventory_capacity_or_requirements";
+    public const string ItemConsumptionFailed = "item_consumption_failed";
+    public const string ItemNotOwned = "item_not_owned";
+    public const string ItemOrTargetChanged = "item_or_target_changed";
+    public const string LeftUnsolved = "left_unsolved";
+    public const string Locked = "locked";
+    public const string MissingStartItems = "missing_start_items";
+    public const string NoAcceptedSlot = "no_accepted_slot";
+    public const string NoAvailableReceiver = "no_available_receiver";
+    public const string NoAvailableSave = "no_available_save";
+    public const string NoInteractableTarget = "no_interactable_target";
+    public const string NoSelectedItem = "no_selected_item";
+    public const string OccupiedSlot = "occupied_slot";
+    public const string OutOfRange = "out_of_range";
+    public const string PointerOverUi = "pointer_over_ui";
+    public const string RecordingStarted = "recording_started";
+    public const string RecordingStopped = "recording_stopped";
+    public const string RequirementsNotConsumed = "requirements_not_consumed";
+    public const string RunnerOpenFailed = "runner_open_failed";
+    public const string RunnerOrUiUnavailable = "runner_or_ui_unavailable";
+    public const string SceneChanged = "scene_changed";
+    public const string SelectedItemBlocksDrag = "selected_item_blocks_drag";
+    public const string Solved = "solved";
+    public const string StateOrPlacementOrder = "state_or_placement_order";
+    public const string TargetRejected = "target_rejected";
+    public const string TargetUnavailableOrWrongItem = "target_unavailable_or_wrong_item";
+}

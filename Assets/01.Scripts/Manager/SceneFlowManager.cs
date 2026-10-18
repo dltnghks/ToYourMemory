@@ -445,6 +445,7 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     private IEnumerator PlayVideoRoutine(VideoClip clip, bool showPreparationLoading = false)
     {
+        PlaytestLog.Record(PlaytestEventNames.VideoPrepare, clip);
         CleanupVideo();
         hasVideoError = false;
         hasVideoEnded = false;
@@ -538,6 +539,7 @@ public sealed class SceneFlowManager : MonoBehaviour
 
             videoPlayer.sendFrameReadyEvents = false;
             videoUI.Show();
+            PlaytestLog.Record(PlaytestEventNames.VideoStarted, clip);
             yield return FadeTo(0f);
             videoUI.SetSkipAvailable(!hasVideoError && !hasVideoEnded);
 
@@ -571,6 +573,8 @@ public sealed class SceneFlowManager : MonoBehaviour
         }
         finally
         {
+            PlaytestLog.Record(PlaytestEventNames.VideoClosed, clip, result: hasVideoError ? PlaytestResults.Failed : hasVideoEnded ? PlaytestResults.Ended : PlaytestResults.Interrupted,
+                durationSeconds: videoPlayer != null ? videoPlayer.time : -1d);
             if (isShowingLoadingOverlay && uiManager != null)
             {
                 uiManager.HideLoadingOverlay();
@@ -657,12 +661,14 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     private void OnVideoError(VideoPlayer source, string message)
     {
+        PlaytestLog.Record(PlaytestEventNames.VideoFailed, source != null ? source.clip : null, result: PlaytestResults.Failed, reason: message);
         hasVideoError = true;
         GameDebugger.LogError($"Video playback failed: {message}", this);
     }
 
     private void OnVideoEnded(VideoPlayer source)
     {
+        PlaytestLog.Record(PlaytestEventNames.VideoCompleted, source != null ? source.clip : null, durationSeconds: source != null ? source.time : -1d);
         hasVideoEnded = true;
     }
 
@@ -673,6 +679,7 @@ public sealed class SceneFlowManager : MonoBehaviour
             return;
         }
 
+        PlaytestLog.Record(PlaytestEventNames.VideoSkipped, cutsceneVideoPlayer.clip, durationSeconds: cutsceneVideoPlayer.time);
         hasVideoEnded = true;
         cutsceneVideoPlayer.Pause();
     }

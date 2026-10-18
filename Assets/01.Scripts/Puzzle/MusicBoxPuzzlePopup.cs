@@ -205,6 +205,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
         LastJudgementTargetTime = float.NaN;
         ResetFrequency();
         isPlaying = true;
+        PlaytestLog.Record(PlaytestEventNames.RhythmStarted, this, quantity: endNoteIndex - nextNoteIndex);
         playbackGain = musicSource.volume;
         hasPlaybackGain = true;
         musicSource.Stop();
@@ -377,6 +378,9 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     private void RecordJudgement(float targetTime, float offsetSeconds, bool succeeded, bool wasInput)
     {
+        PlaytestLog.Record(PlaytestEventNames.RhythmJudgement, this, result: succeeded ? PlaytestResults.Hit : wasInput ? PlaytestResults.WrongTiming : PlaytestResults.Missed,
+            durationSeconds: float.IsNaN(offsetSeconds) || float.IsInfinity(offsetSeconds) ? -1d : offsetSeconds,
+            value: float.IsNaN(targetTime) ? "no_nearby_note" : targetTime.ToString("F3", System.Globalization.CultureInfo.InvariantCulture));
         JudgementCount++;
         LastJudgementTargetTime = targetTime;
         LastJudgementOffsetSeconds = offsetSeconds;
@@ -515,6 +519,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     private void FailPuzzle()
     {
+        PlaytestLog.Record(PlaytestEventNames.RhythmFailed, this, quantity: mistakeCount);
         if (isPlaying && mistakeCount >= Mathf.Max(1, maxMistakes))
         {
             GameServices.Audio?.Play(SoundId.MusicBoxSpringDrop);

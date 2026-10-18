@@ -79,11 +79,16 @@ public class PuzzleController : MonoBehaviour
     {
         if (activeRunner != null || (activePuzzle != null && activePuzzle != this))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleOpenRejected, this, result: PlaytestResults.Blocked, reason: PlaytestReasons.AnotherPuzzleOpen, puzzleId: PuzzleId);
             return false;
         }
 
         if (!CanOpenPuzzle(actor))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleOpenRejected, this, result: PlaytestResults.Blocked, puzzleId: PuzzleId, value: state.ToString(),
+                reason: !isActiveAndEnabled ? PlaytestReasons.ControllerDisabled : state == PuzzleState.Locked ? PlaytestReasons.Locked :
+                    state == PuzzleState.Rewarded ? PlaytestReasons.AlreadyRewarded :
+                    state == PuzzleState.Available && !HasStartRequirements() ? PlaytestReasons.MissingStartItems : PlaytestReasons.RunnerOrUiUnavailable);
             PublishBlocked(MissingRequirementsMessage);
             return false;
         }
@@ -102,6 +107,7 @@ public class PuzzleController : MonoBehaviour
         {
             if (!ConsumeStartRequirements())
             {
+                PlaytestLog.Record(PlaytestEventNames.PuzzleOpenRejected, this, result: PlaytestResults.Blocked, reason: PlaytestReasons.RequirementsNotConsumed, puzzleId: PuzzleId);
                 PublishBlocked(MissingRequirementsMessage);
                 return false;
             }
@@ -142,6 +148,7 @@ public class PuzzleController : MonoBehaviour
         }
 
         RestoreGameStateIfNeeded();
+        PlaytestLog.Record(PlaytestEventNames.PuzzleOpenRejected, this, result: PlaytestResults.Failed, reason: PlaytestReasons.RunnerOpenFailed, puzzleId: PuzzleId);
         return false;
     }
 
@@ -228,6 +235,7 @@ public class PuzzleController : MonoBehaviour
 
         if (!CanGrantRewards())
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleRewardRejected, this, result: PlaytestResults.Blocked, reason: PlaytestReasons.InventoryCapacityOrRequirements, puzzleId: PuzzleId);
             PublishBlocked(RewardBlockedMessage);
             return false;
         }

@@ -69,6 +69,7 @@ public sealed class AlbumCollection : MonoBehaviour
             return false;
         }
 
+        PlaytestLog.Record(PlaytestEventNames.AlbumAcquired, this, targetId: collectionId, value: typeName);
         Changed?.Invoke();
         EventBus.Publish(new SessionProgressChangedEvent());
         return true;

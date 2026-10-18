@@ -123,15 +123,20 @@ public sealed class PointerInteractionController : MonoBehaviour
         RefreshTarget();
         if (!CanProcessPointerInteraction() || IsPointerOverUi() || currentTarget == null)
         {
+            PlaytestLog.Record(PlaytestEventNames.WorldClick, hasLastHit ? lastHit.collider : null, result: PlaytestResults.Ignored,
+                reason: !CanProcessPointerInteraction() ? PlaytestReasons.InputOrGameState : IsPointerOverUi() ? PlaytestReasons.PointerOverUi : PlaytestReasons.NoInteractableTarget,
+                distance: currentTargetDistance);
             return;
         }
 
         if (!IsCurrentTargetInPlayerRange())
         {
+            PlaytestLog.Record(PlaytestEventNames.WorldClick, currentTarget.InteractionTransform, result: PlaytestResults.Blocked, reason: PlaytestReasons.OutOfRange, distance: currentTargetDistance);
             PublishTooFarFeedback(currentTarget);
             return;
         }
 
+        PlaytestLog.Record(PlaytestEventNames.WorldClick, currentTarget.InteractionTransform, result: PlaytestResults.Dispatched, distance: currentTargetDistance);
         currentTarget.PointerInteract(InteractionActor);
         GameServices.Audio?.Play(SoundId.UiObjectClick);
         RefreshTarget();

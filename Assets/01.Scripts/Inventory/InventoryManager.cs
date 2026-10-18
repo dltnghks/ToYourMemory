@@ -171,6 +171,7 @@ public sealed class InventoryManager : MonoBehaviour
         }
 
         quantities.Clear();
+        PlaytestLog.Record(PlaytestEventNames.InventoryCleared, this);
         itemData.Clear();
         acquisitionOrder.Clear();
         RebuildSnapshot();

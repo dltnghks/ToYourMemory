@@ -276,6 +276,7 @@ public sealed class UIManager : MonoBehaviour
         popupStack.Remove(popup);
         popupStack.Add(popup);
         popup.Show();
+        PlaytestLog.Record(PlaytestEventNames.PopupOpened, popup, value: popup.GetType().Name, quantity: popupStack.Count);
         RefreshPopupBackdrop();
         ApplyPauseState();
         EventBus.Publish(new PopupStackChangedEvent(this));
@@ -338,6 +339,7 @@ public sealed class UIManager : MonoBehaviour
             return;
         }
 
+        PlaytestLog.Record(PlaytestEventNames.PopupClosed, popup, value: popup.GetType().Name, quantity: popupStack.Count);
         RefreshPopupBackdrop();
         ApplyPauseState();
         EventBus.Publish(new PopupStackChangedEvent(this));

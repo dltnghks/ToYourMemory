@@ -25,6 +25,10 @@ public sealed class SaveManager : MonoBehaviour
     private bool pendingAutoSave;
     private float saveAfter;
     private int revision;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private string logOperation;
+    private double logOperationStartedAt;
+#endif
     public bool IsBusy { get; private set; }
 
     public bool IsRestoring { get; private set; }
@@ -49,6 +53,13 @@ public sealed class SaveManager : MonoBehaviour
         EventBus.Unsubscribe<SessionProgressChangedEvent>(HandleProgressChanged);
         SceneManager.activeSceneChanged -= HandleSceneChanged;
         StopAllCoroutines();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (activeCompletion != null)
+        {
+            PlaytestLog.Record(PlaytestEventNames.SaveOperation, this, result: PlaytestResults.Interrupted, value: logOperation,
+                durationSeconds: Time.realtimeSinceStartupAsDouble - logOperationStartedAt);
+        }
+#endif
         activeCompletion?.TrySetResult(new SaveResult(false, "저장 작업이 중단되었습니다."));
         activeCompletion = null;
         IsBusy = false;
@@ -126,12 +137,18 @@ public sealed class SaveManager : MonoBehaviour
     {
         if (IsBusy || !CanCaptureNow)
         {
+            PlaytestLog.Record(PlaytestEventNames.SaveOperation, this, result: PlaytestResults.Rejected, reason: PlaytestReasons.BusyOrUnsafeState, targetId: slotId, value: "save");
             return Task.FromResult(new SaveResult(false, "지금은 저장할 수 없습니다. 대화와 팝업을 닫고 안전한 곳에서 다시 시도해 주세요.", slotId));
         }
 
         IsBusy = true;
         activeCompletion = new TaskCompletionSource<SaveResult>();
         Task<SaveResult> task = activeCompletion.Task;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        logOperation = "save";
+        logOperationStartedAt = Time.realtimeSinceStartupAsDouble;
+#endif
+        PlaytestLog.Record(PlaytestEventNames.SaveOperationStarted, this, targetId: slotId, value: "save");
         StartCoroutine(SaveRoutine(slotId));
         return task;
     }
@@ -195,12 +212,18 @@ public sealed class SaveManager : MonoBehaviour
     {
         if (IsBusy || !CanLoadNow())
         {
+            PlaytestLog.Record(PlaytestEventNames.SaveOperation, this, result: PlaytestResults.Rejected, reason: PlaytestReasons.BusyOrUnsafeState, targetId: slotId, value: "load");
             return Task.FromResult(new SaveResult(false, "지금은 불러올 수 없습니다.", slotId));
         }
 
         IsBusy = true;
         activeCompletion = new TaskCompletionSource<SaveResult>();
         Task<SaveResult> task = activeCompletion.Task;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        logOperation = "load";
+        logOperationStartedAt = Time.realtimeSinceStartupAsDouble;
+#endif
+        PlaytestLog.Record(PlaytestEventNames.SaveOperationStarted, this, targetId: slotId, value: "load");
         StartCoroutine(LoadRoutine(slotId));
         return task;
     }
@@ -208,6 +231,10 @@ public sealed class SaveManager : MonoBehaviour
     public Task<SaveResult> LoadLatestAsync()
     {
         GameSaveData latest = GetLatestSave();
+        if (latest == null)
+        {
+            PlaytestLog.Record(PlaytestEventNames.SaveOperation, this, result: PlaytestResults.Rejected, reason: PlaytestReasons.NoAvailableSave, value: "load_latest");
+        }
         return latest != null ? TryLoadAsync(latest.slotId) : Task.FromResult(new SaveResult(false, "불러올 수 있는 저장 데이터가 없습니다."));
     }
 
@@ -471,6 +498,11 @@ public sealed class SaveManager : MonoBehaviour
 
     private void Finish(SaveResult result)
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        PlaytestLog.Record(PlaytestEventNames.SaveOperation, this, result: result.Success ? PlaytestResults.Success : PlaytestResults.Failed, reason: result.Message,
+            targetId: result.SlotId, value: logOperation + (result.UsedBackup ? ":backup" : string.Empty),
+            durationSeconds: Time.realtimeSinceStartupAsDouble - logOperationStartedAt);
+#endif
         IsBusy = false;
         IsRestoring = false;
         PendingPlayer = null;

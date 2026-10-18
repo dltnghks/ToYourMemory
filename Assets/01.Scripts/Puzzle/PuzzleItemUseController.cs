@@ -113,11 +113,13 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         RebuildReferences();
         if (item == null || Inventory == null || !Inventory.HasItem(item))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleItemSelected, this, result: PlaytestResults.Rejected, reason: PlaytestReasons.ItemNotOwned, itemId: item != null ? item.ItemId : null);
             CancelUse();
             return false;
         }
 
         SetSelectedItem(item);
+        PlaytestLog.Record(PlaytestEventNames.PuzzleItemSelected, this, result: PlaytestResults.Selected, itemId: item.ItemId);
         ShowPreview(item);
         UpdatePreviewPosition(GetPointerPosition());
         return true;
@@ -150,10 +152,14 @@ public sealed class PuzzleItemUseController : MonoBehaviour
     {
         if (isUseAnimationPlaying || !IsUsingItem || !CanUseTarget(target, selectedItem))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleItemUse, target as UnityEngine.Object, result: PlaytestResults.Rejected,
+                reason: isUseAnimationPlaying ? PlaytestReasons.AnimationInProgress : !IsUsingItem ? PlaytestReasons.NoSelectedItem : PlaytestReasons.TargetUnavailableOrWrongItem,
+                itemId: selectedItem != null ? selectedItem.ItemId : null);
             return false;
         }
 
         ItemDefinition item = selectedItem;
+        PlaytestLog.Record(PlaytestEventNames.PuzzleItemUseStarted, target as UnityEngine.Object, itemId: item.ItemId);
         AnimationClip animationClip = item.ItemUseAnimationClip;
         if (animationClip == null)
         {
@@ -182,12 +188,14 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         isUseAnimationPlaying = false;
         if (!IsUsingItem || selectedItem != item || !CanUseTarget(target, item))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleItemUse, target as UnityEngine.Object, result: PlaytestResults.Cancelled, reason: PlaytestReasons.ItemOrTargetChanged, itemId: item != null ? item.ItemId : null);
             UpdatePreviewPosition(GetPointerPosition());
             return;
         }
 
         if (!target.UseItem(item))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleItemUse, target as UnityEngine.Object, result: PlaytestResults.Failed, reason: PlaytestReasons.TargetRejected, itemId: item.ItemId);
             UpdatePreviewPosition(GetPointerPosition());
             return;
         }
@@ -199,10 +207,12 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
         if (target.ConsumeItem && (Inventory == null || !Inventory.UseItem(item)))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleItemUse, target as UnityEngine.Object, result: PlaytestResults.Failed, reason: PlaytestReasons.ItemConsumptionFailed, itemId: item.ItemId);
             CancelUse();
             return;
         }
 
+        PlaytestLog.Record(PlaytestEventNames.PuzzleItemUse, target as UnityEngine.Object, result: PlaytestResults.Success, itemId: item.ItemId, quantity: target.ConsumeItem ? 1 : 0);
         if (target.ConsumeItem)
         {
             CancelUse();

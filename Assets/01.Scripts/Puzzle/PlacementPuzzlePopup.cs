@@ -98,6 +98,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     public virtual void ResetPuzzle()
     {
+        PlaytestLog.Record(PlaytestEventNames.PuzzleReset, this);
         Controller?.ClearPlacementProgress();
         ResetLayout(false);
     }
@@ -107,6 +108,8 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         if (piece == null || Controller == null || Controller.State != PuzzleState.InProgress ||
             IsObjectDragBlocked || activePiece != null || !CanPlacePiece(piece))
         {
+            PlaytestLog.Record(PlaytestEventNames.PlacementDrag, this, result: PlaytestResults.Rejected, targetId: piece != null ? piece.PlacementId : null,
+                reason: IsObjectDragBlocked ? PlaytestReasons.SelectedItemBlocksDrag : PlaytestReasons.StateOrPlacementOrder);
             return false;
         }
 
@@ -176,6 +179,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
         if (piece.CurrentSlot == null)
         {
+            PlaytestLog.Record(PlaytestEventNames.PlacementDrop, this, result: PlaytestResults.Unaccepted, targetId: piece.PlacementId, reason: PlaytestReasons.NoAcceptedSlot);
             HandleUnacceptedDrop(piece, eventData);
         }
 
@@ -257,6 +261,8 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         bool canUseSlot = slot.CurrentPiece == null || slot.CurrentPiece == piece || allowReplacement;
         if (!isCorrectSlot || !canUseSlot)
         {
+            PlaytestLog.Record(PlaytestEventNames.PlacementDrop, this, result: PlaytestResults.Rejected, targetId: piece.PlacementId,
+                value: slot.AcceptedPlacementId, reason: !isCorrectSlot ? PlaytestReasons.IncompatibleSlot : PlaytestReasons.OccupiedSlot);
             return;
         }
 
@@ -284,6 +290,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         piece.SnapTo(slot);
         OnPieceSnapped(piece, slot);
         Controller?.SavePlacementProgress(piece.PlacementId, slot.AcceptedPlacementId);
+        PlaytestLog.Record(PlaytestEventNames.PlacementDrop, this, result: PlaytestResults.Accepted, targetId: piece.PlacementId, value: slot.AcceptedPlacementId);
         GameServices.Audio?.Play(SoundId.ItemPlaced);
     }
 
@@ -301,6 +308,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
         PuzzleController controller = Controller;
         PuzzleState previousState = controller.State;
+        PlaytestLog.Record(PlaytestEventNames.DevelopmentClear, this, result: PlaytestResults.Requested, puzzleId: controller.PuzzleId);
         CancelActiveDrag();
         itemUseController?.CancelUse();
         AutoPlaceForDevelopment();
@@ -328,7 +336,9 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             }
         }
 
-        return controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded;
+        bool cleared = controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded;
+        PlaytestLog.Record(PlaytestEventNames.DevelopmentClear, this, result: cleared ? PlaytestResults.Completed : PlaytestResults.Incomplete, puzzleId: controller.PuzzleId);
+        return cleared;
     }
 
     protected virtual void CompleteDevelopmentStages()

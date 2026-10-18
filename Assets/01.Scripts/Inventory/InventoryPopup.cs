@@ -295,6 +295,8 @@ public sealed class InventoryPopup : UIPopupBase
 
         InventoryItemUseRequest request = new InventoryItemUseRequest(inventory, selectedItem);
         EventBus.Publish(request);
+        PlaytestLog.Record(PlaytestEventNames.WorldItemUse, this, result: request.Handled ? PlaytestResults.Handled : PlaytestResults.Unavailable, itemId: selectedItem.ItemId,
+            reason: request.Handled ? null : PlaytestReasons.NoAvailableReceiver);
         if (request.Handled)
         {
             Close();

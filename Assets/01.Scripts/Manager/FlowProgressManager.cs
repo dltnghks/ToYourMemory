@@ -35,7 +35,11 @@ public sealed class FlowProgressManager : MonoBehaviour
             presentedChecklistEntries.Add(definition, entries);
         }
 
-        if (entries.Add(entry)) { EventBus.Publish(new SessionProgressChangedEvent()); }
+        if (entries.Add(entry))
+        {
+            PlaytestLog.Record(PlaytestEventNames.HintCheckPresented, definition, targetId: entry.EntryId);
+            EventBus.Publish(new SessionProgressChangedEvent());
+        }
     }
 
     private void OnEnable()
@@ -82,6 +86,7 @@ public sealed class FlowProgressManager : MonoBehaviour
 
         if (milestones.Add(milestoneId))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleMilestone, this, puzzleId: puzzleId, targetId: milestoneId);
             PublishChanged();
         }
     }
@@ -131,6 +136,7 @@ public sealed class FlowProgressManager : MonoBehaviour
 
         if (values.TryGetValue(flagKey, out bool previous) && previous == value) { return; }
         values[flagKey] = value;
+        PlaytestLog.Record(PlaytestEventNames.FlowFlagChanged, definition, targetId: flagKey.FlagId, value: value.ToString());
         EventBus.Publish(new SessionProgressChangedEvent());
     }
 

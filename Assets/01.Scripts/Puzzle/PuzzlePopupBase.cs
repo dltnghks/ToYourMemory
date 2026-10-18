@@ -69,10 +69,12 @@ public abstract class PuzzlePopupBase : UIPopupBase
     {
         base.OnShow();
         RefreshCommonState();
+        PlaytestLog.PuzzleOpened(Controller);
     }
 
     protected override void OnHide()
     {
+        PlaytestLog.PuzzleClosed(Controller);
         GetComponent<PuzzleItemUseController>()?.CancelUse();
         base.OnHide();
         Hidden?.Invoke(this);

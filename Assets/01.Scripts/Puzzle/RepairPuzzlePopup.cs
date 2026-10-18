@@ -233,6 +233,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
 
         target.CompleteCut();
         Controller?.SaveCutProgress(target.ProgressId);
+        PlaytestLog.Record(PlaytestEventNames.RepairCut, this, result: PlaytestResults.Completed, targetId: target.ProgressId, value: target.AppliedFabricType.ToString());
         RefreshCuttingTargets();
     }
 
@@ -272,6 +273,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
 
         target.CompleteSewing();
         Controller.SaveSewProgress(target.ProgressId);
+        PlaytestLog.Record(PlaytestEventNames.RepairSew, this, result: PlaytestResults.Completed, targetId: target.ProgressId, value: target.CutTarget.AppliedFabricType.ToString());
         RefreshCuttingTargets();
         if (!completesSuit)
         {
@@ -417,6 +419,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         GameDebugger.LogWarning(
             $"[RepairPuzzlePopup] Cut failed. target={target.name}, reason={reason}, {target.GetCutProgressDebugInfo()}.",
             this);
+        PlaytestLog.Record(PlaytestEventNames.RepairCut, this, result: PlaytestResults.Failed, targetId: target.ProgressId, reason: reason);
         GameServices.Audio?.Play(SoundId.PuzzleFail);
         target.ResetCut();
         RefreshCuttingTargets();
