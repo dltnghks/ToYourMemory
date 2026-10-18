@@ -453,7 +453,21 @@ public class PuzzleController : MonoBehaviour
 
     private bool HasStartRequirements()
     {
-        return PuzzleRequirementEvaluator.HasStartRequirements(definition, GameServices.Inventory);
+        ItemDefinition installedItem = null;
+        PuzzlePopupBase popup = popupPrefabOverride;
+        if (popup == null && definition != null)
+        {
+            popup = definition.PopupPrefab;
+        }
+
+        if (popup is DoorPuzzlePopup door && definition != null && !definition.ConsumeRequirementsOnStart &&
+            TryGetPlacementProgress(DoorPuzzlePopup.DoorknobPlacementId, out string slotId) &&
+            slotId == DoorPuzzlePopup.DoorknobSlotId)
+        {
+            installedItem = door.DoorknobItem;
+        }
+
+        return PuzzleRequirementEvaluator.HasStartRequirements(definition, GameServices.Inventory, installedItem);
     }
 
     private bool ConsumeStartRequirements()

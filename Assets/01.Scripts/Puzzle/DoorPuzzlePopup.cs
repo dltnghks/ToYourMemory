@@ -17,6 +17,7 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
     private int repairedPointCount;
 
     public bool HasDoorknob => hasDoorknob;
+    internal ItemDefinition DoorknobItem => doorknobItem;
 
     protected override void Awake()
     {
