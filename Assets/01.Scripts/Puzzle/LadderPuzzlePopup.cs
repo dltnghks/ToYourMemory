@@ -40,6 +40,24 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
         TryCompleteFromTightenedScrews();
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    protected override void CompleteDevelopmentStages()
+    {
+        for (int i = 0; i < screwTargets.Length; i++)
+        {
+            LadderScrewTarget target = screwTargets[i];
+            if (target != null && target.IsPlaced)
+            {
+                target.ApplyTightenedState();
+                tightenedScrews.Add(target);
+                Controller.SaveScrewProgress(target.ScrewId);
+            }
+        }
+
+        TryCompleteFromTightenedScrews();
+    }
+#endif
+
     protected override bool CanPlacePiece(PlacementPuzzlePiece piece)
     {
         if (BelongsToGroup(piece, BracketPlacementPrefix))

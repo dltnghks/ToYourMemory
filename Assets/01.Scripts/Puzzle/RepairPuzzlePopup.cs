@@ -83,6 +83,47 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         return piece != null && slot != null;
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    protected override void CompleteDevelopmentStages()
+    {
+        for (int i = 0; i < cutTargets.Length; i++)
+        {
+            RepairCutTarget target = cutTargets[i];
+            if (target != null && !target.IsComplete)
+            {
+                target.CompleteCut();
+                Controller.SaveCutProgress(target.ProgressId);
+            }
+        }
+
+        RefreshCuttingTargets();
+        for (int i = 0; i < sewTargets.Length; i++)
+        {
+            RepairSewTarget target = sewTargets[i];
+            if (target != null && !target.IsComplete)
+            {
+                TryCompleteSew(target);
+            }
+        }
+    }
+
+    protected override bool IsDevelopmentPlacementMatch(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
+        RepairPuzzleDefinition definition = Controller != null ? Controller.Definition as RepairPuzzleDefinition : null;
+        return definition != null && piece != null && slot != null && piece.FabricType != FabricType.None &&
+            piece.FabricType == definition.GetDevelopmentAnswer(slot.AcceptedPlacementId);
+    }
+
+    protected override void OnDevelopmentPieceMoved(PlacementPuzzlePiece piece, PlacementPuzzleSlot previousSlot)
+    {
+        RepairCutTarget target = previousSlot.GetComponent<RepairCutTarget>();
+        if (Controller != null && target != null)
+        {
+            GameServices.PuzzleProgress?.RemoveDevelopmentCutProgress(Controller.PuzzleId, target.ProgressId);
+        }
+    }
+#endif
+
     protected override void OnPieceSnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
     {
         RepairCutTarget target = slot?.GetComponent<RepairCutTarget>();

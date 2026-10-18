@@ -21,6 +21,13 @@ public abstract class PuzzlePopupBase : UIPopupBase
     private float itemPickupAvailableTime;
 
     protected PuzzleController Controller { get; private set; }
+    protected TMP_Text TitleText => titleText;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    protected void EnableDevelopmentPickup()
+    {
+        itemPickupAvailableTime = Time.unscaledTime;
+    }
+#endif
     public bool IsPuzzleSolved => Controller != null && Controller.IsSolved;
     public bool IsPuzzleCompleted => Controller != null && Controller.State == PuzzleState.Completed;
     public bool IsPuzzleRewarded => Controller != null && Controller.State == PuzzleState.Rewarded;

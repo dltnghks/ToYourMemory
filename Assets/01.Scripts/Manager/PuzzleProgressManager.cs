@@ -190,6 +190,21 @@ public sealed class PuzzleProgressManager : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    public void RemoveDevelopmentCutProgress(string puzzleId, string targetId)
+    {
+        if (TryGetProgress(puzzleId, out PuzzleProgressData progress))
+        {
+            bool changed = progress.CompletedCutTargetIds.Remove(targetId);
+            changed |= progress.CompletedSewTargetIds.Remove(targetId);
+            if (changed)
+            {
+                EventBus.Publish(new SessionProgressChangedEvent());
+            }
+        }
+    }
+#endif
+
     public void ClearSewProgress(string puzzleId)
     {
         if (TryGetProgress(puzzleId, out PuzzleProgressData progress))
