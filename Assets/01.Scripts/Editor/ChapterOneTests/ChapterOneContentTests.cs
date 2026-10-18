@@ -91,16 +91,23 @@ public sealed class ChapterOneContentTests
     }
 
     [Test]
-    public void LadderCompletion_GrantsTheItemRequiredByDoorFlow()
+    public void LadderCompletion_GrantsTheItemWhosePlacementUnlocksDoorFlow()
     {
         FlowDefinition flow = ChapterOneFlowTestFixture.LoadAsset<FlowDefinition>(ChapterOneFlowTestFixture.FlowPath);
-        ItemDefinition ladderItem = flow.Rules.Single(r => r.RuleId == "ch01.door.introduction").Conditions
-            .Where(c => c.Type == FlowConditionType.ItemOwned).Select(c => c.ItemDefinition).Single(i => i.name == "Attic_Ladder");
+        GameObject currentMap = ChapterOneFlowTestFixture.LoadAsset<GameObject>("Assets/04.Prefabs/Chapter01/CH01_Map.prefab");
+        ChapterOneLadderPlacement placement = currentMap.GetComponentInChildren<ChapterOneLadderPlacement>(true);
+        ItemDefinition ladderItem = ChapterOneFlowTestFixture.ReadReference(placement, "ladderItem") as ItemDefinition;
+        FlowFlagKey placedFlag = ChapterOneFlowTestFixture.ReadReference(placement, "ladderPlacedFlag") as FlowFlagKey;
+        Assert.That(ladderItem, Is.Not.Null);
+        Assert.That(placedFlag, Is.Not.Null);
+        FlowRule access = flow.Rules.Single(r => r.RuleId == "ch01.door.access");
+        Assert.That(access.ExecutionPolicy, Is.EqualTo(FlowExecutionPolicy.Repeatable));
+        Assert.That(access.Conditions.Any(c => c.Type == FlowConditionType.FlagValue && c.FlagKey == placedFlag && c.FlagValue), Is.True);
         GameObject map = ChapterOneFlowTestFixture.LoadAsset<GameObject>(ChapterOneFlowTestFixture.MapPath);
         PuzzleDefinition ladder = map.GetComponentsInChildren<PuzzleController>(true).Single(p => p.PuzzleId == "attic_ladder").Definition;
 
         Assert.That(ladder.Rewards.Any(r => r.Item == ladderItem), Is.True,
-            "Ladder completion has no reward for the ladder item required by the door.");
+            "Ladder completion must grant the item used by world ladder placement.");
     }
 
     [Test]

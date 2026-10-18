@@ -340,7 +340,7 @@ MonoBehaviour:
     failureActions: []
     executionPolicy: 0
   - ruleId: ch01.door.introduction
-    displayName: Open door
+    displayName: Inventory guide while holding ladder
     editorPosition: {x: 40, y: 760}
     trigger:
       type: 0
@@ -356,24 +356,100 @@ MonoBehaviour:
       tutorialDefinition: {fileID: 0}
       chapterId: 0
     conditions:
-    - type: 2
-      puzzleDefinition: {fileID: 11400000, guid: 270e019cd8acb6a47871120570f71bb4, type: 2}
-      puzzleState: 0
-      itemDefinition: {fileID: 0}
-      itemQuantity: 0
-      conditionKey: {fileID: 0}
-      invert: 0
-      flagKey: {fileID: 0}
-      flagValue: 0
     - type: 3
       puzzleDefinition: {fileID: 0}
       puzzleState: 0
-      itemDefinition: {fileID: 11400000, guid: 9672a2bc714586d40ad2a274080f1b2c, type: 2}
+      itemDefinition: {fileID: 11400000, guid: b225b5d814153814b852dcaa38cbef1b, type: 2}
       itemQuantity: 1
       conditionKey: {fileID: 0}
       invert: 0
       flagKey: {fileID: 0}
       flagValue: 0
+    successActions:
+    - type: 0
+      dialogueGroup: {fileID: 11400000, guid: c1c1cf69613ee8241a38d9f99420d1b4, type: 2}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      albumEntry: {fileID: 0}
+      albumMemory: {fileID: 0}
+      chapterId: 0
+      message: 
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+    failureActions: []
+    executionPolicy: 0
+  - ruleId: ch01.door.use_ladder
+    displayName: Use owned ladder at door
+    editorPosition: {x: 732, y: 940}
+    trigger:
+      type: 0
+      interactionTiming: 0
+      objectDefinition: {fileID: 11400000, guid: 43445566778899aabbccddeeff001122, type: 2}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
+      interactionType: 1
+      puzzleDefinition: {fileID: 0}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 0
+      currentPuzzleState: 0
+      tutorialDefinition: {fileID: 0}
+      chapterId: 0
+    conditions:
+    - type: 3
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 3
+      itemDefinition: {fileID: 11400000, guid: b225b5d814153814b852dcaa38cbef1b, type: 2}
+      itemQuantity: 1
+      conditionKey: {fileID: 0}
+      invert: 0
+      flagKey: {fileID: 0}
+      flagValue: 1
+    - type: 1
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 3
+      itemDefinition: {fileID: 0}
+      itemQuantity: 1
+      conditionKey: {fileID: 0}
+      invert: 0
+      flagKey: {fileID: 11400000, guid: 267ac1c2e20b48146911e1bf8aab0790, type: 2}
+      flagValue: 0
+    successActions:
+    - type: 3
+      dialogueGroup: {fileID: 0}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      albumEntry: {fileID: 0}
+      albumMemory: {fileID: 0}
+      chapterId: 0
+      message: "\uBB38 \uC55E\uC5D0\uC11C \uC778\uBCA4\uD1A0\uB9AC\uC758 \uC0AC\uB2E4\uB9AC\uB97C
+        \uC0AC\uC6A9\uD574 \uC124\uCE58\uD574\uC57C \uD574."
+      blockInteraction: 1
+      flagKey: {fileID: 0}
+      flagValue: 0
+    failureActions: []
+    executionPolicy: 1
+  - ruleId: ch01.door.access
+    displayName: Door access after ladder placement
+    editorPosition: {x: 732, y: 760}
+    trigger:
+      type: 0
+      interactionTiming: 0
+      objectDefinition: {fileID: 11400000, guid: 43445566778899aabbccddeeff001122, type: 2}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
+      interactionType: 1
+      puzzleDefinition: {fileID: 0}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 0
+      currentPuzzleState: 0
+      tutorialDefinition: {fileID: 0}
+      chapterId: 0
+    conditions:
     - type: 1
       puzzleDefinition: {fileID: 0}
       puzzleState: 3
@@ -385,8 +461,8 @@ MonoBehaviour:
       flagValue: 1
     successActions: []
     failureActions:
-    - type: 0
-      dialogueGroup: {fileID: 11400000, guid: c1c1cf69613ee8241a38d9f99420d1b4, type: 2}
+    - type: 3
+      dialogueGroup: {fileID: 0}
       followupDialogueGroup: {fileID: 0}
       sequence: {fileID: 0}
       tutorialDefinition: {fileID: 0}
@@ -394,12 +470,12 @@ MonoBehaviour:
       albumEntry: {fileID: 0}
       albumMemory: {fileID: 0}
       chapterId: 0
-      message: "\uC218\uC120\uC744 \uB9C8\uCE58\uACE0 \uBB38\uACE0\uB9AC\uB97C \uC900\uBE44\uD55C
-        \uB4A4, \uBB38 \uC55E\uC5D0 \uC0AC\uB2E4\uB9AC\uB97C \uC124\uCE58\uD558\uC790."
-      blockInteraction: 0
+      message: "\uBB38\uACE0\uB9AC\uC5D0 \uB2FF\uC73C\uB824\uBA74 \uC0AC\uB2E4\uB9AC\uAC00
+        \uD544\uC694\uD574."
+      blockInteraction: 1
       flagKey: {fileID: 0}
       flagValue: 0
-    executionPolicy: 0
+    executionPolicy: 1
   - ruleId: ch01.door.miss
     displayName: Door attempt failed
     editorPosition: {x: 386, y: 760}

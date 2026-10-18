@@ -23,6 +23,7 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
     private readonly Dictionary<string, PuzzleController> puzzles = new Dictionary<string, PuzzleController>();
     private readonly Dictionary<string, PuzzleInteractable> interactions = new Dictionary<string, PuzzleInteractable>();
     private readonly List<string> startedDialogues = new List<string>();
+    private readonly List<string> blockedMessages = new List<string>();
     private Scene scene;
     private Scene previousActiveScene;
     private bool ownsScene;
@@ -48,6 +49,7 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
     public ItemDefinition Doorknob { get; private set; }
     public ChapterOneLadderPlacement LadderPlacement { get; private set; }
     public IReadOnlyList<string> StartedDialogues => startedDialogues;
+    public IReadOnlyList<string> BlockedMessages => blockedMessages;
     public int ChapterCompletedCount { get; private set; }
 
     public ChapterOneFlowTestFixture()
@@ -115,11 +117,14 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
             EventBus.Subscribe<DialogueEndedEvent>(HandleDialogueEnded);
             EventBus.Subscribe<DialogueStartedEvent>(HandleDialogueStarted);
             EventBus.Subscribe<ChapterCompletedEvent>(HandleChapterCompleted);
+            EventBus.Subscribe<InteractionBlockedEvent>(HandleInteractionBlocked);
 
             setupStep = "map and flow configuration";
             BuildFlowAndMap();
             setupStep = "event listeners";
+            ActivateListener(FlowProgress);
             ActivateListener(Dialogue);
+            PrimeInputGuard();
             ActivateListener(ChapterFlow);
             ActivateListener(Flow);
             ActivateListener(root.AddComponent<DialogueItemRewardReceiver>());
@@ -159,6 +164,11 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
     public void ClickPuzzle(string puzzleId)
     {
         interactions[puzzleId].PointerInteract(actor);
+    }
+
+    public bool CanClickPuzzle(string puzzleId)
+    {
+        return interactions[puzzleId].CanPointerInteract(actor);
     }
 
     public void PlaceLadder()
@@ -296,6 +306,7 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
             EventBus.Unsubscribe<DialogueEndedEvent>(HandleDialogueEnded);
             EventBus.Unsubscribe<DialogueStartedEvent>(HandleDialogueStarted);
             EventBus.Unsubscribe<ChapterCompletedEvent>(HandleChapterCompleted);
+            EventBus.Unsubscribe<InteractionBlockedEvent>(HandleInteractionBlocked);
             for (int i = listeners.Count - 1; i >= 0; i--)
             {
                 if (listeners[i] != null)
@@ -393,6 +404,8 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
         SetReference(LadderPlacement, "ladderPuzzle", puzzles["attic_ladder"]);
         SetReference(LadderPlacement, "brokenParts", CreateChild("LadderDebris"));
         SetReference(LadderPlacement, "completeLadder", CreateChild("PlacedLadder"));
+        // Flow tests use synthetic geometry; never retain a guard from the prefab asset's scene.
+        SetReference(LadderPlacement, "placementGuard", null);
         SetReference(LadderPlacement, "placementAnchor", interactions["attic_door"].transform);
         SetReference(LadderPlacement, "flowDefinition", flowDefinition);
         SetField(LadderPlacement, "playerTransform", actor.transform);
@@ -478,6 +491,11 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
         {
             ChapterCompletedCount++;
         }
+    }
+
+    private void HandleInteractionBlocked(InteractionBlockedEvent eventData)
+    {
+        blockedMessages.Add(eventData.Message);
     }
 
     private static void SetReference(Object target, string name, Object value)

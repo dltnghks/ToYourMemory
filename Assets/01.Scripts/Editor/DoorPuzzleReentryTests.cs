@@ -51,7 +51,7 @@ public sealed class DoorPuzzleReentryTests
         typeof(GameServices).GetField("puzzleProgress", PrivateStatic).SetValue(null, progress);
         definition = Object.Instantiate(AssetDatabase.LoadAssetAtPath<PuzzleDefinition>(
             "Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Puzzle/Attic_Door.asset"));
-        knob = definition.StartRequirements[0].Item;
+        knob = new SerializedObject(definition.PopupPrefab).FindProperty("doorknobItem").objectReferenceValue as ItemDefinition;
         driver = AssetDatabase.LoadAssetAtPath<ItemDefinition>(
             "Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Inventory/Attic_Driver.asset");
         Assert.That(driver, Is.Not.Null);
@@ -116,17 +116,22 @@ public sealed class DoorPuzzleReentryTests
     }
 
     [Test]
-    public void FreshDoor_StillRequiresAnOwnedKnob()
+    public void FreshDoor_OpensWithoutKnobAndRequiresInstallationInsidePopup()
     {
-        Assert.That(controller.CanOpenPuzzle(null), Is.False);
-        inventory.AddItem(knob);
         Assert.That(controller.CanOpenPuzzle(null), Is.True);
+        Assert.That(controller.OpenPuzzle(null), Is.True);
+        Assert.That(popup.HasDoorknob, Is.False);
+        DoorKnobPoint point = popup.GetComponentsInChildren<DoorKnobPoint>(true)[0];
+        Assert.That(Invoke(popup, "TryRepairPoint", point, driver), Is.False);
+        Assert.That(controller.State, Is.EqualTo(PuzzleState.InProgress));
+        controller.ClosePuzzle();
     }
 
     [TestCase("doorknob", "wrong_slot")]
     [TestCase("another_piece", "installed")]
     public void UnrelatedPlacement_DoesNotSatisfyTheKnobRequirement(string piece, string slot)
     {
+        SetKnobRequirement(1);
         progress.SavePlacement(controller.PuzzleId, piece, slot);
         Assert.That(controller.CanOpenPuzzle(null), Is.False);
     }
@@ -134,6 +139,7 @@ public sealed class DoorPuzzleReentryTests
     [Test]
     public void InstalledKnob_DoesNotBypassOtherRequiredItems()
     {
+        SetKnobRequirement(1);
         SerializedObject settings = new SerializedObject(definition);
         SerializedProperty requirements = settings.FindProperty("startRequirements");
         requirements.arraySize = 2;
@@ -148,10 +154,7 @@ public sealed class DoorPuzzleReentryTests
     [Test]
     public void InstalledKnob_SatisfiesOnlyOneRequiredKnob()
     {
-        SerializedObject settings = new SerializedObject(definition);
-        settings.FindProperty("startRequirements").GetArrayElementAtIndex(0)
-            .FindPropertyRelative("quantity").intValue = 2;
-        settings.ApplyModifiedPropertiesWithoutUndo();
+        SetKnobRequirement(2);
         progress.SavePlacement(controller.PuzzleId, DoorPuzzlePopup.DoorknobPlacementId, DoorPuzzlePopup.DoorknobSlotId);
         Assert.That(controller.CanOpenPuzzle(null), Is.False);
         inventory.AddItem(knob);
@@ -161,6 +164,7 @@ public sealed class DoorPuzzleReentryTests
     [Test]
     public void InstalledKnob_DoesNotBypassRequirementsForAnotherPopup()
     {
+        SetKnobRequirement(1);
         SerializedObject settings = new SerializedObject(definition);
         PuzzleDefinition ladder = AssetDatabase.LoadAssetAtPath<PuzzleDefinition>(
             "Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Puzzle/Attic_Ladder.asset");
@@ -171,12 +175,17 @@ public sealed class DoorPuzzleReentryTests
     }
 
     [Test]
-    public void ResettingProgress_RequiresAnOwnedKnobAgain()
+    public void ResettingProgress_AllowsEntryAndClearsInstalledKnob()
     {
         InstallKnob(true);
         controller.ClosePuzzle();
         controller.ResetProgressToAvailable();
-        Assert.That(controller.CanOpenPuzzle(null), Is.False);
+        Assert.That(controller.CanOpenPuzzle(null), Is.True);
+        Assert.That(controller.OpenPuzzle(null), Is.True);
+        Assert.That(popup.HasDoorknob, Is.False);
+        Assert.That(popup.GetComponentsInChildren<DoorKnobPoint>(true)[0].IsRepaired, Is.False);
+        Assert.That(inventory.HasItem(knob), Is.False);
+        controller.ClosePuzzle();
     }
 
     [Test]
@@ -195,6 +204,16 @@ public sealed class DoorPuzzleReentryTests
         Assert.That(popup.GetComponentsInChildren<DoorKnobPoint>(true)[0].IsRepaired, Is.True);
         Assert.That(inventory.HasItem(knob), Is.False);
         controller.ClosePuzzle();
+    }
+
+    private void SetKnobRequirement(int quantity)
+    {
+        SerializedObject settings = new SerializedObject(definition);
+        SerializedProperty requirements = settings.FindProperty("startRequirements");
+        requirements.arraySize = 1;
+        requirements.GetArrayElementAtIndex(0).FindPropertyRelative("item").objectReferenceValue = knob;
+        requirements.GetArrayElementAtIndex(0).FindPropertyRelative("quantity").intValue = quantity;
+        settings.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private PuzzleController CreateController()
