@@ -4,13 +4,24 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class CameraOccluder : MonoBehaviour
 {
-    [Tooltip("Disable for invisible boundaries and floors that must remain opaque.")]
+    private enum CameraCollisionMode
+    {
+        FollowFade = 0,
+        Block = 1,
+        Ignore = 2
+    }
+
+    [Tooltip("Fade the mapped visuals when they obstruct the player. Camera collision is configured separately.")]
     [SerializeField] private bool fadeEnabled = true;
     [Tooltip("Visuals affected by this collision group, even when stored in another hierarchy.")]
     [SerializeField] private Renderer[] renderers = new Renderer[0];
+    [Tooltip("Block or ignore camera collision independently of fading. Follow Fade preserves existing settings: faded groups do not block the camera.")]
+    [SerializeField] private CameraCollisionMode cameraCollision = CameraCollisionMode.FollowFade;
 
     public bool FadeEnabled => fadeEnabled;
     public IReadOnlyList<Renderer> Renderers => renderers;
+    public bool BlocksCamera => cameraCollision == CameraCollisionMode.Block ||
+        (cameraCollision == CameraCollisionMode.FollowFade && !fadeEnabled);
 
     public void CollectRenderers(HashSet<Renderer> results, Transform ignoredRoot)
     {

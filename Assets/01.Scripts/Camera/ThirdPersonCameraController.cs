@@ -30,7 +30,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     [SerializeField, Min(0.1f)] private float maximumDistance = 2.5f;
 
     [Header("Obstacle Avoidance")]
-    [Tooltip("Solid collision layers that the camera cannot pass through. Player and interaction triggers are ignored.")]
+    [Tooltip("Solid collision layers that the camera cannot pass through. CameraOccluder groups set to Ignore, Player and interaction triggers are ignored.")]
     [SerializeField] private LayerMask collisionLayers = 1;
     [SerializeField, Min(0.01f)] private float collisionRadius = 0.08f;
     [Tooltip("Begin pulling in before the camera reaches a wall, leaving room for a smooth transition.")]
@@ -349,13 +349,8 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     {
         orbitTarget.rotation = Quaternion.Euler(orbitPitch, orbitYaw, 0f);
         thirdPersonFollow.CameraDistance = zoomDistance;
-        thirdPersonFollow.AvoidObstacles.Enabled = true;
-        thirdPersonFollow.AvoidObstacles.CollisionFilter = collisionLayers;
-        thirdPersonFollow.AvoidObstacles.IgnoreTag = "Player";
-        thirdPersonFollow.AvoidObstacles.CameraRadius = collisionRadius;
-        thirdPersonFollow.AvoidObstacles.DampingIntoCollision = 0f;
-        // Distance smoothing belongs to CameraMinimumDistanceResolver.
-        thirdPersonFollow.AvoidObstacles.DampingFromCollision = 0f;
+        // The built-in solver cannot filter CameraOccluder groups. The resolver owns collision and smoothing.
+        thirdPersonFollow.AvoidObstacles.Enabled = false;
     }
 
     private bool CanReadInput()
