@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -32,13 +33,15 @@ public sealed class UIParticleEffect : MonoBehaviour
     private UnityEngine.UI.RawImage outputImage;
     private Material outputMaterial;
     private int renderSlot = -1;
+    private int lastRenderedFrame = -1;
     private bool isPlaying;
+    private bool isWarmedUp;
 
     public bool IsPlaying => isPlaying;
 
     public void Configure(GameObject prefab, Material compositeTemplate, float scale, float prewarm = 0f, int resolution = 512, float padding = 0f)
     {
-        Stop();
+        ReleaseResources();
         effectPrefab = prefab;
         compositeMaterial = compositeTemplate;
         effectScale = Mathf.Max(0.01f, scale);
@@ -50,11 +53,43 @@ public sealed class UIParticleEffect : MonoBehaviour
     public void Play()
     {
         Stop();
-        if (!Application.isPlaying || !isActiveAndEnabled || !CreateRuntimeResources())
+        if (!Application.isPlaying || !isActiveAndEnabled || !Prepare())
         {
             return;
         }
 
+        StartPlayback();
+    }
+
+    public bool Prepare()
+    {
+        return Application.isPlaying && CreateRuntimeResources();
+    }
+
+    public IEnumerator WarmUp()
+    {
+        if (isPlaying || isWarmedUp || !Prepare())
+        {
+            yield break;
+        }
+
+        try
+        {
+            StartPlayback();
+            // Let the real capture and composite render once behind the loading fade.
+            yield return null;
+            isWarmedUp = true;
+        }
+        finally
+        {
+            Stop();
+        }
+    }
+
+    private void StartPlayback()
+    {
+        runtimeRoot.SetActive(true);
+        outputImage.gameObject.SetActive(true);
         for (int i = 0; i < particleSystems.Length; i++)
         {
             ParticleSystem system = particleSystems[i];
@@ -68,7 +103,40 @@ public sealed class UIParticleEffect : MonoBehaviour
 
     public void Stop()
     {
+        StopPlayback();
+    }
+
+    private void StopPlayback()
+    {
         isPlaying = false;
+        lastRenderedFrame = -1;
+        for (int i = 0; i < particleSystems.Length; i++)
+        {
+            if (particleSystems[i] != null)
+            {
+                particleSystems[i].Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
+        }
+
+        if (outputImage != null)
+        {
+            outputImage.gameObject.SetActive(false);
+        }
+
+        if (runtimeRoot != null)
+        {
+            runtimeRoot.SetActive(false);
+        }
+
+        if (renderCamera != null)
+        {
+            renderCamera.targetTexture = null;
+        }
+    }
+
+    public void ReleaseResources()
+    {
+        StopPlayback();
         if (outputImage != null)
         {
             outputImage.texture = null;
@@ -97,6 +165,7 @@ public sealed class UIParticleEffect : MonoBehaviour
         }
 
         renderSlot = -1;
+        lastRenderedFrame = -1;
         renderRequest.destination = null;
         particleSystems = Array.Empty<ParticleSystem>();
         runtimeRoot = null;
@@ -106,6 +175,7 @@ public sealed class UIParticleEffect : MonoBehaviour
         whiteTexture = null;
         outputImage = null;
         outputMaterial = null;
+        isWarmedUp = false;
     }
 
     private void OnDisable()
@@ -115,7 +185,7 @@ public sealed class UIParticleEffect : MonoBehaviour
 
     private void OnDestroy()
     {
-        Stop();
+        ReleaseResources();
     }
 
     private void LateUpdate()
@@ -139,6 +209,19 @@ public sealed class UIParticleEffect : MonoBehaviour
 
     private bool CreateRuntimeResources()
     {
+        effectRect = (RectTransform)transform;
+        GetCaptureSize(out int pixelWidth, out int pixelHeight);
+        if (runtimeRoot != null && sourceInstance != null && renderCamera != null && outputImage != null &&
+            outputMaterial != null && blackTexture != null && whiteTexture != null &&
+            blackTexture.IsCreated() && whiteTexture.IsCreated() &&
+            blackTexture.width == pixelWidth && blackTexture.height == pixelHeight &&
+            whiteTexture.width == pixelWidth && whiteTexture.height == pixelHeight)
+        {
+            UpdateCameraBounds();
+            return true;
+        }
+
+        ReleaseResources();
         if (effectPrefab == null || compositeMaterial == null)
         {
             Debug.LogWarning("UI particle camera effect requires a source prefab and a composite material.", this);
@@ -151,7 +234,6 @@ public sealed class UIParticleEffect : MonoBehaviour
             return false;
         }
 
-        effectRect = (RectTransform)transform;
         renderSlot = AcquireRenderSlot();
         runtimeRoot = new GameObject(name + " VFX Camera Source (Runtime)");
         runtimeRoot.hideFlags = HideFlags.DontSave;
@@ -190,7 +272,7 @@ public sealed class UIParticleEffect : MonoBehaviour
         if (particleSystems.Length == 0)
         {
             Debug.LogWarning("UI particle source contains no active particle systems.", this);
-            Stop();
+            ReleaseResources();
             return false;
         }
 
@@ -213,10 +295,6 @@ public sealed class UIParticleEffect : MonoBehaviour
         cameraData.requiresColorOption = CameraOverrideOption.Off;
         cameraData.requiresDepthOption = CameraOverrideOption.Off;
 
-        float width = Mathf.Max(1f, effectRect.rect.width + 2f * capturePadding);
-        float height = Mathf.Max(1f, effectRect.rect.height + 2f * capturePadding);
-        int pixelWidth = width >= height ? textureResolution : Mathf.Max(1, Mathf.RoundToInt(textureResolution * width / height));
-        int pixelHeight = height >= width ? textureResolution : Mathf.Max(1, Mathf.RoundToInt(textureResolution * height / width));
         blackTexture = CreateTexture(pixelWidth, pixelHeight, " Black Capture");
         whiteTexture = CreateTexture(pixelWidth, pixelHeight, " White Capture");
         outputMaterial = new Material(compositeMaterial);
@@ -238,13 +316,23 @@ public sealed class UIParticleEffect : MonoBehaviour
         outputImage.material = outputMaterial;
         outputImage.raycastTarget = false;
         UpdateCameraBounds();
-        runtimeRoot.SetActive(true);
+        StopPlayback();
         return true;
+    }
+
+    private void GetCaptureSize(out int pixelWidth, out int pixelHeight)
+    {
+        float width = Mathf.Max(1f, effectRect.rect.width + 2f * capturePadding);
+        float height = Mathf.Max(1f, effectRect.rect.height + 2f * capturePadding);
+        pixelWidth = width >= height ? textureResolution : Mathf.Max(1, Mathf.RoundToInt(textureResolution * width / height));
+        pixelHeight = height >= width ? textureResolution : Mathf.Max(1, Mathf.RoundToInt(textureResolution * height / width));
     }
 
     private void RenderFrame()
     {
-        if (renderCamera == null || blackTexture == null || whiteTexture == null)
+        int frame = Time.frameCount;
+        // Play renders immediately, so LateUpdate must not capture the same effect again this frame.
+        if (renderCamera == null || blackTexture == null || whiteTexture == null || lastRenderedFrame == frame)
         {
             return;
         }
@@ -260,6 +348,7 @@ public sealed class UIParticleEffect : MonoBehaviour
             renderCamera.backgroundColor = Color.white;
             renderRequest.destination = whiteTexture;
             RenderPipeline.SubmitRenderRequest(renderCamera, renderRequest);
+            lastRenderedFrame = frame;
         }
         finally
         {

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -11,7 +12,7 @@ public sealed class ItemAcquiredPopupVfx : MonoBehaviour
 
     public void Configure(UIParticleEffect acquisitionBurst, UIParticleEffect iconGlow)
     {
-        Stop();
+        ReleaseResources();
         this.acquisitionBurst = acquisitionBurst;
         this.iconGlow = iconGlow;
     }
@@ -26,6 +27,31 @@ public sealed class ItemAcquiredPopupVfx : MonoBehaviour
     {
         acquisitionBurst?.Stop();
         iconGlow?.Stop();
+    }
+
+    public void Prepare()
+    {
+        iconGlow?.Prepare();
+        acquisitionBurst?.Prepare();
+    }
+
+    public IEnumerator WarmUp()
+    {
+        if (iconGlow != null)
+        {
+            yield return iconGlow.WarmUp();
+        }
+
+        if (acquisitionBurst != null)
+        {
+            yield return acquisitionBurst.WarmUp();
+        }
+    }
+
+    public void ReleaseResources()
+    {
+        acquisitionBurst?.ReleaseResources();
+        iconGlow?.ReleaseResources();
     }
 
     private void OnEnable()

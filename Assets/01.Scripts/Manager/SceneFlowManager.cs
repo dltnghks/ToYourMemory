@@ -782,6 +782,10 @@ public sealed class SceneFlowManager : MonoBehaviour
                     onLoaded?.Invoke(false);
                     yield break;
                 }
+                if (uiManager != null)
+                {
+                    yield return uiManager.WarmUpItemAcquiredPopup();
+                }
                 foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
                 {
                     foreach (FlowSystem flow in root.GetComponentsInChildren<FlowSystem>(true)) { flow.CompleteChapterEntry(entryMode); }
