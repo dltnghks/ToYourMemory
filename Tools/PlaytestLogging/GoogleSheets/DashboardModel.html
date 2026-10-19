@@ -293,10 +293,38 @@ const PlaytestAnalytics = (() => {
 
   function timelineWindow(duration, range = null) {
     const maximum = Math.max(1, Number.isFinite(duration) ? duration : 0);
-    if (!range) return { start: 0, end: maximum };
-    const width = Math.min(maximum, Math.max(Math.min(5, maximum), range.end - range.start));
-    const start = Math.max(0, Math.min(maximum - width, range.start));
+    return comparisonWindow({ start: 0, end: maximum }, range);
+  }
+
+  function comparisonWindow(bounds, range = null) {
+    const minimum = bounds.start, maximum = Math.max(bounds.end, minimum + 1);
+    if (!range) return { start: minimum, end: maximum };
+    const total = maximum - minimum;
+    const width = Math.min(total, Math.max(Math.min(5, total), range.end - range.start));
+    const start = Math.max(minimum, Math.min(maximum - width, range.start));
     return { start, end: start + width };
+  }
+
+  function compareTimelines(sessions, filters = {}, anchorPuzzle = '') {
+    const included = [], omitted = [], anchors = new Set(), puzzles = new Map();
+    let start = 0, end = 0;
+    for (const session of new Map(sessions.map(item => [item.id, item])).values()) {
+      const graph = timelineGraph(session, filters);
+      graph.puzzles.forEach(puzzle => anchors.add(puzzle.id));
+      const anchor = anchorPuzzle ? graph.visits.find(visit => visit.puzzleId === anchorPuzzle) : null;
+      if (anchorPuzzle && !anchor) { omitted.push(session.id); continue; }
+      const offset = anchor ? anchor.start : 0;
+      const shifted = { session, offset, usedUtc: graph.usedUtc,
+        visits: graph.visits.map(visit => ({ ...visit, start: visit.start - offset, end: visit.end - offset,
+          solvedAt: visit.solvedAt === null ? null : visit.solvedAt - offset })),
+        markers: graph.markers.map(marker => ({ ...marker, time: marker.time - offset })),
+        points: graph.points.map(point => ({ ...point, time: point.time - offset })) };
+      included.push(shifted);
+      graph.puzzles.forEach(puzzle => { if (!puzzles.has(puzzle.key)) puzzles.set(puzzle.key, puzzle); });
+      if (offset > 0) start = Math.min(start, -offset);
+      end = Math.max(end, graph.duration - offset);
+    }
+    return { sessions: included, omitted, anchors: Array.from(anchors), puzzles: Array.from(puzzles.values()), start, end };
   }
 
   function timelineClusters(markers, range, width) {
@@ -419,7 +447,7 @@ const PlaytestAnalytics = (() => {
     }
   }
 
-  return { parsePayloads, selectSessions, puzzleStats, issues, timeline, timelineGraph, timelineWindow, timelineClusters,
+  return { parsePayloads, selectSessions, puzzleStats, issues, timeline, timelineGraph, timelineWindow, timelineClusters, compareTimelines, comparisonWindow,
     parseCsv, label, category, isFailure, percentile, loadSheet, apiEndpoint, readApi };
 })();
 </script>

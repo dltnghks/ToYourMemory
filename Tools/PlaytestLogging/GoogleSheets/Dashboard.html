@@ -72,6 +72,19 @@
     .session:hover { background:#f2f7f4; }
     .session strong { display:block; font-size:12px; margin-bottom:3px; }
     .session-meta { margin-bottom:14px; }
+    .timeline-modes { display:flex; gap:7px; margin-bottom:16px; }
+    .comparison-choice { display:grid; grid-template-columns:18px minmax(0,1fr); gap:8px; align-items:start; cursor:pointer; }
+    .comparison-choice input { margin:4px 0 0; }
+    .comparison-choice:has(input:checked) { background:#f0f7f3; }
+    .comparison-choice:has(input:disabled) { opacity:.55; cursor:default; }
+    .comparison-picker-actions { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+    .comparison-picker-actions .button { font-size:11px; padding:5px 8px; }
+    .comparison-toolbar { display:flex; align-items:end; gap:12px; flex-wrap:wrap; margin:15px 0; }
+    .comparison-toolbar select { max-width:300px; }
+    .comparison-legend { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:7px; margin-bottom:10px; }
+    .comparison-session { border:1px solid var(--line); border-radius:6px; padding:9px 11px; background:#fff; color:var(--ink); text-align:left; }
+    .comparison-session:hover,.comparison-session[aria-pressed=true] { background:var(--soft); }
+    .comparison-session strong { font-size:12px; }
     .timeline-toolbar { display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
     .timeline-toolbar label { font-size:12px; }
     .timeline-graph { margin:18px 0; }
@@ -181,6 +194,7 @@
       <li>오프라인으로 확인하려면 시트의 Events 탭을 선택한 뒤 <b>파일 → 다운로드 → 쉼표로 구분된 값(.csv)</b>을 불러오세요.</li>
       <li>처음 연결할 때는 전체를 읽고, 시트 새로고침은 추가된 행만 읽습니다. 원본을 직접 편집했다면 전체 다시 읽기를 누르세요. 조회 횟수와 소요 시간을 화면에 표시합니다.</li></ol>
       <p>세션 타임라인에서 퍼즐 방문 막대와 주요 행동 점을 클릭하면 상세·전후 로그를 볼 수 있습니다. 확대·축소·이전·다음으로 시간을 탐색합니다. 점선은 종료 미수신 구간으로 실제 이탈을 뜻하지 않습니다. 원본 행동 목록은 펼쳐서 볼 수 있습니다.</p>
+      <p><b>여러 세션 비교</b>에서는 왼쪽에서 최대 6개를 선택해 겹쳐 보거나 나란히 볼 수 있습니다. 플레이 시작 또는 특정 퍼즐 첫 진입을 0초로 정렬합니다. 세션 이름을 눌러 강조하고 막대·점을 클릭해 상세를 확인하세요. 정렬 기준 진입 기록이 없는 세션은 이유를 표시하고 제외합니다.</p>
       <p>기간은 세션 시작일(UTC), 씬·퍼즐은 해당 기록이 있는 세션 기준입니다. 그래프와 퍼즐·실패 통계에는 선택한 씬·퍼즐의 이벤트만 포함합니다. 시간은 앱 비활성 시간을 포함합니다.</p>
       <p>종료 기록이 없다는 사실만으로 충돌을 판단하지 않습니다. 개발용 강제 클리어를 한 번이라도 사용한 세션은 전체를 제외합니다. 원본 Events·Sessions는 수정하지 않습니다.</p>
     </div>

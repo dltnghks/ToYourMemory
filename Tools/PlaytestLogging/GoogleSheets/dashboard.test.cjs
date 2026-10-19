@@ -288,6 +288,101 @@ test('clusters dense points per lane, preserves every sequence, and promotes err
   assert.equal(markers.length, 5);
 });
 
+function comparisonSessions() {
+  return model.parsePayloads([...puzzleEvents(), ...puzzleEvents().map(event => ({ ...event, sessionId: 'b'.repeat(32),
+    elapsedSeconds: event.eventName === 'session_start' ? 0 : event.elapsedSeconds + 50 }))]).sessions;
+}
+
+test('compares sessions on the same elapsed axis while preserving independent visits and event identity', () => {
+  const sessions = comparisonSessions(), before = JSON.stringify(sessions);
+  const comparison = model.compareTimelines(sessions);
+  assert.equal(comparison.sessions.length, 2);
+  assert.equal(comparison.start, 0);
+  assert.equal(comparison.end, 190);
+  assert.deepEqual(plain(comparison.sessions.map(layer => layer.visits[0].start)), [10, 60]);
+  assert.equal(comparison.puzzles.length, 1);
+  assert.deepEqual(plain(comparison.sessions.map(layer => layer.visits[1].solvedEvent.sequence)), [5, 5]);
+  assert.notEqual(comparison.sessions[0].visits[1].solvedEvent.sessionId, comparison.sessions[1].visits[1].solvedEvent.sessionId);
+  assert.equal(JSON.stringify(sessions), before);
+  assert.equal(model.compareTimelines([sessions[0], sessions[0]]).sessions.length, 1);
+});
+
+test('aligns each session by first puzzle entry and shifts visits, clear, reward and context points together', () => {
+  const comparison = model.compareTimelines(comparisonSessions(), {}, 'attic_ladder');
+  assert.equal(comparison.start, -60);
+  assert.equal(comparison.end, 130);
+  assert.deepEqual(plain(comparison.sessions.map(layer => layer.offset)), [10, 60]);
+  for (const layer of comparison.sessions) {
+    assert.deepEqual(plain(layer.visits.map(visit => [visit.start, visit.end, visit.solvedAt])), [[0, 20, null], [80, 120, 110]]);
+    assert.equal(layer.markers.find(marker => marker.event.eventName === 'puzzle_rewarded').time, 115);
+    assert.equal(layer.points.find(point => point.event.sequence === 2).time, 0);
+  }
+});
+
+test('does not silently align sessions without a puzzle entry to zero', () => {
+  const sessions = model.parsePayloads([...puzzleEvents(), ...puzzleEvents('other_puzzle').map(event => ({ ...event, sessionId: 'b'.repeat(32) }))]).sessions;
+  const comparison = model.compareTimelines(sessions, {}, 'attic_ladder');
+  assert.equal(comparison.sessions.length, 1);
+  assert.deepEqual(plain(comparison.omitted), ['b'.repeat(32)]);
+  assert.deepEqual(plain(comparison.anchors), ['attic_ladder', 'other_puzzle']);
+  assert.equal(comparison.puzzles.some(puzzle => puzzle.id === 'other_puzzle'), false);
+  const empty = model.compareTimelines(sessions, {}, 'not_visited');
+  assert.equal(empty.sessions.length, 0);
+  assert.equal(empty.omitted.length, 2);
+  assert.deepEqual(plain(model.comparisonWindow(empty)), { start: 0, end: 1 });
+});
+
+test('chooses the first visit in the selected scene and keeps scene rows distinct', () => {
+  const sessions = model.parsePayloads([
+    entry(1, 'puzzle_open', { puzzleId: 'ladder', elapsedSeconds: 10, scene: 'Chap_01' }),
+    entry(2, 'puzzle_close', { puzzleId: 'ladder', elapsedSeconds: 30, scene: 'Chap_01' }),
+    entry(3, 'puzzle_open', { puzzleId: 'ladder', elapsedSeconds: 90, scene: 'Chap_02' }),
+    entry(4, 'puzzle_close', { puzzleId: 'ladder', elapsedSeconds: 110, scene: 'Chap_02' })
+  ]).sessions;
+  assert.equal(model.compareTimelines(sessions).puzzles.length, 2);
+  const comparison = model.compareTimelines(sessions, { scene: 'Chap_02', puzzle: 'ladder' }, 'ladder');
+  assert.equal(comparison.sessions[0].offset, 90);
+  assert.equal(comparison.puzzles.length, 1);
+  assert.deepEqual(plain(comparison.sessions[0].visits.map(visit => [visit.start, visit.end])), [[0, 20]]);
+});
+
+test('preserves pre-anchor markers and incomplete or restored visits without inventing clear times', () => {
+  const sessions = model.parsePayloads([
+    entry(1, 'session_start', { elapsedSeconds: 0 }),
+    entry(2, 'item_acquired', { elapsedSeconds: 5, itemId: 'cloth' }),
+    entry(3, 'puzzle_open', { elapsedSeconds: 20, puzzleId: 'repair', result: 'Rewarded' }),
+    entry(4, 'session_end', { elapsedSeconds: 50 })
+  ]).sessions;
+  const comparison = model.compareTimelines(sessions, {}, 'repair'), layer = comparison.sessions[0];
+  assert.equal(layer.markers[0].time, -15);
+  assert.equal(layer.visits[0].status, 'revisit');
+  assert.equal(layer.visits[0].incomplete, true);
+  assert.equal(layer.visits[0].solvedAt, null);
+  assert.equal(layer.visits[0].end, 30);
+});
+
+test('comparison uses the same UTC fallback as individual timelines', () => {
+  const sessions = model.parsePayloads([
+    entry(1, 'session_start', { elapsedSeconds: 0 }),
+    entry(5, 'puzzle_open', { elapsedSeconds: undefined, puzzleId: 'curtain' }),
+    entry(9, 'puzzle_close', { elapsedSeconds: null, puzzleId: 'curtain' })
+  ]).sessions;
+  const layer = model.compareTimelines(sessions, {}, 'curtain').sessions[0];
+  assert.equal(layer.usedUtc, true);
+  assert.equal(layer.offset, 4);
+  assert.equal(layer.visits[0].end, 4);
+});
+
+test('comparison zoom and panning retain negative time and clamp at both session bounds', () => {
+  const bounds = { start: -60, end: 130 };
+  assert.deepEqual(plain(model.comparisonWindow(bounds)), bounds);
+  assert.deepEqual(plain(model.comparisonWindow(bounds, { start: -80, end: -30 })), { start: -60, end: -10 });
+  assert.deepEqual(plain(model.comparisonWindow(bounds, { start: 120, end: 150 })), { start: 100, end: 130 });
+  assert.deepEqual(plain(model.comparisonWindow(bounds, { start: -1, end: 1 })), { start: -1, end: 4 });
+  assert.deepEqual(plain(model.comparisonWindow({ start: -10, end: 0 })), { start: -10, end: 0 });
+  assert.equal(model.compareTimelines([]).sessions.length, 0);
+});
+
 test('parses Sheets CSV with BOM, escaped JSON quotes, commas, CRLF and multiline stacks', () => {
   const payload = JSON.stringify(entry(1, 'diagnostic', { reason: 'a,b "quoted"', stackTrace: 'line one\r\nline two' }));
   const csv = '\uFEFFsession_id,event_name,payload_json\r\n' + 'a,diagnostic,"' + payload.replace(/"/g, '""') + '"\r\n';

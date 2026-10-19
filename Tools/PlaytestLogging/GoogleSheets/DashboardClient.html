@@ -6,7 +6,9 @@
   const state = { data: model.parsePayloads([]), selectedSession: '', selectedSequence: 0, view: 'overview',
     category: '', timelineSearch: '', failuresOnly: false, timelineLimit: 150, sessionLimit: 100, issueLimit: 100, busy: false,
     issueKind: '', selectedIssue: '', lastSource: '', readToken: '', rawPayloads: [], sheetSnapshot: null,
-    graphSession: '', graphRange: null, graphCluster: [], showTimelineList: false };
+    graphSession: '', graphRange: null, graphCluster: [], showTimelineList: false,
+    timelineMode: 'single', comparisonIds: [], comparisonSlots: {}, comparisonAnchor: '', comparisonLayout: 'overlay',
+    comparisonRange: null, comparisonFocus: '', comparisonEvent: null, comparisonCluster: [] };
   const canReadSheet = typeof window.fetch === 'function';
   const filterNames = ['version', 'build', 'scene', 'puzzle', 'from', 'to', 'search', 'excludeAssisted', 'excludeSynthetic', 'excludeRestored', 'endedOnly'];
   const colors = { puzzle: '#18695e', item: '#a17720', flow: '#648157', interaction: '#667a91', diagnostic: '#b0433b', system: '#9aa6a1' };
@@ -17,6 +19,7 @@
   const visitNames = { solved: '클리어', unsolved: '미해결 종료', revisit: '완료 후 재열람', closed: '종료', incomplete: '종료 미수신' };
   const visitColors = { solved: '#18695e', unsolved: '#b07a23', revisit: '#8b9d98', closed: '#708398', incomplete: '#8b9d98' };
   const markerColors = { item: '#9b7018', progress: '#426d9c', warning: '#b07a23', error: '#b0433b' };
+  const comparisonColors = ['#226a94', '#b05f26', '#7851a3', '#25816e', '#af4778', '#687e23'];
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -80,6 +83,8 @@
       state.selectedSequence = 0;
       state.selectedIssue = '';
       state.graphSession = ''; state.graphRange = null; state.graphCluster = []; state.showTimelineList = false;
+      state.timelineMode = 'single'; state.comparisonIds = []; state.comparisonSlots = {}; state.comparisonAnchor = '';
+      state.comparisonRange = null; state.comparisonFocus = ''; state.comparisonEvent = null; state.comparisonCluster = [];
     }
     state.sessionLimit = state.issueLimit = 100;
     for (const view of ['overview', 'sessions', 'puzzles', 'issues']) $(view).replaceChildren();
@@ -230,6 +235,7 @@
     return shorten(event.value, 80);
   }
   function openSession(id, sequence = 0) {
+    state.timelineMode = 'single';
     state.selectedSession = id; state.selectedSequence = sequence; state.category = ''; state.timelineSearch = ''; state.failuresOnly = false;
     state.graphCluster = []; state.showTimelineList = !!sequence;
     if (sequence) state.graphRange = null;
@@ -240,9 +246,9 @@
   }
 
   function graphTime(value) {
-    const tenths = Math.max(0, Math.round(value * 10));
+    const tenths = Math.round(Math.abs(value) * 10);
     const seconds = (tenths % 600) / 10;
-    return Math.floor(tenths / 600) + ':' + String(Math.floor(seconds)).padStart(2, '0') + (seconds % 1 ? '.' + tenths % 10 : '');
+    return (value < 0 && tenths ? '−' : '') + Math.floor(tenths / 600) + ':' + String(Math.floor(seconds)).padStart(2, '0') + (seconds % 1 ? '.' + tenths % 10 : '');
   }
   function svgNode(tag, attributes = {}, text) {
     const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -381,25 +387,247 @@
     return section;
   }
 
+  function setComparisonSelection(ids) {
+    const next = [...new Set(ids)].slice(0, comparisonColors.length), slots = Object.create(null);
+    next.forEach(id => { if (Object.hasOwn(state.comparisonSlots, id)) slots[id] = state.comparisonSlots[id]; });
+    const used = new Set(Object.values(slots));
+    next.forEach(id => {
+      if (!Object.hasOwn(slots, id)) {
+        const slot = comparisonColors.findIndex((_, index) => !used.has(index));
+        slots[id] = slot; used.add(slot);
+      }
+    });
+    state.comparisonIds = next; state.comparisonSlots = slots; state.comparisonRange = null; state.comparisonCluster = [];
+    if (!next.includes(state.comparisonFocus)) state.comparisonFocus = '';
+    if (state.comparisonEvent && !next.includes(state.comparisonEvent.sessionId)) state.comparisonEvent = null;
+  }
+  function comparisonTag(id) { return 'S' + (state.comparisonSlots[id] + 1); }
+  function comparisonColor(id) { return comparisonColors[state.comparisonSlots[id]]; }
+
+  function renderComparison(sessions) {
+    const chosen = state.comparisonIds.map(id => sessions.find(session => session.id === id)).filter(Boolean);
+    const comparison = model.compareTimelines(chosen, filters(), state.comparisonAnchor);
+    if (!comparison.sessions.some(layer => layer.session.id === state.comparisonFocus)) state.comparisonFocus = '';
+    if (state.comparisonEvent && !comparison.sessions.some(layer => layer.session.id === state.comparisonEvent.sessionId)) {
+      state.comparisonEvent = null; state.comparisonCluster = [];
+    }
+    const root = panel('여러 세션 타임라인 비교', '같은 퍼즐·시간축 위에 세션별 색으로 표시합니다. 왼쪽에서 최대 6개 세션을 선택하세요.');
+    if (!chosen.length) { root.appendChild(empty('비교할 세션을 왼쪽에서 선택해 주세요.')); return root; }
+    const toolbar = node('div', 'comparison-toolbar');
+    const alignment = node('select'); alignment.id = 'comparison-anchor';
+    alignment.add(new Option('플레이 시작 = 0초', ''));
+    comparison.anchors.forEach(id => alignment.add(new Option((puzzleNames[id] || id) + ' 첫 진입 = 0초', id)));
+    if (state.comparisonAnchor && !comparison.anchors.includes(state.comparisonAnchor)) alignment.add(new Option((puzzleNames[state.comparisonAnchor] || state.comparisonAnchor) + ' (진입 기록 없음)', state.comparisonAnchor));
+    alignment.value = state.comparisonAnchor;
+    alignment.addEventListener('change', () => {
+      state.comparisonAnchor = alignment.value; state.comparisonRange = null; state.comparisonCluster = [];
+      renderSessions(sessions); $('comparison-anchor')?.focus({ preventScroll: true });
+    });
+    const layout = node('select'); layout.id = 'comparison-layout';
+    layout.add(new Option('겹쳐 보기', 'overlay')); layout.add(new Option('세션별 나란히 보기', 'separate')); layout.value = state.comparisonLayout;
+    layout.addEventListener('change', () => { state.comparisonLayout = layout.value; renderSessions(sessions); $('comparison-layout')?.focus({ preventScroll: true }); });
+    append(toolbar, append(node('label', 'field'), document.createTextNode('시간 정렬 기준'), alignment),
+      append(node('label', 'field'), document.createTextNode('표시 방식'), layout));
+    root.appendChild(toolbar);
+    const legend = node('div', 'comparison-legend');
+    chosen.forEach(session => {
+      const focused = state.comparisonFocus === session.id;
+      const pick = button('', () => { state.comparisonFocus = focused ? '' : session.id; renderSessions(sessions); $('comparison-legend-' + session.id)?.focus({ preventScroll: true }); }, 'comparison-session');
+      pick.id = 'comparison-legend-' + session.id; pick.style.borderLeft = '4px solid ' + comparisonColor(session.id);
+      pick.setAttribute('aria-pressed', String(focused)); pick.title = session.id + ' · ' + time(session.startedAt) + ' · ' + session.build;
+      append(pick, node('strong', '', comparisonTag(session.id) + ' · ' + session.id.slice(0, 10)),
+        node('div', 'sub', session.version + ' · ' + formatSeconds(session.duration) + ' · ' + time(session.startedAt)),
+        comparison.omitted.includes(session.id) && badge('정렬 기준 진입 기록 없음', 'warn'));
+      legend.appendChild(pick);
+    });
+    root.appendChild(legend);
+    append(root, node('p', 'sub', '색 = 세션 · ◆ = 클리어 · × = 미해결 종료 · 점선 = 종료 미수신/시간 불일치 · 점의 붉은 테두리 = 실패·오류, 황색 = 경고'),
+      node('p', 'sub', '세션 이름을 누르면 해당 색을 강조합니다. 다시 누르면 모두 표시합니다. 상단 씬·퍼즐 필터를 적용하며 필터에서 제외된 세션은 비교 선택에서 해제됩니다.'));
+    if (comparison.omitted.length) root.appendChild(node('div', 'notice', '정렬 기준 퍼즐의 진입 로그가 없는 ' + comparison.omitted.map(comparisonTag).join(', ') + '은 그래프에서 제외했습니다. 다른 기준을 선택하면 다시 비교할 수 있습니다.'));
+    if (!comparison.sessions.length) { root.appendChild(empty('선택한 기준으로 정렬할 세션이 없습니다.')); return root; }
+    if (!comparison.sessions.some(layer => layer.visits.length || layer.markers.length)) { root.appendChild(empty('선택한 씬·퍼즐에 비교할 방문·주요 행동이 없습니다. 단일 세션의 원본 행동 목록을 확인해 주세요.')); return root; }
+    if (comparison.sessions.length < 2) root.appendChild(node('p', 'sub', '현재 표시 가능한 세션은 1개입니다. 2개 이상 선택하면 차이를 비교할 수 있습니다.'));
+    const range = model.comparisonWindow(comparison, state.comparisonRange), span = range.end - range.start;
+    const bounds = model.comparisonWindow(comparison), total = bounds.end - bounds.start;
+    const controls = node('div', 'graph-controls');
+    function setRange(next, focusId) {
+      state.comparisonRange = next; state.comparisonCluster = [];
+      renderSessions(sessions); $(focusId)?.focus({ preventScroll: true });
+    }
+    function selectEvent(layer, event, cluster = []) {
+      state.comparisonEvent = { sessionId: layer.session.id, sequence: event.sequence };
+      state.comparisonFocus = layer.session.id; state.comparisonCluster = cluster;
+      renderSessions(sessions);
+      const target = $(cluster.length > 1 ? 'comparison-cluster' : 'event-detail');
+      target?.scrollIntoView({ block: 'nearest' }); target?.focus({ preventScroll: true });
+    }
+    const selectedLayer = comparison.sessions.find(layer => layer.session.id === state.comparisonEvent?.sessionId);
+    const selectedPoint = selectedLayer?.points.find(point => point.event.sequence === state.comparisonEvent.sequence);
+    const center = selectedPoint && selectedPoint.time >= range.start && selectedPoint.time <= range.end ? selectedPoint.time :
+      state.comparisonAnchor && range.start <= 0 && range.end >= 0 ? 0 : (range.start + range.end) / 2;
+    function control(label, id, callback, disabled) {
+      const pick = button(label, callback, 'button'); pick.id = id; pick.disabled = disabled; return pick;
+    }
+    append(controls, node('strong', '', comparison.sessions.length + '개 세션 비교'), node('span', 'sub graph-range', graphTime(range.start) + ' – ' + graphTime(range.end)),
+      control('전체', 'comparison-all', () => setRange(null, 'comparison-all'), false),
+      control('확대 +', 'comparison-zoom-in', () => setRange(model.comparisonWindow(comparison, { start: center - span / 4, end: center + span / 4 }), 'comparison-zoom-in'), span <= Math.min(5, total)),
+      control('축소 −', 'comparison-zoom-out', () => setRange(model.comparisonWindow(comparison, { start: center - span, end: center + span }), 'comparison-zoom-out'), span >= total),
+      control('← 이전', 'comparison-prev', () => setRange(model.comparisonWindow(comparison, { start: range.start - span * .75, end: range.end - span * .75 }), 'comparison-prev'), range.start <= bounds.start),
+      control('다음 →', 'comparison-next', () => setRange(model.comparisonWindow(comparison, { start: range.start + span * .75, end: range.end + span * .75 }), 'comparison-next'), range.end >= bounds.end));
+    root.appendChild(controls);
+    root.appendChild(node('p', 'sub', state.comparisonAnchor ? '각 세션의 해당 퍼즐 첫 진입이 0초입니다. 기준 전 행동은 음수, 이후는 양수로 표시합니다.' : '각 세션의 플레이 시작을 0초로 맞춥니다. 실제 UTC 시작 시각은 세션 이름 아래에 표시합니다.'));
+    const left = 160, width = 810, top = 42, separate = state.comparisonLayout === 'separate';
+    const rowHeight = separate ? Math.max(58, comparison.sessions.length * 24 + 16) : 58;
+    const lanes = [{ key: 'item', label: '아이템 획득·사용' }, { key: 'progress', label: '진행 조건·보상' }, { key: 'issue', label: '실패·오류·경고' }];
+    const rows = [...comparison.puzzles.map(puzzle => ({ ...puzzle, label: puzzleNames[puzzle.id] || puzzle.id })), ...lanes];
+    const bottom = top + rows.length * rowHeight;
+    const x = value => left + (Math.min(range.end, Math.max(range.start, value)) - range.start) / span * width;
+    const y = (row, index) => top + row * rowHeight + (separate ? 8 + index * 24 : 12 + index * 3);
+    const axis = svgNode('svg', { viewBox: '0 0 1000 36', class: 'graph-axis-svg', 'aria-hidden': true });
+    const svg = svgNode('svg', { viewBox: '0 36 1000 ' + (bottom - 1), class: 'graph-svg comparison-svg', role: 'group', 'aria-label': '여러 세션의 퍼즐 방문과 주요 행동 비교' });
+    rows.forEach((row, index) => {
+      svg.appendChild(svgNode('rect', { x: 0, y: top + index * rowHeight, width: 1000, height: rowHeight, fill: index % 2 ? '#f5f8f6' : '#fff' }));
+      svg.appendChild(svgNode('line', { x1: left, x2: left + width, y1: top + (index + 1) * rowHeight, y2: top + (index + 1) * rowHeight, stroke: '#e3eae6' }));
+      const label = svgNode('g'); label.appendChild(svgNode('title', {}, [row.id, row.scene, row.label].filter(Boolean).join(' · ')));
+      label.appendChild(svgNode('text', { x: 12, y: top + index * rowHeight + rowHeight / 2 - (row.id ? 3 : -4), class: 'graph-label' }, shorten(row.label, 17)));
+      if (row.id) label.appendChild(svgNode('text', { x: 12, y: top + index * rowHeight + rowHeight / 2 + 12, class: 'graph-id' }, shorten(row.id, 22)));
+      if (separate) comparison.sessions.forEach((layer, slot) => label.appendChild(svgNode('text', { x: left - 9, y: y(index, slot) + 13, 'text-anchor': 'end', fill: comparisonColor(layer.session.id), 'font-size': 10 }, comparisonTag(layer.session.id))));
+      svg.appendChild(label);
+    });
+    for (let tick = 0; tick <= 5; tick++) {
+      const value = range.start + span * tick / 5;
+      append(svg, svgNode('line', { x1: x(value), x2: x(value), y1: top - 7, y2: bottom, stroke: '#dce5e1', 'stroke-dasharray': '3 4' }));
+      axis.appendChild(svgNode('text', { x: x(value), y: 20, 'text-anchor': 'middle', class: 'graph-tick' }, graphTime(value)));
+    }
+    if (range.start <= 0 && range.end >= 0) {
+      svg.appendChild(svgNode('line', { x1: x(0), x2: x(0), y1: top - 7, y2: bottom, stroke: '#617572', 'stroke-width': 1.5 }));
+      axis.appendChild(svgNode('text', { x: x(0), y: 33, 'text-anchor': 'middle', class: 'graph-id' }, '정렬 기준'));
+    }
+    if (selectedPoint && selectedPoint.time >= range.start && selectedPoint.time <= range.end) svg.appendChild(svgNode('line', { x1: x(selectedPoint.time), x2: x(selectedPoint.time), y1: top - 7, y2: bottom, stroke: '#263e38', 'stroke-dasharray': '5 4' }));
+    const rowIndex = new Map(comparison.puzzles.map((puzzle, index) => [puzzle.key, index]));
+    const layers = comparison.sessions.map((layer, index) => ({ ...layer, index })).sort((a, b) => Number(a.session.id === state.comparisonFocus) - Number(b.session.id === state.comparisonFocus));
+    layers.forEach(layer => {
+      const id = layer.session.id, tag = comparisonTag(id), color = comparisonColor(id);
+      const focused = !state.comparisonFocus || state.comparisonFocus === id;
+      const group = svgNode('g', { class: 'comparison-layer', 'data-session-id': id, opacity: focused ? 1 : .16, 'pointer-events': focused ? 'auto' : 'none' });
+      const isSelected = event => state.comparisonEvent?.sessionId === id && state.comparisonEvent.sequence === event.sequence;
+      layer.visits.filter(visit => visit.end >= range.start && visit.start <= range.end).forEach(visit => {
+        const event = visit.solvedEvent || visit.closeEvent || visit.openEvent;
+        const text = tag + ' · ' + (puzzleNames[visit.puzzleId] || visit.puzzleId) + ' · ' + visit.number + '번째 방문 · ' + graphTime(visit.start) + ' – ' + graphTime(visit.end) +
+          ' · ' + formatSeconds(visit.end - visit.start) + ' · ' + visitNames[visit.status] + (visit.incomplete ? ' · 종료 미수신' : '') + (visit.clockReversed ? ' · 시간 순서 불일치' : '');
+        const pick = graphPick(text, () => selectEvent(layer, event), [visit.openEvent, visit.solvedEvent, visit.closeEvent].some(item => item && isSelected(item)));
+        const barWidth = Math.max(4, x(visit.end) - x(visit.start)), barX = Math.min(x(visit.start), left + width - barWidth), barY = y(rowIndex.get(visit.key), layer.index);
+        append(pick, svgNode('rect', { x: barX, y: barY - 2, width: Math.max(10, barWidth), height: 22, fill: 'transparent', class: 'graph-hit' }),
+          svgNode('rect', { x: barX, y: barY, width: barWidth, height: 18, rx: 3, fill: color, 'fill-opacity': visit.incomplete || visit.clockReversed ? .12 : separate ? .65 : .23,
+            stroke: color, 'stroke-width': 1.6, 'stroke-dasharray': visit.incomplete || visit.clockReversed ? '4 3' : 'none' }));
+        if (barWidth > 36) pick.appendChild(svgNode('text', { x: barX + 5, y: barY + 12, fill: separate ? '#fff' : color, 'font-size': 10, 'pointer-events': 'none' }, tag));
+        if (visit.status === 'unsolved' && barWidth > 18) pick.appendChild(svgNode('text', { x: barX + barWidth - 6, y: barY + 13, 'text-anchor': 'middle', fill: color, 'font-size': 13, 'pointer-events': 'none' }, '×'));
+        if (visit.solvedEvent && visit.solvedAt >= range.start && visit.solvedAt <= range.end) pick.appendChild(svgNode('path', { d: 'M ' + x(visit.solvedAt) + ' ' + (barY - 5) + ' l 5 5 -5 5 -5 -5 Z', fill: color, stroke: '#fff', 'stroke-width': 1 }));
+        group.appendChild(pick);
+      });
+      model.timelineClusters(layer.markers, range, width).forEach(cluster => {
+        const first = cluster.markers[0], count = cluster.markers.length;
+        const text = tag + ' · ' + graphTime(cluster.time) + ' · ' + (count > 1 ? count + '개 행동 (클릭하여 선택)' : describe(first.event));
+        const pick = graphPick(text, () => selectEvent(layer, first.event, cluster.markers.map(marker => marker.event.sequence)), cluster.markers.some(marker => isSelected(marker.event)));
+        const row = comparison.puzzles.length + lanes.findIndex(lane => lane.key === cluster.lane), markerY = y(row, layer.index) + 9;
+        append(pick, svgNode('circle', { cx: x(cluster.time), cy: markerY, r: 12, fill: 'transparent', class: 'graph-hit' }),
+          svgNode('circle', { cx: x(cluster.time), cy: markerY, r: count > 1 ? 9 : 5, fill: color,
+            stroke: cluster.tone === 'error' ? markerColors.error : cluster.tone === 'warning' ? markerColors.warning : '#fff', 'stroke-width': cluster.lane === 'issue' ? 2.5 : 1.5 }));
+        if (count > 1) pick.appendChild(svgNode('text', { x: x(cluster.time), y: markerY + 3, 'text-anchor': 'middle', class: 'graph-count' }, count > 99 ? '99+' : count));
+        group.appendChild(pick);
+      });
+      svg.appendChild(group);
+    });
+    svg.appendChild(svgNode('text', { x: left + width, y: bottom + 25, 'text-anchor': 'end', class: 'graph-tick' }, (state.comparisonAnchor ? '퍼즐 첫 진입' : '플레이 시작') + ' 기준 (분:초)'));
+    const scroll = node('div', 'graph-scroll'); scroll.id = 'comparison-graph-scroll'; scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', '여러 세션 비교 그래프 · 좌우·상하 스크롤 가능');
+    append(root, append(scroll, append(node('div', 'graph-axis'), axis), svg), node('p', 'sub graph-note', '선택 ' + chosen.length + '개 / 그래프 ' + comparison.sessions.length + '개 · 대기·앱 비활성 시간 포함 · ' + (comparison.sessions.some(layer => layer.usedUtc) ? '일부 경과 시간을 UTC로 보완했습니다.' : '모든 조작은 불러온 로그에서 처리합니다.')));
+    if (selectedLayer) {
+      const events = state.comparisonCluster.map(sequence => selectedLayer.session.events.find(event => event.sequence === sequence)).filter(Boolean);
+      if (events.length > 1) {
+        const clusterPanel = node('div', 'graph-cluster'); clusterPanel.id = 'comparison-cluster'; clusterPanel.tabIndex = -1;
+        clusterPanel.appendChild(node('h3', '', comparisonTag(selectedLayer.session.id) + ' · 겹친 행동 ' + events.length + '개'));
+        events.slice(0, 50).forEach(event => clusterPanel.appendChild(button('#' + event.sequence + ' · ' + describe(event), () => selectEvent(selectedLayer, event), 'cluster-event')));
+        if (events.length > 50) clusterPanel.appendChild(node('p', 'sub', '처음 50개 표시 · 그래프를 확대하거나 단일 세션으로 확인하세요.'));
+        root.appendChild(clusterPanel);
+      }
+      const event = selectedLayer.session.events.find(item => item.sequence === state.comparisonEvent.sequence);
+      if (event) {
+        const heading = node('div', 'graph-selection');
+        append(heading, node('strong', '', comparisonTag(selectedLayer.session.id) + ' · ' + selectedLayer.session.id),
+          node('div', 'sub', '비교 시각 ' + graphTime(selectedPoint.time) + ' · 정렬 기준의 플레이 경과 ' + formatSeconds(selectedLayer.offset)),
+          button('이 세션 단독으로 보기', () => openSession(selectedLayer.session.id, event.sequence), 'button'));
+        const visit = selectedLayer.visits.find(item => [item.openEvent, item.closeEvent, item.solvedEvent].some(point => point && point.sequence === event.sequence));
+        if (visit) heading.appendChild(node('p', '', (puzzleNames[visit.puzzleId] || visit.puzzleId) + ' · ' + visit.number + '번째 방문 · ' +
+          graphTime(visit.start) + ' – ' + graphTime(visit.end) + ' · ' + formatSeconds(visit.end - visit.start) + ' · ' + visitNames[visit.status] +
+          (visit.incomplete ? ' · 종료 시점 미확인' : '') + (visit.clockReversed ? ' · 시간 순서 불일치' : '')));
+        append(root, heading, eventDetail(selectedLayer.session, event));
+      }
+    }
+    return root;
+  }
+
   function renderSessions(sessions) {
     const graphScroll = $('timeline-graph-scroll')?.scrollTop || 0;
     const logScroll = $('timeline-list')?.scrollTop || 0;
+    const comparisonScroll = $('comparison-graph-scroll')?.scrollTop || 0;
+    const listScroll = $('session-list')?.scrollTop || 0;
     const root = $('sessions'); root.replaceChildren();
+    const visibleIds = new Set(sessions.map(session => session.id));
+    const comparisonIds = state.comparisonIds.filter(id => visibleIds.has(id));
+    if (comparisonIds.length !== state.comparisonIds.length) setComparisonSelection(comparisonIds);
     if (!sessions.length) { root.appendChild(empty()); return; }
     let session = sessions.find(item => item.id === state.selectedSession) || sessions[0];
     if (session.id !== state.selectedSession) { state.selectedSession = session.id; state.selectedSequence = 0; state.timelineLimit = 150; }
     const sameGraph = state.graphSession === session.id;
     if (!sameGraph) { state.graphSession = session.id; state.graphRange = null; state.graphCluster = []; state.showTimelineList = !!state.selectedSequence; }
+    const comparing = state.timelineMode === 'compare';
+    const modeBar = node('div', 'timeline-modes');
+    [['single', '단일 세션'], ['compare', '여러 세션 비교']].forEach(([mode, text]) => {
+      const pick = button(text, () => {
+        state.timelineMode = mode;
+        if (mode === 'compare' && !state.comparisonIds.length) setComparisonSelection([session.id, ...sessions.filter(item => item.id !== session.id).map(item => item.id)].slice(0, 2));
+        renderSessions(sessions); $('timeline-mode-' + mode)?.focus({ preventScroll: true });
+      }, 'button' + (state.timelineMode === mode ? ' primary' : ''));
+      pick.id = 'timeline-mode-' + mode; pick.setAttribute('aria-pressed', String(state.timelineMode === mode)); modeBar.appendChild(pick);
+    });
+    root.appendChild(modeBar);
     const layout = node('div', 'sessions-layout'), list = node('div', 'panel');
     append(list, node('h3', '', '세션 ' + sessions.length + '개'));
+    if (comparing) {
+      const selectRecent = button('최근 6개 선택', () => { setComparisonSelection(sessions.slice(0, comparisonColors.length).map(item => item.id)); renderSessions(sessions); }, 'button');
+      selectRecent.id = 'comparison-select-recent';
+      const clear = button('선택 해제', () => { setComparisonSelection([]); renderSessions(sessions); }, 'button'); clear.id = 'comparison-clear';
+      append(list, node('p', 'sub', '비교 선택 ' + state.comparisonIds.length + ' / 6 · 필터에 포함된 세션만 선택'), append(node('div', 'comparison-picker-actions'), selectRecent, clear));
+    }
     const scroll = node('div'); scroll.id = 'session-list';
     sessions.slice(0, state.sessionLimit).forEach(item => {
+      if (comparing) {
+        const checkbox = node('input'); checkbox.type = 'checkbox'; checkbox.id = 'comparison-pick-' + item.id;
+        checkbox.checked = state.comparisonIds.includes(item.id); checkbox.disabled = !checkbox.checked && state.comparisonIds.length >= comparisonColors.length;
+        checkbox.setAttribute('aria-label', item.id + ' 세션 비교 선택');
+        checkbox.addEventListener('change', () => {
+          setComparisonSelection(checkbox.checked ? [...state.comparisonIds, item.id] : state.comparisonIds.filter(id => id !== item.id));
+          renderSessions(sessions); $(checkbox.id)?.focus({ preventScroll: true });
+        });
+        const text = append(node('span'), checkbox.checked && badge(comparisonTag(item.id)), node('strong', '', time(item.startedAt)),
+          node('div', 'sub', item.id.slice(0, 12) + ' · ' + item.version + ' · ' + formatSeconds(item.duration)), sessionBadges(item));
+        const pick = append(node('label', 'session comparison-choice'), checkbox, text);
+        if (checkbox.checked) pick.style.borderLeft = '3px solid ' + comparisonColor(item.id);
+        scroll.appendChild(pick); return;
+      }
       const pick = button('', () => openSession(item.id), 'session'); pick.setAttribute('aria-pressed', String(item.id === session.id));
       append(pick, node('strong', '', time(item.startedAt)), node('div', 'sub', item.id.slice(0, 12) + ' · ' + item.version + ' · ' + formatSeconds(item.duration)), sessionBadges(item));
       scroll.appendChild(pick);
     });
     list.appendChild(scroll);
     if (sessions.length > state.sessionLimit) list.appendChild(button('세션 더 보기', () => { state.sessionLimit += 100; renderSessions(sessions); }, 'button'));
+    if (comparing) {
+      append(layout, list, renderComparison(sessions)); root.appendChild(layout);
+      $('session-list').scrollTop = listScroll;
+      if ($('comparison-graph-scroll')) $('comparison-graph-scroll').scrollTop = comparisonScroll;
+      return;
+    }
     const detail = panel('행동 타임라인');
     const meta = append(node('div', 'session-meta'), node('p', 'sub', session.id),
       node('p', 'sub', session.version + ' · ' + (session.environment.platform || '플랫폼 미기록') + ' · ' + (session.build || '빌드 ID 미기록')),
@@ -438,6 +666,7 @@
     const event = session.events.find(item => item.sequence === state.selectedSequence);
     if (event) detail.appendChild(eventDetail(session, event));
     append(layout, list, detail); root.appendChild(layout);
+    $('session-list').scrollTop = listScroll;
     if (sameGraph) { if ($('timeline-graph-scroll')) $('timeline-graph-scroll').scrollTop = graphScroll; if ($('timeline-list')) $('timeline-list').scrollTop = logScroll; }
   }
 
