@@ -1,0 +1,425 @@
+<script>
+'use strict';
+const PlaytestAnalytics = (() => {
+  const solvedStates = new Set(['Solved', 'Completed', 'Rewarded']);
+  const failedResults = new Set(['failed', 'rejected', 'blocked', 'unavailable', 'unaccepted', 'wrong_timing', 'missed']);
+  const errorSeverities = new Set(['error', 'exception', 'assert']);
+  const failureEvents = new Set(['world_click', 'world_item_use', 'puzzle_open_rejected', 'puzzle_reward_rejected',
+    'puzzle_item_use', 'puzzle_item_use_started', 'placement_drop', 'placement_drag', 'rhythm_failed',
+    'rhythm_judgement', 'repair_cut', 'repair_sew', 'save_operation', 'video_failed']);
+  const eventLabels = {
+    session_start: '플레이 시작', session_end: '종료 기록', application_quit: '종료 요청',
+    scene_loaded: '씬 로드', scene_enter: '씬 진입', game_state: '게임 상태', chapter_completed: '챕터 완료',
+    chapter_load_requested: '챕터 이동 요청', puzzle_open: '퍼즐 진입', puzzle_close: '퍼즐 종료',
+    puzzle_state: '퍼즐 상태', puzzle_rewarded: '보상 획득', puzzle_open_rejected: '퍼즐 진입 거절',
+    puzzle_reward_rejected: '보상 획득 거절', puzzle_reset: '퍼즐 초기화', puzzle_milestone: '퍼즐 단계 달성',
+    world_click: '월드 클릭', world_item_use: '월드 아이템 사용', interaction_feedback: '안내 메시지',
+    flow_interaction: '진행 상호작용', flow_flag: '진행 조건 변경', item_acquired: '아이템 획득',
+    item_quantity: '아이템 수량 변경', inventory_snapshot: '인벤토리 확인', inventory_snapshot_item: '보유 아이템',
+    inventory_cleared: '인벤토리 초기화', puzzle_item_selected: '퍼즐 도구 선택',
+    puzzle_item_use_started: '퍼즐 도구 사용 시작', puzzle_item_use: '퍼즐 도구 사용',
+    placement_drop: '조각 배치', placement_drag: '조각 드래그', keypad_input: '비밀번호 숫자 변경',
+    repair_cut: '수선 자르기', repair_sew: '수선 바느질', rhythm_started: '리듬 시작',
+    rhythm_judgement: '리듬 판정', rhythm_failed: '리듬 실패', hint_check_presented: '힌트 체크리스트 표시',
+    tutorial_completed: '튜토리얼 완료', dialogue_started: '대화 시작', dialogue_ended: '대화 종료',
+    album_acquired: '앨범 획득', popup_open: '팝업 열기', popup_close: '팝업 닫기',
+    diagnostic: '진단 메시지', development_clear: '개발용 강제 클리어', session_restored: '저장 데이터 복원',
+    save_operation_started: '저장 작업 시작', save_operation: '저장 작업 결과',
+    video_prepare: '영상 준비', video_started: '영상 시작', video_completed: '영상 완주',
+    video_skipped: '영상 스킵', video_failed: '영상 오류', video_closed: '영상 종료',
+    performance_sample: '성능 요약', application_focus: '앱 포커스 변경', application_pause: '앱 일시정지', test_marker: '검증 마커'
+  };
+
+  function category(event) {
+    if (event.eventName === 'diagnostic') return 'diagnostic';
+    if (event.eventName.includes('item') || event.eventName.startsWith('inventory')) return 'item';
+    if (/^(puzzle_|placement_|repair_|rhythm_|keypad_)/.test(event.eventName)) return 'puzzle';
+    if (/^(flow_|tutorial_|hint_|chapter_|dialogue_|album_)/.test(event.eventName)) return 'flow';
+    if (event.eventName === 'world_click' || event.eventName === 'interaction_feedback') return 'interaction';
+    return 'system';
+  }
+
+  function isFailure(event) {
+    return failureEvents.has(event.eventName) &&
+      (failedResults.has(event.result) || /(_rejected|_failed)$/.test(event.eventName));
+  }
+
+  function severity(event) {
+    return String(event.severity || '').trim().toLowerCase();
+  }
+
+  function parsePayloads(payloads) {
+    const entries = [];
+    const health = { invalid: 0, unsupported: 0, duplicates: 0, conflicts: 0 };
+    const seen = new Map();
+    for (const payload of payloads) {
+      let entry;
+      try { entry = typeof payload === 'string' ? JSON.parse(payload) : payload; }
+      catch (_) { health.invalid++; continue; }
+      if (!entry || typeof entry !== 'object' || typeof entry.sessionId !== 'string' || !entry.sessionId ||
+          !Number.isSafeInteger(entry.sequence) || entry.sequence < 1 || typeof entry.eventName !== 'string' ||
+          !entry.eventName || !Number.isFinite(Date.parse(entry.utcTime))) { health.invalid++; continue; }
+      if (entry.schemaVersion !== 1) { health.unsupported++; continue; }
+      const key = entry.sessionId + ':' + entry.sequence;
+      const serialized = JSON.stringify(entry);
+      if (seen.has(key)) {
+        health.duplicates++;
+        if (seen.get(key) !== serialized) health.conflicts++;
+        continue;
+      }
+      seen.set(key, serialized);
+      entries.push({ ...entry });
+    }
+    const bySession = new Map();
+    for (const entry of entries) {
+      if (!bySession.has(entry.sessionId)) bySession.set(entry.sessionId, []);
+      bySession.get(entry.sessionId).push(entry);
+    }
+    const sessions = Array.from(bySession, ([id, events]) => buildSession(id, events));
+    sessions.sort((a, b) => b.startedAt - a.startedAt);
+    return { sessions, health, eventCount: entries.length };
+  }
+
+  function buildSession(id, events) {
+    events.sort((a, b) => a.sequence - b.sequence);
+    const start = events.find(event => event.eventName === 'session_start');
+    const end = events.find(event => event.eventName === 'session_end');
+    const environment = start && start.environment || {};
+    let missing = 0;
+    let previous = 0;
+    for (const event of events) { missing += Math.max(0, event.sequence - previous - 1); previous = event.sequence; }
+    const duration = events.reduce((maximum, event) => Number.isFinite(event.elapsedSeconds) && event.elapsedSeconds >= 0 ? Math.max(maximum, event.elapsedSeconds) : maximum, -1);
+    return {
+      id, events, environment, startedAt: Date.parse((start || events[0]).utcTime),
+      lastAt: Date.parse(events[events.length - 1].utcTime),
+      duration: duration >= 0 ? duration : Math.max(0, (Date.parse(events.at(-1).utcTime) - Date.parse(events[0].utcTime)) / 1000),
+      hasStart: !!start, hasEnd: !!end, missing,
+      assisted: events.some(event => event.usedDevelopmentClear === true || event.eventName === 'development_clear'),
+      synthetic: environment.platform === 'IntegrationVerification' || events.some(event => event.source === 'integration_verification' || event.result === 'synthetic_test'),
+      restored: events.some(event => event.eventName === 'session_restored'),
+      errors: events.filter(event => event.eventName === 'diagnostic' && errorSeverities.has(severity(event))).length,
+      warnings: events.filter(event => event.eventName === 'diagnostic' && severity(event) === 'warning').length,
+      failures: events.filter(isFailure).length,
+      suppressed: maxField(events, 'suppressedDiagnostics'), dropped: maxField(events, 'droppedDiagnostics'),
+      scenes: Array.from(new Set(events.map(event => event.scene).filter(Boolean))),
+      version: environment.appVersion || '미기록', build: environment.buildGuid || '',
+      lastProgress: [...events].reverse().find(event => ['puzzle_open', 'puzzle_state', 'puzzle_rewarded', 'flow_flag', 'chapter_completed', 'scene_enter'].includes(event.eventName))
+    };
+  }
+
+  function maxField(events, field) {
+    return events.reduce((maximum, event) => Math.max(maximum, Number(event[field]) || 0), 0);
+  }
+
+  function selectSessions(sessions, filters = {}) {
+    const query = String(filters.search || '').trim().toLowerCase();
+    return sessions.filter(session => {
+      const date = new Date(session.startedAt).toISOString().slice(0, 10);
+      return (!filters.excludeAssisted || !session.assisted) && (!filters.excludeSynthetic || !session.synthetic) &&
+        (!filters.excludeRestored || !session.restored) && (!filters.endedOnly || (session.hasEnd && session.hasStart && !session.missing)) &&
+        (!filters.version || session.version === filters.version) && (!filters.build || session.build === filters.build) &&
+        (!filters.scene || session.scenes.includes(filters.scene)) &&
+        (!filters.puzzle || session.events.some(event => event.puzzleId === filters.puzzle)) &&
+        (!filters.from || date >= filters.from) && (!filters.to || date <= filters.to) &&
+        (!query || [session.id, session.version, session.build, ...session.scenes,
+          ...session.events.map(event => event.puzzleId)].join(' ').toLowerCase().includes(query));
+    });
+  }
+
+  function puzzleStats(sessions, filters = {}) {
+    const groups = new Map();
+    for (const session of sessions) {
+      const byPuzzle = new Map();
+      for (const event of session.events) {
+        if (!event.puzzleId || (filters.puzzle && event.puzzleId !== filters.puzzle) || (filters.scene && event.scene !== filters.scene)) continue;
+        if (!byPuzzle.has(event.puzzleId)) byPuzzle.set(event.puzzleId, []);
+        byPuzzle.get(event.puzzleId).push(event);
+      }
+      for (const [id, events] of byPuzzle) {
+        const opens = events.filter(event => event.eventName === 'puzzle_open');
+        if (!opens.length) continue;
+        if (!groups.has(id)) groups.set(id, { id, entered: 0, eligible: 0, solved: 0, rewarded: 0, alreadySolved: 0,
+          reentries: 0, unsolvedExits: 0, incompleteVisits: 0, failures: 0, durations: [] });
+        const group = groups.get(id);
+        group.entered++;
+        group.reentries += Math.max(0, opens.length - 1);
+        const firstOpen = opens[0];
+        const alreadySolved = solvedStates.has(firstOpen.result);
+        if (alreadySolved) group.alreadySolved++; else group.eligible++;
+        let didSolve = false;
+        let didReward = false;
+        let open = null;
+        let totalSeconds = 0;
+        let missingVisit = false;
+        let firstSolveDuration = null;
+        for (const event of events) {
+          if (event.sequence < firstOpen.sequence) continue;
+          const solvedNow = (event.eventName === 'puzzle_state' && solvedStates.has(event.result)) ||
+            (event.eventName === 'puzzle_close' && solvedStates.has(event.result)) || event.eventName === 'puzzle_rewarded';
+          if (event.eventName === 'puzzle_open') {
+            if (open) { group.incompleteVisits++; missingVisit = true; }
+            open = event;
+          }
+          if (solvedNow && !didSolve) {
+            let current = 0;
+            if (open && Number.isFinite(event.elapsedSeconds) && Number.isFinite(open.elapsedSeconds)) {
+              current = Math.max(0, event.elapsedSeconds - open.elapsedSeconds);
+            } else if (open && event.eventName === 'puzzle_close' && Number.isFinite(event.durationSeconds) && event.durationSeconds >= 0) {
+              current = event.durationSeconds;
+            } else { missingVisit = true; }
+            if (!missingVisit && !session.missing) firstSolveDuration = totalSeconds + current;
+          }
+          if (solvedNow) didSolve = true;
+          if (event.eventName === 'puzzle_rewarded' || (event.eventName === 'puzzle_state' && event.result === 'Rewarded')) didReward = true;
+          if (event.eventName === 'puzzle_close') {
+            if (event.reason === 'left_unsolved') group.unsolvedExits++;
+            if (!open) { group.incompleteVisits++; missingVisit = true; }
+            else if (Number.isFinite(event.durationSeconds) && event.durationSeconds >= 0) totalSeconds += event.durationSeconds;
+            else { missingVisit = true; }
+            open = null;
+          }
+        }
+        if (open) group.incompleteVisits++;
+        if (!alreadySolved && didSolve) {
+          group.solved++;
+          if (firstSolveDuration !== null) group.durations.push(firstSolveDuration);
+        }
+        if (!alreadySolved && didReward) group.rewarded++;
+        group.failures += events.filter(isFailure).length;
+      }
+    }
+    return Array.from(groups.values()).map(group => ({ ...group,
+      completionRate: group.eligible ? group.solved / group.eligible : null,
+      rewardRate: group.eligible ? group.rewarded / group.eligible : null,
+      median: percentile(group.durations, 0.5), p90: percentile(group.durations, 0.9)
+    })).sort((a, b) => b.entered - a.entered || a.id.localeCompare(b.id));
+  }
+
+  function percentile(values, ratio) {
+    if (!values.length) return null;
+    const sorted = [...values].sort((a, b) => a - b);
+    const index = (sorted.length - 1) * ratio;
+    return sorted[Math.floor(index)] + (sorted[Math.ceil(index)] - sorted[Math.floor(index)]) * (index % 1);
+  }
+
+  function issues(sessions, filters = {}) {
+    const groups = new Map();
+    for (const session of sessions) for (const event of session.events) {
+      if ((filters.puzzle && event.puzzleId !== filters.puzzle) || (filters.scene && event.scene !== filters.scene)) continue;
+      if (event.eventName !== 'diagnostic' && !isFailure(event)) continue;
+      const diagnostic = event.eventName === 'diagnostic';
+      const key = JSON.stringify([diagnostic ? severity(event) : event.eventName, event.puzzleId || '',
+        diagnostic ? event.reason : [event.result, event.reason, event.itemId, event.targetId, event.source], diagnostic ? event.stackTrace : '']);
+      if (!groups.has(key)) groups.set(key, { key, diagnostic, severity: severity(event),
+        label: diagnostic ? event.reason || '진단 메시지' : [label(event), event.reason || event.result].filter(Boolean).join(' · '),
+        puzzleId: event.puzzleId || '', itemId: event.itemId || '', target: event.targetId || event.source || '',
+        occurrences: [], sessionIds: new Set() });
+      const group = groups.get(key);
+      group.occurrences.push({ sessionId: session.id, sequence: event.sequence, utcTime: event.utcTime });
+      group.sessionIds.add(session.id);
+    }
+    return Array.from(groups.values()).map(group => ({ ...group, count: group.occurrences.length,
+      affectedSessions: group.sessionIds.size, sessionIds: Array.from(group.sessionIds) }))
+      .sort((a, b) => b.affectedSessions - a.affectedSessions || b.count - a.count);
+  }
+
+  function timeline(session, filters = {}) {
+    const query = String(filters.search || '').toLowerCase().trim();
+    return session.events.filter(event => (!filters.category || category(event) === filters.category) &&
+      (!filters.puzzle || event.puzzleId === filters.puzzle) && (!filters.scene || event.scene === filters.scene) &&
+      (!filters.failuresOnly || isFailure(event) || (event.eventName === 'diagnostic' && errorSeverities.has(severity(event)))) &&
+      (!query || JSON.stringify(event).toLowerCase().includes(query)));
+  }
+
+  function timelineGraph(session, filters = {}) {
+    const events = session.events;
+    const anchor = events.find(event => event.eventName === 'session_start') ||
+      events.find(event => Number.isFinite(event.elapsedSeconds) && event.elapsedSeconds >= 0) || events[0];
+    const anchorTime = anchor ? Date.parse(anchor.utcTime) : 0;
+    const anchorElapsed = anchor && Number.isFinite(anchor.elapsedSeconds) && anchor.elapsedSeconds >= 0 ? anchor.elapsedSeconds : 0;
+    let usedUtc = false;
+    const points = events.map(event => {
+      let seconds = event.elapsedSeconds;
+      if (!Number.isFinite(seconds) || seconds < 0) {
+        usedUtc = true;
+        seconds = Math.max(0, anchorElapsed + (Date.parse(event.utcTime) - anchorTime) / 1000);
+      }
+      return { event, time: seconds };
+    });
+    const duration = points.reduce((maximum, point) => Math.max(maximum, point.time), 0);
+    const visits = [], markers = [], active = new Map(), counts = new Map();
+    const matches = event => (!filters.puzzle || event.puzzleId === filters.puzzle) && (!filters.scene || event.scene === filters.scene);
+    const keyOf = event => JSON.stringify([event.scene || '', event.puzzleId]);
+    function finish(visit, point, closed) {
+      visit.end = Math.max(visit.start, point.time);
+      visit.incomplete = !closed;
+      visit.clockReversed = point.time < visit.start;
+      visit.closeEvent = closed ? point.event : null;
+      visit.status = visit.alreadySolved ? 'revisit' : visit.solvedEvent ? 'solved' :
+        closed && point.event.reason === 'left_unsolved' ? 'unsolved' : closed ? 'closed' : 'incomplete';
+      visits.push(visit);
+    }
+    for (const point of points) {
+      const event = point.event, key = keyOf(event);
+      if (event.puzzleId && event.eventName === 'puzzle_open') {
+        if (active.has(key)) finish(active.get(key), point, false);
+        const count = (counts.get(key) || 0) + 1;
+        counts.set(key, count);
+        active.set(key, { key, puzzleId: event.puzzleId, scene: event.scene || '', number: count,
+          start: point.time, openEvent: event, alreadySolved: solvedStates.has(event.result), solvedEvent: null, solvedAt: null });
+      }
+      const visit = active.get(key);
+      const solvedNow = (['puzzle_state', 'puzzle_close'].includes(event.eventName) && solvedStates.has(event.result)) || event.eventName === 'puzzle_rewarded';
+      if (visit && !visit.alreadySolved && !visit.solvedEvent && solvedNow) {
+        visit.solvedEvent = event;
+        visit.solvedAt = point.time;
+      }
+      if (visit && event.eventName === 'puzzle_close') { finish(visit, point, true); active.delete(key); }
+      let lane = '', tone = '';
+      if (isFailure(event) || (event.eventName === 'diagnostic' && (errorSeverities.has(severity(event)) || severity(event) === 'warning'))) {
+        lane = 'issue'; tone = event.eventName === 'diagnostic' && severity(event) === 'warning' ? 'warning' : 'error';
+      } else if (['item_acquired', 'item_quantity', 'world_item_use', 'puzzle_item_use'].includes(event.eventName)) {
+        lane = 'item'; tone = 'item';
+      } else if (['flow_flag', 'puzzle_milestone', 'puzzle_rewarded', 'tutorial_completed', 'chapter_completed', 'scene_enter'].includes(event.eventName)) {
+        lane = 'progress'; tone = 'progress';
+      }
+      if (lane && matches(event)) markers.push({ ...point, lane, tone });
+    }
+    for (const visit of active.values()) finish(visit, { time: duration }, false);
+    const filtered = visits.filter(visit => matches(visit.openEvent)).sort((a, b) => a.openEvent.sequence - b.openEvent.sequence);
+    const puzzles = Array.from(new Map(filtered.map(visit => [visit.key, { key: visit.key, id: visit.puzzleId, scene: visit.scene }])).values());
+    return { duration, visits: filtered, markers, puzzles, usedUtc, points };
+  }
+
+  function timelineWindow(duration, range = null) {
+    const maximum = Math.max(1, Number.isFinite(duration) ? duration : 0);
+    if (!range) return { start: 0, end: maximum };
+    const width = Math.min(maximum, Math.max(Math.min(5, maximum), range.end - range.start));
+    const start = Math.max(0, Math.min(maximum - width, range.start));
+    return { start, end: start + width };
+  }
+
+  function timelineClusters(markers, range, width) {
+    const groups = [];
+    const threshold = (range.end - range.start) * 24 / width;
+    for (const lane of ['item', 'progress', 'issue']) {
+      let current = null;
+      for (const marker of markers.filter(point => point.lane === lane && point.time >= range.start && point.time <= range.end).sort((a, b) => a.time - b.time || a.event.sequence - b.event.sequence)) {
+        if (!current || marker.time - current.time >= threshold) {
+          current = { lane, time: marker.time, tone: marker.tone, markers: [] };
+          groups.push(current);
+        }
+        current.markers.push(marker);
+        if (marker.tone === 'error') current.tone = 'error';
+      }
+    }
+    return groups;
+  }
+
+  function parseCsv(text) {
+    text = String(text).replace(/^\uFEFF/, '');
+    const rows = [];
+    let row = [], cell = '', quoted = false, closed = false;
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      if (quoted) {
+        if (char === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (char === '"') { quoted = false; closed = true; }
+        else cell += char;
+      } else if (char === ',' || char === '\n' || char === '\r') {
+        row.push(cell); cell = ''; closed = false;
+        if (char !== ',') {
+          if (char === '\r' && text[i + 1] === '\n') i++;
+          rows.push(row); row = [];
+        }
+      } else if (char === '"' && !cell && !closed) quoted = true;
+      else {
+        if (closed || char === '"') throw new Error('CSV 따옴표 형식이 올바르지 않습니다. Events 탭을 다시 내려받아 주세요.');
+        cell += char;
+      }
+    }
+    if (quoted) throw new Error('CSV가 중간에 잘렸습니다. 파일을 다시 내려받아 주세요.');
+    if (cell || row.length || closed) { row.push(cell); rows.push(row); }
+    const header = rows.shift() || [];
+    const index = header.indexOf('payload_json');
+    if (index < 0 || !header.includes('session_id') || !header.includes('event_name')) {
+      throw new Error('Events 탭의 CSV가 필요합니다. Sessions 탭이 아닌지 확인해 주세요.');
+    }
+    return rows.filter(values => values.some(value => value !== '')).map(values => values[index] || '');
+  }
+
+  function label(event) { return eventLabels[event.eventName] || event.eventName; }
+
+  function apiEndpoint(value) {
+    let endpoint;
+    try { endpoint = new URL(String(value).trim()); } catch (_) { throw new Error('올바른 웹앱 /exec 주소를 입력해 주세요.'); }
+    if (endpoint.protocol !== 'https:' || endpoint.hostname !== 'script.google.com' || endpoint.port || endpoint.username || endpoint.password ||
+        endpoint.search || endpoint.hash || !/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(endpoint.pathname)) {
+      throw new Error('https://script.google.com/macros/s/…/exec 형식의 웹앱 주소가 필요합니다.');
+    }
+    return endpoint.href;
+  }
+
+  async function readApi(fetcher, endpoint, request, timeoutMs = 45000) {
+    const url = apiEndpoint(endpoint);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetcher(url, { method: 'POST', mode: 'cors', credentials: 'omit', redirect: 'follow',
+        cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...request, action: 'dashboard_read' }), signal: controller.signal });
+      if (!response.ok) throw new Error('조회 서버가 HTTP ' + response.status + '로 응답했습니다. 웹앱 주소와 배포 상태를 확인해 주세요.');
+      let result;
+      try { result = await response.json(); } catch (_) { throw new Error('JSON 조회 API 응답이 아닙니다. 조회용 Code.gs를 반영했는지 확인해 주세요.'); }
+      if (!result || result.apiVersion !== 1) throw new Error('조회 API가 아직 반영되지 않았습니다. 조회용 Code.gs를 한 번 배포해 주세요.');
+      if (result.ok !== true) {
+        if (result.error === 'PLAYTEST_READ_NOT_INSTALLED') throw new Error('조회 함수가 없습니다. 합본 Code.gs 전체를 반영해 주세요.');
+        if (result.error === 'PLAYTEST_READ_FAILED') throw new Error('시트 로그를 읽지 못했습니다. 시트 ID·Events 헤더·Apps Script 실행 기록을 확인해 주세요.');
+        throw new Error(result.error || '조회 요청에 실패했습니다.');
+      }
+      return result.page;
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('조회 응답 시간이 초과됐습니다. 잠시 후 다시 연결해 주세요.');
+      if (error.name === 'TypeError') throw new Error('웹앱에 연결하지 못했습니다. 인터넷 연결·웹앱 주소·배포 권한을 확인해 주세요.');
+      throw error;
+    } finally { clearTimeout(timer); }
+  }
+
+  async function loadSheet(fetchPage, options) {
+    let previous = options.forceFull ? null : options.previous;
+    let request = { readToken: options.readToken, ...(previous ? { knownSnapshot: previous } : {}) };
+    let added = [], pageCount = 0, resetCount = 0, sourceId = '', lastRow = null;
+    while (true) {
+      const page = await fetchPage(request);
+      pageCount++;
+      if (page && page.resetRequired === true) {
+        if (resetCount++) throw new Error('읽는 도중 원본이 계속 변경되고 있습니다. 잠시 후 다시 불러와 주세요.');
+        previous = null; added = []; sourceId = ''; lastRow = null;
+        request = { readToken: options.readToken };
+        continue;
+      }
+      if (!page || typeof page.sourceId !== 'string' || !page.sourceId || !Array.isArray(page.payloads) ||
+          page.payloads.some(payload => typeof payload !== 'string') || !Number.isSafeInteger(page.startRow) ||
+          !Number.isSafeInteger(page.nextRow) || !Number.isSafeInteger(page.snapshotLastRow) || page.snapshotLastRow < 1 ||
+          page.startRow !== (request.startRow || (previous ? previous.lastRow + 1 : 2)) ||
+          page.nextRow !== page.startRow + page.payloads.length || page.nextRow > page.snapshotLastRow + 1 ||
+          page.done !== (page.nextRow > page.snapshotLastRow) || (!page.done && !page.payloads.length) ||
+          (sourceId && page.sourceId !== sourceId) || (lastRow !== null && page.snapshotLastRow !== lastRow)) {
+        throw new Error('조회 응답이 올바르지 않습니다. Code.gs와 HTML을 같은 버전으로 배포했는지 확인해 주세요.');
+      }
+      sourceId = page.sourceId; lastRow = page.snapshotLastRow;
+      for (const payload of page.payloads) added.push(payload);
+      if (options.onProgress) options.onProgress({ loaded: added.length, total: lastRow - (previous ? previous.lastRow : 1), pageCount, incremental: !!previous });
+      if (page.done) return {
+        payloads: previous ? (added.length ? options.payloads.concat(added) : options.payloads) : added,
+        snapshot: { sourceId, lastRow, lastPayload: added.length ? added[added.length - 1] : (previous ? previous.lastPayload : '') },
+        addedCount: added.length, incremental: !!previous, pageCount, title: page.title, fetchedAtUtc: page.fetchedAtUtc
+      };
+      request = { readToken: options.readToken, startRow: page.nextRow, snapshotLastRow: lastRow, expectedSourceId: sourceId };
+    }
+  }
+
+  return { parsePayloads, selectSessions, puzzleStats, issues, timeline, timelineGraph, timelineWindow, timelineClusters,
+    parseCsv, label, category, isFailure, percentile, loadSheet, apiEndpoint, readApi };
+})();
+</script>

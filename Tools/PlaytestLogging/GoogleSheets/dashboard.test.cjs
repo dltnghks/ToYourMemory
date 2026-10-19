@@ -1,0 +1,555 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const test = require('node:test');
+const modelSource = fs.readFileSync(path.join(__dirname, 'DashboardModel.html'), 'utf8').replace(/^<script>\s*|\s*<\/script>\s*$/g, '');
+const context = vm.createContext({ URL, AbortController, setTimeout, clearTimeout });
+vm.runInContext(modelSource, context);
+const model = vm.runInContext('PlaytestAnalytics', context);
+const plain = object => JSON.parse(JSON.stringify(object));
+
+function entry(sequence, eventName, fields = {}) {
+  return { schemaVersion: 1, sessionId: 'a'.repeat(32), sequence, eventName,
+    utcTime: new Date(Date.UTC(2026, 9, 19, 0, 0, sequence)).toISOString(), elapsedSeconds: sequence,
+    scene: 'Chap_01', ...fields };
+}
+function puzzleEvents(id = 'attic_ladder') {
+  return [
+    entry(1, 'session_start', { environment: { appVersion: '0.1', buildGuid: 'build-a', platform: 'WindowsPlayer' } }),
+    entry(2, 'puzzle_open', { puzzleId: id, result: 'Available', elapsedSeconds: 10 }),
+    entry(3, 'puzzle_close', { puzzleId: id, result: 'InProgress', reason: 'left_unsolved', elapsedSeconds: 30, durationSeconds: 20 }),
+    entry(4, 'puzzle_open', { puzzleId: id, result: 'InProgress', elapsedSeconds: 90 }),
+    entry(5, 'puzzle_state', { puzzleId: id, result: 'Solved', elapsedSeconds: 120 }),
+    entry(6, 'puzzle_rewarded', { puzzleId: id, elapsedSeconds: 125 }),
+    entry(7, 'puzzle_close', { puzzleId: id, result: 'Rewarded', reason: 'solved', durationSeconds: 40, elapsedSeconds: 130 }),
+    entry(8, 'session_end', { elapsedSeconds: 140 })
+  ];
+}
+
+test('sorts by sequence, removes duplicate delivery and reports conflicts and bad schemas', () => {
+  const data = model.parsePayloads([JSON.stringify(entry(2, 'session_end')), JSON.stringify(entry(1, 'session_start')),
+    JSON.stringify(entry(2, 'session_end')), JSON.stringify(entry(2, 'session_end', { result: 'conflict' })),
+    '{broken', JSON.stringify(entry(3, 'test_marker', { schemaVersion: 99 })), JSON.stringify(entry(0, 'bad'))]);
+  assert.deepEqual(plain(data.health), { invalid: 2, unsupported: 1, duplicates: 2, conflicts: 1 });
+  assert.deepEqual(plain(data.sessions[0].events.map(event => event.sequence)), [1, 2]);
+  assert.equal(data.sessions[0].hasEnd, true);
+});
+
+test('detects missing records without declaring a crash', () => {
+  const session = model.parsePayloads([entry(4, 'puzzle_open'), entry(6, 'puzzle_close')]).sessions[0];
+  assert.equal(session.missing, 4);
+  assert.equal(session.hasStart, false);
+  assert.equal(session.hasEnd, false);
+  assert.equal('crashed' in session, false);
+});
+
+test('excludes an entire assisted session including events preceding the shortcut', () => {
+  const sessions = model.parsePayloads([...puzzleEvents(), entry(9, 'development_clear')]).sessions;
+  assert.equal(sessions[0].assisted, true);
+  assert.equal(model.selectSessions(sessions, { excludeAssisted: true }).length, 0);
+  assert.equal(model.selectSessions(sessions, {}).length, 1);
+});
+
+test('filters synthetic, restored, version, build, scene, puzzle and UTC start date', () => {
+  const sessions = model.parsePayloads([...puzzleEvents(), entry(9, 'session_restored')]).sessions;
+  assert.equal(model.selectSessions(sessions, { version: '0.1', build: 'build-a', scene: 'Chap_01', puzzle: 'attic_ladder', from: '2026-10-19', to: '2026-10-19' }).length, 1);
+  for (const filter of [{ build: 'other' }, { excludeRestored: true }, { from: '2026-10-20' }, { scene: 'Chap_02' }, { puzzle: 'other' }]) {
+    assert.equal(model.selectSessions(sessions, filter).length, 0);
+  }
+  const synthetic = model.parsePayloads([entry(1, 'session_start', { environment: { platform: 'IntegrationVerification' } })]).sessions;
+  assert.equal(model.selectSessions(synthetic, { excludeSynthetic: true }).length, 0);
+});
+
+test('computes first clear across visits, excludes time outside puzzle and separates reward', () => {
+  const stat = model.puzzleStats(model.parsePayloads(puzzleEvents()).sessions)[0];
+  assert.equal(stat.entered, 1);
+  assert.equal(stat.eligible, 1);
+  assert.equal(stat.solved, 1);
+  assert.equal(stat.rewarded, 1);
+  assert.equal(stat.reentries, 1);
+  assert.equal(stat.unsolvedExits, 1);
+  assert.equal(stat.median, 50);
+  assert.equal(stat.durations.length, 1);
+  const withoutReward = puzzleEvents().filter(event => event.eventName !== 'puzzle_rewarded').map(event => ({ ...event, result: event.eventName === 'puzzle_close' && event.result === 'Rewarded' ? 'Solved' : event.result }));
+  assert.equal(model.puzzleStats(model.parsePayloads(withoutReward).sessions)[0].rewarded, 0);
+});
+
+test('solved but unclaimed reward remains a successful clear', () => {
+  const events = puzzleEvents().slice(0, 5);
+  const stat = model.puzzleStats(model.parsePayloads(events).sessions)[0];
+  assert.equal(stat.solved, 1);
+  assert.equal(stat.rewarded, 0);
+  assert.equal(stat.incompleteVisits, 1);
+  assert.equal(stat.median, 50);
+});
+
+test('reopening an already solved puzzle does not inflate completion rate', () => {
+  const events = [entry(1, 'session_start'), entry(2, 'puzzle_open', { puzzleId: 'mirror', result: 'Completed' }),
+    entry(3, 'puzzle_close', { puzzleId: 'mirror', result: 'Completed', durationSeconds: 1 })];
+  const stat = model.puzzleStats(model.parsePayloads(events).sessions)[0];
+  assert.equal(stat.alreadySolved, 1);
+  assert.equal(stat.eligible, 0);
+  assert.equal(stat.solved, 0);
+  assert.equal(stat.completionRate, null);
+});
+
+test('excludes sessions with sequence gaps from duration samples', () => {
+  const stat = model.puzzleStats(model.parsePayloads(puzzleEvents().filter(event => event.sequence !== 3)).sessions)[0];
+  assert.equal(stat.solved, 1);
+  assert.equal(stat.durations.length, 0);
+  assert.equal(stat.median, null);
+});
+
+test('counts only explicit unsolved exits, preserves unmatched visits separately', () => {
+  const events = [entry(1, 'session_start'), entry(2, 'puzzle_open', { puzzleId: 'mirror', result: 'Available' }),
+    entry(3, 'puzzle_close', { puzzleId: 'mirror', reason: 'application_quit', durationSeconds: 1 }),
+    entry(4, 'puzzle_open', { puzzleId: 'mirror' })];
+  const stat = model.puzzleStats(model.parsePayloads(events).sessions)[0];
+  assert.equal(stat.unsolvedExits, 0);
+  assert.equal(stat.incompleteVisits, 1);
+});
+
+test('scene and puzzle filters restrict aggregates as well as session selection', () => {
+  const events = [...puzzleEvents(), entry(9, 'puzzle_open', { puzzleId: 'stage2', scene: 'Chap_02' }),
+    entry(10, 'puzzle_state', { puzzleId: 'stage2', scene: 'Chap_02', result: 'Solved' })];
+  const sessions = model.parsePayloads(events).sessions;
+  assert.deepEqual(plain(model.puzzleStats(sessions, { scene: 'Chap_02' }).map(stat => stat.id)), ['stage2']);
+  assert.deepEqual(plain(model.puzzleStats(sessions, { puzzle: 'attic_ladder' }).map(stat => stat.id)), ['attic_ladder']);
+});
+
+test('groups issues by reason and target, distinguishing affected sessions from occurrences', () => {
+  const a = [entry(1, 'world_item_use', { result: 'unavailable', reason: 'no_receiver', itemId: 'ladder', targetId: 'door' }),
+    entry(2, 'world_item_use', { result: 'unavailable', reason: 'no_receiver', itemId: 'ladder', targetId: 'door' })];
+  const b = [entry(1, 'world_item_use', { sessionId: 'b'.repeat(32), result: 'unavailable', reason: 'no_receiver', itemId: 'ladder', targetId: 'door' })];
+  const issue = model.issues(model.parsePayloads([...a, ...b]).sessions)[0];
+  assert.equal(issue.count, 3);
+  assert.equal(issue.affectedSessions, 2);
+});
+
+test('does not interpret feedback, handled item use or keypad edits as failures', () => {
+  assert.equal(model.isFailure(entry(1, 'interaction_feedback', { reason: 'saved', result: 'message' })), false);
+  assert.equal(model.isFailure(entry(2, 'world_item_use', { result: 'handled' })), false);
+  assert.equal(model.isFailure(entry(3, 'keypad_input', { result: 'failed' })), false);
+  assert.equal(model.isFailure(entry(4, 'puzzle_open_rejected')), true);
+  assert.equal(model.isFailure(entry(5, 'world_click', { result: 'blocked', reason: 'out_of_range' })), true);
+});
+
+test('warning is distinct from error, tracks diagnostic suppression and drops', () => {
+  const events = [entry(1, 'diagnostic', { severity: 'Warning', reason: 'message' }),
+    entry(2, 'diagnostic', { severity: 'Exception', reason: 'message', stackTrace: 'one' }),
+    entry(3, 'diagnostic', { severity: 'Exception', reason: 'message', stackTrace: 'two' }),
+    entry(4, 'performance_sample', { suppressedDiagnostics: 8, droppedDiagnostics: 2 })];
+  const sessions = model.parsePayloads(events).sessions;
+  assert.equal(sessions[0].errors, 2);
+  assert.equal(sessions[0].warnings, 1);
+  assert.equal(sessions[0].suppressed, 8);
+  assert.equal(sessions[0].dropped, 2);
+  assert.equal(model.issues(sessions).length, 3);
+  assert.equal(model.timeline(sessions[0], { failuresOnly: true }).length, 2);
+});
+
+test('counts the lowercase diagnostic levels emitted by the Unity recorder and groups mixed case consistently', () => {
+  const events = [entry(1, 'diagnostic', { severity: 'warning', reason: 'display warning' }),
+    entry(2, 'diagnostic', { severity: 'error', reason: 'collider error', stackTrace: 'same stack' }),
+    entry(3, 'diagnostic', { severity: 'Error', reason: 'collider error', stackTrace: 'same stack' }),
+    entry(4, 'diagnostic', { severity: ' EXCEPTION ', reason: 'exception' }),
+    entry(5, 'diagnostic', { severity: 'assert', reason: 'assertion' })];
+  const sessions = model.parsePayloads(events).sessions;
+  assert.equal(sessions[0].errors, 4);
+  assert.equal(sessions[0].warnings, 1);
+  assert.equal(model.timeline(sessions[0], { failuresOnly: true }).length, 4);
+  const issue = model.issues(sessions).find(group => group.label === 'collider error');
+  assert.equal(issue.count, 2);
+  assert.equal(issue.severity, 'error');
+  assert.equal(sessions[0].events[2].severity, 'Error');
+});
+
+test('graphs separate puzzle visits and places first clear before reward and closing time', () => {
+  const session = model.parsePayloads(puzzleEvents()).sessions[0];
+  const graph = model.timelineGraph(session);
+  assert.equal(graph.duration, 140);
+  assert.deepEqual(plain(graph.visits.map(visit => [visit.start, visit.end, visit.status, visit.number, visit.incomplete])),
+    [[10, 30, 'unsolved', 1, false], [90, 130, 'solved', 2, false]]);
+  assert.equal(graph.visits[1].solvedAt, 120);
+  assert.equal(graph.visits[1].solvedEvent.sequence, 5);
+  assert.equal(graph.markers.find(point => point.event.eventName === 'puzzle_rewarded').time, 125);
+  assert.equal(graph.puzzles.length, 1);
+  assert.equal(graph.usedUtc, false);
+});
+
+test('graphs solved revisits without adding a fresh clear, ignores initial restored state', () => {
+  const session = model.parsePayloads([
+    entry(1, 'puzzle_state', { puzzleId: 'mirror', result: 'Completed' }),
+    entry(2, 'puzzle_open', { puzzleId: 'mirror', result: 'Completed' }),
+    entry(3, 'puzzle_state', { puzzleId: 'mirror', result: 'Rewarded' }),
+    entry(4, 'puzzle_close', { puzzleId: 'mirror', result: 'Rewarded' })
+  ]).sessions[0];
+  const graph = model.timelineGraph(session);
+  assert.equal(graph.visits[0].status, 'revisit');
+  assert.equal(graph.visits[0].solvedAt, null);
+  assert.equal(graph.markers.length, 0);
+});
+
+test('graphs missing closes as bounded incomplete visits without fabricating abandonment', () => {
+  const session = model.parsePayloads([
+    entry(1, 'puzzle_close', { puzzleId: 'no_open', reason: 'left_unsolved' }),
+    entry(2, 'puzzle_open', { puzzleId: 'ladder' }),
+    entry(3, 'puzzle_open', { puzzleId: 'ladder' }),
+    entry(4, 'puzzle_state', { puzzleId: 'ladder', result: 'Solved' }),
+    entry(5, 'session_end')
+  ]).sessions[0];
+  const graph = model.timelineGraph(session);
+  assert.deepEqual(plain(graph.visits.map(visit => [visit.start, visit.end, visit.status, visit.incomplete])),
+    [[2, 3, 'incomplete', true], [3, 5, 'solved', true]]);
+  assert.equal(graph.visits[1].closeEvent, null);
+  assert.equal(graph.visits.some(visit => visit.status === 'unsolved'), false);
+  assert.equal(graph.puzzles.length, 1);
+});
+
+test('reconstructs full visits before filtering and keeps different scenes separate', () => {
+  const session = model.parsePayloads([...puzzleEvents(),
+    entry(9, 'puzzle_open', { puzzleId: 'attic_ladder', scene: 'Chap_02', elapsedSeconds: 150 }),
+    entry(10, 'puzzle_close', { puzzleId: 'attic_ladder', scene: 'Chap_02', elapsedSeconds: 170 }),
+    entry(11, 'world_item_use', { itemId: 'ladder', elapsedSeconds: 175 })
+  ]).sessions[0];
+  assert.equal(model.timelineGraph(session).puzzles.length, 2);
+  const graph = model.timelineGraph(session, { scene: 'Chap_02', puzzle: 'attic_ladder' });
+  assert.equal(graph.duration, 175);
+  assert.equal(graph.visits.length, 1);
+  assert.equal(graph.visits[0].end, 170);
+  assert.equal(graph.visits[0].number, 1);
+  assert.equal(graph.markers.length, 0);
+  assert.equal(model.timelineGraph(session, { puzzle: 'other' }).visits.length, 0);
+});
+
+test('graphs major actions and failures without counting snapshots, messages or successful rhythm judgements', () => {
+  const session = model.parsePayloads([
+    entry(1, 'inventory_snapshot_item'), entry(2, 'interaction_feedback', { result: 'shown' }),
+    entry(3, 'rhythm_judgement', { result: 'perfect' }), entry(4, 'item_acquired'),
+    entry(5, 'world_item_use', { result: 'handled' }), entry(6, 'world_item_use', { result: 'blocked' }),
+    entry(7, 'diagnostic', { severity: ' warning ' }), entry(8, 'diagnostic', { severity: 'Error' }),
+    entry(9, 'flow_flag'), entry(10, 'puzzle_milestone'), entry(11, 'diagnostic', { severity: 'Log' })
+  ]).sessions[0];
+  const graph = model.timelineGraph(session);
+  assert.deepEqual(plain(graph.markers.map(marker => [marker.event.sequence, marker.lane, marker.tone])),
+    [[4, 'item', 'item'], [5, 'item', 'item'], [6, 'issue', 'error'], [7, 'issue', 'warning'], [8, 'issue', 'error'], [9, 'progress', 'progress'], [10, 'progress', 'progress']]);
+});
+
+test('uses UTC only when elapsed time is absent, with a consistent elapsed anchor', () => {
+  const session = model.parsePayloads([
+    entry(1, 'session_start', { elapsedSeconds: 0 }),
+    entry(5, 'puzzle_open', { puzzleId: 'curtain', elapsedSeconds: undefined }),
+    entry(9, 'puzzle_close', { puzzleId: 'curtain', elapsedSeconds: null, reason: 'left_unsolved' })
+  ]).sessions[0];
+  const graph = model.timelineGraph(session);
+  assert.equal(graph.usedUtc, true);
+  assert.deepEqual(plain(graph.visits.map(visit => [visit.start, visit.end])), [[4, 8]]);
+  const withoutStart = model.parsePayloads([entry(10, 'puzzle_open', { puzzleId: 'curtain', elapsedSeconds: 50 }),
+    entry(15, 'puzzle_close', { puzzleId: 'curtain', elapsedSeconds: undefined })]).sessions[0];
+  assert.equal(model.timelineGraph(withoutStart).visits[0].end, 55);
+  const zero = model.timelineGraph(model.parsePayloads([entry(1, 'item_acquired', { elapsedSeconds: 0 })]).sessions[0]);
+  assert.equal(zero.usedUtc, false);
+  assert.equal(zero.markers[0].time, 0);
+});
+
+test('marks reversed visit clocks instead of drawing a negative duration', () => {
+  const graph = model.timelineGraph(model.parsePayloads([
+    entry(1, 'puzzle_open', { puzzleId: 'ladder', elapsedSeconds: 20 }),
+    entry(2, 'puzzle_close', { puzzleId: 'ladder', elapsedSeconds: 10 })
+  ]).sessions[0]);
+  assert.equal(graph.visits[0].start, 20);
+  assert.equal(graph.visits[0].end, 20);
+  assert.equal(graph.visits[0].clockReversed, true);
+});
+
+test('bounds graph navigation and retains at least five seconds at maximum zoom', () => {
+  assert.deepEqual(plain(model.timelineWindow(100)), { start: 0, end: 100 });
+  assert.deepEqual(plain(model.timelineWindow(100, { start: -10, end: 10 })), { start: 0, end: 20 });
+  assert.deepEqual(plain(model.timelineWindow(100, { start: 95, end: 115 })), { start: 80, end: 100 });
+  assert.deepEqual(plain(model.timelineWindow(100, { start: 40, end: 41 })), { start: 40, end: 45 });
+  assert.deepEqual(plain(model.timelineWindow(2, { start: 1, end: 1.1 })), { start: 0, end: 2 });
+  assert.deepEqual(plain(model.timelineWindow(0)), { start: 0, end: 1 });
+});
+
+test('clusters dense points per lane, preserves every sequence, and promotes errors above warnings', () => {
+  const markers = [
+    { lane: 'issue', tone: 'warning', time: 0, event: entry(1, 'diagnostic') },
+    { lane: 'issue', tone: 'error', time: 1, event: entry(2, 'diagnostic') },
+    { lane: 'item', tone: 'item', time: 1, event: entry(3, 'item_acquired') },
+    { lane: 'issue', tone: 'warning', time: 100, event: entry(4, 'diagnostic') },
+    { lane: 'issue', tone: 'error', time: 101, event: entry(5, 'diagnostic') }
+  ];
+  const clusters = model.timelineClusters(markers, { start: 0, end: 100 }, 810);
+  assert.equal(clusters.length, 3);
+  assert.deepEqual(plain(clusters.flatMap(cluster => cluster.markers.map(marker => marker.event.sequence)).sort()), [1, 2, 3, 4]);
+  assert.equal(clusters.find(cluster => cluster.lane === 'issue').tone, 'error');
+  assert.equal(model.timelineClusters(markers, { start: 0, end: 5 }, 810).length, 3);
+  assert.equal(markers.length, 5);
+});
+
+test('parses Sheets CSV with BOM, escaped JSON quotes, commas, CRLF and multiline stacks', () => {
+  const payload = JSON.stringify(entry(1, 'diagnostic', { reason: 'a,b "quoted"', stackTrace: 'line one\r\nline two' }));
+  const csv = '\uFEFFsession_id,event_name,payload_json\r\n' + 'a,diagnostic,"' + payload.replace(/"/g, '""') + '"\r\n';
+  assert.deepEqual(plain(model.parseCsv(csv)), [payload]);
+  assert.deepEqual(plain(model.parseCsv('session_id,event_name,payload_json\n"a\nb",diagnostic,"{}"')), ['{}']);
+  assert.throws(() => model.parseCsv('session_id,last_sequence\na,1'), /Events/);
+  assert.throws(() => model.parseCsv('session_id,event_name,payload_json\na,x,"unfinished'), /CSV/);
+  assert.throws(() => model.parseCsv('session_id,event_name,payload_json\na,x,"{}"bad'), /CSV/);
+});
+
+const testReadToken = 'read-only-verification-token-0123456789abcdef';
+function dashboardServer(payloads, options = {}) {
+  const headers = ['received_at_utc', 'event_at_utc', 'session_id', 'sequence', 'event_name', ...Array(19).fill('unused'), 'payload_json'];
+  const reads = [], opens = [];
+  let lastRow = payloads.length + 1;
+  const sheet = { getLastRow: () => lastRow, getLastColumn: () => 25, getRange(row, column, count, width) {
+    reads.push([row, column, count, width]);
+    return { getValues: () => row === 1 ? [headers] : payloads.slice(row - 2, row - 2 + count).map(value => [value]) };
+  } };
+  const spreadsheet = { getId: () => properties.get('PLAYTEST_SPREADSHEET_ID'), getSheetByName: name => name === 'Events' ? sheet : null, getName: () => 'Playtest', getUrl: () => 'https://example.invalid/sheet' };
+  const menu = [];
+  const properties = new Map([['PLAYTEST_SPREADSHEET_ID', 'test-sheet'], ['PLAYTEST_READ_TOKEN', testReadToken],
+    ['PLAYTEST_UPLOAD_TOKEN', 'upload-verification-token-0123456789abcdef']]);
+  const html = { shell: true, addMetaTag() { return this; }, setTitle(title) { this.title = title; return this; } };
+  const server = vm.createContext({ SpreadsheetApp: { getActiveSpreadsheet: () => options.unbound ? null : spreadsheet,
+    openById(id) { opens.push(id); return spreadsheet; },
+    getUi: () => ({ createMenu: name => ({ addItem(label, handler) { menu.push([name, label, handler]); return this; }, addToUi() {} }) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperties: () => Object.fromEntries(properties), getProperty: key => properties.get(key) }) },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: value => ({setMimeType() {return this;}, getContent: () => value}) }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'Code.gs'), 'utf8'), server);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'Dashboard.gs'), 'utf8'), server);
+  return { server, reads, opens, headers, menu, properties,
+    read: request => server.getPlaytestDashboardPage({ readToken: testReadToken, ...request }),
+    truncate: row => { lastRow = row; },
+    append: values => { payloads.push(...values); lastRow = payloads.length + 1; },
+    replace: values => { payloads.splice(0, payloads.length, ...values); lastRow = payloads.length + 1; } };
+}
+
+test('reads frozen snapshot in bounded pages without writing source or exposing configuration', () => {
+  const payloads = Array.from({ length: 4500 }, (_, index) => JSON.stringify(entry(index + 1, 'test_marker')));
+  const { read, reads } = dashboardServer(payloads);
+  const first = read({});
+  assert.equal(first.payloads.length, 2000);
+  assert.equal(first.snapshotLastRow, 4501);
+  assert.equal(first.nextRow, 2002);
+  assert.equal(first.done, false);
+  const second = read({ startRow: first.nextRow, snapshotLastRow: first.snapshotLastRow });
+  const third = read({ startRow: second.nextRow, snapshotLastRow: first.snapshotLastRow });
+  assert.equal(third.payloads.length, 500);
+  assert.equal(third.done, true);
+  assert.equal(reads.every(read => read[0] === 1 || (read[1] === 25 && read[2] <= 2000 && read[3] === 1)), true);
+  assert.equal(JSON.stringify(first).includes('UPLOAD_TOKEN'), false);
+  assert.equal(JSON.stringify(first).includes(testReadToken), false);
+});
+
+test('caps page payload size and handles empty data', () => {
+  const large = dashboardServer(Array(200).fill('x'.repeat(45000)));
+  const page = large.read({});
+  assert.equal(page.payloads.length, 46);
+  assert.equal(page.nextRow, 48);
+  const empty = dashboardServer([]).read({});
+  assert.equal(empty.done, true);
+  assert.equal(empty.payloads.length, 0);
+});
+
+test('reads from configured spreadsheet without an active bound spreadsheet in web app context', () => {
+  const service = dashboardServer([JSON.stringify(entry(1, 'session_start'))], { unbound: true });
+  assert.equal(service.read({}).payloads.length, 1);
+  assert.deepEqual(service.opens, ['test-sheet']);
+});
+
+test('rejects missing, wrong and upload tokens before opening any sheet', () => {
+  const service = dashboardServer(['private payload'], { unbound: true });
+  for (const request of [undefined, {}, { readToken: '' }, { readToken: 'wrong' }, { readToken: { toString: () => testReadToken } },
+    { readToken: service.properties.get('PLAYTEST_UPLOAD_TOKEN') }]) {
+    assert.throws(() => service.server.getPlaytestDashboardPage(request), /PLAYTEST_READ_UNAUTHORIZED/);
+  }
+  assert.equal(service.opens.length, 0);
+  assert.equal(service.reads.length, 0);
+});
+
+test('requires distinct configured read token, spreadsheet ID and authentication on every page', () => {
+  const service = dashboardServer(Array(2200).fill('{}'));
+  for (const token of ['', 'weak', 'x'.repeat(257), service.properties.get('PLAYTEST_UPLOAD_TOKEN')]) {
+    service.properties.set('PLAYTEST_READ_TOKEN', token);
+    assert.throws(() => service.read({}), /PLAYTEST_READ_NOT_CONFIGURED/);
+  }
+  assert.equal(service.opens.length, 0);
+  service.properties.set('PLAYTEST_READ_TOKEN', testReadToken);
+  const first = service.read({});
+  service.properties.set('PLAYTEST_READ_TOKEN', 'rotated-verification-token-0123456789abcdef');
+  assert.throws(() => service.read({ startRow: first.nextRow, snapshotLastRow: first.snapshotLastRow }), /PLAYTEST_READ_UNAUTHORIZED/);
+  service.properties.set('PLAYTEST_READ_TOKEN', testReadToken);
+  service.properties.delete('PLAYTEST_SPREADSHEET_ID');
+  assert.throws(() => service.read({}), /PLAYTEST_SPREADSHEET_ID/);
+});
+
+test('GET serves API status without touching sheets or exposing keys', () => {
+  const service = dashboardServer(['private payload'], { unbound: true });
+  const status = JSON.parse(service.server.doGet({ parameter: { readToken: testReadToken } }).getContent());
+  assert.deepEqual(status, {apiVersion: 1, ok: true, service: 'ToYourMemory Playtest API'});
+  assert.equal(service.reads.length, 0);
+  assert.equal(service.opens.length, 0);
+  assert.equal(JSON.stringify(status).includes(testReadToken), false);
+});
+
+test('HTTP read API authenticates independently of upload and returns a versioned JSON page', () => {
+  const service = dashboardServer([JSON.stringify(entry(1,'session_start'))], {unbound:true});
+  const send = request => JSON.parse(service.server.doPost({postData:{contents:JSON.stringify(request)}}).getContent());
+  const rejected = send({action:'dashboard_read',uploadToken:service.properties.get('PLAYTEST_UPLOAD_TOKEN'),readToken:'wrong'});
+  assert.deepEqual(rejected,{apiVersion:1,ok:false,error:'PLAYTEST_READ_UNAUTHORIZED'});
+  assert.equal(service.opens.length,0);
+  const result = send({action:'dashboard_read',readToken:testReadToken});
+  assert.equal(result.apiVersion,1);
+  assert.equal(result.ok,true);
+  assert.equal(result.page.payloads.length,1);
+  assert.equal(JSON.stringify(result).includes(testReadToken),false);
+});
+
+const testEndpoint = 'https://script.google.com/macros/s/verification-deployment/exec';
+test('standalone fetch uses a simple POST with key only in the body and no browser credentials', async () => {
+  let sent;
+  const page = {sourceId:'sheet',payloads:['{}']};
+  const result = await model.readApi(async (url,options) => { sent={url,options}; return {ok:true,json:async()=>({apiVersion:1,ok:true,page})}; },
+    testEndpoint,{readToken:testReadToken,knownSnapshot:{sourceId:'sheet',lastRow:2,lastPayload:'{}'}});
+  assert.equal(result,page);
+  assert.equal(sent.url,testEndpoint);
+  assert.equal(sent.url.includes(testReadToken),false);
+  assert.equal(sent.options.method,'POST');
+  assert.equal(sent.options.credentials,'omit');
+  assert.equal(sent.options.headers['Content-Type'],'text/plain;charset=utf-8');
+  assert.equal(sent.options.referrerPolicy,'no-referrer');
+  assert.equal(sent.options.redirect,'follow');
+  assert.equal(JSON.parse(sent.options.body).action,'dashboard_read');
+  assert.equal(JSON.parse(sent.options.body).readToken,testReadToken);
+});
+
+test('rejects endpoints that could send the read key to an unintended URL', () => {
+  for (const endpoint of ['http://script.google.com/macros/s/x/exec','https://script.google.com.attacker.invalid/macros/s/x/exec',
+    'https://attacker.invalid/exec','https://user:password@script.google.com/macros/s/x/exec',testEndpoint+'?key=unsafe',testEndpoint+'#unsafe',testEndpoint.replace('/exec','/dev')]) {
+    assert.throws(()=>model.apiEndpoint(endpoint),/웹앱/);
+  }
+  assert.equal(model.apiEndpoint('  '+testEndpoint+'  '),testEndpoint);
+});
+
+test('explains old deployments, authentication errors, malformed responses and timeouts', async () => {
+  const call = result => model.readApi(async()=>({ok:true,json:async()=>result}),testEndpoint,{readToken:testReadToken});
+  await assert.rejects(call({ok:false,error:'unauthorized'}),/조회 API가 아직/);
+  await assert.rejects(call({apiVersion:1,ok:false,error:'PLAYTEST_READ_UNAUTHORIZED'}),/PLAYTEST_READ_UNAUTHORIZED/);
+  await assert.rejects(call({apiVersion:1,ok:false,error:'PLAYTEST_READ_NOT_INSTALLED'}),/합본 Code.gs/);
+  await assert.rejects(model.readApi(async()=>({ok:false,status:503}),testEndpoint,{}),/HTTP 503/);
+  await assert.rejects(model.readApi(async()=>({ok:true,json:async()=>{throw new Error('html');}}),testEndpoint,{}),/JSON 조회 API/);
+  await assert.rejects(model.readApi(async()=>{throw new TypeError('network');},testEndpoint,{}),/웹앱에 연결하지/);
+  await assert.rejects(model.readApi((_,options)=>new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>{
+    const error=new Error('aborted');error.name='AbortError';reject(error);
+  })),testEndpoint,{},5),/응답 시간이 초과/);
+});
+
+test('rejects malformed cursors, changed schema and source truncation', () => {
+  const current = dashboardServer(['{}', '{}']);
+  for (const request of [{ startRow: 1 }, { startRow: 2.1 }, { snapshotLastRow: 0 }, { startRow: 10 }, { snapshotLastRow: '3' }]) {
+    assert.throws(() => current.read(request), /페이지/);
+  }
+  current.truncate(1);
+  assert.equal(current.read({ startRow: 2, snapshotLastRow: 3 }).resetRequired, true);
+  current.headers[24] = 'wrong';
+  assert.throws(() => current.read({}), /헤더/);
+});
+
+test('loads 1717 ordinary log rows in one call and checks unchanged data without redownloading', async () => {
+  const payloads = Array.from({ length: 1717 }, (_, i) => JSON.stringify(entry(i + 1, 'test_marker')));
+  const service = dashboardServer(payloads);
+  const first = await model.loadSheet(service.read, { readToken: testReadToken });
+  assert.equal(first.pageCount, 1);
+  assert.equal(first.payloads.length, 1717);
+  service.reads.length = 0;
+  const next = await model.loadSheet(service.read, { readToken: testReadToken, previous: first.snapshot, payloads: first.payloads });
+  assert.equal(next.pageCount, 1);
+  assert.equal(next.addedCount, 0);
+  assert.equal(next.payloads, first.payloads);
+  assert.deepEqual(service.reads, [[1, 1, 1, 25], [1718, 25, 1, 1]]);
+});
+
+test('appends only new rows, recomputes sticky assisted flag and retains previous input unchanged', async () => {
+  const service = dashboardServer([JSON.stringify(entry(1, 'session_start'))]);
+  const first = await model.loadSheet(service.read, { readToken: testReadToken });
+  service.append([JSON.stringify(entry(2, 'development_clear')), JSON.stringify(entry(3, 'session_end'))]);
+  const next = await model.loadSheet(service.read, { readToken: testReadToken, previous: first.snapshot, payloads: first.payloads });
+  assert.equal(next.incremental, true);
+  assert.equal(next.addedCount, 2);
+  assert.equal(next.payloads.length, 3);
+  assert.equal(first.payloads.length, 1);
+  assert.equal(model.parsePayloads(next.payloads).sessions[0].assisted, true);
+  assert.equal(next.snapshot.lastRow, 4);
+});
+
+test('incremental refresh handles an initially empty sheet', async () => {
+  const service = dashboardServer([]);
+  const first = await model.loadSheet(service.read, { readToken: testReadToken });
+  assert.equal(first.snapshot.lastRow, 1);
+  service.append([JSON.stringify(entry(1, 'session_start'))]);
+  const next = await model.loadSheet(service.read, { readToken: testReadToken, previous: first.snapshot, payloads: first.payloads });
+  assert.equal(next.addedCount, 1);
+  assert.equal(next.payloads.length, 1);
+});
+
+test('source switch, truncation or changed anchor automatically falls back to a full snapshot', async () => {
+  for (const change of ['source', 'truncate', 'anchor']) {
+    const service = dashboardServer([JSON.stringify(entry(1, 'session_start')), JSON.stringify(entry(2, 'test_marker'))]);
+    const first = await model.loadSheet(service.read, { readToken: testReadToken });
+    if (change === 'source') service.properties.set('PLAYTEST_SPREADSHEET_ID', 'other-sheet');
+    if (change === 'truncate') service.replace([JSON.stringify(entry(1, 'session_start'))]);
+    if (change === 'anchor') service.replace([first.payloads[0], JSON.stringify(entry(2, 'test_marker', { value: 'changed' }))]);
+    const next = await model.loadSheet(service.read, { readToken: testReadToken, previous: first.snapshot, payloads: first.payloads });
+    assert.equal(next.incremental, false);
+    assert.equal(next.pageCount, 2);
+    assert.equal(next.payloads.length, change === 'truncate' ? 1 : 2);
+    if (change === 'anchor') assert.equal(JSON.parse(next.payloads[1]).value, 'changed');
+  }
+});
+
+test('force full refresh skips incremental checkpoint', async () => {
+  const service = dashboardServer([JSON.stringify(entry(1, 'session_start'))]);
+  const first = await model.loadSheet(service.read, { readToken: testReadToken });
+  const requests = [];
+  const result = await model.loadSheet(request => { requests.push(request); return service.read(request); },
+    { readToken: testReadToken, forceFull: true, previous: first.snapshot, payloads: first.payloads });
+  assert.equal(result.incremental, false);
+  assert.equal(requests[0].knownSnapshot, undefined);
+});
+
+test('failed later page leaves the last completed snapshot untouched', async () => {
+  const service = dashboardServer([JSON.stringify(entry(1, 'session_start'))]);
+  const first = await model.loadSheet(service.read, { readToken: testReadToken });
+  const before = JSON.stringify(first);
+  service.append(Array.from({ length: 2200 }, (_, i) => JSON.stringify(entry(i + 2, 'test_marker'))));
+  let calls = 0;
+  await assert.rejects(model.loadSheet(request => {
+    if (++calls === 2) throw new Error('temporary failure');
+    return service.read(request);
+  }, { readToken: testReadToken, previous: first.snapshot, payloads: first.payloads }), /temporary failure/);
+  assert.equal(JSON.stringify(first), before);
+});
+
+test('rejects stalled or incompatible responses and repeated source changes', async () => {
+  const service = dashboardServer(['{}']);
+  await assert.rejects(model.loadSheet(() => ({ ...service.read({}), nextRow: 2, done: false, payloads: [] }), { readToken: testReadToken }), /조회 응답/);
+  await assert.rejects(model.loadSheet(() => ({ resetRequired: true }), { readToken: testReadToken }), /계속 변경/);
+  const page = service.read({}); delete page.sourceId;
+  await assert.rejects(model.loadSheet(() => page, { readToken: testReadToken }), /같은 버전/);
+  assert.throws(() => service.read({ knownSnapshot: { sourceId: 'test-sheet', lastRow: -1, lastPayload: '' } }), /조회 상태/);
+});
+
+test('keeps the deployed API independent of HTML while bundling the local dashboard', () => {
+  const api = fs.readFileSync(path.join(__dirname,'Code.gs'),'utf8') + '\n' + fs.readFileSync(path.join(__dirname,'Dashboard.gs'),'utf8');
+  new vm.Script(api);
+  assert.equal(api.includes('HtmlService'),false);
+  const template = fs.readFileSync(path.join(__dirname, 'Dashboard.html'), 'utf8');
+  assert.equal((template.match(/includePlaytestDashboard_/g) || []).length, 2);
+  assert.equal(/<script[^>]+src=|<link[^>]+href=/.test(template), false);
+  const client = fs.readFileSync(path.join(__dirname, 'DashboardClient.html'), 'utf8');
+  new vm.Script(client.replace(/^<script>\s*|\s*<\/script>\s*$/g, ''));
+  assert.equal(/innerHTML|insertAdjacentHTML|document\.write/.test(client), false);
+});

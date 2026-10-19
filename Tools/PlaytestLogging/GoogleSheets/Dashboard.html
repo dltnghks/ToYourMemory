@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ToYourMemory · 플레이 테스트</title>
+  <style>
+    :root { color-scheme: light; --ink:#1d3433; --muted:#617572; --line:#dce5e1; --paper:#f3f6f3; --teal:#18695e; --soft:#e4f1eb; --amber:#986512; --red:#b0433b; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    button,input,select { font:inherit; }
+    button { cursor:pointer; }
+    button:disabled { opacity:.48; cursor:wait; }
+    button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:3px solid #e5b854; outline-offset:2px; }
+    header { padding:24px 28px 20px; background:#fff; border-bottom:1px solid var(--line); }
+    .top { display:flex; gap:16px; justify-content:space-between; align-items:center; }
+    .eyebrow { font-size:11px; letter-spacing:.14em; color:var(--teal); font-weight:750; }
+    h1 { margin:3px 0 0; font-size:25px; letter-spacing:-.04em; }
+    h2 { margin:0; font-size:18px; letter-spacing:-.025em; }
+    h3 { margin:0 0 12px; font-size:15px; }
+    p { margin:6px 0 12px; }
+    .muted,.sub { color:var(--muted); font-size:12px; }
+    .actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .button { background:#fff; border:1px solid var(--line); border-radius:7px; padding:8px 12px; color:var(--ink); }
+    .button:hover { background:var(--soft); }
+    .primary { background:var(--teal); border-color:var(--teal); color:#fff; }
+    .primary:hover { background:#13564d; }
+    #source { max-width:780px; overflow-wrap:anywhere; }
+    .filters { display:flex; align-items:end; gap:10px; flex-wrap:wrap; margin-top:18px; }
+    label.field { display:grid; gap:4px; color:var(--muted); font-size:11px; }
+    select,input[type=date],input[type=search] { min-width:125px; max-width:210px; border:1px solid var(--line); padding:7px 9px; background:#fff; color:var(--ink); border-radius:6px; height:35px; }
+    input[type=search] { width:210px; }
+    .checks { display:flex; flex-wrap:wrap; gap:16px; margin-top:12px; font-size:12px; color:var(--muted); }
+    .checks label { display:flex; gap:5px; align-items:center; }
+    input[type=checkbox] { accent-color:var(--teal); }
+    nav { display:flex; gap:4px; padding:12px 28px 0; border-bottom:1px solid var(--line); background:#fff; }
+    .tab { border:0; border-bottom:3px solid transparent; background:none; color:var(--muted); padding:10px 16px 12px; font-weight:650; }
+    .tab[aria-selected=true] { color:var(--teal); border-bottom-color:var(--teal); }
+    main { padding:22px 28px 28px; }
+    .notice { padding:10px 14px; border:1px solid #e5d8b0; background:#fff9e9; color:#79531a; border-radius:7px; margin-bottom:14px; font-size:12px; }
+    .notice.error { color:var(--red); border-color:#edc5c0; background:#fff3f1; }
+    .notice:empty { display:none; }
+    .cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
+    .card,.panel { border:1px solid var(--line); background:#fff; border-radius:10px; }
+    .card { padding:17px 19px; }
+    .card .number { display:block; font-size:29px; font-weight:730; letter-spacing:-.04em; margin:5px 0 2px; }
+    .panel { padding:20px; margin-bottom:18px; overflow:hidden; }
+    .panel-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:14px; }
+    .two { display:grid; grid-template-columns:1.2fr 1fr; gap:18px; }
+    .table-wrap { overflow:auto; max-height:470px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; text-align:left; }
+    th { font-weight:650; color:var(--muted); white-space:nowrap; position:sticky; top:0; background:#fff; z-index:1; }
+    td,th { padding:11px 10px; border-bottom:1px solid #edf1ef; vertical-align:top; }
+    td { overflow-wrap:anywhere; max-width:330px; }
+    .row-button { padding:0; border:0; background:none; color:var(--teal); text-align:left; font-weight:650; }
+    .row-button:hover { text-decoration:underline; }
+    .badge { display:inline-block; border-radius:4px; font-size:10px; padding:2px 6px; background:#edf2f0; color:var(--muted); margin:2px 3px 2px 0; white-space:nowrap; }
+    .badge.good { color:var(--teal); background:var(--soft); }
+    .badge.warn { color:var(--amber); background:#fff1cf; }
+    .badge.bad { color:var(--red); background:#fbe7e4; }
+    .empty { padding:35px 18px; color:var(--muted); text-align:center; }
+    .bars { display:grid; gap:14px; }
+    .bar-head { display:flex; justify-content:space-between; gap:10px; font-size:12px; }
+    .bar-track { height:8px; border-radius:5px; background:#edf2ef; overflow:hidden; margin-top:6px; }
+    .bar-fill { height:100%; background:var(--teal); }
+    .legend { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0; font-size:11px; color:var(--muted); }
+    .swatch { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; }
+    .sessions-layout { display:grid; grid-template-columns:290px minmax(0,1fr); gap:18px; align-items:start; }
+    #session-list { max-height:650px; overflow:auto; }
+    .session { width:100%; border:0; border-bottom:1px solid var(--line); background:#fff; padding:14px; text-align:left; display:block; color:var(--ink); }
+    .session[aria-pressed=true] { background:var(--soft); box-shadow:inset 3px 0 var(--teal); }
+    .session:hover { background:#f2f7f4; }
+    .session strong { display:block; font-size:12px; margin-bottom:3px; }
+    .session-meta { margin-bottom:14px; }
+    .timeline-toolbar { display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+    .timeline-toolbar label { font-size:12px; }
+    .timeline-graph { margin:18px 0; }
+    .graph-controls { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .graph-controls strong { font-size:14px; }
+    .graph-controls .button { padding:5px 9px; font-size:12px; }
+    .graph-controls .button:disabled { cursor:default; }
+    .graph-range { font-variant-numeric:tabular-nums; margin-right:auto; padding:0 8px; }
+    .graph-scroll { max-height:490px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+    .graph-svg,.graph-axis-svg { display:block; width:100%; min-width:740px; height:auto; background:#fff; }
+    .graph-axis { position:sticky; top:0; z-index:1; min-width:740px; border-bottom:1px solid var(--line); background:#fff; }
+    .graph-tick { fill:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
+    .graph-label { fill:var(--ink); font-size:12px; font-weight:650; }
+    .graph-id { fill:var(--muted); font-size:9px; }
+    .graph-bar-text { font-size:11px; font-weight:600; pointer-events:none; }
+    .graph-count { fill:#fff; font-size:10px; font-weight:750; pointer-events:none; }
+    .graph-pick { cursor:pointer; outline:none; }
+    .graph-pick:hover .graph-hit,.graph-pick.selected .graph-hit { stroke:#263e38; stroke-width:2; }
+    .graph-pick:focus-visible .graph-hit { stroke:#c28b18; stroke-width:3; }
+    .context:focus-visible,.graph-cluster:focus-visible,.graph-scroll:focus-visible { outline:2px solid #c28b18; outline-offset:3px; }
+    .graph-note { margin-top:10px; }
+    .graph-cluster { padding:12px; background:#f5f8f6; border:1px solid var(--line); border-radius:7px; margin-top:12px; }
+    .graph-cluster h3 { margin-bottom:4px; }
+    .graph-selection { padding:10px 13px; border-left:3px solid var(--teal); background:#f0f7f3; font-size:12px; margin-top:12px; }
+    .cluster-event { display:block; width:100%; padding:7px 9px; border:0; border-radius:4px; text-align:left; background:transparent; color:var(--ink); font-size:12px; overflow-wrap:anywhere; }
+    .cluster-event:hover,.cluster-event.selected { background:var(--soft); }
+    .timeline-list-details { border-top:1px solid var(--line); padding-top:13px; }
+    .timeline-list-details>summary { margin-bottom:12px; }
+    .timeline { max-height:400px; overflow:auto; }
+    .event { display:grid; grid-template-columns:72px 1fr; gap:13px; padding:10px 8px; border:0; border-bottom:1px solid #edf1ef; background:#fff; width:100%; text-align:left; color:var(--ink); }
+    .event:hover,.event.selected { background:#f0f7f3; }
+    .event-time { font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
+    .event-title { font-size:12px; font-weight:650; }
+    .event-desc { font-size:11px; color:var(--muted); overflow-wrap:anywhere; }
+    .event.failure .event-title { color:var(--red); }
+    .event.diagnostic .event-title { color:var(--amber); }
+    .context { margin-top:18px; border-top:1px solid var(--line); padding-top:15px; }
+    .context ol { padding-left:22px; font-size:12px; line-height:1.8; }
+    pre { margin:10px 0 0; padding:14px; background:#f4f7f5; border-radius:6px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:11px; max-height:300px; overflow:auto; }
+    details { margin:10px 0; }
+    summary { cursor:pointer; font-size:12px; font-weight:650; }
+    .issue { width:100%; background:#fff; padding:15px 0; border:0; border-bottom:1px solid var(--line); text-align:left; display:flex; justify-content:space-between; gap:16px; color:var(--ink); }
+    .issue:hover { background:#f6f9f7; }
+    .issue-text { min-width:0; overflow-wrap:anywhere; }
+    .issue-count { flex-shrink:0; text-align:right; }
+    .issue strong { font-size:12px; }
+    footer { color:var(--muted); font-size:11px; padding:0 28px 20px; }
+    .help { font-size:12px; color:var(--muted); line-height:1.8; }
+    .help ol { padding-left:20px; }
+    .connection { display:flex; align-items:end; gap:10px; flex-wrap:wrap; margin-top:14px; padding:14px; background:var(--paper); border:1px solid var(--line); border-radius:7px; }
+    .connection input { width:320px; max-width:100%; height:35px; border:1px solid var(--line); border-radius:6px; padding:7px 9px; }
+    .connection .api-field { flex:1; min-width:260px; }
+    .connection .api-field input { width:100%; }
+    [hidden] { display:none !important; }
+    @media(max-width:1000px) { header,main { padding:18px; } nav { padding-left:18px; } .two { grid-template-columns:1fr; } .sessions-layout { grid-template-columns:230px minmax(0,1fr); } }
+    @media(max-width:680px) { .top { align-items:start; flex-direction:column; } .cards { grid-template-columns:repeat(2,minmax(0,1fr)); } .sessions-layout { grid-template-columns:1fr; } #session-list { max-height:220px; } nav { overflow:auto; } .tab { white-space:nowrap; padding-left:10px; padding-right:10px; } .panel { padding:14px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div><div class="eyebrow">TO YOUR MEMORY / PLAYTEST</div><h1>플레이 테스트 로그</h1><p class="muted" id="source">구글 시트의 Events 로그를 연결해 주세요.</p></div>
+      <div class="actions">
+        <button class="button" id="help-button" aria-expanded="false">사용 안내</button>
+        <button class="button" id="csv-button">Events CSV 불러오기</button>
+        <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+        <button class="button" id="disconnect" hidden>연결 해제</button>
+        <button class="button" id="full-refresh" title="전체 로그를 처음부터 다시 읽기">전체 다시 읽기</button>
+        <button class="button primary" id="refresh">시트 새로고침</button>
+      </div>
+    </div>
+    <form class="connection" id="connection" hidden>
+      <label class="field api-field">웹앱 API 주소<input id="api-url" type="url" autocomplete="off" spellcheck="false" required value="https://script.google.com/macros/s/AKfycbzyRmMZcMODCngUVrt66Bm0aUM5SZ7rWp_A0kdSLJ9fHvatIX_PVoG_or0maQpWA6Fw/exec"></label>
+      <label class="field">읽기 키<input id="read-token" type="password" autocomplete="off" spellcheck="false" minlength="32" maxlength="256" required placeholder="PLAYTEST_READ_TOKEN" aria-describedby="read-token-help"></label>
+      <button class="button primary" id="connect" type="submit">시트 연결</button>
+      <span class="sub" id="read-token-help">PLAYTEST_READ_TOKEN을 입력하세요. 키는 이 화면에서만 사용하며 저장하지 않습니다.</span>
+    </form>
+    <div class="filters" id="filters">
+      <label class="field">빌드 버전<select id="version"><option value="">전체 버전</option></select></label>
+      <label class="field">빌드 ID<select id="build"><option value="">전체 빌드</option></select></label>
+      <label class="field">챕터 · 씬<select id="scene"><option value="">전체 씬</option></select></label>
+      <label class="field">퍼즐<select id="puzzle"><option value="">전체 퍼즐</option></select></label>
+      <label class="field">시작일 (UTC)<input id="from" type="date"></label>
+      <label class="field">종료일 (UTC)<input id="to" type="date"></label>
+      <label class="field">세션 검색<input id="search" type="search" placeholder="세션 ID · 퍼즐 · 빌드"></label>
+      <button class="button" id="reset">필터 초기화</button>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="excludeAssisted" checked>개발용 강제 클리어 제외</label>
+      <label><input type="checkbox" id="excludeSynthetic" checked>검증용 세션 제외</label>
+      <label><input type="checkbox" id="excludeRestored">저장 데이터 복원 세션 제외</label>
+      <label><input type="checkbox" id="endedOnly">시작·종료 기록이 모두 있는 세션만</label>
+    </div>
+  </header>
+  <nav aria-label="분석 화면" role="tablist">
+    <button class="tab" role="tab" id="tab-overview" data-view="overview" aria-controls="overview" aria-selected="true">플레이 개요</button>
+    <button class="tab" role="tab" id="tab-sessions" data-view="sessions" aria-controls="sessions" aria-selected="false">세션 타임라인</button>
+    <button class="tab" role="tab" id="tab-puzzles" data-view="puzzles" aria-controls="puzzles" aria-selected="false">퍼즐 분석</button>
+    <button class="tab" role="tab" id="tab-issues" data-view="issues" aria-controls="issues" aria-selected="false">실패 · 오류</button>
+  </nav>
+  <main>
+    <div id="status" class="notice" role="status" aria-live="polite"></div>
+    <div id="health" class="notice"></div>
+    <div id="help" class="panel help" hidden>
+      <h3>시트 로그 연결</h3>
+      <ol><li>이 HTML에서 <b>웹앱 API 주소 + 읽기 키 → 시트 연결</b>을 누르면 시트 로그를 직접 읽습니다. 조회 API 최초 설정 후 화면 수정은 로컬 HTML만 교체하면 됩니다.</li>
+      <li>오프라인으로 확인하려면 시트의 Events 탭을 선택한 뒤 <b>파일 → 다운로드 → 쉼표로 구분된 값(.csv)</b>을 불러오세요.</li>
+      <li>처음 연결할 때는 전체를 읽고, 시트 새로고침은 추가된 행만 읽습니다. 원본을 직접 편집했다면 전체 다시 읽기를 누르세요. 조회 횟수와 소요 시간을 화면에 표시합니다.</li></ol>
+      <p>세션 타임라인에서 퍼즐 방문 막대와 주요 행동 점을 클릭하면 상세·전후 로그를 볼 수 있습니다. 확대·축소·이전·다음으로 시간을 탐색합니다. 점선은 종료 미수신 구간으로 실제 이탈을 뜻하지 않습니다. 원본 행동 목록은 펼쳐서 볼 수 있습니다.</p>
+      <p>기간은 세션 시작일(UTC), 씬·퍼즐은 해당 기록이 있는 세션 기준입니다. 그래프와 퍼즐·실패 통계에는 선택한 씬·퍼즐의 이벤트만 포함합니다. 시간은 앱 비활성 시간을 포함합니다.</p>
+      <p>종료 기록이 없다는 사실만으로 충돌을 판단하지 않습니다. 개발용 강제 클리어를 한 번이라도 사용한 세션은 전체를 제외합니다. 원본 Events·Sessions는 수정하지 않습니다.</p>
+    </div>
+    <section id="overview" role="tabpanel" aria-labelledby="tab-overview"></section>
+    <section id="sessions" role="tabpanel" aria-labelledby="tab-sessions" hidden></section>
+    <section id="puzzles" role="tabpanel" aria-labelledby="tab-puzzles" hidden></section>
+    <section id="issues" role="tabpanel" aria-labelledby="tab-issues" hidden></section>
+  </main>
+  <footer id="footer">데이터와 읽기 키는 화면을 닫으면 메모리에서 해제됩니다. CSV는 브라우저 안에서 처리됩니다.</footer>
+  <?!= includePlaytestDashboard_('DashboardModel'); ?>
+  <?!= includePlaytestDashboard_('DashboardClient'); ?>
+</body>
+</html>

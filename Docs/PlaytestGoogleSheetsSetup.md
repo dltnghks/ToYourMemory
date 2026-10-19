@@ -22,7 +22,7 @@
 6. **배포 > 새 배포 > 웹 앱**에서 **실행 사용자: 나**, **액세스 권한: 모든 사용자**로 배포한다. 시트 자체를 공개하거나 공유 권한을 바꿀 필요는 없다.
 7. 배포 결과의 **`https://script.google.com/macros/s/.../exec`** 주소를 Unity 설정 에셋의 **Endpoint Url**에 넣는다. `/dev` 주소는 사용하지 않는다.
 
-Apps Script 프로젝트의 명시적인 매니페스트가 필요하면 [appsscript.json](../Tools/PlaytestLogging/GoogleSheets/appsscript.json)을 사용한다. 이 수신기는 Sheets 접근만 요청하며 Drive 전체 접근이나 게임 클라이언트의 Google 로그인을 사용하지 않는다.
+Apps Script 프로젝트의 명시적인 매니페스트가 필요하면 [appsscript.json](../Tools/PlaytestLogging/GoogleSheets/appsscript.json)을 사용한다. Sheets 접근만 포함하며 Drive 전체 접근이나 게임 클라이언트의 Google 로그인을 사용하지 않는다.
 
 웹앱의 POST 처리와 실행 계정은 [Google 웹앱 문서](https://developers.google.com/apps-script/guides/web), JSON 응답 리디렉션은 [Content Service 문서](https://developers.google.com/apps-script/guides/content), 설정 저장은 [Script Properties 문서](https://developers.google.com/apps-script/guides/properties)를 따른다.
 
@@ -41,6 +41,10 @@ Apps Script 프로젝트의 명시적인 매니페스트가 필요하면 [appssc
 - 창 닫기 등 `Application.wantsToQuit`로 직접 들어온 종료 요청은 기존의 최대 10초 전송 후 종료 방식을 유지한다. 게임 내 종료 버튼으로 전송 중이거나 실패 안내가 열린 동안에는 창 닫기도 자동 종료를 허용하지 않는다. 실패하거나 수신 확인이 끝나지 않은 데이터의 체크포인트는 전진시키지 않아 다음 Development Player 실행에서 다시 보낸다.
 - 종료 보류는 Development Player에만 적용한다. Editor Play 종료는 수집 대상이 아니며, 운영체제의 강제 종료·충돌에서는 전송 완료를 보장하지 않는다. 플랫폼별 종료 보류 지원은 [Unity의 Application.wantsToQuit 문서](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Application-wantsToQuit.html)를 따른다.
 - 기존 Editor 로그, 일반 빌드 로그, Development 여부가 없는 예전 형식의 파일은 업로드하지 않는다.
+
+## 로그 시각화
+
+로컬 `Artifacts/PlaytestDashboard/index.html`에서 읽기 키로 시트 로그를 직접 조회한다. Apps Script에는 `Artifacts/PlaytestDashboard/Api/Code.gs`를 한 번 반영하며 HTML은 올리지 않는다. 이후 화면·통계 수정에는 재배포가 필요 없다. [대시보드 안내](PlaytestDashboard.md)를 따른다. 기존 Unity 전송 설정과 POST 업로드는 유지하고 Events CSV도 지원한다.
 
 ## 중복과 동시 수신
 

@@ -5,7 +5,7 @@ const test = require('node:test');
 const code = fs.readFileSync(__dirname + '/Code.gs', 'utf8');
 
 function createReceiver() {
-  const state = { failCheckpoint: false, busy: false, released: 0 };
+  const state = { failCheckpoint: false, busy: false, released: 0, unbound: false };
   class Sheet {
     constructor(name) { this.name = name; this.rows = []; this.maximumRows = 1000; }
     getLastRow() { return this.rows.length; }
@@ -45,14 +45,14 @@ function createReceiver() {
   const properties = new Map([['PLAYTEST_SPREADSHEET_ID', 'test-sheet'], ['PLAYTEST_UPLOAD_TOKEN', 'test-token']]);
   const context = {
     PropertiesService: { getScriptProperties: () => ({ getProperty: key => properties.get(key), setProperty: (key, value) => properties.set(key, value) }) },
-    SpreadsheetApp: { getActiveSpreadsheet: () => spreadsheet, openById: () => spreadsheet, flush() {} },
+    SpreadsheetApp: { getActiveSpreadsheet: () => state.unbound ? null : spreadsheet, openById: () => spreadsheet, flush() {} },
     LockService: { getScriptLock: () => ({ tryLock: () => !state.busy, releaseLock: () => state.released++ }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: content => ({ setMimeType() { return this; }, getContent: () => content }) }
   };
   vm.createContext(context);
   vm.runInContext(code, context);
   context.setupPlaytestLogging();
-  return { state, spreadsheet, send(value) {
+  return { state, spreadsheet, context, send(value) {
     return JSON.parse(context.doPost({ postData: { contents: JSON.stringify(value) } }).getContent());
   } };
 }
@@ -75,6 +75,13 @@ test('appends a batch and acknowledges session and counts', () => {
   assert.equal(result.duplicates, 0);
   assert.equal(receiver.spreadsheet.getSheetByName('Events').getLastRow(), 3);
   assert.equal(receiver.spreadsheet.getSheetByName('Sessions').rows[1][1], 2);
+});
+test('web app RPC cannot invoke the editor-only setup function', () => {
+  const receiver = createReceiver();
+  receiver.state.unbound = true;
+  const before = JSON.stringify([...receiver.spreadsheet.sheets].map(([name, sheet]) => [name, sheet.rows]));
+  assert.throws(() => receiver.context.setupPlaytestLogging(), /bound spreadsheet editor/);
+  assert.equal(JSON.stringify([...receiver.spreadsheet.sheets].map(([name, sheet]) => [name, sheet.rows])), before);
 });
 test('duplicate delivery does not append rows', () => {
   const receiver = createReceiver();

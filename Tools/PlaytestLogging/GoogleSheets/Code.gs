@@ -10,8 +10,9 @@ const SESSION_HEADERS = [
 ];
 
 function setupPlaytestLogging() {
-  const properties = PropertiesService.getScriptProperties();
   const bound = SpreadsheetApp.getActiveSpreadsheet();
+  if (!bound) throw new Error('Run setupPlaytestLogging from the bound spreadsheet editor.');
+  const properties = PropertiesService.getScriptProperties();
   const spreadsheetId = properties.getProperty('PLAYTEST_SPREADSHEET_ID') || (bound && bound.getId());
   if (!spreadsheetId) throw new Error('Set PLAYTEST_SPREADSHEET_ID in Script Properties.');
   if (!properties.getProperty('PLAYTEST_UPLOAD_TOKEN')) throw new Error('Set PLAYTEST_UPLOAD_TOKEN in Script Properties.');
@@ -24,9 +25,6 @@ function setupPlaytestLogging() {
 }
 
 function doPost(e) {
-  const properties = PropertiesService.getScriptProperties();
-  const token = properties.getProperty('PLAYTEST_UPLOAD_TOKEN');
-  const spreadsheetId = properties.getProperty('PLAYTEST_SPREADSHEET_ID');
   let request;
   try {
     if (!e || !e.postData || typeof e.postData.contents !== 'string' || e.postData.contents.length > 524288) {
@@ -37,6 +35,18 @@ function doPost(e) {
     return json_({ ok: false, error: 'invalid_payload' });
   }
   if (!request || typeof request !== 'object') return json_({ ok: false, error: 'invalid_payload' });
+  if (request.action === 'dashboard_read') {
+    try {
+      if (typeof getPlaytestDashboardPage !== 'function') throw new Error('PLAYTEST_READ_NOT_INSTALLED');
+      return json_({ apiVersion: 1, ok: true, page: getPlaytestDashboardPage(request) });
+    } catch (error) {
+      const publicErrors = ['PLAYTEST_READ_UNAUTHORIZED', 'PLAYTEST_READ_NOT_CONFIGURED', 'PLAYTEST_READ_NOT_INSTALLED'];
+      return json_({ apiVersion: 1, ok: false, error: publicErrors.includes(error.message) ? error.message : 'PLAYTEST_READ_FAILED' });
+    }
+  }
+  const properties = PropertiesService.getScriptProperties();
+  const token = properties.getProperty('PLAYTEST_UPLOAD_TOKEN');
+  const spreadsheetId = properties.getProperty('PLAYTEST_SPREADSHEET_ID');
   if (!token || !spreadsheetId || request.uploadToken !== token) return json_({ ok: false, error: 'unauthorized' });
   if (request.developmentBuild !== true || request.editor !== false) return json_({ ok: false, error: 'wrong_build' });
   if (!validRequest_(request)) return json_({ ok: false, error: 'invalid_payload' });
