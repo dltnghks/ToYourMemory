@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,18 +16,16 @@ public sealed class UISettingPopup : UIPopupBase
 
     [Header("Active Option Highlight")]
     [SerializeField] private Color keyboardHighlightColor = new Color(1f, 134f / 255f, 0f, 1f);
-    [SerializeField] private Vector2 keyboardHighlightDistance = new Vector2(3f, -3f);
 
     [Header("Audio")]
     [SerializeField] private SoundId selectSoundId = SoundId.UiSelect;
     [SerializeField] private SoundId confirmSoundId = SoundId.UiConfirm;
     [SerializeField] private SoundId cancelSoundId = SoundId.UiCancel;
 
-    private readonly Dictionary<Graphic, Outline> keyboardOutlines = new Dictionary<Graphic, Outline>();
     private SettingCategory currentCategory;
     private bool initialized;
     private GameObject currentKeyboardSelectedObject;
-    private Outline currentKeyboardOutline;
+    private UnityEngine.UI.Image currentKeyboardHighlight;
     private Transform highlightedOptionRoot;
     private Transform highlightedOptionParent;
     private int highlightedOptionSiblingIndex = -1;
@@ -417,7 +414,7 @@ public sealed class UISettingPopup : UIPopupBase
             return;
         }
 
-        SetOptionOutline(highlightGraphic);
+        SetOptionHighlight(highlightGraphic);
     }
 
     public void HighlightOption(Component option)
@@ -435,12 +432,18 @@ public sealed class UISettingPopup : UIPopupBase
         Graphic highlightGraphic = FindChildGraphic(optionRoot, "Background");
         if (highlightGraphic != null)
         {
-            SetOptionOutline(highlightGraphic);
+            SetOptionHighlight(highlightGraphic);
         }
     }
 
-    private void SetOptionOutline(Graphic highlightGraphic)
+    private void SetOptionHighlight(Graphic highlightGraphic)
     {
+        Transform border = highlightGraphic.transform.Find("HighlightBorder");
+        if (border == null || !border.TryGetComponent(out UnityEngine.UI.Image highlightImage))
+        {
+            return;
+        }
+
         Transform optionRoot = FindOptionRoot(highlightGraphic.transform);
         if (optionRoot != null && optionRoot.parent != null)
         {
@@ -450,18 +453,16 @@ public sealed class UISettingPopup : UIPopupBase
             optionRoot.SetAsLastSibling();
         }
 
-        currentKeyboardOutline = GetOrCreateKeyboardOutline(highlightGraphic);
-        currentKeyboardOutline.effectColor = keyboardHighlightColor;
-        currentKeyboardOutline.effectDistance = keyboardHighlightDistance;
-        currentKeyboardOutline.useGraphicAlpha = true;
-        currentKeyboardOutline.enabled = true;
+        currentKeyboardHighlight = highlightImage;
+        currentKeyboardHighlight.color = keyboardHighlightColor;
+        currentKeyboardHighlight.gameObject.SetActive(true);
     }
 
     private void ClearKeyboardHighlight()
     {
-        if (currentKeyboardOutline != null)
+        if (currentKeyboardHighlight != null)
         {
-            currentKeyboardOutline.enabled = false;
+            currentKeyboardHighlight.gameObject.SetActive(false);
         }
 
         if (highlightedOptionRoot != null && highlightedOptionRoot.parent == highlightedOptionParent &&
@@ -473,7 +474,7 @@ public sealed class UISettingPopup : UIPopupBase
         highlightedOptionRoot = null;
         highlightedOptionParent = null;
         highlightedOptionSiblingIndex = -1;
-        currentKeyboardOutline = null;
+        currentKeyboardHighlight = null;
         currentKeyboardSelectedObject = null;
     }
 
@@ -490,22 +491,6 @@ public sealed class UISettingPopup : UIPopupBase
         {
             eventSystem.SetSelectedGameObject(null);
         }
-    }
-
-    private Outline GetOrCreateKeyboardOutline(Graphic graphic)
-    {
-        if (!keyboardOutlines.TryGetValue(graphic, out Outline outline) || outline == null)
-        {
-            outline = graphic.GetComponent<UnityEngine.UI.Outline>();
-            if (outline == null)
-            {
-                outline = graphic.gameObject.AddComponent<UnityEngine.UI.Outline>();
-            }
-            outline.enabled = false;
-            keyboardOutlines[graphic] = outline;
-        }
-
-        return outline;
     }
 
     private Graphic FindHighlightGraphic(GameObject selectedObject)
