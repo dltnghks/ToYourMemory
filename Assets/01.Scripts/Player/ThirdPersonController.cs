@@ -258,11 +258,22 @@ public bool IsRespawning { get; set; } = false;
             {
                 float radius = _controller.radius * Mathf.Max(
                     Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.z));
-                for (int i = 0; i < 8 && !Grounded; i++)
+                // Small curved contacts can lie between ray samples. Sweep a slightly inset foot sphere.
+                float supportRadius = radius * 0.95f;
+                Grounded = Physics.SphereCast(probeOrigin + Vector3.up * radius, supportRadius,
+                    Vector3.down, out RaycastHit support, probeDistance + radius - supportRadius,
+                    ResolvedGroundLayers, QueryTriggerInteraction.Ignore) &&
+                    !support.transform.IsChildOf(transform) && support.normal.y >= minimumGroundNormalY;
+                // Interior samples can reach narrow slopes when the centre misses and rim rays start inside the surface.
+                for (int ring = 1; ring <= 2 && !Grounded; ring++)
                 {
-                    float angle = i * Mathf.PI * 0.25f;
-                    Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
-                    Grounded = HasWalkableSupport(probeOrigin + offset, probeDistance, minimumGroundNormalY);
+                    float probeRadius = radius * ring * 0.5f;
+                    for (int i = 0; i < 8 && !Grounded; i++)
+                    {
+                        float angle = i * Mathf.PI * 0.25f;
+                        Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * probeRadius;
+                        Grounded = HasWalkableSupport(probeOrigin + offset, probeDistance, minimumGroundNormalY);
+                    }
                 }
             }
 

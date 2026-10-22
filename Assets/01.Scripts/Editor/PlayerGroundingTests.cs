@@ -51,6 +51,115 @@ public sealed class PlayerGroundingTests
     }
 
     [Test]
+    public void GroundedCheck_NarrowWalkableSlopeKeepsPhysicalSupport()
+    {
+        GameObject slope = new GameObject("NarrowWalkableSlope");
+        try
+        {
+            slope.transform.position = testOrigin + Vector3.up * 0.2f;
+            slope.transform.rotation = Quaternion.Euler(0f, 0f, 43f);
+            slope.AddComponent<BoxCollider>().size = new Vector3(1.5f, 0.02f, 0.1f);
+            controller.height = 1.2f;
+            controller.radius = 0.52f;
+            controller.center = new Vector3(0f, 0.62f, 0f);
+            controller.skinWidth = 0.01f;
+            controller.stepOffset = 0f;
+            player.transform.position = testOrigin + Vector3.up * 0.65f;
+            Physics.SyncTransforms();
+
+            bool supported = false;
+            for (int i = 0; i < 100 && !supported; i++)
+            {
+                supported = (controller.Move(Vector3.down * 0.01f) & CollisionFlags.Below) != 0;
+            }
+
+            Assert.IsTrue(supported, "The capsule must physically land on the walkable slope.");
+            movement.Grounded = false;
+            SetField("_verticalVelocity", -2f);
+
+            Invoke("GroundedCheck");
+
+            Assert.IsTrue(movement.Grounded,
+                "A narrow walkable slope must support the player even when centre and outer-rim probes miss it.");
+        }
+        finally
+        {
+            Object.DestroyImmediate(slope);
+        }
+    }
+
+    [Test]
+    public void GroundedCheck_SmallInsetSupportKeepsJumpAvailable()
+    {
+        GameObject support = new GameObject("SmallInsetSupport");
+        try
+        {
+            support.transform.position = testOrigin + new Vector3(0.0325f, 0.25f, 0f);
+            support.AddComponent<BoxCollider>().size = new Vector3(0.02f, 0.02f, 0.02f);
+            controller.height = 1.2f;
+            controller.radius = 0.52f;
+            controller.center = new Vector3(0f, 0.62f, 0f);
+            controller.skinWidth = 0.01f;
+            controller.stepOffset = 0f;
+            player.transform.position = testOrigin + Vector3.up * 0.65f;
+            Physics.SyncTransforms();
+
+            bool supported = false;
+            for (int i = 0; i < 100 && !supported; i++)
+            {
+                supported = (controller.Move(Vector3.down * 0.01f) & CollisionFlags.Below) != 0;
+            }
+
+            Assert.IsTrue(supported, "The capsule must physically land on the small inset support.");
+            movement.Grounded = false;
+            SetField("_verticalVelocity", -2f);
+            Invoke("GroundedCheck");
+            Assert.IsTrue(movement.Grounded, "A supported inner contact must not leave the player permanently airborne.");
+
+            SetField("_jumpBufferDelta", 0.1f);
+            SetField("_coyoteTimeDelta", 0.1f);
+            SetField("_jumpTimeoutDelta", 0f);
+            Invoke("TryStartJump", false);
+            Assert.Greater(GetFloat("_verticalVelocity"), 0f);
+        }
+        finally
+        {
+            Object.DestroyImmediate(support);
+        }
+    }
+
+    [Test]
+    public void MoveCharacter_SteepSlopeDoesNotBecomeWalkableSupport()
+    {
+        GameObject slope = new GameObject("SteepSlope");
+        try
+        {
+            slope.transform.position = testOrigin + Vector3.up * 0.2f;
+            slope.transform.rotation = Quaternion.Euler(0f, 0f, 60f);
+            slope.AddComponent<BoxCollider>().size = new Vector3(1.5f, 0.02f, 1f);
+            controller.height = 1.2f;
+            controller.radius = 0.52f;
+            controller.center = new Vector3(0f, 0.62f, 0f);
+            controller.skinWidth = 0.01f;
+            controller.stepOffset = 0f;
+            player.transform.position = testOrigin + Vector3.up * 0.65f;
+            Physics.SyncTransforms();
+            movement.Grounded = false;
+            SetField("_verticalVelocity", -2f);
+
+            Invoke("MoveCharacter", Vector3.down * 0.4f);
+
+            Assert.AreNotEqual(CollisionFlags.None, controller.collisionFlags, "The capsule must contact the steep slope.");
+            Assert.Greater(controller.bounds.min.y, testOrigin.y + 0.1f, "The floor must remain out of support range.");
+            Assert.IsFalse(movement.Grounded, "Physical contact must not override the character's walkable slope limit.");
+        }
+        finally
+        {
+            Object.DestroyImmediate(slope);
+        }
+    }
+
+    [Test]
     public void GroundedCheck_RejectsFloorTenCentimetersBelowFeet()
     {
         player.transform.position += Vector3.up * 0.1f;
