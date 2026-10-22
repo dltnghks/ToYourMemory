@@ -65,6 +65,29 @@ public sealed class ChapterOneProgressionTests
     }
 
     [Test]
+    public void UnlockedTreasureChest_ClutterOpensAndReopensWithoutDoorknob()
+    {
+        fixture.SeedPuzzleState("attic_curtains", PuzzleState.Completed);
+        fixture.SeedPuzzleState("attic_treasurechest", PuzzleState.Completed);
+        fixture.SeedPuzzleState("attic_clutter", PuzzleState.Available);
+        PuzzleController clutter = fixture.Puzzle("attic_clutter");
+        Assert.That(fixture.Inventory.HasItem(fixture.Doorknob), Is.False);
+
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            Assert.That(clutter.CanOpenPuzzle(fixture.Sebastian), Is.True,
+                "Unlocking the chest must allow sorting before the later doorknob reward.");
+            Assert.That(clutter.OpenPuzzle(fixture.Sebastian), Is.True);
+            Assert.That(clutter.IsPuzzleOpen, Is.True);
+            Assert.That(clutter.State, Is.EqualTo(PuzzleState.InProgress));
+            Assert.That(fixture.BlockedMessages, Is.Empty);
+
+            clutter.ClosePuzzle();
+            Assert.That(clutter.IsPuzzleOpen, Is.False);
+        }
+    }
+
+    [Test]
     public void MoveTutorialConfirmation_AcquiresLoloCard()
     {
         fixture.StartChapter();

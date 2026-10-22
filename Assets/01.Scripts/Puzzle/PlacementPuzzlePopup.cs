@@ -5,6 +5,13 @@ using UnityEngine.EventSystems;
 [DisallowMultipleComponent]
 public class PlacementPuzzlePopup : PuzzlePopupBase
 {
+    protected enum PlacementDropResult
+    {
+        Accepted,
+        FreePlaced,
+        Returned
+    }
+
     [Header("Placement Puzzle")]
     [SerializeField] protected RectTransform dragRoot;
     [SerializeField] protected PlacementPuzzlePiece[] pieces;
@@ -79,12 +86,14 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         developmentControls?.ResetForPuzzle();
 #endif
+        StopPlacementFeedback();
         CancelActiveDrag();
         base.OnHide();
     }
 
     private void OnDisable()
     {
+        StopPlacementFeedback();
         CancelActiveDrag();
     }
 
@@ -113,6 +122,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             return false;
         }
 
+        piece.StopPlacementFeedback();
         activePiece = piece;
         GameServices.Audio?.Play(SoundId.UiObjectClick);
         activeOriginSlot = piece.CurrentSlot;
@@ -167,11 +177,13 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             return;
         }
 
-        if (piece != activePiece)
+        if (piece == null || piece != activePiece)
         {
             return;
         }
 
+        Vector3 releasePosition = piece.RectTransform.position;
+        PlacementDropResult result = PlacementDropResult.Accepted;
         if (piece.CurrentSlot == null)
         {
             TryHandleOverlappingDrop(piece, eventData);
@@ -180,32 +192,38 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         if (piece.CurrentSlot == null)
         {
             PlaytestLog.Record(PlaytestEventNames.PlacementDrop, this, result: PlaytestResults.Unaccepted, targetId: piece.PlacementId, reason: PlaytestReasons.NoAcceptedSlot);
-            HandleUnacceptedDrop(piece, eventData);
+            result = HandleUnacceptedDrop(piece, eventData);
         }
 
         activePiece = null;
         activeOriginSlot = null;
         SetSlotRaycasts(false);
+        OnDropResolved(piece, result, releasePosition);
         TryComplete();
     }
 
-    protected virtual void HandleUnacceptedDrop(PlacementPuzzlePiece piece, PointerEventData eventData)
+    protected virtual PlacementDropResult HandleUnacceptedDrop(PlacementPuzzlePiece piece, PointerEventData eventData)
     {
         if (IsOutsideBoard(eventData))
         {
             piece.RestoreDragOrigin();
             RestoreOriginSlot(piece);
-            return;
+            return PlacementDropResult.Returned;
         }
 
         if (restoreOnWrongDrop)
         {
             piece.RestoreDragOrigin();
             RestoreOriginSlot(piece);
-            return;
+            return PlacementDropResult.Returned;
         }
 
         piece.RestoreDragRotation();
+        return PlacementDropResult.FreePlaced;
+    }
+
+    protected virtual void OnDropResolved(PlacementPuzzlePiece piece, PlacementDropResult result, Vector3 releasePosition)
+    {
     }
 
     protected virtual bool IsOutsideBoard(PointerEventData eventData)
@@ -545,6 +563,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     private void ResetLayout(bool showCompletedLayout)
     {
         RebuildReferences();
+        StopPlacementFeedback();
         CancelActiveDrag();
         SetSlotRaycasts(false);
         pieceSlots.Clear();
@@ -604,6 +623,22 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         }
 
         PrioritizeUnplacedPieces();
+    }
+
+    private void StopPlacementFeedback()
+    {
+        if (pieces == null)
+        {
+            return;
+        }
+
+        foreach (PlacementPuzzlePiece piece in pieces)
+        {
+            if (piece != null)
+            {
+                piece.StopPlacementFeedback();
+            }
+        }
     }
 
     private void CancelActiveDrag()
