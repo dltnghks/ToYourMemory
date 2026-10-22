@@ -68,6 +68,7 @@ public sealed class SettingsManager : MonoBehaviour
     {
         EnsureInitialized();
         workingSettings = currentSettings.Clone();
+        PreviewAudioSettings();
         WorkingSettingsChanged?.Invoke();
         return workingSettings;
     }
@@ -86,6 +87,7 @@ public sealed class SettingsManager : MonoBehaviour
     {
         EnsureInitialized();
         workingSettings = currentSettings.Clone();
+        PreviewAudioSettings();
         WorkingSettingsChanged?.Invoke();
     }
 
@@ -93,6 +95,7 @@ public sealed class SettingsManager : MonoBehaviour
     {
         EnsureInitialized();
         workingSettings = SettingsData.CreateDefault();
+        PreviewAudioSettings();
         WorkingSettingsChanged?.Invoke();
     }
 
@@ -114,15 +117,7 @@ public sealed class SettingsManager : MonoBehaviour
             return;
         }
 
-        AudioManager audio = GameServices.Audio;
-        if (audio != null)
-        {
-            audio.SetVolume(AudioChannel.Master, currentSettings.Audio.MasterVolume);
-            audio.SetVolume(AudioChannel.Bgm, currentSettings.Audio.BgmVolume);
-            audio.SetVolume(AudioChannel.Sfx, currentSettings.Audio.SfxVolume);
-            audio.SetVolume(AudioChannel.Ui, 1f);
-            audio.SetVolume(AudioChannel.Ambience, currentSettings.Audio.AmbienceVolume);
-        }
+        ApplyAudioSettings(currentSettings.Audio);
 
         GraphicsSettingsData graphics = currentSettings.Graphics;
         if (graphics.QualityLevel >= 0)
@@ -148,6 +143,25 @@ public sealed class SettingsManager : MonoBehaviour
         }
 
         ApplyBrightness(graphics.Brightness);
+    }
+
+    public void PreviewAudioSettings()
+    {
+        EnsureInitialized();
+        ApplyAudioSettings(workingSettings.Audio);
+    }
+
+    private void ApplyAudioSettings(AudioSettingsData settings)
+    {
+        AudioManager audio = GameServices.Audio;
+        if (audio != null)
+        {
+            audio.SetVolume(AudioChannel.Master, settings.MasterVolume);
+            audio.SetVolume(AudioChannel.Bgm, settings.BgmVolume);
+            audio.SetVolume(AudioChannel.Sfx, settings.SfxVolume);
+            audio.SetVolume(AudioChannel.Ui, 1f);
+            audio.SetVolume(AudioChannel.Ambience, settings.AmbienceVolume);
+        }
     }
 
     private void ApplyBrightness(float brightness)

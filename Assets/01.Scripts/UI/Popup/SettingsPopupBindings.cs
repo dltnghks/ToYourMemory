@@ -74,6 +74,12 @@ public static class SettingsPopupBindings
         option.Initialize(definition.DisplayName, initialValue, valueChanged == null ? null : value =>
         {
             valueChanged(value);
+            if (definition.OptionId == SettingOptionId.MasterVolume ||
+                definition.OptionId == SettingOptionId.BgmVolume ||
+                definition.OptionId == SettingOptionId.SfxVolume)
+            {
+                popup.PreviewAudioSettings();
+            }
             popup.HighlightOption(option);
         });
         SetAvailable(option, definition.IsAvailable && hasBinding);

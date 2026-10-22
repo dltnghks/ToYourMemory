@@ -582,6 +582,14 @@ public sealed class UISettingPopup : UIPopupBase
         Close();
     }
 
+    public void PreviewAudioSettings()
+    {
+        if (isEditingSettings && settingsManager != null)
+        {
+            settingsManager.PreviewAudioSettings();
+        }
+    }
+
     private void ApplySettingsEdit()
     {
         if (!isEditingSettings)
