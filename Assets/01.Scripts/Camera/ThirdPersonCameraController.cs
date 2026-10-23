@@ -67,6 +67,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     private float orbitPitch;
     private float orbitYaw;
     private float zoomDistance;
+    private CameraFocusPresentation focusPresentation;
 
     internal bool IsInitialized => initialized;
     // Collision avoidance can change the rendered view without steering movement.
@@ -107,6 +108,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         }
 
         playerState = GetComponent<PlayerStateController>();
+        focusPresentation = thirdPersonCamera.GetComponent<CameraFocusPresentation>();
         ThirdPersonController movement = GetComponent<ThirdPersonController>();
         if (movement != null)
         {
@@ -288,7 +290,11 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
             return;
         }
 
-        occlusionFader.Update(cameraTransform, orbitTarget, playerRoot, obstructionRadius,
+        Transform fadeTarget = focusPresentation != null && focusPresentation.Weight > 0f &&
+            focusPresentation.FocusTarget != null ? focusPresentation.FocusTarget : orbitTarget;
+        Transform fadeIgnoredRoot = fadeTarget != orbitTarget && focusPresentation.IgnoreRoot != null
+            ? focusPresentation.IgnoreRoot : playerRoot;
+        occlusionFader.Update(cameraTransform, fadeTarget, fadeIgnoredRoot, obstructionRadius,
             obstructionLayers, fadeAlpha, fadeSpeed, fadeReleaseDelay, Time.deltaTime);
 
         if (!CanFadePlayer(brain))
@@ -308,6 +314,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         GameManager manager = GameServices.Manager;
         DialogueManager dialogue = GameServices.Dialogue;
         return Time.timeScale > 0f && brain.ActiveVirtualCamera == thirdPersonCamera &&
+            (focusPresentation == null || focusPresentation.Weight <= 0f) &&
             (manager == null || (!manager.IsPaused && manager.CurrentState == GameState.Playing)) &&
             (ui == null || !ui.HasOpenPopup) &&
             (dialogue == null || !dialogue.IsPlaying);

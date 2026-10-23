@@ -198,17 +198,6 @@ MonoBehaviour:
   receivers:
   - {fileID: 1234398697}
   sequence: {fileID: 0}
---- !u!114 &115520910 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4573067964655649067, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
-  m_PrefabInstance: {fileID: 2062629957}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d6d8a00bd6a940a9bdd85e6550893893, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleController
 --- !u!1 &265217406
 GameObject:
   m_ObjectHideFlags: 0
@@ -277,9 +266,9 @@ MonoBehaviour:
   fallbackSpawn: {fileID: 63043338}
   movableObjects:
   - {fileID: 2062629962}
+  - {fileID: 2062629963}
   - {fileID: 2062629961}
   - {fileID: 2062629960}
-  - {fileID: 2062629959}
   - {fileID: 2062629958}
 --- !u!114 &702599187
 MonoBehaviour:
@@ -481,7 +470,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 619646af7d2fd6a4d881a5d7e9b6ad85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleVignetteState
-  puzzleController: {fileID: 115520910}
+  puzzleController: {fileID: 2062629959}
   targetVolume: {fileID: 1359732886}
   beforeColor: {r: 0.19607843, g: 0.19215687, b: 0.24705882, a: 1}
   afterColor: {r: 0.2075472, g: 0.1915815, b: 0.1556604, a: 1}
@@ -505,7 +494,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28eb81f155846d34d83fcd4090d173a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzlePresentationGate
-  unlockPuzzle: {fileID: 115520910}
+  unlockPuzzle: {fileID: 2062629959}
 --- !u!1 &1566590816
 GameObject:
   m_ObjectHideFlags: 0
@@ -785,21 +774,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 966819327043771744, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1610258347731005295, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -0.003
-      objectReference: {fileID: 0}
     - target: {fileID: 2505820385629102941, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
       propertyPath: m_Name
       value: CH01_Map
-      objectReference: {fileID: 0}
-    - target: {fileID: 2522120822137299132, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7762805430060089821, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
       propertyPath: m_LocalPosition.x
@@ -848,7 +825,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
 --- !u!114 &2062629958 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6492908411023637636, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
+  m_CorrespondingSourceObject: {fileID: 8624294156309392553, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
   m_PrefabInstance: {fileID: 2062629957}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -859,18 +836,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SaveableWorldTransform
 --- !u!114 &2062629959 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2354173208942280227, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
+  m_CorrespondingSourceObject: {fileID: 1146979203172217516, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
   m_PrefabInstance: {fileID: 2062629957}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 941131f74406c4a49b634f687f736cc8, type: 3}
+  m_Script: {fileID: 11500000, guid: d6d8a00bd6a940a9bdd85e6550893893, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SaveableWorldTransform
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleController
 --- !u!114 &2062629960 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2445228485930896447, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
+  m_CorrespondingSourceObject: {fileID: 6892724828967098769, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
   m_PrefabInstance: {fileID: 2062629957}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -881,7 +858,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SaveableWorldTransform
 --- !u!114 &2062629961 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 399952615091071312, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
+  m_CorrespondingSourceObject: {fileID: 5578939421720017134, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
   m_PrefabInstance: {fileID: 2062629957}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -893,6 +870,17 @@ MonoBehaviour:
 --- !u!114 &2062629962 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4276999735509130541, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
+  m_PrefabInstance: {fileID: 2062629957}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 941131f74406c4a49b634f687f736cc8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveableWorldTransform
+--- !u!114 &2062629963 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3475470084866639393, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
   m_PrefabInstance: {fileID: 2062629957}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}

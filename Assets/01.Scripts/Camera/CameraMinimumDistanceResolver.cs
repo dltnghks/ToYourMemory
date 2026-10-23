@@ -18,6 +18,13 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
     private float previousTargetDistance;
     private float returnVelocity;
     private float clearTime;
+    private CameraFocusPresentation focusPresentation;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        focusPresentation = GetComponent<CameraFocusPresentation>();
+    }
 
     protected override void OnEnable()
     {
@@ -41,6 +48,14 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
         if (stage != CinemachineCore.Stage.Finalize || !Application.isPlaying ||
             controller == null || !controller.isActiveAndEnabled || !controller.IsInitialized)
         {
+            return;
+        }
+
+        // Extension registration order can differ after prefab instantiation. The focused shot
+        // has its own collision check and must not be pulled back toward the player's orbit.
+        if (focusPresentation != null && focusPresentation.Weight > 0f)
+        {
+            ResetRecovery();
             return;
         }
 

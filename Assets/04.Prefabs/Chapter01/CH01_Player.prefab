@@ -522,6 +522,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 823639903949190242}
+  - component: {fileID: 5626370921686441013}
   m_Layer: 0
   m_Name: CH01_Player
   m_TagString: Untagged
@@ -546,6 +547,28 @@ Transform:
   - {fileID: 906182437215322307}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5626370921686441013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8650745521601440855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd0d696af33e809498fa7befe362aa9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraPresentationDirector
+  focusCamera: {fileID: 4268681632913259897}
+  player: {fileID: 7409080369412244734}
+  sebastian: {fileID: 1382993874004494308}
+  featuredDialogues:
+  - {fileID: 11400000, guid: c98fd82814d948c41bc8e9ee1d5889ca, type: 2}
+  - {fileID: 11400000, guid: 80957c9ff8f40d6438f3167dd3da09a5, type: 2}
+  - {fileID: 11400000, guid: efdbf61378e1efb4fac0ce3506a72380, type: 2}
+  - {fileID: 11400000, guid: 669e211a07dd7b640a6b638e2e01a175, type: 2}
+  blendInDuration: 0.45
+  blendOutDuration: 0.35
 --- !u!1001 &612152639570371842
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -669,10 +692,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9161639411587616669, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4268681632913259897}
   m_SourcePrefab: {fileID: 100100000, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
 --- !u!4 &4155063612432811096 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3591354356267311450, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
   m_PrefabInstance: {fileID: 612152639570371842}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &7409080369412244734 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7974919199771058684, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
+  m_PrefabInstance: {fileID: 612152639570371842}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8600295376136628895 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9161639411587616669, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
+  m_PrefabInstance: {fileID: 612152639570371842}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4268681632913259897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8600295376136628895}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c309e997fbae9c47990121a2af2d415, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraFocusPresentation

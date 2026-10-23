@@ -44,10 +44,17 @@ public sealed class PuzzleInteractable : FlowInteractableBase, IPointerInteracta
 
     public void PointerInteract(GameObject actor)
     {
-        if (puzzleController != null && PassesFlowCheck(actor, FlowInteractionType.OpenPuzzle)
-            && puzzleController.OpenPuzzle(actor))
+        if (puzzleController == null || !PassesFlowCheck(actor, FlowInteractionType.OpenPuzzle))
         {
-            PublishFlowInteraction(actor, FlowInteractionType.OpenPuzzle);
+            return;
         }
+
+        puzzleController.RequestOpenPuzzle(actor, opened =>
+        {
+            if (this != null && opened)
+            {
+                PublishFlowInteraction(actor, FlowInteractionType.OpenPuzzle);
+            }
+        });
     }
 }
