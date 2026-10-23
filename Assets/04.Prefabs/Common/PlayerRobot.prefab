@@ -1851,6 +1851,7 @@ GameObject:
   - component: {fileID: 7888870423227802977}
   - component: {fileID: 1113369256212864554}
   - component: {fileID: 9100000000000000005}
+  - component: {fileID: 5947568612850064375}
   m_Layer: 8
   m_Name: Robot
   m_TagString: Player
@@ -1936,30 +1937,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26e54e5a728a9234ab24fcf1460ed8a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  MoveSpeed: 0.5
-  SprintSpeed: 1
-  RotationSmoothTime: 0.12
-  SpeedChangeRate: 10
-  landingSoundId: 8
-  footstepSoundId: 7
-  FootstepAudioVolume: 0.3
-  JumpHeight: 0.2
-  Gravity: -15
-  JumpTimeout: 0.3
-  FallTimeout: 0.15
-  Grounded: 1
-  GroundedOffset: -0.14
-  GroundedRadius: 0.28
-  GroundLayers:
-    serializedVersion: 2
-    m_Bits: 1
-  CinemachineCameraTarget: {fileID: 3634781621623708926}
-  TopClamp: 70
-  BottomClamp: -30
-  CameraAngleOverride: 15
-  LockCameraPosition: 0
-  LookSensitivity: {x: 0, y: 0}
   movementProfile: {fileID: 11400000, guid: be51be13e2e1f794a8ee24ffa3ae2af8, type: 2}
+  landingSoundId: 8
+  landingVolume: 0.3
+  Grounded: 1
 --- !u!114 &9100000000000000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2043,6 +2024,7 @@ MonoBehaviour:
   obstructionLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  fadeReleaseDelay: 0.12
 --- !u!114 &7477988938871578672
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2067,75 +2049,7 @@ MonoBehaviour:
   m_ControlsChangedEvent:
     m_PersistentCalls:
       m_Calls: []
-  m_ActionEvents:
-  - m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2563429732134213952}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: InputMove
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-    m_ActionId: 6bc1aaf4-b110-4ff7-891e-5b9fe6f32c4d
-    m_ActionName: 'Player/Move[/Keyboard/w,/Keyboard/s,/Keyboard/a,/Keyboard/d,/Keyboard/upArrow,/Keyboard/downArrow,/Keyboard/leftArrow,/Keyboard/rightArrow,/XInputControllerWindows/leftStick]'
-  - m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2563429732134213952}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: InputLook
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-    m_ActionId: 2690c379-f54d-45be-a724-414123833eb4
-    m_ActionName: 'Player/Look[/Mouse/delta,/XInputControllerWindows/rightStick]'
-  - m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2563429732134213952}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: InputJump
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-    m_ActionId: 8c4abdf8-4099-493a-aa1a-129acec7c3df
-    m_ActionName: 'Player/Jump[/Keyboard/space,/XInputControllerWindows/buttonSouth]'
-  - m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2563429732134213952}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: InputSprint
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-    m_ActionId: 980e881e-182c-404c-8cbf-3d09fdb48fef
-    m_ActionName: 'Player/Sprint[/Keyboard/leftShift,/XInputControllerWindows/leftTrigger]'
-  - m_PersistentCalls:
-      m_Calls: []
-    m_ActionId: e4ce1614-c754-48c1-9103-33130441661f
-    m_ActionName: UI/New action
+  m_ActionEvents: []
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player
@@ -2185,9 +2099,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   yThreshold: -5
-  vCam: {fileID: 6712355593683709296}
   respawnSoundId: 9
-  resetCameraOnRespawn: 0
 --- !u!114 &9100000000000000005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2203,12 +2115,28 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: 0ec997760ca44ce8b8528506016fcadb, type: 2}
   targetCamera: {fileID: 0}
   playerTransform: {fileID: 8303322781246357501}
+  presentationGate: {fileID: 0}
   currentPrompt: 
   currentTargetName: 
   currentTargetDistance: 0
   currentRaycastDistance: 0
   currentTargetInPlayerRange: 0
   lastBlockedMessage: 
+--- !u!114 &5947568612850064375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5633379113638269974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a4e7e9552197ed4ea88ca81bfa66d8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StarterAssetsAnimationController
+  footstepSoundId: 7
+  landingSoundId: 8
+  volume: 0.3
 --- !u!1 &5744773588333972899
 GameObject:
   m_ObjectHideFlags: 0

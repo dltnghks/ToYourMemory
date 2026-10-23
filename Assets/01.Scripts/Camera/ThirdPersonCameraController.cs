@@ -1,4 +1,3 @@
-using StarterAssets;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -109,12 +108,6 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
 
         playerState = GetComponent<PlayerStateController>();
         focusPresentation = thirdPersonCamera.GetComponent<CameraFocusPresentation>();
-        ThirdPersonController movement = GetComponent<ThirdPersonController>();
-        if (movement != null)
-        {
-            movement.LockCameraPosition = true;
-        }
-
         initialized = true;
     }
 

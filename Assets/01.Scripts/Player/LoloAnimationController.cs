@@ -123,11 +123,6 @@ public sealed class LoloAnimationController : MonoBehaviour
             return false;
         }
 
-        if (movementController != null && movementController.IsRespawning)
-        {
-            return false;
-        }
-
         DialogueManager dialogue = GameServices.Dialogue;
         UIManager ui = GameServices.UI;
         return (dialogue == null || !dialogue.IsPlaying) && (ui == null || !ui.HasOpenPopup);

@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using StarterAssets;
+using UnityEditor;
 using UnityEngine;
 
 public sealed class PlayerGroundingTests
@@ -9,6 +10,7 @@ public sealed class PlayerGroundingTests
     private GameObject floor;
     private ThirdPersonController movement;
     private CharacterController controller;
+    private PlayerMovementProfile profile;
     private readonly Vector3 testOrigin = new Vector3(3000f, 3000f, 3000f);
     private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
 
@@ -30,7 +32,12 @@ public sealed class PlayerGroundingTests
         controller.skinWidth = 0.02f;
         controller.stepOffset = 0.25f;
         movement = player.AddComponent<ThirdPersonController>();
-        movement.GroundLayers = 1;
+        profile = ScriptableObject.CreateInstance<PlayerMovementProfile>();
+        SerializedObject settings = new SerializedObject(profile);
+        settings.FindProperty("jumpHeight").floatValue = 2.5f;
+        settings.FindProperty("jumpTimeout").floatValue = 0.5f;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        movement.SetMovementProfile(profile);
         SetField("_controller", controller);
         SetField("groundedStepOffset", controller.stepOffset);
         Physics.SyncTransforms();
@@ -41,6 +48,7 @@ public sealed class PlayerGroundingTests
     {
         Object.DestroyImmediate(player);
         Object.DestroyImmediate(floor);
+        Object.DestroyImmediate(profile);
     }
 
     [Test]
@@ -292,7 +300,9 @@ public sealed class PlayerGroundingTests
     [Test]
     public void JumpCooldown_ExpiresDuringFlight_AndAllowsBufferedLandingJump()
     {
-        movement.JumpTimeout = 0.3f;
+        SerializedObject settings = new SerializedObject(profile);
+        settings.FindProperty("jumpTimeout").floatValue = 0.3f;
+        settings.ApplyModifiedPropertiesWithoutUndo();
         SetField("_jumpBufferDelta", 0.1f);
         SetField("_coyoteTimeDelta", 0.1f);
         SetField("_jumpTimeoutDelta", 0f);

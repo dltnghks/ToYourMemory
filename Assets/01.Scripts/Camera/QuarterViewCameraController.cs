@@ -1,4 +1,3 @@
-using StarterAssets;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -25,24 +24,11 @@ public sealed class QuarterViewCameraController : MonoBehaviour
     [SerializeField, Min(0f)] private float fadeReleaseDelay = 0.12f;
 
     private readonly CameraOcclusionFader occlusionFader = new CameraOcclusionFader();
-    private ThirdPersonController thirdPersonController;
     private float zoomDistance;
 
     private void Awake()
     {
         zoomDistance = Mathf.Max(0.01f, fixedCameraDistance);
-        thirdPersonController = GetComponent<ThirdPersonController>();
-
-        if (thirdPersonController != null)
-        {
-            thirdPersonController.LockCameraPosition = true;
-
-            if (target == null && thirdPersonController.CinemachineCameraTarget != null)
-            {
-                target = thirdPersonController.CinemachineCameraTarget.transform;
-            }
-        }
-
         if (cameraTransform == null && Camera.main != null)
         {
             cameraTransform = Camera.main.transform;
@@ -74,11 +60,6 @@ public sealed class QuarterViewCameraController : MonoBehaviour
 
     private void ApplyQuarterViewRotation()
     {
-        if (thirdPersonController != null)
-        {
-            thirdPersonController.LockCameraPosition = true;
-        }
-
         if (target != null)
         {
             target.rotation = Quaternion.Euler(pitch, yaw, 0f);

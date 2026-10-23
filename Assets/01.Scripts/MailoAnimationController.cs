@@ -51,7 +51,7 @@ public class MailoAnimationController : MonoBehaviour
         UIManager ui = GameServices.UI;
         return Time.deltaTime > 0f &&
             (manager == null || manager.CurrentState == GameState.Playing) &&
-            (movementController == null || (movementController.Grounded && !movementController.IsRespawning)) &&
+            (movementController == null || movementController.Grounded) &&
             (dialogue == null || !dialogue.IsPlaying) && (ui == null || !ui.HasOpenPopup);
     }
 }
