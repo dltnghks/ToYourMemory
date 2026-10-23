@@ -10,7 +10,7 @@
 
 1. 위 시트에서 **확장 프로그램 > Apps Script**를 연다.
 2. 기본 `Code.gs`를 프로젝트의 [Code.gs](../Tools/PlaytestLogging/GoogleSheets/Code.gs) 내용으로 바꾸고 저장한다.
-3. Unity의 **Tools > ToYourMemory > Playtest Logs > Upload Settings**를 연다. 설정 에셋의 **Upload Token** 값을 복사한다.
+3. Unity의 **ToYourMemory > Testing > Playtest Logs > Upload Settings**를 연다. 설정 에셋의 **Upload Token** 값을 복사한다.
 4. Apps Script의 **프로젝트 설정 > 스크립트 속성**에 다음 값을 추가한다.
 
    | 속성 | 값 |
@@ -30,7 +30,7 @@ Apps Script 프로젝트의 명시적인 매니페스트가 필요하면 [appssc
 
 - **Development Build인 Player에서만** 수집한다. Unity Editor의 Play와 일반 Player에서는 수집기를 시작하지 않는다.
 - 설정 원본은 `Assets/01.Scripts/Editor/PlaytestLogUploadSettings.asset`에 있다. 빌드 프로세서가 Development 옵션을 확인한 경우에만 생성한 설정 JSON을 Player의 StreamingAssets에 추가한다. 일반 빌드에는 이 전송 설정을 넣지 않는다.
-- 설정 에셋과 해당 `.meta`는 공유 업로드 토큰을 포함하는 로컬 설정이므로 Git에서 제외한다. 새 작업 환경에서는 **Tools > ToYourMemory > Playtest Logs > Upload Settings**로 에셋을 생성하고, 배포된 수신기와 같은 Endpoint Url·Upload Token을 입력한다. 새로 생성된 임의 토큰은 기존 수신기의 토큰과 자동으로 일치하지 않는다.
+- 설정 에셋과 해당 `.meta`는 공유 업로드 토큰을 포함하는 로컬 설정이므로 Git에서 제외한다. 새 작업 환경에서는 **ToYourMemory > Testing > Playtest Logs > Upload Settings**로 에셋을 생성하고, 배포된 수신기와 같은 Endpoint Url·Upload Token을 입력한다. 새로 생성된 임의 토큰은 기존 수신기의 토큰과 자동으로 일치하지 않는다.
 - 설정이 비어 있으면 Development Build는 로컬 로그만 유지하고 경고한다. 실제 시트 전송에는 웹앱 배포와 Endpoint Url 설정이 모두 필요하다.
 - 기본값은 **최대 50개 이벤트를 10초 간격**으로 전송한다. 대량 메시지는 약 128KiB 구간으로 나누어 읽는다. 업로드는 코루틴으로 처리하며 실패하더라도 게임 진행을 바꾸지 않는다.
 - 로컬 JSONL 원본은 유지한다. 서버의 정상 응답과 배치 ID·세션 ID·수신 개수를 모두 확인한 뒤에만 `.uploaded.json` 체크포인트를 갱신한다.

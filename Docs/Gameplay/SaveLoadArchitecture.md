@@ -150,7 +150,7 @@ GameSaveData
 
 저장 ID는 표시 문구, 오브젝트 이름, Hierarchy 경로, InstanceID와 분리한다. 슬롯이나 체크리스트 항목을 재정렬해도 ID를 유지한다. 프리팹 복제 시 같은 씬 안의 `objectId` 중복을 Editor 검증으로 잡는다.
 
-`SaveAssetCatalog`는 Editor 도구로 참조 목록을 채우고 빌드에 포함된 SO로 조회한다. 런타임에 AssetDatabase를 호출하지 않는다. 첫 구현에서는 명시적으로 포함된 정의를 지원하며, 내용 변경 시 기존 ID를 바꾸는 대신 버전 변환 규칙을 추가한다.
+`SaveAssetCatalog`는 에셋 임포트·이동·삭제 및 도메인 리로드 후 Editor에서 참조 목록을 자동 갱신하고, Play Mode 진입과 Player 빌드 직전에 다시 갱신·검증한다. 수동 재구성 메뉴는 제공하지 않는다. 기존 ID를 유지하며 빈 ID만 생성하고 변경된 에셋만 저장한다. 빌드에 포함된 SO로 조회한다. 런타임에 AssetDatabase를 호출하지 않는다. 첫 구현에서는 명시적으로 포함된 정의를 지원하며, 내용 변경 시 기존 ID를 바꾸는 대신 버전 변환 규칙을 추가한다.
 
 ## 6. Chapter 진입 모드
 
@@ -280,6 +280,9 @@ Assets/01.Scripts/Inventory/Save/
 
 Assets/01.Scripts/Editor/Save/
   SaveCatalogBuilder.cs
+  SaveCatalogAutoUpdater.cs
+  SaveCatalogBuildProcessor.cs
+  SaveCatalogBuilderTests.cs
   SaveValidationTests.cs
   SaveRoundTripTests.cs
   ChapterLoadTests.cs

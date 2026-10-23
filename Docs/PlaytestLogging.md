@@ -6,7 +6,7 @@ Development Build인 Player에서만 플레이 세션을 수집한다. Unity Edi
 
 1. Development Build를 실행한다. Editor Play에서는 새 로그가 생기지 않는다.
 2. Console의 `[PlaytestLog] Recording:` 메시지에서 파일 경로를 확인한다.
-3. `Tools > ToYourMemory > Playtest Logs > Open Folder`로 폴더를 연다.
+3. `ToYourMemory > Testing > Playtest Logs > Open Folder`로 폴더를 연다.
 4. 시트에서는 `Events`와 `Sessions`를 확인한다. Editor의 Add Marker 메뉴는 제거했으며 `test_marker`는 Development Player의 커스텀 테스트 코드에서 사용할 수 있다.
 5. 테스트 종료 후 해당 `.jsonl` 파일을 전달한다. 파일 한 줄이 이벤트 하나이며 UTF-8로 저장한다.
 

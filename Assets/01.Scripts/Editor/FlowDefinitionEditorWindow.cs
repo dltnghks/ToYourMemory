@@ -32,7 +32,7 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
     private float zoom = 1f;
     private string filter = string.Empty;
 
-    [MenuItem("ToYourMemory/Flow/Flow Editor")]
+    [MenuItem("ToYourMemory/Content/Flow Editor", false, 130)]
     private static void OpenWindow()
     {
         FlowDefinitionEditorWindow window = GetWindow<FlowDefinitionEditorWindow>("Flow Editor");

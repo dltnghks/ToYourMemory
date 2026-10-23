@@ -17,7 +17,7 @@ public static class VfxSetup
     private const string PlayerPath = "Assets/04.Prefabs/Common/PlayerLolo.prefab";
     private const string PopupPath = "Assets/04.Prefabs/UI/Popup/ItemAcquiredPopup.prefab";
 
-    [MenuItem("ToYourMemory/VFX/Apply Movement and Pickup Effects")]
+    [MenuItem("ToYourMemory/Setup/VFX/Apply Movement and Pickup Effects", false, 660)]
     public static void Apply()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -41,7 +41,7 @@ public static class VfxSetup
         Debug.Log("Movement dust wired to five movable objects and Lolo; pickup popup effects wired.");
     }
 
-    [MenuItem("ToYourMemory/VFX/Apply Pickup Camera Effects")]
+    [MenuItem("ToYourMemory/Setup/VFX/Apply Pickup Camera Effects", false, 661)]
     public static void ApplyPickupEffects()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)

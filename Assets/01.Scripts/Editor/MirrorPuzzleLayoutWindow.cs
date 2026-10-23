@@ -28,7 +28,7 @@ public sealed class MirrorPuzzleLayoutWindow : EditorWindow
     private int dragUndoGroup = -1;
     private double nextRenderTime;
 
-    [MenuItem("ToYourMemory/Mirror/Layout Editor")]
+    [MenuItem("ToYourMemory/Puzzle/Mirror Layout Editor", false, 310)]
     public static MirrorPuzzleLayoutWindow Open()
     {
         MirrorPuzzleLayoutWindow window = GetWindow<MirrorPuzzleLayoutWindow>();

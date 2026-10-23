@@ -38,10 +38,11 @@ Chapter 1에서 현재 연결한 이동 오브젝트는 `Box01`, `Box02`, `Box03
 
 ## 콘텐츠 추가 시
 
-1. 새 정의를 추가한 뒤 `ToYourMemory > Save > Rebuild Asset Catalog`를 실행한다. 기존 ID는 유지하고 빈 플로·플래그·체크리스트·퍼즐 대상 ID를 생성한다. 새 문 체결·먼지·얼룩·획득 대상을 추가했을 때도 실행한다. 기존 대상의 ID는 이름을 바꾸더라도 유지한다.
-2. 새 Chapter 씬을 저장한 상태에서 `ToYourMemory > Save > Configure Active Chapter Scene`을 실행한다. 플레이어와 기본 복귀점이 연결된다.
+1. 저장 카탈로그는 Editor의 에셋 임포트·이동·삭제 및 도메인 리로드 후 자동 갱신된다. 여러 변경은 임포트가 끝난 뒤 한 번에 처리하고, Play Mode 진입과 Player 빌드 직전에도 갱신·검증한다. 기존 ID는 유지하고 빈 정의·체크리스트 항목·퍼즐 대상 ID만 생성한다. 새 문 체결·먼지·얼룩·획득 대상도 자동 반영되며 기존 대상은 이름을 바꾸더라도 ID를 유지한다. 수동 재구성 메뉴는 제공하지 않는다.
+2. 새 Chapter 씬을 저장한 상태에서 `ToYourMemory > Setup > Save > Configure Active Chapter Scene`을 실행한다. 플레이어와 기본 복귀점이 연결된다.
 3. 자유롭게 움직여야 하는 오브젝트에 `SaveableWorldTransform`을 연결하고, 고유 `Object Id`와 고정된 기준 Transform을 설정한다. 씬의 `ChapterSceneBindings.Movable Objects` 목록에도 등록한다.
-4. Chapter별 월드 상태는 이동 전 메모리에 캡처되므로, 다른 Chapter에서 저장하더라도 이전 Chapter의 이동 오브젝트 위치를 유지한다.
+4. 중복 ID나 잘못된 퍼즐 대상 구성은 Console에 오류를 표시한다. 유효하지 않은 카탈로그로 Play Mode에 진입하거나 Player를 빌드하면 해당 작업을 중단한다. 내용 변경이 없으면 카탈로그를 다시 저장하지 않으며 다른 에셋의 미저장 편집을 일괄 저장하지 않는다.
+5. Chapter별 월드 상태는 이동 전 메모리에 캡처되므로, 다른 Chapter에서 저장하더라도 이전 Chapter의 이동 오브젝트 위치를 유지한다.
 
 현재 실제 씬 바인딩은 Chapter 1에 적용했다. 아직 플레이어와 게임 콘텐츠가 완성되지 않은 다른 Chapter는 같은 설정 도구와 바인딩을 추가해야 한다. 카탈로그는 모든 현재 Chapter·Scene 정의를 포함하며 빌드에서는 이 참조를 통해 정의를 조회한다.
 

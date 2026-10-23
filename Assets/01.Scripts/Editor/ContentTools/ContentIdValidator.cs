@@ -5,10 +5,10 @@ using UnityEngine;
 
 public static class ContentIdValidator
 {
-    private const string MenuPath = "Tools/ToYourMemory/Validate Content IDs";
+    private const string MenuPath = "ToYourMemory/Validation/Validate Content IDs";
     private static readonly Regex IdPattern = new Regex("^[a-z0-9][a-z0-9._-]*$", RegexOptions.Compiled);
 
-    [MenuItem(MenuPath)]
+    [MenuItem(MenuPath, false, 400)]
     public static void ValidateContentIds()
     {
         int errorCount = 0;

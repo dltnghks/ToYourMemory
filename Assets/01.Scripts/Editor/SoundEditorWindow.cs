@@ -48,7 +48,7 @@ public sealed class SoundEditorWindow : EditorWindow
     public SoundDefinition SelectedDefinition => selectedDefinition;
     public AudioClip SelectedClip => selectedClip;
 
-    [MenuItem("ToYourMemory/Audio/Sound Editor")]
+    [MenuItem("ToYourMemory/Audio/Sound Editor", false, 200)]
     public static SoundEditorWindow Open()
     {
         SoundEditorWindow window = GetWindow<SoundEditorWindow>();

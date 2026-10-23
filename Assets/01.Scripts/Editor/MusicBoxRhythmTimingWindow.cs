@@ -35,7 +35,7 @@ public sealed class MusicBoxRhythmTimingWindow : EditorWindow
     private float approachDuration = 1.5f;
     private float hitWindow = 0.16f;
 
-    [MenuItem("ToYourMemory/Puzzle/Music Box Timing Editor")]
+    [MenuItem("ToYourMemory/Puzzle/Music Box Timing Editor", false, 300)]
     private static void OpenWindow()
     {
         MusicBoxRhythmTimingWindow window = GetWindow<MusicBoxRhythmTimingWindow>("Music Box Timing");

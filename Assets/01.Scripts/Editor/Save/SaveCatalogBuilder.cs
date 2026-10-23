@@ -6,36 +6,38 @@ using UnityEngine;
 public static class SaveCatalogBuilder
 {
     public const string CatalogPath = "Assets/Resources/Save/SaveAssetCatalog.asset";
-    [MenuItem("ToYourMemory/Save/Rebuild Asset Catalog")]
-    public static void Rebuild()
+
+    public static bool Rebuild()
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        if (EditorApplication.isPlaying)
         {
             throw new InvalidOperationException("Rebuild the save catalog in Edit Mode.");
         }
 
-        EnsurePuzzleTargetIds();
-
+        bool changed = EnsurePuzzleTargetIds();
         EnsureFolder("Assets/Resources/Save");
         SaveAssetCatalog catalog = AssetDatabase.LoadAssetAtPath<SaveAssetCatalog>(CatalogPath);
         if (catalog == null)
         {
             catalog = ScriptableObject.CreateInstance<SaveAssetCatalog>();
             AssetDatabase.CreateAsset(catalog, CatalogPath);
+            changed = true;
         }
 
+        HashSet<ScriptableObject> changedDefinitions = new HashSet<ScriptableObject>();
         SerializedObject settings = new SerializedObject(catalog);
         AssignReferences<ChapterDefinition>(settings, "chapters");
         AssignReferences<SceneDefinition>(settings, "scenes");
-        Assign<ItemDefinition>(settings, "items", "itemId", "item.");
-        Assign<PuzzleDefinition>(settings, "puzzles", "puzzleId", "puzzle.");
-        Assign<DialogueGroupAsset>(settings, "dialogues", "groupId", "dialogue.");
-        Assign<FlowDefinition>(settings, "flows", "flowId", "flow.");
-        Assign<FlowFlagKey>(settings, "flags", "flagId", "flag.");
-        Assign<HintChecklistDefinition>(settings, "checklists", "checklistId", "checklist.");
-        Assign<AlbumEntryDefinition>(settings, "albumEntries", "entryId", "album.entry.");
-        Assign<AlbumMemoryDefinition>(settings, "albumMemories", "memoryId", "album.memory.");
-        settings.ApplyModifiedPropertiesWithoutUndo();
+        Assign<ItemDefinition>(settings, "items", "itemId", "item.", changedDefinitions);
+        Assign<PuzzleDefinition>(settings, "puzzles", "puzzleId", "puzzle.", changedDefinitions);
+        Assign<DialogueGroupAsset>(settings, "dialogues", "groupId", "dialogue.", changedDefinitions);
+        Assign<FlowDefinition>(settings, "flows", "flowId", "flow.", changedDefinitions);
+        Assign<FlowFlagKey>(settings, "flags", "flagId", "flag.", changedDefinitions);
+        Assign<HintChecklistDefinition>(settings, "checklists", "checklistId", "checklist.", changedDefinitions);
+        Assign<AlbumEntryDefinition>(settings, "albumEntries", "entryId", "album.entry.", changedDefinitions);
+        Assign<AlbumMemoryDefinition>(settings, "albumMemories", "memoryId", "album.memory.", changedDefinitions);
+        bool catalogChanged = settings.ApplyModifiedPropertiesWithoutUndo();
+
         foreach (string guid in AssetDatabase.FindAssets("t:HintChecklistDefinition"))
         {
             HintChecklistDefinition checklist = AssetDatabase.LoadAssetAtPath<HintChecklistDefinition>(AssetDatabase.GUIDToAssetPath(guid));
@@ -47,28 +49,44 @@ public static class SaveCatalogBuilder
                 for (int j = 0; j < entries.arraySize; j++)
                 {
                     SerializedProperty id = entries.GetArrayElementAtIndex(j).FindPropertyRelative("entryId");
-                    if (string.IsNullOrEmpty(id.stringValue))
+                    if (string.IsNullOrWhiteSpace(id.stringValue))
                     {
                         id.stringValue = Guid.NewGuid().ToString("N");
                     }
                 }
             }
 
-            definition.ApplyModifiedPropertiesWithoutUndo();
+            if (definition.ApplyModifiedPropertiesWithoutUndo())
+            {
+                changedDefinitions.Add(checklist);
+            }
         }
 
         catalog.Initialize();
-        AssetDatabase.SaveAssets();
-        Debug.Log("Save asset catalog rebuilt.");
+        foreach (ScriptableObject definition in changedDefinitions)
+        {
+            AssetDatabase.SaveAssetIfDirty(definition);
+        }
+
+        if (catalogChanged || changed)
+        {
+            AssetDatabase.SaveAssetIfDirty(catalog);
+        }
+
+        return changed || catalogChanged || changedDefinitions.Count > 0;
     }
 
-    private static void Assign<T>(SerializedObject catalog, string field, string idField, string prefix)
-        where T : ScriptableObject
+    private static void Assign<T>(SerializedObject catalog, string field, string idField, string prefix,
+        HashSet<ScriptableObject> changedDefinitions) where T : ScriptableObject
     {
         string[] guids = AssetDatabase.FindAssets("t:" + typeof(T).Name);
         Array.Sort(guids, StringComparer.Ordinal);
         SerializedProperty list = catalog.FindProperty(field);
-        list.arraySize = guids.Length;
+        if (list.arraySize != guids.Length)
+        {
+            list.arraySize = guids.Length;
+        }
+
         for (int i = 0; i < guids.Length; i++)
         {
             T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guids[i]));
@@ -78,41 +96,76 @@ public static class SaveCatalogBuilder
             {
                 id.stringValue = prefix + guids[i];
                 definition.ApplyModifiedPropertiesWithoutUndo();
+                changedDefinitions.Add(asset);
             }
 
-            list.GetArrayElementAtIndex(i).objectReferenceValue = asset;
+            SerializedProperty element = list.GetArrayElementAtIndex(i);
+            if (element.objectReferenceValue != asset)
+            {
+                element.objectReferenceValue = asset;
+            }
         }
     }
 
-    private static void EnsurePuzzleTargetIds()
+    private static bool EnsurePuzzleTargetIds()
     {
+        bool changed = false;
         HashSet<string> paths = new HashSet<string>(StringComparer.Ordinal);
         foreach (string guid in AssetDatabase.FindAssets("t:PuzzleDefinition"))
         {
             PuzzleDefinition definition = AssetDatabase.LoadAssetAtPath<PuzzleDefinition>(AssetDatabase.GUIDToAssetPath(guid));
             string path = AssetDatabase.GetAssetPath(definition.PopupPrefab);
-            if (string.IsNullOrEmpty(path) || !paths.Add(path)) { continue; }
+            if (string.IsNullOrEmpty(path) || !paths.Add(path) ||
+                !UpdatePuzzleTargetIds(definition.PopupPrefab.gameObject, false))
+            {
+                continue;
+            }
+
             GameObject root = PrefabUtility.LoadPrefabContents(path);
             try
             {
-                bool changed = false;
-                foreach (MonoBehaviour component in root.GetComponentsInChildren<MonoBehaviour>(true))
+                if (UpdatePuzzleTargetIds(root, true))
                 {
-                    if (!(component is DoorKnobPoint) && !(component is HeightChartDustTarget) &&
-                        !(component is MirrorStainTarget) && !(component is PuzzleItemPickup)) { continue; }
-                    SerializedObject settings = new SerializedObject(component);
-                    SerializedProperty id = settings.FindProperty("progressId");
-                    if (string.IsNullOrWhiteSpace(id.stringValue))
-                    {
-                        id.stringValue = "target." + Guid.NewGuid().ToString("N");
-                        settings.ApplyModifiedPropertiesWithoutUndo();
-                        changed = true;
-                    }
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                    changed = true;
                 }
-                if (changed) { PrefabUtility.SaveAsPrefabAsset(root, path); }
             }
-            finally { PrefabUtility.UnloadPrefabContents(root); }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
+
+        return changed;
+    }
+
+    private static bool UpdatePuzzleTargetIds(GameObject root, bool assignMissingIds)
+    {
+        bool changed = false;
+        foreach (MonoBehaviour component in root.GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (!(component is DoorKnobPoint) && !(component is HeightChartDustTarget) &&
+                !(component is MirrorStainTarget) && !(component is PuzzleItemPickup))
+            {
+                continue;
+            }
+
+            SerializedObject settings = new SerializedObject(component);
+            SerializedProperty id = settings.FindProperty("progressId");
+            if (!string.IsNullOrWhiteSpace(id.stringValue))
+            {
+                continue;
+            }
+
+            changed = true;
+            if (assignMissingIds)
+            {
+                id.stringValue = "target." + Guid.NewGuid().ToString("N");
+                settings.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        return changed;
     }
 
     private static void AssignReferences<T>(SerializedObject catalog, string field)
@@ -121,10 +174,19 @@ public static class SaveCatalogBuilder
         string[] guids = AssetDatabase.FindAssets("t:" + typeof(T).Name);
         Array.Sort(guids, StringComparer.Ordinal);
         SerializedProperty list = catalog.FindProperty(field);
-        list.arraySize = guids.Length;
+        if (list.arraySize != guids.Length)
+        {
+            list.arraySize = guids.Length;
+        }
+
         for (int i = 0; i < guids.Length; i++)
         {
-            list.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guids[i]));
+            T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guids[i]));
+            SerializedProperty element = list.GetArrayElementAtIndex(i);
+            if (element.objectReferenceValue != asset)
+            {
+                element.objectReferenceValue = asset;
+            }
         }
     }
 

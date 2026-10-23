@@ -88,7 +88,7 @@ public sealed class FeatureTestCustomSetupOverlay : MonoBehaviour
         if (catalog == null)
         {
             GUILayout.Label(
-                "Missing FeatureTestCatalog. Use Tools > ToYourMemory > Feature Test Hub > Refresh Custom Setup Catalog.",
+                "Missing FeatureTestCatalog. Use ToYourMemory > Testing > Feature Test Hub > Refresh Custom Setup Catalog.",
                 bodyStyle);
             GUILayout.EndVertical();
             return;

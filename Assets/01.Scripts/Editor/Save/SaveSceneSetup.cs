@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 
 public static class SaveSceneSetup
 {
-    [MenuItem("ToYourMemory/Save/Configure Chapter 1 Movable Objects")]
+    [MenuItem("ToYourMemory/Setup/Save/Configure Chapter 1 Movable Objects", false, 601)]
     public static void ConfigureChapterOneObjects()
     {
         RequireEditMode();
@@ -45,7 +45,7 @@ public static class SaveSceneSetup
         }
     }
 
-    [MenuItem("ToYourMemory/Save/Configure Active Chapter Scene")]
+    [MenuItem("ToYourMemory/Setup/Save/Configure Active Chapter Scene", false, 600)]
     public static void ConfigureActiveChapter()
     {
         RequireEditMode();

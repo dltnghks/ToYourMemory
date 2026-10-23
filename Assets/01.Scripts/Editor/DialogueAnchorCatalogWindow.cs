@@ -7,7 +7,7 @@ public sealed class DialogueAnchorCatalogWindow : EditorWindow
     private Vector2 scrollPosition;
     private DialogueDatabase database;
 
-    [MenuItem("ToYourMemory/Dialogue/Anchor Catalog")]
+    [MenuItem("ToYourMemory/Content/Dialogue/Anchor Catalog", false, 121)]
     public static void Open()
     {
         DialogueAnchorCatalogWindow window = GetWindow<DialogueAnchorCatalogWindow>("Dialogue Anchors");
