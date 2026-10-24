@@ -19,6 +19,8 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     [Tooltip("Hold the right mouse button and drag to orbit. Release it to click objects with the cursor.")]
     [SerializeField] private Vector2 orbitSensitivity = new Vector2(0.12f, 0.12f);
     [SerializeField] private float initialPitch;
+    [Tooltip("Starting horizontal camera angle relative to the player's facing direction.")]
+    [SerializeField] private float initialYawOffset;
     [SerializeField] private float minimumPitch = -45f;
     [SerializeField] private float maximumPitch = 30f;
     [SerializeField] private bool invertVerticalLook;
@@ -119,7 +121,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         }
 
         orbitPitch = Mathf.Clamp(initialPitch, minimumPitch, maximumPitch);
-        orbitYaw = playerRoot.eulerAngles.y;
+        orbitYaw = Mathf.Repeat(playerRoot.eulerAngles.y + initialYawOffset, 360f);
         zoomDistance = Mathf.Clamp(initialDistance, minimumDistance, maximumDistance);
         isOrbitDragging = false;
         wasReadingMouseLook = false;

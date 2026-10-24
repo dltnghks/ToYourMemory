@@ -2,6 +2,19 @@
 
 대상: `Assets/04.Prefabs/Chapter01/CH01_Map.prefab`의 `Gameplay`.
 
+## 첫 커튼 발견 유도
+
+- `CH01_Player`의 `ThirdPersonCameraController`에서 시작 Pitch는 4도, Yaw Offset은 플레이어 방향에서 25도로 설정한다. `ThirdPersonCameraTarget`의 로컬 Y는 1.8이며, 플레이어의 시작 방향은 유지한다.
+- `Chap_01` 씬의 커튼 루트 X는 2.936, 연출 `FocusTarget`의 로컬 X는 0으로 둔다. 초점이 오른쪽 벽 콜라이더 안으로 들어가면 카메라 충돌 보정으로 촬영 거리가 0이 되므로 방 안쪽에 배치한다.
+- `CH01_Curtain/Visual/Moonlight`에 푸른 은색 광원을 배치했다. 밝은 선이나 발광 평면을 사용하지 않고 실제 조명과 부드러운 그림자로 커튼 주변에 빛이 새도록 표현한다.
+- 닫힌 커튼과 열린 커튼을 약 7.9cm 방 안쪽으로 옮겨 창틀과의 공간을 확보하고, 양면 그림자를 켰다. 광원의 Shadow Near Plane은 0.032로 두어 가까운 천의 그림자가 잘리지 않게 한다.
+- 광원은 커튼을 연 뒤에도 유지된다. 기존 `PuzzleWorldState`가 천의 닫힘·열림 상태를 바꾸므로 완료 상태 복원과 초기화에도 같은 조명이 적용된다.
+- 창가의 `Lighting/View_Light`는 같은 달빛 색상 `#99C2FF`, Intensity 3, Range 6으로 맞췄다. 중복되던 `Lighting/Spot Light`는 끄고, 나머지 방·책상·바닥 조명과 커튼 뒤의 `Moonlight` 설정은 유지한다.
+- `Props/Room_01_0528`의 기존 `CH01_BG_WindowFrame_01`, `CH01_PROP_window` 렌더러는 표시와 충돌을 유지하되 Cast Shadows를 끈다. 교체한 커튼 모델과 별개로 기존 창틀의 십자 그림자가 남는 중복을 제거하며, 닫힌·열린 커튼 모델은 계속 양면 그림자를 만든다.
+- `CurtainOpeningGuideTests`는 초기 구도, 광원 위치·색상·그림자, 커튼 상태 복원·초기화와 클릭 Raycast 보존을 검사한다.
+
+## 퍼즐 연결
+
 | 오브젝트 | 퍼즐 데이터 | 월드 상태 변경 |
 |---|---|---|
 | Curtain | Attic_Curtains | 닫힌 커튼 → 열린 커튼, 나머지 첫 단계 퍼즐 잠금 해제 |

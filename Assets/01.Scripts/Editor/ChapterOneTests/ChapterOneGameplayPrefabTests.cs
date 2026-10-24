@@ -84,22 +84,30 @@ public sealed class ChapterOneGameplayPrefabTests
     }
 
     [Test]
-    public void Map_CurtainRetainsAllNineUnlockTargets()
+    public void ChapterScene_CurtainCompletionInvokesScenePuzzleUnlock()
     {
-        GameObject map = LoadMap();
-        PuzzleCompletionUnlocks unlocks = map.transform.Find("Gameplay/Curtain").GetComponent<PuzzleCompletionUnlocks>();
-        SerializedProperty puzzles = new SerializedObject(unlocks).FindProperty("puzzles");
-        string[] targets =
+        Scene preview = EditorSceneManager.OpenPreviewScene("Assets/00.Scenes/Chap_01.unity");
+        try
         {
-            "MusicBox/Controllers/WinderController", "Ladder", "Mirror/Controllers/Controller_3D", "HeightChart", "Polaroid",
-            "TreasureChest/Controllers/TreasureChestController", "Door", "MovingDrawer", "CH01_PUZZLE_PROP_towel"
-        };
+            GameObject[] roots = preview.GetRootGameObjects();
+            PuzzleController curtain = roots.Single(root => root.name == "CH01_Map").transform
+                .Find("Gameplay/Curtain").GetComponent<PuzzleController>();
+            ChapterOneDialogueFlow chapterFlow = roots
+                .SelectMany(root => root.GetComponentsInChildren<ChapterOneDialogueFlow>(true)).Single();
+            FlowActionKey unlock = ReadReference(chapterFlow, "unlockPuzzlesAction") as FlowActionKey;
+            FlowDefinition flow = AssetDatabase.LoadAssetAtPath<FlowDefinition>(
+                "Assets/08.ScriptableObjects/Core/Flow/Chapter1FlowDefinition.asset");
+            FlowRule completion = flow.Rules.Single(rule => rule.RuleId == "ch01.curtain.show_sebastian");
 
-        Assert.That(puzzles.arraySize, Is.EqualTo(targets.Length));
-        for (int i = 0; i < targets.Length; i++)
+            Assert.That(unlock, Is.Not.Null);
+            Assert.That(ReadReference(chapterFlow, "curtainPuzzleDefinition"), Is.SameAs(curtain.Definition));
+            Assert.That(completion.Trigger.Type, Is.EqualTo(FlowTriggerType.PuzzleCompleted));
+            Assert.That(completion.Trigger.PuzzleDefinition, Is.SameAs(curtain.Definition));
+            Assert.That(completion.SuccessActions.Any(action => action.Type == FlowActionType.Invoke && action.ActionKey == unlock), Is.True);
+        }
+        finally
         {
-            PuzzleController expected = map.transform.Find("Gameplay/" + targets[i]).GetComponent<PuzzleController>();
-            Assert.That(puzzles.GetArrayElementAtIndex(i).objectReferenceValue, Is.SameAs(expected), targets[i]);
+            EditorSceneManager.ClosePreviewScene(preview);
         }
     }
 
