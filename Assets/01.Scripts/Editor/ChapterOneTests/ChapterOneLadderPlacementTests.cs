@@ -1,6 +1,7 @@
 using System.Reflection;
 using NUnit.Framework;
 using StarterAssets;
+using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -169,6 +170,40 @@ public sealed class ChapterOneLadderPlacementTests
         Assert.That(partsCollision.gameObject.activeInHierarchy, Is.True);
         Assert.That(assembledCollision.gameObject.activeInHierarchy, Is.False);
         Assert.That(flowProgress.GetFlag(flowDefinition, placedFlag), Is.False);
+    }
+
+    [Test]
+    public void InventoryInstallationAndRestore_DoNotRequestCameraPresentation()
+    {
+        GameObject cameraObject = new GameObject("LadderPresentationTestCamera");
+        cameraObject.transform.SetParent(services.transform);
+        cameraObject.AddComponent<CinemachineCamera>();
+        CameraFocusPresentation focus = cameraObject.AddComponent<CameraFocusPresentation>();
+        CameraPresentationDirector director = services.AddComponent<CameraPresentationDirector>();
+        SerializedObject directorData = new SerializedObject(director);
+        directorData.FindProperty("focusCamera").objectReferenceValue = focus;
+        directorData.ApplyModifiedPropertiesWithoutUndo();
+        PuzzleCameraPresentation presentation = map.GetComponent<PuzzleCameraPresentation>();
+        Assert.That(presentation, Is.Not.Null);
+        typeof(PuzzleCameraPresentation).GetField("director", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(presentation, director);
+
+        SetPuzzleState(PuzzleState.Rewarded);
+        inventory.AddItem(item);
+        Assert.That(director.IsPresenting, Is.False);
+        actor.position = anchor.position + Vector3.right * 3f;
+        Assert.That(UseItem().Handled, Is.False);
+        Assert.That(director.IsPresenting, Is.False);
+        actor.position = anchor.position;
+        Assert.That(UseItem().Handled, Is.True);
+        Assert.That(assembled.activeInHierarchy, Is.True);
+        Assert.That(inventory.GetQuantity(item), Is.Zero);
+        Assert.That(flowProgress.GetFlag(flowDefinition, placedFlag), Is.True);
+        typeof(PuzzleCameraPresentation).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(presentation, null);
+        Assert.That(director.IsPresenting, Is.False, "Installing a ladder must not start a completion zoom.");
+        Assert.That(focus.Weight, Is.Zero);
+        placement.RefreshState();
+        typeof(PuzzleCameraPresentation).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(presentation, null);
+        Assert.That(director.IsPresenting, Is.False, "Restoring saved placement must not start a zoom.");
     }
 
     [TestCase(0f, true)]
