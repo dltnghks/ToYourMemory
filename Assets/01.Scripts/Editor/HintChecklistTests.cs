@@ -21,10 +21,16 @@ public sealed class HintChecklistTests
     private Dictionary<Type, Delegate> subscribers;
     private Dictionary<Type, Delegate> savedSubscribers;
     private readonly Dictionary<FieldInfo, object> savedServices = new Dictionary<FieldInfo, object>();
+    private GameManager previousGameManager;
+    private float previousTimeScale;
 
     [SetUp]
     public void SetUp()
     {
+        previousTimeScale = Time.timeScale;
+        FieldInfo instance = typeof(GameManager).GetField("<Instance>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
+        previousGameManager = (GameManager)instance.GetValue(null);
+        instance.SetValue(null, null);
         subscribers = (Dictionary<Type, Delegate>)typeof(EventBus)
             .GetField("Subscribers", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
         savedSubscribers = new Dictionary<Type, Delegate>(subscribers);
@@ -41,6 +47,10 @@ public sealed class HintChecklistTests
         SetService("puzzleProgress", puzzles);
         SetService("flowProgress", flow);
         SetService("inventory", root.AddComponent<InventoryManager>());
+        SetService("ui", CreateInactiveService<UIManager>());
+        SetService("dialogue", CreateInactiveService<DialogueManager>());
+        SetService("sceneFlow", CreateInactiveService<SceneFlowManager>());
+        SetService("save", CreateInactiveService<SaveManager>());
         settings = CreateInactiveService<SettingsManager>();
         SettingsData defaults = SettingsData.CreateDefault();
         defaults.Game.AutoHint = false;
@@ -61,6 +71,10 @@ public sealed class HintChecklistTests
         {
             if (root != null)
             {
+                foreach (HintChecklist view in root.GetComponentsInChildren<HintChecklist>(true))
+                {
+                    view.DisposeProgressTracking();
+                }
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
@@ -76,6 +90,9 @@ public sealed class HintChecklistTests
                 pair.Key.SetValue(null, pair.Value);
             }
             savedServices.Clear();
+            typeof(GameManager).GetField("<Instance>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic)
+                .SetValue(null, previousGameManager);
+            Time.timeScale = previousTimeScale;
         }
     }
 
@@ -410,6 +427,230 @@ public sealed class HintChecklistTests
             sequence.Complete(true);
         }
         Assert.That(view.IsPresentingCompletion, Is.False);
+    }
+
+    [Test]
+    public void AutomaticCompletion_OpensChecksAndClosesWithoutPausingGameplay()
+    {
+        settings.Current.Game.AutoHint = true;
+        HintChecklist view = CreateChecklist();
+        AcquireDuster();
+        Assert.That(view.IsExpanded, Is.False, "Collect changes until the next frame so simultaneous goals form one batch.");
+        FlushPresentationRequests(view);
+        Assert.That(view.IsExpanded, Is.True);
+        FinishPresentation(view);
+        Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.True);
+        Assert.That(view.IsExpanded, Is.True, "Leave the completed check visible before closing.");
+        ExpireAutomaticHold(view);
+        Assert.That(view.IsExpanded, Is.False);
+        FlushPresentationRequests(view);
+        Assert.That(view.IsExpanded, Is.False, "Presented checks must not reopen the panel.");
+        Assert.That(Time.timeScale, Is.EqualTo(previousTimeScale));
+    }
+
+    [Test]
+    public void CompletionInManuallyOpenedPanel_DoesNotAutoCloseIt()
+    {
+        settings.Current.Game.AutoHint = true;
+        HintChecklist view = CreateChecklist();
+        view.SetExpanded(true, false);
+        AcquireDuster();
+        FinishPresentation(view);
+        ExpireAutomaticHold(view);
+        Assert.That(view.IsExpanded, Is.True);
+        Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.True);
+    }
+
+    [TestCase(GameState.Puzzle)]
+    [TestCase(GameState.Cutscene)]
+    [TestCase(GameState.Paused)]
+    public void CompletionDuringOtherStates_WaitsForPlaying(GameState state)
+    {
+        settings.Current.Game.AutoHint = true;
+        GameManager game = CreateInactiveService<GameManager>();
+        typeof(GameManager).GetField("<Instance>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, game);
+        game.SetState(state);
+        HintChecklist view = CreateChecklist();
+        AcquireDuster();
+        FlushPresentationRequests(view);
+        Assert.That(view.IsExpanded, Is.False);
+        Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.False);
+        game.SetState(GameState.Playing);
+        FlushPresentationRequests(view);
+        FinishPresentation(view);
+        Assert.That(view.IsExpanded, Is.True);
+        Assert.That(game.CurrentState, Is.EqualTo(GameState.Playing));
+    }
+
+    [Test]
+    public void CompletionWhileParentIsHidden_IsRetainedUntilDialogueEnds()
+    {
+        settings.Current.Game.AutoHint = true;
+        DialogueManager dialogue = CreateInactiveService<DialogueManager>();
+        SetService("dialogue", dialogue);
+        typeof(DialogueManager).GetField("currentGroup", PrivateInstance).SetValue(dialogue, Dialogue("ch01.room.curtain"));
+        HintChecklist view = CreateChecklist();
+        view.gameObject.SetActive(false);
+        Invoke(view, "OnDisable");
+        AcquireDuster();
+        view.gameObject.SetActive(true);
+        Invoke(view, "OnEnable");
+        FlushPresentationRequests(view);
+        Assert.That(view.IsExpanded, Is.False);
+        typeof(DialogueManager).GetField("currentGroup", PrivateInstance).SetValue(dialogue, null);
+        EventBus.Publish(new DialogueEndedEvent(1, Dialogue("ch01.room.curtain"), DialogueEndReason.Completed));
+        FlushPresentationRequests(view);
+        FinishPresentation(view);
+        Assert.That(view.IsExpanded, Is.True);
+        Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.True);
+    }
+
+    [Test]
+    public void SeveralGoalsCompletedTogether_AreCheckedInOneOpening()
+    {
+        settings.Current.Game.AutoHint = true;
+        HintChecklist view = CreateChecklist();
+        CompletePuzzle("Attic_Curtains");
+        AcquireDuster();
+        FlushPresentationRequests(view);
+        FinishPresentation(view);
+        Assert.That(view.DisplayedPageNumber, Is.EqualTo(2));
+        Assert.That(definition.Pages[0].Entries.All(entry => flow.WasChecklistEntryPresented(definition, entry)), Is.True);
+        Assert.That(view.IsExpanded, Is.True);
+        ExpireAutomaticHold(view);
+        FlushPresentationRequests(view);
+        Assert.That(view.IsExpanded, Is.False);
+    }
+
+    [Test]
+    public void ManualDismissal_DoesNotImmediatelyReopen()
+    {
+        settings.Current.Game.AutoHint = true;
+        HintChecklist view = CreateChecklist();
+        AcquireDuster();
+        FlushPresentationRequests(view);
+        view.SetExpanded(false, false);
+        FlushPresentationRequests(view);
+        Assert.That(view.IsExpanded, Is.False);
+    }
+
+    [Test]
+    public void OpenPopup_DefersChecksUntilItCloses()
+    {
+        settings.Current.Game.AutoHint = true;
+        UIManager ui = CreateInactiveService<UIManager>();
+        SetService("ui", ui);
+        List<UIPopupBase> popups = (List<UIPopupBase>)typeof(UIManager).GetField("popupStack", PrivateInstance).GetValue(ui);
+        popups.Add(null);
+        HintChecklist view = CreateChecklist();
+        AcquireDuster();
+        FlushPresentationRequests(view);
+        Assert.That(view.IsExpanded, Is.False);
+        Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.False);
+        popups.Clear();
+        EventBus.Publish(new PopupStackChangedEvent(ui));
+        FlushPresentationRequests(view);
+        FinishPresentation(view);
+        Assert.That(view.IsExpanded, Is.True);
+        Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.True);
+    }
+
+    [Test]
+    public void ManualPanelHiddenDuringCompletion_ReopensWithoutAutomaticClosing()
+    {
+        settings.Current.Game.AutoHint = true;
+        HintChecklist view = CreateChecklist();
+        view.SetExpanded(true, false);
+        view.gameObject.SetActive(false);
+        Invoke(view, "OnDisable");
+        AcquireDuster();
+        view.gameObject.SetActive(true);
+        Invoke(view, "OnEnable");
+        FlushPresentationRequests(view);
+        FinishPresentation(view);
+        ExpireAutomaticHold(view);
+        Assert.That(view.IsExpanded, Is.True);
+    }
+
+    [Test]
+    public void AutomaticHintsOff_DoesNotQueueAnOldGoalWhenEnabledAgain()
+    {
+        HintChecklist view = CreateChecklist();
+        AcquireDuster();
+        FlushPresentationRequests(view);
+        Assert.That(view.IsExpanded, Is.False);
+        settings.Current.Game.AutoHint = true;
+        view.ConfigureChapter(ChapterId.Attic);
+        FlushPresentationRequests(view);
+        Assert.That(view.IsExpanded, Is.False);
+        view.SetExpanded(true, false);
+        FinishPresentation(view);
+        Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.True);
+    }
+
+    [Test]
+    public void AlreadyCompletedProgressAndSessionRestore_DoNotQueueAutomaticOpening()
+    {
+        settings.Current.Game.AutoHint = true;
+        AcquireDuster();
+        HintChecklist view = CreateChecklist();
+        FlushPresentationRequests(view);
+        Assert.That(view.IsExpanded, Is.False);
+        CompletePuzzle("Attic_Curtains");
+        EventBus.Publish(new SessionRestoredEvent());
+        FlushPresentationRequests(view);
+        Assert.That(view.IsExpanded, Is.False);
+    }
+
+    [Test]
+    public void Reenable_DoesNotDuplicateTracking_AndDestroyUnsubscribes()
+    {
+        HintChecklist view = CreateChecklist();
+        for (int i = 0; i < 3; i++)
+        {
+            Invoke(view, "OnDisable");
+            Invoke(view, "OnEnable");
+        }
+        Assert.That(subscribers[typeof(FlowProgressChangedEvent)].GetInvocationList().Count(handler => handler.Target == view), Is.EqualTo(1));
+        Assert.That(subscribers[typeof(PuzzleStateChangedEvent)].GetInvocationList().Count(handler => handler.Target == view), Is.EqualTo(1));
+        if (!Application.isPlaying)
+        {
+            // Edit Mode does not invoke this runtime component's destruction callback.
+            Invoke(view, "OnDestroy");
+        }
+        UnityEngine.Object.DestroyImmediate(view.gameObject);
+        Assert.That(subscribers.Values.SelectMany(handlers => handlers.GetInvocationList()).Any(handler => ReferenceEquals(handler.Target, view)), Is.False);
+    }
+
+    private HintChecklist CreateChecklist()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/04.Prefabs/UI/InGame/Hint/HintChecklist.prefab");
+        HintChecklist view = UnityEngine.Object.Instantiate(prefab, root.transform).GetComponent<HintChecklist>();
+        Invoke(view, "OnDisable");
+        Invoke(view, "OnEnable");
+        foreach (HintChecklistItem item in view.GetComponentsInChildren<HintChecklistItem>(true))
+        {
+            typeof(HintChecklistItem).GetField("checkSoundId", PrivateInstance).SetValue(item, SoundId.None);
+        }
+        return view;
+    }
+
+    private static void ExpireAutomaticHold(HintChecklist view)
+    {
+        FlushPresentationRequests(view);
+        Tween close = (Tween)typeof(HintChecklist).GetField("automaticCloseTween", PrivateInstance).GetValue(view);
+        close?.Complete(true);
+    }
+
+    private static void FlushPresentationRequests(HintChecklist view)
+    {
+        int remaining = 12;
+        Tween refresh;
+        while ((refresh = (Tween)typeof(HintChecklist).GetField("presentationRefreshTween", PrivateInstance).GetValue(view)) != null && remaining-- > 0)
+        {
+            refresh.Complete(true);
+        }
+        Assert.That(remaining, Is.GreaterThan(0), "Each event batch must finish without recurring refreshes.");
     }
 
     [Test]

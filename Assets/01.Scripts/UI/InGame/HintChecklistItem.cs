@@ -11,6 +11,9 @@ public sealed class HintChecklistItem : MonoBehaviour
     [SerializeField] private SoundId checkSoundId = SoundId.UiHintCheck;
 
     private Tween completionTween;
+    private Tween emphasisTween;
+    private Vector3 labelRestingScale;
+    private bool hasLabelRestingScale;
 
     private void OnDisable()
     {
@@ -40,6 +43,18 @@ public sealed class HintChecklistItem : MonoBehaviour
         }
 
         checkmark.SetActive(true);
+        if (label != null && duration > 0f)
+        {
+            if (!hasLabelRestingScale)
+            {
+                labelRestingScale = label.rectTransform.localScale;
+                hasLabelRestingScale = true;
+            }
+            emphasisTween = label.rectTransform.DOPunchScale(labelRestingScale * 0.06f, duration, 1, 0.3f)
+                .SetUpdate(true)
+                .SetLink(gameObject, LinkBehaviour.KillOnDisable)
+                .OnComplete(() => emphasisTween = null);
+        }
         if (Application.isPlaying && checkSoundId != SoundId.None)
         {
             GameServices.Audio?.Play(checkSoundId);
@@ -69,6 +84,12 @@ public sealed class HintChecklistItem : MonoBehaviour
     {
         completionTween?.Kill();
         completionTween = null;
+        emphasisTween?.Kill();
+        emphasisTween = null;
+        if (label != null && hasLabelRestingScale)
+        {
+            label.rectTransform.localScale = labelRestingScale;
+        }
         if (checkmarkStroke != null)
         {
             checkmarkStroke.Progress = 1f;

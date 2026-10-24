@@ -63,6 +63,7 @@ public sealed class InGameMenu : UIBase
     protected override void Awake()
     {
         hintChecklist = hintChecklist != null ? hintChecklist : GetComponentInChildren<HintChecklist>(true);
+        hintChecklist?.InitializeProgressTracking();
         CacheMenuAnimation();
         SetMenuExpandedImmediately(false);
         base.Awake();
@@ -93,6 +94,12 @@ public sealed class InGameMenu : UIBase
     protected override void OnHide()
     {
         menuTooltip?.Hide();
+    }
+
+    private void OnDestroy()
+    {
+        // A checklist hidden before its first activation might not receive OnDestroy.
+        hintChecklist?.DisposeProgressTracking();
     }
 
     public void Configure(
