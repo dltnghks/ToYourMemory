@@ -25,6 +25,7 @@ public sealed class QuarterViewCameraController : MonoBehaviour
 
     private readonly CameraOcclusionFader occlusionFader = new CameraOcclusionFader();
     private float zoomDistance;
+    internal Transform FollowTarget => target;
 
     private void Awake()
     {

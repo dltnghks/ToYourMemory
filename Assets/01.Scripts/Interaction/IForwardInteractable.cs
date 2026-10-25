@@ -12,6 +12,6 @@ public interface IForwardInteractable : IInteractionTarget
     bool IsForwardInteractionCollider(Collider source);
     Rigidbody ForwardInteractionRigidbody { get; }
     void BeginForwardInteraction(GameObject actor, ForwardInteractionMode mode);
-    void MoveDuringForwardInteraction(Vector3 direction, float speed, ForwardInteractionMode mode);
+    float MoveDuringForwardInteraction(Vector3 direction, float speed, ForwardInteractionMode mode);
     void EndForwardInteraction(GameObject actor);
 }

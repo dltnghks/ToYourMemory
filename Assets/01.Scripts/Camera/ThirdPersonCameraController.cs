@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// Read mouse orbit before locomotion; apply its target before CinemachineBrain evaluates at order 100.
+// Read mouse orbit during Update; apply its target before CinemachineBrain evaluates at order 100.
 [DefaultExecutionOrder(-50)]
 [DisallowMultipleComponent]
 public sealed class ThirdPersonCameraController : MonoBehaviour

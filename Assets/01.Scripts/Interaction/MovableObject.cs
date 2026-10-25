@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -22,11 +23,10 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     private Collider[] grabColliders;
     private GameObject currentActor;
     private ForwardInteractionMode currentMode;
-    private Vector3 pendingDirection;
-    private Vector3 grabOffsetFromActor;
-    private float pendingSpeed;
+    private Collider[] physicalColliders;
+    private readonly RaycastHit[] movementHits = new RaycastHit[32];
+    private readonly List<CollisionPair> collisionPairs = new List<CollisionPair>();
     private bool hasMoveRequest;
-    private bool hasGrabOffset;
     private Vector3 lastPhysicsPosition;
     private IDisposable slidePlayback;
     private MovementDustVfx movementDust;
@@ -36,7 +36,7 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     public Transform InteractionTransform => transform;
     public Rigidbody ForwardInteractionRigidbody => grabRigidbody;
 
-    private bool CanMove => canGrab && grabRigidbody != null && !grabRigidbody.isKinematic;
+    private bool CanMove => isActiveAndEnabled && canGrab && grabRigidbody != null && !grabRigidbody.isKinematic;
 
     private void Awake()
     {
@@ -44,6 +44,7 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
         grabColliders = interactionColliders != null && interactionColliders.Length > 0
             ? interactionColliders
             : GetComponentsInChildren<Collider>(true);
+        physicalColliders = GetComponentsInChildren<Collider>(true);
         lastPhysicsPosition = grabRigidbody.position;
         movementDust = GetComponent<MovementDustVfx>();
     }
@@ -65,22 +66,7 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
             return;
         }
 
-        if (!hasMoveRequest)
-        {
-            DampHorizontalVelocity();
-            return;
-        }
-
-        Vector3 direction = pendingDirection.normalized;
-        float moveDistance = GetMoveDistance(direction);
-
-        if (moveDistance > 0.0001f)
-        {
-            grabRigidbody.MovePosition(grabRigidbody.position + direction * moveDistance);
-        }
-
         DampHorizontalVelocity();
-        ClearMoveRequest();
     }
 
     private void Update()
@@ -104,7 +90,7 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
         actorMovementDust?.StopAndClear();
         actorMovementDust = null;
         currentActor = null;
-        hasGrabOffset = false;
+        RestoreActorCollisions();
         ClearMoveRequest();
         if (grabRigidbody != null)
         {
@@ -114,13 +100,14 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
 
     private void OnDestroy()
     {
+        RestoreActorCollisions();
         StopSlideAudio();
         actorMovementDust?.StopAndClear();
     }
 
     public bool CanForwardInteract(GameObject actor)
     {
-        return CanMove && (currentActor == null || currentActor == actor) && CanInteractAtActorHeight(actor);
+        return actor != null && CanMove && (currentActor == null || currentActor == actor) && CanInteractAtActorHeight(actor);
     }
 
     public bool IsForwardInteractionCollider(Collider source)
@@ -183,40 +170,54 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
 
     public void BeginForwardInteraction(GameObject actor, ForwardInteractionMode mode)
     {
+        if (!CanForwardInteract(actor))
+        {
+            return;
+        }
         actorMovementDust?.SetMoving(false);
         currentActor = actor;
         actorMovementDust = actor != null ? actor.GetComponent<MovementDustVfx>() : null;
         currentMode = mode;
-        CaptureGrabOffset();
+        IgnoreActorCollisions(actor);
     }
 
-    public void MoveDuringForwardInteraction(Vector3 direction, float speed, ForwardInteractionMode mode)
+    public float MoveDuringForwardInteraction(Vector3 direction, float speed, ForwardInteractionMode mode)
     {
         if (!CanMove || currentActor == null)
         {
-            return;
+            ClearMoveRequest();
+            return 0f;
         }
 
         Vector3 horizontalDirection = new Vector3(direction.x, 0f, direction.z);
-        if (horizontalDirection.sqrMagnitude <= 0.0001f)
+        hasMoveRequest = horizontalDirection.sqrMagnitude > 0.0001f && speed > 0f;
+        if (!hasMoveRequest)
         {
-            return;
+            return 0f;
         }
 
         currentMode = mode;
-        pendingSpeed = Mathf.Max(0f, speed);
-        pendingDirection = horizontalDirection.normalized;
-        hasMoveRequest = true;
+        float resolvedSpeed = grabMoveSpeed > 0f ? Mathf.Min(speed, grabMoveSpeed) : speed;
+        float distance = GetMoveDistance(horizontalDirection.normalized, resolvedSpeed * Time.fixedDeltaTime);
+        if (distance <= 0.0001f)
+        {
+            return 0f;
+        }
+
+        Vector3 before = grabRigidbody.position;
+        grabRigidbody.MovePosition(before + horizontalDirection.normalized * distance);
+        DampHorizontalVelocity();
+        return Mathf.Clamp(Vector3.Dot(grabRigidbody.position - before, horizontalDirection.normalized), 0f, distance);
     }
 
     public void EndForwardInteraction(GameObject actor)
     {
-        if (currentActor == actor)
+        if (currentActor != actor)
         {
-            currentActor = null;
+            return;
         }
-
-        hasGrabOffset = false;
+        currentActor = null;
+        RestoreActorCollisions();
         ClearMoveRequest();
         StopSlideAudio();
         movementDust?.SetMoving(false);
@@ -224,66 +225,104 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
         actorMovementDust = null;
     }
 
-    private float GetMoveDistance(Vector3 direction)
+    private float GetMoveDistance(Vector3 direction, float distance)
     {
-        float intendedDistance = pendingSpeed > 0f ? pendingSpeed * Time.fixedDeltaTime : 0f;
-        float attachmentDistance = GetAttachmentMoveDistance(direction);
-        return Mathf.Max(attachmentDistance, intendedDistance);
+        const float skin = 0.001f;
+        foreach (Collider source in physicalColliders)
+        {
+            if (source == null || !source.enabled || source.isTrigger ||
+                !source.gameObject.activeInHierarchy || source.attachedRigidbody != grabRigidbody)
+            {
+                continue;
+            }
+
+            Bounds bounds = source.bounds;
+            Vector3 extents = Vector3.Max(bounds.extents - Vector3.one * skin, Vector3.one * skin);
+            int count = Physics.BoxCastNonAlloc(bounds.center, extents, direction, movementHits,
+                Quaternion.identity, distance + skin, ~0, QueryTriggerInteraction.Ignore);
+            if (count >= movementHits.Length)
+            {
+                return 0f;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = movementHits[i];
+                Collider obstacle = hit.collider;
+                if (obstacle == null || obstacle.attachedRigidbody == grabRigidbody ||
+                    obstacle.transform.IsChildOf(currentActor.transform) ||
+                    Physics.GetIgnoreLayerCollision(source.gameObject.layer, obstacle.gameObject.layer) ||
+                    Physics.GetIgnoreCollision(source, obstacle) || Vector3.Dot(direction, hit.normal) >= -0.01f)
+                {
+                    continue;
+                }
+                distance = Mathf.Min(distance, Mathf.Max(0f, hit.distance - skin));
+            }
+        }
+        return distance;
     }
 
-    private float GetAttachmentMoveDistance(Vector3 direction)
+    private void IgnoreActorCollisions(GameObject actor)
     {
-        if (currentActor == null)
+        RestoreActorCollisions();
+        Collider[] actorColliders = actor.GetComponentsInChildren<Collider>(true);
+        foreach (Collider actorCollider in actorColliders)
         {
-            return 0f;
+            foreach (Collider objectCollider in physicalColliders)
+            {
+                if (actorCollider == null || objectCollider == null || actorCollider.isTrigger ||
+                    objectCollider.isTrigger || objectCollider.attachedRigidbody != grabRigidbody)
+                {
+                    continue;
+                }
+                collisionPairs.Add(new CollisionPair(actorCollider, objectCollider));
+                Physics.IgnoreCollision(actorCollider, objectCollider, true);
+            }
         }
-
-        if (!hasGrabOffset)
-        {
-            CaptureGrabOffset();
-            return 0f;
-        }
-
-        Vector3 attachedPosition = currentActor.transform.position + grabOffsetFromActor;
-        Vector3 attachmentDelta = attachedPosition - grabRigidbody.position;
-        attachmentDelta.y = 0f;
-
-        float projectedDistance = Vector3.Dot(attachmentDelta, direction);
-        if (projectedDistance <= 0f)
-        {
-            return 0f;
-        }
-
-        float maxDistance = pendingSpeed > 0f ? pendingSpeed * Time.fixedDeltaTime : grabMoveSpeed * Time.fixedDeltaTime;
-        return maxDistance > 0f ? Mathf.Min(projectedDistance, maxDistance) : projectedDistance;
     }
 
-    private void CaptureGrabOffset()
+    private void RestoreActorCollisions()
     {
-        if (currentActor == null)
+        foreach (CollisionPair pair in collisionPairs)
         {
-            hasGrabOffset = false;
-            return;
+            pair.Restore();
+        }
+        collisionPairs.Clear();
+    }
+
+    private readonly struct CollisionPair
+    {
+        private readonly Collider actor;
+        private readonly Collider target;
+        private readonly bool previouslyIgnored;
+
+        public CollisionPair(Collider actor, Collider target)
+        {
+            this.actor = actor;
+            this.target = target;
+            previouslyIgnored = Physics.GetIgnoreCollision(actor, target);
         }
 
-        grabOffsetFromActor = grabRigidbody.position - currentActor.transform.position;
-        grabOffsetFromActor.y = 0f;
-        hasGrabOffset = true;
+        public void Restore()
+        {
+            if (actor != null && target != null)
+            {
+                Physics.IgnoreCollision(actor, target, previouslyIgnored);
+            }
+        }
     }
 
     private void DampHorizontalVelocity()
     {
         Vector3 velocity = grabRigidbody.linearVelocity;
         Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
-        Vector3 dampedHorizontalVelocity = Vector3.Lerp(horizontalVelocity, Vector3.zero, Time.fixedDeltaTime * stopDamping);
+        Vector3 dampedHorizontalVelocity = currentActor != null ? Vector3.zero :
+            Vector3.Lerp(horizontalVelocity, Vector3.zero, Time.fixedDeltaTime * stopDamping);
         grabRigidbody.linearVelocity = new Vector3(dampedHorizontalVelocity.x, velocity.y, dampedHorizontalVelocity.z);
         grabRigidbody.angularVelocity = Vector3.zero;
     }
 
     private void ClearMoveRequest()
     {
-        pendingDirection = Vector3.zero;
-        pendingSpeed = 0f;
         hasMoveRequest = false;
     }
 

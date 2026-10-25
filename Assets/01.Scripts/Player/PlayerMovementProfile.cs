@@ -23,6 +23,12 @@ public sealed class PlayerMovementProfile : ScriptableObject
     [SerializeField] private float groundedOffset = -0.14f;
     [SerializeField] private float groundedRadius = 0.28f;
     [SerializeField] private LayerMask groundLayers = 1;
+    [Tooltip("Foot support radius as a fraction of the smaller of Grounded Radius and the character capsule radius.")]
+    [SerializeField, Range(0.1f, 1f)] private float footSupportRadiusRatio = 0.55f;
+
+    [Header("Slope Sliding")]
+    [SerializeField, Min(0f)] private float slideGravityMultiplier = 1f;
+    [SerializeField, Min(0.01f)] private float maxSlideSpeed = 2f;
 
     public float MoveSpeed => moveSpeed;
     public float SpeedChangeRate => speedChangeRate;
@@ -37,4 +43,7 @@ public sealed class PlayerMovementProfile : ScriptableObject
     public float GroundedOffset => groundedOffset;
     public float GroundedRadius => groundedRadius;
     public LayerMask GroundLayers => groundLayers;
+    public float FootSupportRadiusRatio => footSupportRadiusRatio;
+    public float SlideGravityMultiplier => slideGravityMultiplier;
+    public float MaxSlideSpeed => maxSlideSpeed;
 }

@@ -55,7 +55,7 @@ public sealed class MovementDustVfxTests
     }
 
     [Test]
-    public void MoveRequestWithoutDisplacement_DoesNotEmitAtObjectOrActor()
+    public void ZeroMoveRequest_DoesNotEmitAtObjectOrActor()
     {
         AddDust(objectRoot, out ParticleSystem objectSystem);
         AddDust(actorRoot, out ParticleSystem actorSystem);
@@ -64,7 +64,7 @@ public sealed class MovementDustVfxTests
         MovableObject movable = objectRoot.AddComponent<MovableObject>();
         Invoke(movable, "Awake");
         movable.BeginForwardInteraction(actorRoot, default);
-        movable.MoveDuringForwardInteraction(Vector3.right, 1f, default);
+        movable.MoveDuringForwardInteraction(Vector3.zero, 0f, default);
 
         Invoke(movable, "FixedUpdate");
 

@@ -275,7 +275,7 @@ public sealed class PlayerGroundingTests
     }
 
     [Test]
-    public void MoveCharacter_CapsuleRimOnWalkableTop_IsSupportedWithoutFallingSpeedAccumulation()
+    public void MoveCharacter_CapsuleRimOutsideFeet_DoesNotGrantGrounding()
     {
         GameObject obstacle = new GameObject("RimSupport");
         try
@@ -288,8 +288,8 @@ public sealed class PlayerGroundingTests
             SetField("_verticalVelocity", -10f);
             Invoke("MoveCharacter", new Vector3(0.001f, -0.02f, 0f));
             Assert.IsTrue((controller.collisionFlags & CollisionFlags.Below) != 0);
-            Assert.IsTrue(movement.Grounded, "A supported rim must not remain permanently airborne.");
-            Assert.AreEqual(-2f, GetFloat("_verticalVelocity"));
+            Assert.IsFalse(movement.Grounded, "Body contact outside the foot area must not count as standing.");
+            Assert.AreNotEqual(-2f, GetFloat("_verticalVelocity"), "Unsupported contact must not reset falling speed to the grounded bias.");
         }
         finally
         {
@@ -336,6 +336,118 @@ public sealed class PlayerGroundingTests
     }
 
     [Test]
+    public void Update_WaitsForPhysicsTickBeforeMovingOrJumping()
+    {
+        Invoke("Awake");
+        StarterAssetsInputs input = player.GetComponent<StarterAssetsInputs>();
+        input.MoveInput(Vector2.up);
+        input.JumpInput(true);
+        input.JumpInput(false);
+        Vector3 before = player.transform.position;
+        for (int i = 0; i < 10; i++)
+        {
+            Invoke("Update");
+        }
+        Assert.AreEqual(before, player.transform.position);
+        Assert.IsFalse(movement.IsJumping);
+        Invoke("FixedUpdate");
+        Assert.IsTrue(movement.IsJumping);
+        Assert.Greater(player.transform.position.y, before.y);
+    }
+
+    [Test]
+    public void Update_DiscardsJumpQueuedWhilePhysicsIsPaused()
+    {
+        Invoke("Awake");
+        StarterAssetsInputs input = player.GetComponent<StarterAssetsInputs>();
+        float previousTimeScale = Time.timeScale;
+        try
+        {
+            Time.timeScale = 0f;
+            input.JumpInput(true);
+            input.JumpInput(false);
+            Invoke("Update");
+            Time.timeScale = 1f;
+            Invoke("FixedUpdate");
+            Assert.IsFalse(movement.IsJumping);
+            Assert.IsTrue(movement.Grounded);
+        }
+        finally
+        {
+            Time.timeScale = previousTimeScale;
+        }
+    }
+
+    [Test]
+    public void FixedUpdate_MovesWithoutAnyRenderUpdates()
+    {
+        Invoke("Awake");
+        SetField("_mainCamera", null);
+        StarterAssetsInputs input = player.GetComponent<StarterAssetsInputs>();
+        input.MoveInput(Vector2.up);
+        Vector3 before = player.transform.position;
+        for (int i = 0; i < 15; i++)
+        {
+            Invoke("FixedUpdate");
+        }
+        Assert.Greater(player.transform.position.z - before.z, 0.1f);
+        Assert.IsTrue(movement.Grounded);
+    }
+
+    [Test]
+    public void FixedUpdate_ShortJumpTapIsConsumedOnce()
+    {
+        Invoke("Awake");
+        StarterAssetsInputs input = player.GetComponent<StarterAssetsInputs>();
+        input.JumpInput(true);
+        input.JumpInput(false);
+        Invoke("FixedUpdate");
+        Assert.IsTrue(movement.IsJumping);
+        Assert.Greater(player.transform.position.y, testOrigin.y);
+        bool landed = false;
+        for (int i = 0; i < 150; i++)
+        {
+            Invoke("FixedUpdate");
+            landed |= movement.Grounded;
+            if (landed)
+            {
+                Assert.IsFalse(movement.IsJumping, "A consumed tap must not trigger another jump after landing.");
+            }
+        }
+        Assert.IsTrue(landed);
+    }
+
+    [Test]
+    public void FixedUpdate_ExpiresJumpBufferWithoutRenderUpdates()
+    {
+        Invoke("Awake");
+        player.transform.position += Vector3.up * 2f;
+        Physics.SyncTransforms();
+        StarterAssetsInputs input = player.GetComponent<StarterAssetsInputs>();
+        input.JumpInput(true);
+        input.JumpInput(false);
+        for (int i = 0; i < 100; i++)
+        {
+            Invoke("FixedUpdate");
+            Assert.IsFalse(movement.IsJumping, "A tap long before landing must expire on the physics clock.");
+        }
+        Assert.IsTrue(movement.Grounded);
+    }
+
+    [Test]
+    public void ResetVerticalVelocity_DiscardsQueuedJump()
+    {
+        Invoke("Awake");
+        StarterAssetsInputs input = player.GetComponent<StarterAssetsInputs>();
+        input.JumpInput(true);
+        input.JumpInput(false);
+        movement.ResetVerticalVelocity();
+        Invoke("FixedUpdate");
+        Assert.IsFalse(movement.IsJumping);
+        Assert.IsTrue(movement.Grounded);
+    }
+
+    [Test]
     public void DesiredSpeed_BuildsDespiteZeroPhysicalVelocity_AndStopsOnRelease()
     {
         Assert.AreEqual(Vector3.zero, controller.velocity);
@@ -347,6 +459,174 @@ public sealed class PlayerGroundingTests
         Assert.LessOrEqual(GetFloat("_speed"), 0.5f);
         Invoke("UpdateDesiredSpeed", 0f, 1f / 60f);
         Assert.AreEqual(0f, GetFloat("_speed"));
+    }
+
+    [Test]
+    public void FootSupport_WalkableSlopeUnderFeet_RemainsStableWithoutInput()
+    {
+        GameObject slope = CreateSlope(30f, 1f, 0f);
+        try
+        {
+            Assert.IsTrue(movement.Grounded);
+            Assert.IsFalse(movement.IsSliding);
+            Vector3 start = player.transform.position;
+            AdvanceGravity(60, 1f / 60f);
+            Assert.IsTrue(movement.Grounded);
+            Assert.IsFalse(movement.IsSliding);
+            Assert.Less((player.transform.position - start).magnitude, 0.02f);
+        }
+        finally
+        {
+            Object.DestroyImmediate(slope);
+        }
+    }
+
+    [TestCase(1f / 30f)]
+    [TestCase(1f / 120f)]
+    public void FootSupport_OnlyBodyTouchesWalkableSlope_SlidesWithoutInput(float deltaTime)
+    {
+        GameObject slope = CreateSlope(35f, 0.03f, 0.11f);
+        try
+        {
+            Assert.IsFalse(movement.Grounded, "The thin surface is outside the foot area.");
+            Assert.IsTrue(movement.IsSliding, "Physical body support must become a slide instead of a grounded state.");
+            Vector3 start = player.transform.position;
+            AdvanceGravity(Mathf.RoundToInt(0.5f / deltaTime), deltaTime);
+            Vector3 displacement = player.transform.position - start;
+            Assert.Greater(new Vector2(displacement.x, displacement.z).magnitude, 0.03f);
+            Assert.Less(displacement.y, -0.02f);
+        }
+        finally
+        {
+            Object.DestroyImmediate(slope);
+        }
+    }
+
+    [Test]
+    public void FootSupport_SteepSlope_SlidesDownhillWithoutInput()
+    {
+        GameObject slope = CreateSlope(60f, 1f, 0f);
+        try
+        {
+            Assert.IsFalse(movement.Grounded);
+            Assert.IsTrue(movement.IsSliding);
+            Vector3 start = player.transform.position;
+            AdvanceGravity(20, 1f / 60f);
+            Assert.Less(player.transform.position.x, start.x - 0.03f);
+            Assert.Less(player.transform.position.y, start.y - 0.03f);
+            Assert.AreEqual(0f, controller.stepOffset);
+        }
+        finally
+        {
+            Object.DestroyImmediate(slope);
+        }
+    }
+
+    [Test]
+    public void FootSupport_AfterSlidingOffSlope_LandsAndClearsSlide()
+    {
+        GameObject slope = CreateSlope(60f, 1f, 0f);
+        try
+        {
+            floor.SetActive(true);
+            Physics.SyncTransforms();
+            AdvanceGravity(240, 1f / 60f);
+            Assert.IsTrue(movement.Grounded);
+            Assert.IsFalse(movement.IsSliding);
+            Assert.AreEqual(Vector3.zero, movement.SlideVelocity);
+            Assert.That(controller.bounds.min.y - testOrigin.y, Is.InRange(-0.01f, 0.04f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(slope);
+        }
+    }
+
+    [Test]
+    public void FootSupport_ResetDuringSlide_ClearsMotion()
+    {
+        GameObject slope = CreateSlope(60f, 1f, 0f);
+        try
+        {
+            AdvanceGravity(5, 1f / 60f);
+            Assert.IsTrue(movement.IsSliding);
+            Assert.Greater(movement.SlideVelocity.sqrMagnitude, 0f);
+            movement.ResetVerticalVelocity();
+            Assert.IsFalse(movement.IsSliding);
+            Assert.AreEqual(Vector3.zero, movement.SlideVelocity);
+            Assert.AreEqual(0f, GetFloat("_verticalVelocity"));
+        }
+        finally
+        {
+            Object.DestroyImmediate(slope);
+        }
+    }
+
+    [Test]
+    public void FootSupport_SlideSpeedLimit_BoundsDisplacement()
+    {
+        GameObject slope = CreateSlope(60f, 1f, 0f);
+        try
+        {
+            SerializedObject settings = new SerializedObject(profile);
+            settings.FindProperty("maxSlideSpeed").floatValue = 0.3f;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            Vector3 start = player.transform.position;
+            AdvanceGravity(60, 1f / 60f);
+            float distance = (player.transform.position - start).magnitude;
+            Assert.That(distance, Is.InRange(0.1f, 0.36f));
+            Assert.LessOrEqual(movement.SlideVelocity.magnitude, 0.3001f);
+        }
+        finally
+        {
+            Object.DestroyImmediate(slope);
+        }
+    }
+
+    private GameObject CreateSlope(float angle, float width, float sideOffset)
+    {
+        floor.SetActive(false);
+        controller.height = 1.2f;
+        controller.radius = 0.52f;
+        controller.center = new Vector3(0f, 0.6f, 0f);
+        controller.skinWidth = 0.01f;
+        controller.stepOffset = 0f;
+        SerializedObject settings = new SerializedObject(profile);
+        settings.FindProperty("groundedRadius").floatValue = 0.52f;
+        settings.FindProperty("groundedOffset").floatValue = -0.04f;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+
+        GameObject slope = new GameObject("FootSupportTestSlope");
+        slope.transform.position = testOrigin + new Vector3(0f, 0.8f, sideOffset);
+        slope.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        slope.AddComponent<BoxCollider>().size = new Vector3(1.2f, 0.04f, width);
+        player.transform.position = testOrigin + Vector3.up * 1.4f;
+        Physics.SyncTransforms();
+        for (int i = 0; i < 120; i++)
+        {
+            if (controller.Move(Vector3.down * 0.01f) != CollisionFlags.None)
+            {
+                break;
+            }
+        }
+
+        movement.Grounded = false;
+        SetField("_verticalVelocity", -2f);
+        Invoke("GroundedCheck");
+        return slope;
+    }
+
+    private void AdvanceGravity(int frames, float deltaTime)
+    {
+        for (int i = 0; i < frames; i++)
+        {
+            Invoke("GroundedCheck");
+            Invoke("UpdateGravity", deltaTime);
+            Vector3 velocity = movement.IsSliding
+                ? movement.SlideVelocity
+                : Vector3.up * GetFloat("_verticalVelocity");
+            Invoke("MoveCharacter", velocity * deltaTime);
+        }
     }
 
     private float GetFloat(string name)

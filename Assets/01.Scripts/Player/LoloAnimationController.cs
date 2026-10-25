@@ -76,10 +76,11 @@ public sealed class LoloAnimationController : MonoBehaviour
     {
         Vector3 displacement = characterTransform.position - lastPosition;
         lastPosition = characterTransform.position;
-        Vector3 horizontalDisplacement = new Vector3(displacement.x, 0f, displacement.z);
-        bool hasMoved = displacement.sqrMagnitude > 0.000001f;
-        bool isWalking = Time.deltaTime > 0f && horizontalDisplacement.sqrMagnitude >
-            0.01f * 0.01f * Time.deltaTime * Time.deltaTime;
+        Vector3 velocity = movementController != null ? movementController.Velocity :
+            (Time.deltaTime > 0f ? displacement / Time.deltaTime : Vector3.zero);
+        Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
+        bool hasMoved = displacement.sqrMagnitude > 0.000001f || velocity.sqrMagnitude > 0.0001f;
+        bool isWalking = Time.deltaTime > 0f && horizontalVelocity.sqrMagnitude > 0.01f * 0.01f;
         bool canAnimate = CanAnimateGameplay();
         bool isGrabbing = forwardInteraction != null && forwardInteraction.IsGrabbing;
         bool isGrounded = movementController != null && movementController.Grounded;
