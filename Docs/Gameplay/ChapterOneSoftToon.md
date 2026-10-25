@@ -1,0 +1,33 @@
+# 챕터 1 소프트 툰 적용
+
+`Assets/00.Scenes/Chap_01.unity`의 배경·소품·플레이어에 소프트 툰 재질을 적용했다. 렌더러 173개의 재질 슬롯 200개에 복제 재질 100개를 연결했다. 원본 재질과 `CH01_Map`, `CH01_Player` 프리팹은 유지하며, 챕터 2에는 적용하지 않았다.
+
+유리 등 반투명 재질과 별도 셰이더를 사용하는 슬롯 5개는 변환에서 제외했다. Canvas 아래의 퍼즐 UI도 대상에서 제외한다. 텍스처·색·노멀맵·AO·발광 값을 복사하고, 기존 상호작용 아웃라인과 카메라 가림에 따른 투명화를 지원한다.
+
+## 적용 및 복원
+
+편집 모드에서 Unity 메뉴를 사용한다. 메뉴 실행 시 챕터 1을 열고 씬을 저장한다.
+
+- 적용: `ToYourMemory > Look Dev > Chapter 1 > Apply Soft Toon`
+- 복원: `ToYourMemory > Look Dev > Chapter 1 > Restore Original Materials`
+
+복제 재질은 `Assets/02.Art/Chapter01/Materials/SoftToon`에 있다. 재적용할 때 기존 복제 재질을 재사용하므로 Inspector에서 조절한 툰 표현을 유지한다. 명암 경계·부드러움·환경광 세기는 [비교 예시 설명](SoftToonExample.md)을 참고한다.
+
+원본 연결 정보는 `Assets/01.Scripts/Editor/LookDev/ChapterOneSoftToonMap.asset`에 저장한다. 복원 기능을 유지하려면 이 파일도 함께 보관해야 한다. 씬의 렌더러 ID와 슬롯별 원본·툰 재질 참조를 사용하며, 사용자가 이후 다른 재질로 바꾼 슬롯은 복원·재적용 시 덮어쓰지 않는다. 복원 메뉴는 생성한 툰 재질 파일을 삭제하지 않는다.
+
+현재 복제 재질은 `SoftToon.shadergraph`를 사용한다. 챕터 재질 100개와 비교 씬 툰 재질 6개의 셰이더를 변경했으며, 텍스처·기존 조절값·재질 GUID와 씬 연결은 유지했다. [Shader Graph 편집 안내](SoftToonGraph.md)를 참고한다.
+
+## 검증
+
+2026-10-25, Unity 6000.4.2f1 / URP 17.4 / Direct3D12에서 확인했다.
+
+- `SoftToonMaterialTests` 5개 통과: 텍스처 좌표·색·발광 보존, glTF 기본 발광 처리, 반투명·커스텀 UV 제외, 카메라 투명화와 원본 복원.
+- 재질 200개 슬롯을 원본으로 복원한 뒤 씬을 다시 열어 일치를 확인했다. 다시 적용하고 씬을 재로드해도 200개 슬롯이 일치했고, 복제 재질 수는 100개로 유지됐다.
+- 원본 재질과 원본 맵·플레이어 프리팹의 의존성 해시가 바뀌지 않는 것을 확인했다.
+- Play 모드 GPU 캡처에서 커튼 아웃라인과 플레이어 투명화의 화면 변화를 확인했다. 커튼의 열림·닫힘 시각 오브젝트를 임시로 전환해 캡처한 뒤 복구했으며, 퍼즐 진행 상태는 바꾸지 않았다. 퍼즐 완료 흐름 전체를 검증한 것은 아니다.
+- 캡처: `Temp/ChapterOneToonOutline.png`, `Temp/ChapterOneToonOpen.png`, `Temp/ChapterOneToonFade.png`. `Temp` 파일은 Git에 포함하지 않는다.
+- `CameraOcclusionTests`는 9개 중 8개 통과했다. 기존 `CH1_AllCollidersHaveExplicitLocalMappingOrExclusion` 실패는 레거시 `CH1Map.prefab`의 `Winder_MusicBoxProp` 매핑 누락이며 이번 재질 변경과 별개다.
+
+최종 Play 검증에서 새 셰이더·렌더링 오류는 없었다. 기존 `RoundStool/Collision`의 동적 Rigidbody와 비볼록 MeshCollider 조합 오류는 남아 있다. 앞선 즉시 씬 재로드·캡처 검사에서는 URP Volume/Render Graph 초기화 오류가 있었으나, 이후 Play 모드에서는 재현되지 않았다.
+
+대상 플랫폼 빌드, GPU 성능 측정, 전체 챕터 플레이는 수행하지 않았다. 라이트맵·APV·조명 레이어를 사용하는 표현은 이 셰이더의 통합 검증 범위에 포함하지 않는다.
