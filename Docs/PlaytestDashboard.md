@@ -1,14 +1,14 @@
 # 로컬 HTML 플레이 테스트 대시보드
 
-브라우저에서 `Artifacts/PlaytestDashboard/index.html`을 열어 사용한다. 화면·필터·통계는 이 파일에서 실행하며 Apps Script는 인증된 JSON 조회 API와 게임 로그 수신기만 맡는다. 화면 수정 시 HTML을 서버에 복사하거나 웹앱을 재배포할 필요가 없다.
+브라우저에서 `Artifacts/PlaytestDashboard/index.html`을 열어 사용한다. 화면·필터·통계는 이 파일에서 실행하며 Apps Script는 공개 JSON 조회 API와 게임 로그 수신기만 맡는다. 화면 수정 시 HTML을 서버에 복사하거나 웹앱을 재배포할 필요가 없다.
 
-시트는 비공개로 유지한다. 로컬 HTML은 읽기 키로 웹앱을 호출하고, 웹앱이 배포 계정 권한으로 Events.payload_json을 읽는다. Google OAuth 클라이언트나 API 키를 새로 발급할 필요는 없다.
+시트 자체의 공유 권한은 비공개로 유지한다. 웹앱이 배포 계정 권한으로 Events.payload_json을 읽어 API 주소를 아는 누구에게나 제공한다. 대시보드 조회에는 읽기 키나 Google 로그인이 필요 없다. 게임 로그 업로드에는 기존 PLAYTEST_UPLOAD_TOKEN 인증을 유지한다.
 
 ## 최초 전환: Script 한 개만 반영
 
 1. 기존 로그 수신 웹앱의 Apps Script 프로젝트를 연다.
 2. 기존 Code.gs를 `Artifacts/PlaytestDashboard/Api/Code.gs` 전체 내용으로 교체한다. 수신기와 조회 API를 합친 파일이다. 다른 .gs 파일에 doGet·doPost·조회 함수가 중복되어 있다면 각각 하나만 남긴다.
-3. 기존 PLAYTEST_SPREADSHEET_ID·PLAYTEST_UPLOAD_TOKEN·PLAYTEST_READ_TOKEN은 유지한다. 읽기 키는 업로드 키와 다른 32~256자의 무작위 문자열이어야 한다.
+3. 기존 PLAYTEST_SPREADSHEET_ID·PLAYTEST_UPLOAD_TOKEN은 유지한다. PLAYTEST_READ_TOKEN은 더 이상 사용하지 않으며, 속성에 남아 있어도 조회에 영향을 주지 않는다.
 4. 배포 → 배포 관리 → 기존 웹앱 수정(연필) → 버전: 새 버전 → 배포로 업데이트한다. 기존 실행 사용자·접근 권한·URL을 유지한다. Unity 재빌드는 필요 없다.
 5. /exec 주소에서 아래 JSON이 보이면 API가 반영된 것이다. 실제 화면은 웹앱 주소가 아니라 로컬 HTML에서 연다.
 
@@ -16,7 +16,7 @@
 {"apiVersion":1,"ok":true,"service":"ToYourMemory Playtest API"}
 ```
 
-Dashboard.html·DashboardModel.html·DashboardClient.html을 Apps Script에 추가할 필요는 없다. 이전 HTML도 API는 참조하지 않는다. 서버의 인증·데이터 계약을 바꿀 때만 다시 배포하며 디자인·차트·통계·필터 수정은 로컬 HTML만 갱신한다.
+Dashboard.html·DashboardModel.html·DashboardClient.html을 Apps Script에 추가할 필요는 없다. 이전 HTML도 API는 참조하지 않는다. 읽기 키를 사용하던 기존 배포에서는 합본 Code.gs를 반영하고 기존 웹앱 배포를 새 버전으로 업데이트해야 한다. 이후 디자인·차트·통계·필터 수정은 로컬 HTML만 갱신한다.
 
 서버 소스는 Tools/PlaytestLogging/GoogleSheets의 Code.gs와 Dashboard.gs다. 배포에는 두 파일을 합친 Api/Code.gs를 사용한다. 과거 출력인 Artifacts/PlaytestDashboard/AppsScript 폴더는 새 설치에 사용하지 않는다.
 
@@ -24,10 +24,10 @@ Dashboard.html·DashboardModel.html·DashboardClient.html을 Apps Script에 추�
 
 1. index.html을 Chrome·Edge 등 최신 브라우저에서 연다.
 2. 웹앱 API 주소를 확인한다. 기존 프로젝트 주소가 기본 입력되어 있다.
-3. 읽기 키에 PLAYTEST_READ_TOKEN을 넣고 시트 연결을 누른다.
+3. 시트 연결을 누른다. 읽기 키 입력은 없다.
 4. 시트 새로고침은 추가된 로그만, 전체 다시 읽기는 처음부터 읽는다.
 
-키와 로그는 열린 화면 메모리에만 보관한다. 키는 URL·HTML 파일·localStorage·sessionStorage·쿠키에 저장하지 않는다. 연결 해제는 분석 화면·키·이전 읽기 위치를 지운다. 화면을 다시 열면 다시 연결한다.
+불러온 로그는 열린 화면 메모리에만 보관한다. 연결 해제는 분석 화면과 이전 읽기 위치를 지운다. 화면을 다시 열면 시트 연결을 다시 누른다.
 
 ## 화면 수정 후
 
@@ -50,12 +50,12 @@ node Tools/PlaytestLogging/GoogleSheets/build-dashboard.cjs
 GET은 상태 JSON만 반환하고 시트·설정을 읽지 않는다. 데이터는 같은 /exec 주소에 다음 형태로 POST한다.
 
 ```json
-{"action":"dashboard_read","readToken":"사용자가 입력한 키"}
+{"action":"dashboard_read"}
 ```
 
-정상 응답은 apiVersion:1, ok:true, page다. page는 sourceId·snapshotLastRow·startRow·nextRow·done·payloads·title·fetchedAtUtc를 포함한다. 원본 변경 시 resetRequired:true를 반환한다. 모든 페이지에서 키를 확인한다. action이 없는 게임 업로드는 기존 프로토콜을 유지한다.
+정상 응답은 apiVersion:1, ok:true, page다. page는 sourceId·snapshotLastRow·startRow·nextRow·done·payloads·title·fetchedAtUtc를 포함한다. 원본 변경 시 resetRequired:true를 반환한다. 첫 페이지와 이후 페이지 모두 인증 없이 읽을 수 있다. action이 없는 게임 업로드는 기존 토큰 인증과 프로토콜을 유지한다.
 
-브라우저는 Content-Type: text/plain;charset=utf-8의 단순 POST로 키를 JSON 본문에만 넣는다. 쿠키·Google 로그인 자격 증명을 보내지 않고 리디렉션을 따른다. no-cors·JSONP는 사용하지 않는다. 서버 예외 스택이나 비공개 설정은 응답에 넣지 않는다.
+브라우저는 Content-Type: text/plain;charset=utf-8의 단순 POST로 조회한다. 쿠키·Google 로그인 자격 증명을 보내지 않고 리디렉션을 따른다. no-cors·JSONP는 사용하지 않는다. 서버 예외 스택이나 업로드 토큰 등 비공개 설정은 응답에 넣지 않는다.
 
 참고: [Content Service](https://developers.google.com/apps-script/guides/content), [웹앱 권한](https://developers.google.com/apps-script/guides/web), [기존 배포 업데이트](https://developers.google.com/apps-script/concepts/deployments).
 
@@ -107,8 +107,10 @@ GET은 상태 JSON만 반환하고 시트·설정을 읽지 않는다. 데이터
 node --test Tools/PlaytestLogging/GoogleSheets/dashboard.test.cjs Tools/PlaytestLogging/GoogleSheets/receiver.test.cjs
 ```
 
-통계·인증·HTTP API·주소 검증·응답 시간 초과·증분 조회·원본 복구·기존 업로드·방문 그래프·클리어 시점·UTC 보완·확대 범위·이벤트 묶음·여러 세션 정렬·기준 누락·음수 시간축을 포함한 61개 테스트가 통과했다. 생성된 HTML은 DOM 모의 환경에서도 SVG 생성·확대·이동·초기화·키보드 선택·묶인 이벤트 선택·목록 검색·비교 6개 제한·색상 유지·겹침/나란히 전환·세션별 상세 이동·증분 조회 선택 유지·필터·연결 해제 시 화면 삭제를 확인했다. 실제 브라우저의 픽셀 렌더링 검증과 구분한다.
+통계·공개 조회·업로드 인증·HTTP API·주소 검증·응답 시간 초과·증분 조회·원본 복구·기존 업로드·방문 그래프·클리어 시점·UTC 보완·확대 범위·이벤트 묶음·여러 세션 정렬·기준 누락·음수 시간축을 검증한다. 생성된 HTML의 DOM 모의 검증은 실제 브라우저의 픽셀 렌더링 검증과 구분한다.
+
+2026-10-25 공개 조회 전환에서 64개 테스트가 통과했다. 키 없는 첫·후속 페이지 조회, 읽기 토큰 미설정/잔존 상태, 증분·전체 조회, 구버전 인증 서버 안내, 실패 시 기존 데이터 보존, 연결 해제와 업로드 토큰 거절을 포함한다. 대시보드 연결 동작은 실제 클라이언트 스크립트를 Node VM의 DOM 모의 환경에서 실행해 확인했다.
 
 Unity와 같은 필드의 모의 1,717행(1,189,466문자)을 1회로 읽었고 이후 0행·추가 후 2행만 수신했다. 모의 시간은 실제 Google 성능 수치가 아니다.
 
-이전 호스팅 UI에서 실제 903개 이벤트·7개 세션 조회를 확인했다. 독립 브라우저 페이지에서는 가짜 키로 현재 Google 웹앱에 POST하여 HTTP 200 인증 거절 JSON을 읽는 교차 출처 통신을 확인했다. 실제 키를 읽거나 시트에 쓰지 않았다. 새 조회 API의 실제 인증 조회는 서버 Code.gs 반영 후 확인한다.
+이전 키 인증 버전의 호스팅 UI에서는 실제 903개 이벤트·7개 세션 조회를 확인했다. 당시 독립 브라우저에서는 가짜 키로 HTTP 200 인증 거절 JSON을 읽는 교차 출처 통신도 확인했다. 이 기록은 공개 조회 버전의 배포 검증을 뜻하지 않으며, 새 합본 Code.gs 반영 후 키 없는 실제 조회를 별도로 확인한다.

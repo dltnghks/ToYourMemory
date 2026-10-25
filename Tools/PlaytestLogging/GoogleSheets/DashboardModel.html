@@ -401,6 +401,9 @@ const PlaytestAnalytics = (() => {
       try { result = await response.json(); } catch (_) { throw new Error('JSON 조회 API 응답이 아닙니다. 조회용 Code.gs를 반영했는지 확인해 주세요.'); }
       if (!result || result.apiVersion !== 1) throw new Error('조회 API가 아직 반영되지 않았습니다. 조회용 Code.gs를 한 번 배포해 주세요.');
       if (result.ok !== true) {
+        if (result.error === 'PLAYTEST_READ_UNAUTHORIZED' || result.error === 'PLAYTEST_READ_NOT_CONFIGURED') {
+          throw new Error('공개 조회 API가 아직 반영되지 않았습니다. 읽기 키를 제거한 합본 Code.gs로 기존 웹앱 배포를 업데이트해 주세요.');
+        }
         if (result.error === 'PLAYTEST_READ_NOT_INSTALLED') throw new Error('조회 함수가 없습니다. 합본 Code.gs 전체를 반영해 주세요.');
         if (result.error === 'PLAYTEST_READ_FAILED') throw new Error('시트 로그를 읽지 못했습니다. 시트 ID·Events 헤더·Apps Script 실행 기록을 확인해 주세요.');
         throw new Error(result.error || '조회 요청에 실패했습니다.');
@@ -415,7 +418,7 @@ const PlaytestAnalytics = (() => {
 
   async function loadSheet(fetchPage, options) {
     let previous = options.forceFull ? null : options.previous;
-    let request = { readToken: options.readToken, ...(previous ? { knownSnapshot: previous } : {}) };
+    let request = previous ? { knownSnapshot: previous } : {};
     let added = [], pageCount = 0, resetCount = 0, sourceId = '', lastRow = null;
     while (true) {
       const page = await fetchPage(request);
@@ -423,7 +426,7 @@ const PlaytestAnalytics = (() => {
       if (page && page.resetRequired === true) {
         if (resetCount++) throw new Error('읽는 도중 원본이 계속 변경되고 있습니다. 잠시 후 다시 불러와 주세요.');
         previous = null; added = []; sourceId = ''; lastRow = null;
-        request = { readToken: options.readToken };
+        request = {};
         continue;
       }
       if (!page || typeof page.sourceId !== 'string' || !page.sourceId || !Array.isArray(page.payloads) ||
@@ -443,7 +446,7 @@ const PlaytestAnalytics = (() => {
         snapshot: { sourceId, lastRow, lastPayload: added.length ? added[added.length - 1] : (previous ? previous.lastPayload : '') },
         addedCount: added.length, incremental: !!previous, pageCount, title: page.title, fetchedAtUtc: page.fetchedAtUtc
       };
-      request = { readToken: options.readToken, startRow: page.nextRow, snapshotLastRow: lastRow, expectedSourceId: sourceId };
+      request = { startRow: page.nextRow, snapshotLastRow: lastRow, expectedSourceId: sourceId };
     }
   }
 

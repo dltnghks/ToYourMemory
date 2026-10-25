@@ -9,6 +9,7 @@ function createReceiver() {
   class Sheet {
     constructor(name) { this.name = name; this.rows = []; this.maximumRows = 1000; }
     getLastRow() { return this.rows.length; }
+    getLastColumn() { return Math.max(0, ...this.rows.map(row => row.length)); }
     getMaxRows() { return this.maximumRows; }
     insertRowsAfter(_, count) { this.maximumRows += count; }
     setFrozenRows() {}
@@ -37,14 +38,14 @@ function createReceiver() {
     }
   }
   const spreadsheet = {
-    sheets: new Map(), getId: () => 'test-sheet', getUrl: () => 'https://example.invalid/test-sheet',
+    sheets: new Map(), getId: () => 'test-sheet', getName: () => 'Playtest', getUrl: () => 'https://example.invalid/test-sheet',
     getSheetByName(name) { return this.sheets.get(name); },
     insertSheet(name) { const sheet = new Sheet(name); this.sheets.set(name, sheet); return sheet; },
     setSpreadsheetTimeZone() {}
   };
   const properties = new Map([['PLAYTEST_SPREADSHEET_ID', 'test-sheet'], ['PLAYTEST_UPLOAD_TOKEN', 'test-token']]);
   const context = {
-    PropertiesService: { getScriptProperties: () => ({ getProperty: key => properties.get(key), setProperty: (key, value) => properties.set(key, value) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperties: () => Object.fromEntries(properties), getProperty: key => properties.get(key), setProperty: (key, value) => properties.set(key, value) }) },
     SpreadsheetApp: { getActiveSpreadsheet: () => state.unbound ? null : spreadsheet, openById: () => spreadsheet, flush() {} },
     LockService: { getScriptLock: () => ({ tryLock: () => !state.busy, releaseLock: () => state.released++ }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: content => ({ setMimeType() { return this; }, getContent: () => content }) }
@@ -115,6 +116,29 @@ test('rejects invalid token without writing', () => {
   const receiver = createReceiver(); const request = batch(); request.uploadToken = 'wrong';
   assert.equal(receiver.send(request).error, 'unauthorized');
   assert.equal(receiver.spreadsheet.getSheetByName('Events').getLastRow(), 1);
+});
+
+test('public dashboard reads do not authorize uploads or modify stored rows', () => {
+  const receiver = createReceiver();
+  vm.runInContext(fs.readFileSync(__dirname + '/Dashboard.gs', 'utf8'), receiver.context);
+  const empty = receiver.send({ action: 'dashboard_read' });
+  assert.equal(empty.ok, true);
+  assert.equal(empty.page.payloads.length, 0);
+  for (const uploadToken of [undefined, '', 'wrong']) {
+    const request = batch();
+    if (uploadToken === undefined) delete request.uploadToken;
+    else request.uploadToken = uploadToken;
+    assert.equal(receiver.send(request).error, 'unauthorized');
+    assert.equal(receiver.spreadsheet.getSheetByName('Events').getLastRow(), 1);
+    assert.equal(receiver.spreadsheet.getSheetByName('Sessions').getLastRow(), 1);
+  }
+  assert.equal(receiver.send(batch()).accepted, 2);
+  const before = JSON.stringify([...receiver.spreadsheet.sheets].map(([name, sheet]) => [name, sheet.rows]));
+  const read = receiver.send({ action: 'dashboard_read' });
+  assert.equal(read.ok, true);
+  assert.equal(read.page.payloads.length, 2);
+  assert.equal(read.page.payloads.some(payload => payload.includes('uploadToken')), false);
+  assert.equal(JSON.stringify([...receiver.spreadsheet.sheets].map(([name, sheet]) => [name, sheet.rows])), before);
 });
 test('rejects Editor and nondevelopment uploads', () => {
   const receiver = createReceiver(); const editor = batch(); editor.editor = true;

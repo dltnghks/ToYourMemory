@@ -40,8 +40,7 @@ function doPost(e) {
       if (typeof getPlaytestDashboardPage !== 'function') throw new Error('PLAYTEST_READ_NOT_INSTALLED');
       return json_({ apiVersion: 1, ok: true, page: getPlaytestDashboardPage(request) });
     } catch (error) {
-      const publicErrors = ['PLAYTEST_READ_UNAUTHORIZED', 'PLAYTEST_READ_NOT_CONFIGURED', 'PLAYTEST_READ_NOT_INSTALLED'];
-      return json_({ apiVersion: 1, ok: false, error: publicErrors.includes(error.message) ? error.message : 'PLAYTEST_READ_FAILED' });
+      return json_({ apiVersion: 1, ok: false, error: error.message === 'PLAYTEST_READ_NOT_INSTALLED' ? error.message : 'PLAYTEST_READ_FAILED' });
     }
   }
   const properties = PropertiesService.getScriptProperties();

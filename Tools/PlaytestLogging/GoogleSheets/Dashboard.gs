@@ -4,7 +4,7 @@ function doGet() {
 }
 
 function getPlaytestDashboardPage(request) {
-  const source = playtestDashboardSheet_(request);
+  const source = playtestDashboardSheet_();
   const sheet = source.sheet;
   request = request || {};
   const sourceId = source.spreadsheet.getId();
@@ -43,16 +43,8 @@ function getPlaytestDashboardPage(request) {
   };
 }
 
-function playtestDashboardSheet_(request) {
+function playtestDashboardSheet_() {
   const properties = PropertiesService.getScriptProperties().getProperties();
-  const readToken = properties.PLAYTEST_READ_TOKEN;
-  const uploadToken = properties.PLAYTEST_UPLOAD_TOKEN;
-  if (!readToken || readToken.length < 32 || readToken.length > 256 || readToken === uploadToken) {
-    throw new Error('PLAYTEST_READ_NOT_CONFIGURED');
-  }
-  if (!request || typeof request.readToken !== 'string' || request.readToken !== readToken) {
-    throw new Error('PLAYTEST_READ_UNAUTHORIZED');
-  }
   const spreadsheetId = properties.PLAYTEST_SPREADSHEET_ID;
   if (!spreadsheetId) throw new Error('PLAYTEST_SPREADSHEET_ID를 설정해 주세요.');
   const spreadsheet = SpreadsheetApp.openById(spreadsheetId);

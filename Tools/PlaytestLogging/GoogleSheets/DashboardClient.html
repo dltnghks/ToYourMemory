@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   const state = { data: model.parsePayloads([]), selectedSession: '', selectedSequence: 0, view: 'overview',
     category: '', timelineSearch: '', failuresOnly: false, timelineLimit: 150, sessionLimit: 100, issueLimit: 100, busy: false,
-    issueKind: '', selectedIssue: '', lastSource: '', readToken: '', rawPayloads: [], sheetSnapshot: null,
+    issueKind: '', selectedIssue: '', lastSource: '', connected: false, rawPayloads: [], sheetSnapshot: null,
     graphSession: '', graphRange: null, graphCluster: [], showTimelineList: false,
     timelineMode: 'single', comparisonIds: [], comparisonSlots: {}, comparisonAnchor: '', comparisonLayout: 'overlay',
     comparisonRange: null, comparisonFocus: '', comparisonEvent: null, comparisonCluster: [] };
@@ -45,17 +45,16 @@
   function setStatus(message, failed = false) { $('status').textContent = message; $('status').className = 'notice' + (failed ? ' error' : ''); }
   function setBusy(busy) {
     state.busy = busy;
-    $('refresh').disabled = busy || !canReadSheet || !state.readToken;
-    $('full-refresh').disabled = busy || !canReadSheet || !state.readToken;
+    $('refresh').disabled = busy || !canReadSheet || !state.connected;
+    $('full-refresh').disabled = busy || !canReadSheet || !state.connected;
     $('csv-button').disabled = busy;
     $('connect').disabled = busy;
     $('api-url').disabled = busy;
-    $('read-token').disabled = busy;
     $('disconnect').disabled = busy;
   }
   function showConnection() {
-    $('connection').hidden = !canReadSheet || !!state.readToken;
-    $('disconnect').hidden = !state.readToken;
+    $('connection').hidden = !canReadSheet || state.connected;
+    $('disconnect').hidden = !state.connected;
   }
   function switchView(view) {
     state.view = view;
@@ -97,15 +96,15 @@
     render();
   }
 
-  async function refresh(readToken = state.readToken, forceFull = false) {
-    if (state.busy || !canReadSheet || typeof readToken !== 'string' || !readToken) return;
+  async function refresh(forceFull = false) {
+    if (state.busy || !canReadSheet) return;
     setBusy(true);
     const startedAt = performance.now();
     try {
       setStatus(state.sheetSnapshot && !forceFull ? '추가된 로그를 확인하는 중…' : '시트 로그를 읽는 중…');
       const endpoint = model.apiEndpoint($('api-url').value);
       const result = await model.loadSheet(request => model.readApi(window.fetch.bind(window), endpoint, request), {
-        readToken, forceFull, previous: state.sheetSnapshot, payloads: state.rawPayloads,
+        forceFull, previous: state.sheetSnapshot, payloads: state.rawPayloads,
         onProgress(progress) { setStatus((progress.incremental ? '새 로그 읽는 중 · ' : '시트 읽는 중 · ') +
           progress.loaded.toLocaleString() + ' / ' + progress.total.toLocaleString() + '행 · 조회 ' + progress.pageCount + '회'); }
       });
@@ -117,20 +116,11 @@
       }
       state.rawPayloads = result.payloads;
       state.sheetSnapshot = result.snapshot;
-      state.readToken = readToken;
-      $('read-token').value = '';
+      state.connected = true;
       setStatus((result.incremental ? (result.addedCount ? '새 로그 ' + result.addedCount.toLocaleString() + '행 반영' : '새 로그가 없습니다.') : '로그 읽기 완료') +
         ' · 조회 ' + result.pageCount + '회 · ' + ((performance.now() - startedAt) / 1000).toFixed(1) + '초');
     } catch (error) {
-      let message = error.message || String(error);
-      if (message.includes('PLAYTEST_READ_UNAUTHORIZED')) {
-        state.readToken = '';
-        message = '읽기 키가 일치하지 않습니다. PLAYTEST_READ_TOKEN 값을 확인해 주세요.';
-      } else if (message.includes('PLAYTEST_READ_NOT_CONFIGURED')) {
-        state.readToken = '';
-        message = 'Apps Script 속성에 업로드 토큰과 다른 32~256자의 PLAYTEST_READ_TOKEN을 설정해 주세요.';
-      }
-      $('read-token').value = '';
+      const message = error.message || String(error);
       setStatus('불러오지 못했습니다. ' + message + (state.data.eventCount ? ' 기존 화면은 유지됩니다.' : ''), true);
     }
     finally { setBusy(false); showConnection(); }
@@ -751,17 +741,16 @@
   });
   $('help-button').addEventListener('click', () => { $('help').hidden = !$('help').hidden; $('help-button').setAttribute('aria-expanded', String(!$('help').hidden)); });
   $('refresh').addEventListener('click', () => refresh());
-  $('full-refresh').addEventListener('click', () => refresh(state.readToken, true));
-  $('connection').addEventListener('submit', event => { event.preventDefault(); refresh($('read-token').value); });
+  $('full-refresh').addEventListener('click', () => refresh(true));
+  $('connection').addEventListener('submit', event => { event.preventDefault(); refresh(); });
   $('disconnect').addEventListener('click', () => {
-    state.readToken = '';
+    state.connected = false;
     state.rawPayloads = [];
     state.sheetSnapshot = null;
-    $('read-token').value = '';
     filterNames.forEach(name => { if ($(name).type === 'checkbox') $(name).checked = ['excludeAssisted', 'excludeSynthetic'].includes(name); else $(name).value = ''; });
     applyData([], '연결 해제됨');
     setBusy(false); showConnection();
-    setStatus('연결을 해제하고 읽기 키와 불러온 데이터를 지웠습니다.');
+    setStatus('연결을 해제하고 불러온 데이터를 지웠습니다.');
   });
   $('csv-button').addEventListener('click', () => $('csv-file').click());
   $('csv-file').addEventListener('change', async event => {
@@ -776,7 +765,7 @@
     finally { setBusy(false); event.target.value = ''; }
   });
   setBusy(false); showConnection(); render();
-  if (canReadSheet) setStatus('웹앱 API 주소와 읽기 키로 연결하면 이 HTML에서 시트 로그를 직접 불러옵니다.');
+  if (canReadSheet) setStatus('웹앱 API 주소를 확인하고 시트 연결을 누르면 공개된 플레이 테스트 로그를 불러옵니다.');
   else setStatus('이 브라우저는 직접 조회를 지원하지 않습니다. 최신 브라우저 또는 Events CSV를 사용해 주세요.');
 })();
 </script>

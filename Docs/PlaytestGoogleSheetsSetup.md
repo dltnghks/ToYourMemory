@@ -44,7 +44,7 @@ Apps Script 프로젝트의 명시적인 매니페스트가 필요하면 [appssc
 
 ## 로그 시각화
 
-로컬 `Artifacts/PlaytestDashboard/index.html`에서 읽기 키로 시트 로그를 직접 조회한다. Apps Script에는 `Artifacts/PlaytestDashboard/Api/Code.gs`를 한 번 반영하며 HTML은 올리지 않는다. 이후 화면·통계 수정에는 재배포가 필요 없다. [대시보드 안내](PlaytestDashboard.md)를 따른다. 기존 Unity 전송 설정과 POST 업로드는 유지하고 Events CSV도 지원한다.
+로컬 `Artifacts/PlaytestDashboard/index.html`에서 웹앱 API 주소로 연결해 시트 로그를 공개 조회한다. 읽기 키 입력은 없다. Apps Script에는 `Artifacts/PlaytestDashboard/Api/Code.gs`를 반영하며 HTML은 올리지 않는다. 읽기 키를 사용하던 기존 배포는 새 합본 코드로 업데이트한다. 이후 화면·통계 수정에는 재배포가 필요 없다. [대시보드 안내](PlaytestDashboard.md)를 따른다. 기존 Unity 전송 설정과 POST 업로드 토큰 인증은 유지하고 Events CSV도 지원한다.
 
 ## 중복과 동시 수신
 

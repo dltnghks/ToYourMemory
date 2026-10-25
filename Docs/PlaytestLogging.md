@@ -13,7 +13,7 @@ Development Build인 Player에서만 플레이 세션을 수집한다. Unity Edi
 저장 위치: `Application.persistentDataPath/PlaytestLogs/YYYYMMDD_HHMMSS_<sessionId>.jsonl`.
 파일 이름과 `utcTime`은 UTC이며, `elapsedSeconds`는 세션 시작부터의 실제 경과 시간이다. 게임의 `Time.timeScale`에 영향을 받지 않는다. 빌드 실행 인자 `--disable-playtest-log`로 수집을 비활성화할 수 있다. 기존 Editor 파일과 Development 여부가 없는 과거 파일은 업로드에서 제외한다.
 
-구글 시트에 수신된 로그의 시각화는 [로컬 HTML 대시보드](PlaytestDashboard.md)를 사용한다. 웹앱 조회 API와 읽기 키로 연결해 세션·퍼즐·실패·오류를 확인한다. 화면을 수정할 때는 HTML만 갱신하며 Apps Script 재배포는 필요 없다. Events CSV도 지원한다.
+구글 시트에 수신된 로그의 시각화는 [로컬 HTML 대시보드](PlaytestDashboard.md)를 사용한다. 웹앱 API 주소만으로 공개 조회해 세션·퍼즐·실패·오류를 확인한다. 읽기 키는 사용하지 않으며 게임 로그 업로드 토큰 인증은 유지한다. 기존 키 인증 서버는 새 합본 Code.gs로 배포를 업데이트해야 한다. 이후 화면을 수정할 때는 HTML만 갱신하며 Apps Script 재배포는 필요 없다. Events CSV도 지원한다.
 
 ## 수집 항목
 

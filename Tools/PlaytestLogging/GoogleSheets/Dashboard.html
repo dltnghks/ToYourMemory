@@ -158,9 +158,8 @@
     </div>
     <form class="connection" id="connection" hidden>
       <label class="field api-field">웹앱 API 주소<input id="api-url" type="url" autocomplete="off" spellcheck="false" required value="https://script.google.com/macros/s/AKfycbzyRmMZcMODCngUVrt66Bm0aUM5SZ7rWp_A0kdSLJ9fHvatIX_PVoG_or0maQpWA6Fw/exec"></label>
-      <label class="field">읽기 키<input id="read-token" type="password" autocomplete="off" spellcheck="false" minlength="32" maxlength="256" required placeholder="PLAYTEST_READ_TOKEN" aria-describedby="read-token-help"></label>
       <button class="button primary" id="connect" type="submit">시트 연결</button>
-      <span class="sub" id="read-token-help">PLAYTEST_READ_TOKEN을 입력하세요. 키는 이 화면에서만 사용하며 저장하지 않습니다.</span>
+      <span class="sub">읽기 키 없이 공개된 플레이 테스트 로그를 조회합니다.</span>
     </form>
     <div class="filters" id="filters">
       <label class="field">빌드 버전<select id="version"><option value="">전체 버전</option></select></label>
@@ -190,7 +189,7 @@
     <div id="health" class="notice"></div>
     <div id="help" class="panel help" hidden>
       <h3>시트 로그 연결</h3>
-      <ol><li>이 HTML에서 <b>웹앱 API 주소 + 읽기 키 → 시트 연결</b>을 누르면 시트 로그를 직접 읽습니다. 조회 API 최초 설정 후 화면 수정은 로컬 HTML만 교체하면 됩니다.</li>
+      <ol><li>이 HTML에서 <b>웹앱 API 주소 → 시트 연결</b>을 누르면 읽기 키 없이 공개 로그를 읽습니다. 조회 API 최초 설정 후 화면 수정은 로컬 HTML만 교체하면 됩니다.</li>
       <li>오프라인으로 확인하려면 시트의 Events 탭을 선택한 뒤 <b>파일 → 다운로드 → 쉼표로 구분된 값(.csv)</b>을 불러오세요.</li>
       <li>처음 연결할 때는 전체를 읽고, 시트 새로고침은 추가된 행만 읽습니다. 원본을 직접 편집했다면 전체 다시 읽기를 누르세요. 조회 횟수와 소요 시간을 화면에 표시합니다.</li></ol>
       <p>세션 타임라인에서 퍼즐 방문 막대와 주요 행동 점을 클릭하면 상세·전후 로그를 볼 수 있습니다. 확대·축소·이전·다음으로 시간을 탐색합니다. 점선은 종료 미수신 구간으로 실제 이탈을 뜻하지 않습니다. 원본 행동 목록은 펼쳐서 볼 수 있습니다.</p>
@@ -203,7 +202,7 @@
     <section id="puzzles" role="tabpanel" aria-labelledby="tab-puzzles" hidden></section>
     <section id="issues" role="tabpanel" aria-labelledby="tab-issues" hidden></section>
   </main>
-  <footer id="footer">데이터와 읽기 키는 화면을 닫으면 메모리에서 해제됩니다. CSV는 브라우저 안에서 처리됩니다.</footer>
+  <footer id="footer">불러온 데이터는 화면을 닫으면 메모리에서 해제됩니다. CSV는 브라우저 안에서 처리됩니다.</footer>
   <?!= includePlaytestDashboard_('DashboardModel'); ?>
   <?!= includePlaytestDashboard_('DashboardClient'); ?>
 </body>
