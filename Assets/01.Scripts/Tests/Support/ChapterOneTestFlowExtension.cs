@@ -8,9 +8,11 @@ public sealed class ChapterOneTestFlowExtension : MonoBehaviour, IFlowExtension,
 {
     private readonly List<TutorialDefinition> requests = new List<TutorialDefinition>();
     private Action onTutorialClosed;
+    private int nextPageIndex;
 
     public ChapterOneDialogueFlow ChapterFlow { get; set; }
     public TutorialDefinition PendingTutorial { get; private set; }
+    public TutorialPopupView PendingPage { get; private set; }
     public IReadOnlyList<TutorialDefinition> Requests => requests;
 
     public bool EvaluateCondition(FlowConditionKey conditionKey)
@@ -32,6 +34,8 @@ public sealed class ChapterOneTestFlowExtension : MonoBehaviour, IFlowExtension,
 
         requests.Add(tutorialDefinition);
         PendingTutorial = tutorialDefinition;
+        PendingPage = tutorialDefinition.PopupPrefab;
+        nextPageIndex = 0;
         onTutorialClosed = onClosed;
         return true;
     }
@@ -47,8 +51,19 @@ public sealed class ChapterOneTestFlowExtension : MonoBehaviour, IFlowExtension,
     public void ConfirmTutorial()
     {
         TutorialDefinition completed = PendingTutorial;
+        while (completed != null && nextPageIndex < completed.AdditionalPages.Count)
+        {
+            TutorialPopupView nextPage = completed.AdditionalPages[nextPageIndex++];
+            if (nextPage != null)
+            {
+                PendingPage = nextPage;
+                return;
+            }
+        }
+
         Action callback = onTutorialClosed;
         PendingTutorial = null;
+        PendingPage = null;
         onTutorialClosed = null;
         if (completed != null)
         {

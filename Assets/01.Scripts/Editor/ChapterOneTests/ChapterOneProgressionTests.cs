@@ -98,6 +98,10 @@ public sealed class ChapterOneProgressionTests
 
         fixture.ConfirmTutorial("CH01_Tutorial_Move");
 
+        Assert.That(fixture.Tutorial.PendingPage.name, Is.EqualTo("CH01_Tutorial_Rotation"));
+        Assert.That(fixture.Album.IsAcquired(lolo), Is.False);
+        fixture.ConfirmTutorial("CH01_Tutorial_Move");
+
         Assert.That(fixture.Album.IsAcquired(lolo), Is.True);
     }
 
@@ -348,6 +352,7 @@ public sealed class ChapterOneProgressionTests
         fixture.StartChapter();
         Assert.That(fixture.Sebastian.activeSelf, Is.True);
         fixture.FinishDialogue(fixture.Rule("ch01.scene.dark").SuccessActions.Single().DialogueGroup.GroupId);
+        fixture.ConfirmTutorial("CH01_Tutorial_Move");
         fixture.ConfirmTutorial("CH01_Tutorial_Move");
     }
 
