@@ -53,7 +53,8 @@ public enum FlowActionType
     ShowTutorialThenDialogue,
     AcquireAlbumEntry,
     AcquireAlbumMemory,
-    CompleteChapter
+    CompleteChapter,
+    AdvanceChapter
 }
 
 public enum FlowExecutionPolicy

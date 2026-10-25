@@ -39,9 +39,20 @@ public class ItemDefinition : ScriptableObject
     [SerializeField] private Sprite icon;
     [Tooltip("Optional larger sprite shown while using the item in a puzzle.")]
     [SerializeField] private Sprite preview;
+
+    [Header("Item Acquired Popup")]
+    [Tooltip("Use a custom color for this item's name in the acquisition popup.")]
+    [SerializeField] private bool useCustomAcquiredTextColor;
+    [SerializeField] private Color acquiredTextColor = Color.white;
+
     [Header("Puzzle Use Animation")]
     [Tooltip("Optional animation clip played when the item is used on a puzzle target.")]
     [SerializeField] private AnimationClip itemUseAnimationClip;
+
+    [Header("Puzzle Interaction")]
+    [Tooltip("Prevent placement puzzle pieces from being dragged while this item is selected.")]
+    [SerializeField] private bool blockPuzzleObjectDrag;
+
     [Header("Puzzle Preview")]
     [SerializeField] private ItemPreviewTransform previewTransform = new ItemPreviewTransform
     {
@@ -65,7 +76,10 @@ public class ItemDefinition : ScriptableObject
     public string Description => description;
     public Sprite Icon => icon;
     public Sprite Preview => preview;
+    public bool UseCustomAcquiredTextColor => useCustomAcquiredTextColor;
+    public Color AcquiredTextColor => acquiredTextColor;
     public AnimationClip ItemUseAnimationClip => itemUseAnimationClip;
+    public bool BlockPuzzleObjectDrag => blockPuzzleObjectDrag;
     public ItemPreviewTransform PreviewTransform => previewTransform.IsValid
         ? previewTransform
         : ItemPreviewTransform.Default;

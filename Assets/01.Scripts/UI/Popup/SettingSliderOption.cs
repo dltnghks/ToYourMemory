@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public sealed class SettingSliderOption : MonoBehaviour
 {
+    private const float SliderSoundInterval = 0.1f;
+
     [SerializeField, HideInInspector] private SettingOptionId optionId;
     [SerializeField] private SliderSettingOptionDefinition definition;
     [SerializeField] private TMP_Text labelText;
@@ -16,6 +18,7 @@ public sealed class SettingSliderOption : MonoBehaviour
 
     private Action<float> onValueChanged;
     private float previousValue;
+    private float nextSoundTime;
     private bool settingValue;
 
     public SliderSettingOptionDefinition Definition => definition;
@@ -44,6 +47,11 @@ public sealed class SettingSliderOption : MonoBehaviour
         }
 
         RefreshValueText();
+    }
+
+    private void OnEnable()
+    {
+        nextSoundTime = 0f;
     }
 
     public void Initialize(string label, float initialValue, Action<float> valueChanged)
@@ -134,15 +142,26 @@ public sealed class SettingSliderOption : MonoBehaviour
 
     private void HandleSliderValueChanged(float newValue)
     {
+        int previousDisplayedValue = GetDisplayedValue(previousValue);
+        int displayedValue = GetDisplayedValue(newValue);
         float delta = newValue - previousValue;
         previousValue = newValue;
         RefreshValueText();
         onValueChanged?.Invoke(newValue);
 
-        if (!settingValue && !Mathf.Approximately(delta, 0f) && GameServices.Audio != null)
+        if (!settingValue && previousDisplayedValue != displayedValue &&
+            !Mathf.Approximately(delta, 0f) && Time.unscaledTime >= nextSoundTime && GameServices.Audio != null)
         {
+            nextSoundTime = Time.unscaledTime + SliderSoundInterval;
             GameServices.Audio.Play(delta > 0f ? SoundId.UiSliderIncrease : SoundId.UiSliderDecrease);
         }
+    }
+
+    private int GetDisplayedValue(float value)
+    {
+        return slider != null
+            ? Mathf.RoundToInt(Mathf.InverseLerp(slider.minValue, slider.maxValue, value) * 100f)
+            : 0;
     }
 
     private void RefreshValueText()
@@ -152,6 +171,6 @@ public sealed class SettingSliderOption : MonoBehaviour
             return;
         }
 
-        valueText.text = Mathf.RoundToInt(slider.normalizedValue * 100f).ToString();
+        valueText.text = GetDisplayedValue(slider.value).ToString();
     }
 }

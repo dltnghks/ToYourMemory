@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class DialoguePortraitView : MonoBehaviour
 {
     [SerializeField] private UnityEngine.UI.Image portraitImage;
+    [SerializeField] private bool useNativeSize;
 
     public void ShowPortrait(Sprite portrait)
     {
@@ -14,6 +15,11 @@ public sealed class DialoguePortraitView : MonoBehaviour
         }
 
         portraitImage.sprite = portrait;
+        if (useNativeSize && portrait != null)
+        {
+            portraitImage.SetNativeSize();
+        }
+
         portraitImage.preserveAspect = true;
         portraitImage.raycastTarget = false;
         portraitImage.enabled = portrait != null;

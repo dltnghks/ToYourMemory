@@ -12,6 +12,16 @@ public readonly struct GameStateChangedEvent
     public GameState CurrentState { get; }
 }
 
+public readonly struct PopupStackChangedEvent
+{
+    public PopupStackChangedEvent(UIManager manager)
+    {
+        Manager = manager;
+    }
+
+    public UIManager Manager { get; }
+}
+
 public readonly struct ChapterLoadRequestedEvent
 {
     public ChapterLoadRequestedEvent(ChapterId chapterId, SceneId sceneId, string sceneName)

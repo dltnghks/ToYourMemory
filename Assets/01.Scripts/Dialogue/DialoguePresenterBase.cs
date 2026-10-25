@@ -31,6 +31,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
     public bool IsTyping => typewriter.IsRevealing;
 
     protected RectTransform Root => root;
+    protected DialoguePortraitView PortraitView => portraitView;
 
     protected virtual void Awake()
     {
@@ -61,13 +62,12 @@ public abstract class DialoguePresenterBase : MonoBehaviour
 
         if (speakerText != null)
         {
-            speakerText.text = string.IsNullOrWhiteSpace(displayName) ? line.SpeakerId : displayName;
+            speakerText.text = !string.IsNullOrWhiteSpace(displayName)
+                ? displayName
+                : !string.IsNullOrWhiteSpace(line.Name) ? line.Name : line.SpeakerId;
         }
 
-        if (portraitView != null)
-        {
-            portraitView.ShowPortrait(portrait);
-        }
+        ShowPortrait(line, portrait);
 
         OnBeforeShowLine(line);
         UpdateEmotionIndicators(line.Emotion);
@@ -106,6 +106,30 @@ public abstract class DialoguePresenterBase : MonoBehaviour
         return true;
     }
 
+    public void SetTemporarilyHidden(bool hidden)
+    {
+        EnsureView();
+        if (!isVisible || canvasGroup == null || presenterObject == null)
+        {
+            return;
+        }
+
+        if (hidden)
+        {
+            presentation?.Stop();
+            presentation?.RestoreRestingPose();
+            canvasGroup.blocksRaycasts = false;
+            canvasGroup.interactable = false;
+            presenterObject.SetActive(false);
+            return;
+        }
+
+        presenterObject.SetActive(true);
+        canvasGroup.alpha = 1f;
+        canvasGroup.blocksRaycasts = true;
+        canvasGroup.interactable = true;
+    }
+
     public void Hide()
     {
         EnsureView();
@@ -136,6 +160,11 @@ public abstract class DialoguePresenterBase : MonoBehaviour
 
     protected virtual void OnBeforeShowLine(DialogueLineDefinition line)
     {
+    }
+
+    protected virtual void ShowPortrait(DialogueLineDefinition line, Sprite portrait)
+    {
+        portraitView?.ShowPortrait(portrait);
     }
 
     private void UpdateEmotionIndicators(string emotion)

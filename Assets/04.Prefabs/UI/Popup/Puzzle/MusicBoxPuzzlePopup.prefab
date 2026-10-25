@@ -72,6 +72,10 @@ MonoBehaviour:
   closeButton: {fileID: 7780312584747357125}
   showInventory: 0
   inventoryRoot: {fileID: 0}
+  itemPickupDelayAfterCompletion: 0
+  mixerConfig: {fileID: 0}
+  sceneMusicAttenuationDb: -12
+  sceneMusicFadeSeconds: 0.25
   nodeLine: {fileID: 8608847376836825527}
   nodeStartPoint: {fileID: 2442319016271655028}
   nodeEndPoint: {fileID: 7411380161676830489}
@@ -322,7 +326,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -486,6 +490,8 @@ GameObject:
   - component: {fileID: 95000022}
   - component: {fileID: 95000023}
   - component: {fileID: 95000024}
+  - component: {fileID: 8444024329013973887}
+  - component: {fileID: 7240752274331691931}
   m_Layer: 5
   m_Name: RewardCard
   m_TagString: Untagged
@@ -534,7 +540,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -562,6 +568,39 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
+--- !u!114 &8444024329013973887
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 95000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f1e3a6b7c9d4e5fa0b1c2d3e4f56781, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleItemPickup
+  item: {fileID: 0}
+  quantity: 1
+  claimPuzzleReward: 1
+  requirePuzzleCompletion: 1
+  hideAfterPickup: 1
+  closePopupAfterPickup: 1
+  pickupOutline: {fileID: 7240752274331691931}
+--- !u!114 &7240752274331691931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 95000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08f5b493216124a4092fab87bfcd3daa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIPickupOutline
+  outlineMaterial: {fileID: 2100000, guid: baab2095f690a2e429dd18e945064001, type: 2}
+  outlineWidth: 3
 --- !u!1 &95000030
 GameObject:
   m_ObjectHideFlags: 0
@@ -3690,6 +3729,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 7780312584747357127}
+  bringToFrontOnHover: 0
 --- !u!224 &7780312584747357127 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 420001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}

@@ -24,6 +24,18 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     private readonly Dictionary<PlacementPuzzlePiece, PlacementPuzzleSlot> pieceSlots = new Dictionary<PlacementPuzzlePiece, PlacementPuzzleSlot>();
     private PlacementPuzzlePiece activePiece;
     private PlacementPuzzleSlot activeOriginSlot;
+    private PuzzleItemUseController itemUseController;
+
+    private bool IsObjectDragBlocked
+    {
+        get
+        {
+            BindItemUseController();
+            return itemUseController != null && itemUseController.BlocksPuzzleObjectDrag;
+        }
+    }
+
+    protected virtual bool ShowCompletedPlacementLayout => true;
 
     protected override void Awake()
     {
@@ -36,7 +48,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     protected override void OnPuzzleInitialized(PuzzleController controller)
     {
         base.OnPuzzleInitialized(controller);
-        bool showCompletedLayout = controller != null &&
+        bool showCompletedLayout = ShowCompletedPlacementLayout && controller != null &&
             (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded);
         ResetLayout(showCompletedLayout);
     }
@@ -53,6 +65,25 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         PrioritizeUnplacedPieces();
     }
 
+    protected override void OnHide()
+    {
+        CancelActiveDrag();
+        base.OnHide();
+    }
+
+    private void OnDisable()
+    {
+        CancelActiveDrag();
+    }
+
+    protected virtual void OnDestroy()
+    {
+        if (itemUseController != null)
+        {
+            itemUseController.SelectedItemChanged -= HandleSelectedItemChanged;
+        }
+    }
+
     public virtual void ResetPuzzle()
     {
         Controller?.ClearPlacementProgress();
@@ -61,7 +92,8 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     internal bool BeginDrag(PlacementPuzzlePiece piece, PointerEventData eventData)
     {
-        if (piece == null || Controller == null || Controller.State != PuzzleState.InProgress || activePiece != null)
+        if (piece == null || Controller == null || Controller.State != PuzzleState.InProgress ||
+            IsObjectDragBlocked || activePiece != null)
         {
             return false;
         }
@@ -88,6 +120,12 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     internal void Drag(PlacementPuzzlePiece piece, PointerEventData eventData)
     {
+        if (IsObjectDragBlocked)
+        {
+            CancelActiveDrag();
+            return;
+        }
+
         if (piece == null || piece != activePiece || eventData == null || dragRoot == null)
         {
             return;
@@ -108,6 +146,12 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     internal void EndDrag(PlacementPuzzlePiece piece, PointerEventData eventData)
     {
+        if (IsObjectDragBlocked)
+        {
+            CancelActiveDrag();
+            return;
+        }
+
         if (piece != activePiece)
         {
             return;
@@ -185,6 +229,12 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     internal void HandleDrop(PlacementPuzzleSlot slot, PlacementPuzzlePiece piece)
     {
+        if (IsObjectDragBlocked)
+        {
+            CancelActiveDrag();
+            return;
+        }
+
         if (slot == null || piece == null || piece != activePiece || Controller == null || Controller.State != PuzzleState.InProgress)
         {
             return;
@@ -557,6 +607,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     private void RebuildReferences()
     {
+        BindItemUseController();
         dragRoot = dragRoot != null ? dragRoot : transform as RectTransform;
         if (pieces == null || pieces.Length == 0)
         {
@@ -573,6 +624,35 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             initialPoints = GetComponentsInChildren<PlacementPuzzleInitialPoint>(true);
         }
 
+    }
+
+    private void BindItemUseController()
+    {
+        PuzzleItemUseController controller = GetComponent<PuzzleItemUseController>();
+        if (itemUseController == controller)
+        {
+            return;
+        }
+
+        if (itemUseController != null)
+        {
+            itemUseController.SelectedItemChanged -= HandleSelectedItemChanged;
+        }
+
+        itemUseController = controller;
+        if (itemUseController != null)
+        {
+            itemUseController.SelectedItemChanged += HandleSelectedItemChanged;
+            HandleSelectedItemChanged(itemUseController.SelectedItem);
+        }
+    }
+
+    private void HandleSelectedItemChanged(ItemDefinition item)
+    {
+        if (item != null && item.BlockPuzzleObjectDrag)
+        {
+            CancelActiveDrag();
+        }
     }
 
     private void PrioritizeUnplacedPieces()

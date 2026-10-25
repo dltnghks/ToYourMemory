@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
 {
     [SerializeField] private GameObject sebastian;
+    [SerializeField] private GameObject sebastianCasualAttire;
+    [SerializeField] private GameObject sebastianFormalAttire;
     [SerializeField] private FlowObjectDefinition sebastianFlowObject;
     [SerializeField] private PuzzleDefinition curtainPuzzleDefinition;
     [SerializeField] private RepairPuzzleDefinition repairPuzzleDefinition;
@@ -15,9 +17,12 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
     [SerializeField] private FlowActionKey showSebastianAction;
     [SerializeField] private FlowActionKey unlockPuzzlesAction;
     [SerializeField] private FlowActionKey resetRepairAction;
+    [SerializeField] private FlowActionKey dressSebastianAction;
+    [SerializeField] private FlowFlagKey repairedSuitAcceptedFlag;
 
     private bool hasSebastianAppeared;
     private bool hasReceivedDoorknob;
+    private bool hasStarted;
 
     public bool CanTalkToSebastian
     {
@@ -38,16 +43,24 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
     private void OnEnable()
     {
         EventBus.Subscribe<ItemAcquiredEvent>(HandleItemAcquired);
+        EventBus.Subscribe<FlowProgressChangedEvent>(HandleFlowProgressChanged);
+        if (hasStarted)
+        {
+            RefreshSebastianAttire();
+        }
     }
 
     private void OnDisable()
     {
         EventBus.Unsubscribe<ItemAcquiredEvent>(HandleItemAcquired);
+        EventBus.Unsubscribe<FlowProgressChangedEvent>(HandleFlowProgressChanged);
     }
 
     private void Start()
     {
         ConfigureSebastian();
+        hasStarted = true;
+        RefreshSebastianAttire();
 
         InventoryManager inventory = GameServices.Inventory;
         hasReceivedDoorknob = inventory != null &&
@@ -115,6 +128,11 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
             return ResetRepairPuzzle();
         }
 
+        if (actionKey == dressSebastianAction)
+        {
+            return DressSebastian();
+        }
+
         if (actionKey == unlockPuzzlesAction)
         {
             return UnlockScenePuzzles();
@@ -146,6 +164,51 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
             inventory != null &&
             inventory.TryGetItemData(repairedSuitItem, out RepairedSuitFabricData suitData) &&
             repairPuzzleDefinition.IsCorrect(suitData);
+    }
+
+    private bool DressSebastian()
+    {
+        FlowSystem flow = GameServices.Flow;
+        FlowProgressManager progress = GameServices.FlowProgress;
+        if (!IsRepairSuitCorrect() ||
+            sebastianCasualAttire == null || sebastianFormalAttire == null ||
+            flow == null || flow.Definition == null ||
+            progress == null || repairedSuitAcceptedFlag == null)
+        {
+            return false;
+        }
+
+        progress.SetFlag(flow.Definition, repairedSuitAcceptedFlag, true);
+        SetSebastianAttire(true);
+        return true;
+    }
+
+    private void HandleFlowProgressChanged(FlowProgressChangedEvent eventData)
+    {
+        if (hasStarted && eventData.IsReset && eventData.Progress == GameServices.FlowProgress)
+        {
+            RefreshSebastianAttire();
+        }
+    }
+
+    private void RefreshSebastianAttire()
+    {
+        FlowSystem flow = GameServices.Flow;
+        FlowProgressManager progress = GameServices.FlowProgress;
+        bool accepted = flow != null && progress != null &&
+            progress.GetFlag(flow.Definition, repairedSuitAcceptedFlag);
+        SetSebastianAttire(accepted);
+    }
+
+    private void SetSebastianAttire(bool formal)
+    {
+        if (sebastianCasualAttire == null || sebastianFormalAttire == null)
+        {
+            return;
+        }
+
+        sebastianCasualAttire.SetActive(!formal);
+        sebastianFormalAttire.SetActive(formal);
     }
 
     private bool ResetRepairPuzzle()
@@ -238,7 +301,6 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
         }
 
         interactable.Configure(this);
-        SetSebastianVisible(false);
     }
 
     private void SetSebastianVisible(bool visible)

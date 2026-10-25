@@ -8,11 +8,14 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
 {
     [Header("Repair Puzzle")]
     [SerializeField] private RepairCutTarget[] cutTargets;
+    [SerializeField] private RepairSewTarget[] sewTargets;
     [SerializeField] private Button resetButton;
 
     private bool isCutting;
 
     public bool IsCutting => isCutting;
+
+    protected override bool ShowCompletedPlacementLayout => false;
 
     protected override void Awake()
     {
@@ -23,16 +26,18 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         BindResetButton();
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
         EventBus.Unsubscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
+        base.OnDestroy();
     }
 
     protected override void OnPuzzleInitialized(PuzzleController controller)
     {
-        base.OnPuzzleInitialized(controller);
         RebuildCutTargets();
-        RefreshResetButtonState();
+        ResetCutTargets();
+        ResetSewTargets();
+        base.OnPuzzleInitialized(controller);
         if (controller != null && (controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded))
         {
             isCutting = false;
@@ -40,12 +45,19 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
             {
                 cutTargets[i]?.ShowCompleted();
             }
-            return;
+            for (int i = 0; i < sewTargets.Length; i++)
+            {
+                sewTargets[i]?.CompleteSewing();
+            }
+        }
+        else
+        {
+            RestoreCompletedCutTargets();
+            RestoreCompletedSewTargets();
         }
 
-        ResetCutTargets();
-        RestoreCompletedCutTargets();
         RefreshCuttingTargets();
+        RefreshResetButtonState();
     }
 
     protected override void OnShow()
@@ -93,6 +105,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         {
             target.HidePlacedFabric();
             target.ResetCut();
+            target.GetComponent<RepairSewTarget>()?.ResetSewing();
         }
 
         SetFabricRaycasts(piece, true);
@@ -104,9 +117,12 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
     {
         GameDebugger.Log("[RepairPuzzlePopup] ResetPuzzle");
         isCutting = false;
+        GetComponent<PuzzleItemUseController>()?.CancelUse();
         Controller?.ClearCutProgress();
-        base.ResetPuzzle();
+        Controller?.ClearSewProgress();
+        ResetSewTargets();
         ResetCutTargets();
+        base.ResetPuzzle();
         RefreshCuttingTargets();
         RefreshResetButtonState();
     }
@@ -173,31 +189,52 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         target.CompleteCut();
         Controller?.SaveCutProgress(target.ProgressId);
         RefreshCuttingTargets();
-        for (int i = 0; i < cutTargets.Length; i++)
+    }
+
+    internal bool CanSew(RepairSewTarget target)
+    {
+        return Controller != null && Controller.State == PuzzleState.InProgress &&
+            target != null && target.IsReadyToSew && target.CutTarget.HasPlacedFabric;
+    }
+
+    internal bool TryCompleteSew(RepairSewTarget target)
+    {
+        if (!CanSew(target))
         {
-            if (cutTargets[i] == null || !cutTargets[i].IsComplete)
+            return false;
+        }
+
+        bool completesSuit = WillCompleteSuit(target);
+        RepairedSuitFabricData suitData = null;
+        InventoryManager inventory = GameServices.Inventory;
+        ItemDefinition suitItem = FindSuitReward(Controller);
+        if (completesSuit)
+        {
+            if (!TryCaptureSuitData(out suitData))
             {
-                return;
+                Debug.LogError("[RepairPuzzlePopup] Could not capture the completed suit fabrics.", this);
+                return false;
+            }
+
+            if (suitItem == null || !PuzzleRewardGrantor.CanGrantRewards(Controller.Definition, inventory))
+            {
+                EventBus.Publish(new InteractionBlockedEvent(Controller.Definition != null
+                    ? Controller.Definition.RewardBlockedMessage
+                    : "You cannot receive the reward."));
+                return false;
             }
         }
 
+        target.CompleteSewing();
+        Controller.SaveSewProgress(target.ProgressId);
+        RefreshCuttingTargets();
+        if (!completesSuit)
+        {
+            return true;
+        }
+
         isCutting = false;
-        if (!TryCaptureSuitData(out RepairedSuitFabricData suitData))
-        {
-            Debug.LogError("[RepairPuzzlePopup] Could not capture the completed suit fabrics.", this);
-            return;
-        }
-
-        PuzzleController controller = Controller;
-        InventoryManager inventory = GameServices.Inventory;
-        ItemDefinition suitItem = FindSuitReward(controller);
-        if (controller == null || inventory == null || suitItem == null || !inventory.CanAddItem(suitItem))
-        {
-            Debug.LogError("[RepairPuzzlePopup] The repaired suit reward is unavailable.", this);
-            return;
-        }
-
-        if (controller.CompletePuzzle())
+        if (Controller.CompletePuzzle())
         {
             if (!inventory.SetItemData(suitItem, suitData))
             {
@@ -214,6 +251,26 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         {
             RefreshResetButtonState();
         }
+
+        return true;
+    }
+
+    private bool WillCompleteSuit(RepairSewTarget completingTarget)
+    {
+        if (cutTargets == null || cutTargets.Length == 0 || sewTargets == null || sewTargets.Length != cutTargets.Length)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < sewTargets.Length; i++)
+        {
+            if (sewTargets[i] == null || (sewTargets[i] != completingTarget && !sewTargets[i].IsComplete))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private bool TryCaptureSuitData(out RepairedSuitFabricData suitData)
@@ -287,6 +344,11 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
         {
             cutTargets = GetComponentsInChildren<RepairCutTarget>(true);
         }
+
+        if (sewTargets == null || sewTargets.Length == 0)
+        {
+            sewTargets = GetComponentsInChildren<RepairSewTarget>(true);
+        }
     }
 
     private void RestoreCompletedCutTargets()
@@ -321,6 +383,31 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
             {
                 target.HidePlacedFabric();
             }
+        }
+    }
+
+    private void RestoreCompletedSewTargets()
+    {
+        if (Controller == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < sewTargets.Length; i++)
+        {
+            RepairSewTarget target = sewTargets[i];
+            if (target != null && target.IsReadyToSew && Controller.IsSewCompleted(target.ProgressId))
+            {
+                target.CompleteSewing();
+            }
+        }
+    }
+
+    private void ResetSewTargets()
+    {
+        for (int i = 0; i < sewTargets.Length; i++)
+        {
+            sewTargets[i]?.ResetSewing();
         }
     }
 
@@ -367,6 +454,11 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
             }
         }
 
+        for (int i = 0; i < sewTargets.Length; i++)
+        {
+            sewTargets[i]?.RefreshVisuals();
+        }
+
         isCutting = hasCuttingTarget;
     }
 
@@ -403,6 +495,7 @@ public sealed class RepairPuzzlePopup : PlacementPuzzlePopup
     {
         if (Controller == eventData.Puzzle)
         {
+            RefreshCuttingTargets();
             RefreshResetButtonState();
         }
     }

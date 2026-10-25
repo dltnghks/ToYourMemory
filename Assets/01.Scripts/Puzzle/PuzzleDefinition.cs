@@ -21,6 +21,8 @@ public class PuzzleDefinition : ScriptableObject
     [SerializeField] private string missingRequirementsMessage = "You do not have the required item.";
 
     [Header("Rewards")]
+    [Tooltip("Automatically grant the configured rewards when the puzzle is completed. Disable for click-to-collect rewards.")]
+    [SerializeField] private bool autoGrantRewardsOnComplete = true;
     [SerializeField] private List<PuzzleReward> rewards = new List<PuzzleReward>();
     [SerializeField] private string rewardBlockedMessage = "You cannot receive the reward.";
 
@@ -33,6 +35,7 @@ public class PuzzleDefinition : ScriptableObject
     public bool DisableControllerAfterReward => disableControllerAfterReward;
     public IReadOnlyList<InventoryRequirement> StartRequirements => startRequirements;
     public string MissingRequirementsMessage => missingRequirementsMessage;
+    public bool AutoGrantRewardsOnComplete => autoGrantRewardsOnComplete;
     public IReadOnlyList<PuzzleReward> Rewards => rewards;
     public string RewardBlockedMessage => rewardBlockedMessage;
 }

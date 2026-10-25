@@ -66,6 +66,23 @@ public sealed class ChapterOneContentTests
             Assert.That(flowSuit, Is.SameAs(inspectedSuit), "Flow and Sebastian must inspect the same suit SO.");
             Assert.That(repair.Rewards.Any(r => r.Item == inspectedSuit), Is.True,
                 "The repair reward is a different SO from the suit required by Sebastian. Matching ItemId strings are insufficient.");
+
+            GameObject sebastian = ChapterOneFlowTestFixture.ReadReference(extension, "sebastian") as GameObject;
+            GameObject casual = ChapterOneFlowTestFixture.ReadReference(extension, "sebastianCasualAttire") as GameObject;
+            GameObject formal = ChapterOneFlowTestFixture.ReadReference(extension, "sebastianFormalAttire") as GameObject;
+            FlowActionKey dressAction = ChapterOneFlowTestFixture.ReadReference(extension, "dressSebastianAction") as FlowActionKey;
+            Assert.That(sebastian, Is.Not.Null);
+            Assert.That(casual, Is.Not.Null);
+            Assert.That(formal, Is.Not.Null);
+            Assert.That(casual.transform.IsChildOf(sebastian.transform), Is.True);
+            Assert.That(formal.transform.IsChildOf(sebastian.transform), Is.True);
+            Assert.That(formal.name, Is.EqualTo("CH01_NPC_Sebastian_Formal_Attire"));
+            Assert.That(casual.activeSelf, Is.True);
+            Assert.That(formal.activeSelf, Is.False);
+            Assert.That(ChapterOneFlowTestFixture.ReadReference(extension, "repairedSuitAcceptedFlag"), Is.Not.Null);
+            Assert.That(dressAction, Is.Not.Null);
+            Assert.That(flow.Rules.Single(r => r.RuleId == "ch01.sebastian.repair_success").SuccessActions
+                .Any(a => a.Type == FlowActionType.Invoke && a.ActionKey == dressAction), Is.True);
         }
         finally
         {

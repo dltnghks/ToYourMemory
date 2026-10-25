@@ -23,7 +23,7 @@ public sealed class AlbumMemoryPresentationTests
         root = PrefabUtility.LoadPrefabContents(AlbumFolder + "AlbumPhotoList.prefab");
         AlbumMemorySlotView slot = root.transform.Find("MemorySlot01").GetComponent<AlbumMemorySlotView>();
         AlbumMemoryDefinition memory = Memory(1);
-        TMP_Text date = slot.transform.Find("PhotoDate").GetComponent<TMP_Text>();
+        TMP_Text date = slot.transform.Find("PhotoFrame/PhotoDate").GetComponent<TMP_Text>();
         UnityEngine.UI.Image artwork = slot.transform.Find("PhotoFrame/Artwork").GetComponent<UnityEngine.UI.Image>();
 
         slot.Bind(memory, true, null);
@@ -95,7 +95,7 @@ public sealed class AlbumMemoryPresentationTests
         foreach (AlbumMemorySlotView slot in root.GetComponentsInChildren<AlbumMemorySlotView>(true))
         {
             Assert.AreEqual(new Vector2(231f, 308f), ((RectTransform)slot.transform).sizeDelta);
-            Assert.IsNotNull(slot.transform.Find("PhotoDate"));
+            Assert.IsNotNull(slot.transform.Find("PhotoFrame/PhotoDate"));
         }
     }
 

@@ -72,6 +72,7 @@ MonoBehaviour:
   closeButton: {fileID: 7780312584747357125}
   showInventory: 0
   inventoryRoot: {fileID: 7780312584747260263}
+  itemPickupDelayAfterCompletion: 1
   puzzleArea: {fileID: 800001}
   leftCurtain: {fileID: 1000001}
   curtainImage: {fileID: 1000002}
@@ -83,7 +84,7 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 04b2d9067f093334f991565faf42e9a2, type: 3}
   - {fileID: 2800000, guid: 5b92ed46a37a0aa429e2413e771b33c6, type: 3}
   dragPixelsToComplete: 360
-  requireLowerLeftStart: 1
+  requireLowerLeftStart: 0
   lowerLeftStartZoneSize: {x: 220, y: 160}
   completeThreshold: 0.95
 --- !u!114 &6769561100308840503
@@ -769,6 +770,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonMotion
   preset: {fileID: 11400000, guid: 94a44b676fa9668409fa832878ec7cf9, type: 2}
   motionTarget: {fileID: 7780312584747357127}
+  bringToFrontOnHover: 0
 --- !u!224 &7780312584747357127 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 420001, guid: 4c4d8b2d8d8f4f4d9b8f1b2c3d4e5f60, type: 3}
