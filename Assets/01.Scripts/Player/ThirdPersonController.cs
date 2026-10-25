@@ -41,7 +41,6 @@ namespace StarterAssets
         private Vector3 moveAxisConstraint;
         private float moveAxisInputThreshold;
         private ThirdPersonCameraController thirdPersonCameraController;
-        private ForwardInteractionController forwardInteractionController;
         private PlayerMovementPresentation movementPresentation;
         private bool hasMovementReference;
         private float movementReferenceYaw;
@@ -57,7 +56,6 @@ namespace StarterAssets
         private Vector3 slideVelocity;
         private Vector3 slideNormal = Vector3.up;
         private Vector3 slideContactNormal;
-        private readonly RaycastHit[] grabMovementHits = new RaycastHit[32];
         private StarterAssetsInputs _input;
         private PlayerStateController stateController;
         private GameObject _mainCamera;
@@ -83,7 +81,6 @@ namespace StarterAssets
             _controller = GetComponent<CharacterController>();
             groundedStepOffset = _controller.stepOffset;
             thirdPersonCameraController = GetComponent<ThirdPersonCameraController>();
-            forwardInteractionController = GetComponent<ForwardInteractionController>();
             _input = GetComponent<StarterAssetsInputs>();
             stateController = GetComponent<PlayerStateController>();
             usesAnimationLanding = GetComponent<StarterAssetsAnimationController>() != null;
@@ -131,29 +128,13 @@ namespace StarterAssets
             UpdateJumpAssistance(deltaTime);
             JumpAndGravity(deltaTime);
 
-            bool hasInteraction = forwardInteractionController != null && forwardInteractionController.isActiveAndEnabled;
-            if (hasInteraction)
-            {
-                forwardInteractionController.PrepareMovement(deltaTime);
-            }
-
-            bool isGrabbing = hasInteraction && forwardInteractionController.IsGrabbing;
-            float maximumSpeed = isGrabbing ? forwardInteractionController.GrabMoveSpeedLimit : 0f;
-            Vector3 displacement = CalculateHorizontalMovement(deltaTime, maximumSpeed, out bool hasMoveInput) * deltaTime;
-            if (isGrabbing)
-            {
-                displacement = forwardInteractionController.MoveGrabbedObject(displacement, deltaTime);
-            }
+            Vector3 displacement = CalculateHorizontalMovement(deltaTime, out bool hasMoveInput) * deltaTime;
 
             Vector3 before = transform.position;
             MoveCharacter(displacement + GetGravityVelocity() * deltaTime);
             Velocity = (transform.position - before) / deltaTime;
             movementPresentation.EndPhysicsStep();
             stateController?.SetBaseState(Grounded, hasMoveInput);
-            if (isGrabbing)
-            {
-                forwardInteractionController.CompleteGrabMovement(displacement, transform.position - before, deltaTime);
-            }
         }
 
         private void GroundedCheck()
@@ -318,14 +299,10 @@ namespace StarterAssets
             return _controller != null ? _controller.slopeLimit : 45.0f;
         }
 
-        private Vector3 CalculateHorizontalMovement(float deltaTime, float maximumSpeed, out bool hasMoveInput)
+        private Vector3 CalculateHorizontalMovement(float deltaTime, out bool hasMoveInput)
         {
             // SHIFT is reserved for grab-move interactions in ToYourMemory, so base locomotion uses MoveSpeed.
             float targetSpeed = ResolvedMoveSpeed * Mathf.Max(0f, SpeedMultiplier);
-            if (maximumSpeed > 0f)
-            {
-                targetSpeed = Mathf.Min(targetSpeed, maximumSpeed);
-            }
             bool movementInputBlocked = IsMovementInputBlocked();
             Vector2 moveInput = movementInputBlocked ? Vector2.zero : _input.move;
             Vector3 inputDirection = GetWorldMoveInputDirection();
@@ -385,42 +362,6 @@ namespace StarterAssets
             InputMagnitude = inputMagnitude;
 
             return targetDirection.normalized * _speed;
-        }
-
-        public float GetAllowedGrabDistance(Vector3 direction, float distance, Rigidbody grabbedBody)
-        {
-            if (distance <= 0f)
-            {
-                return 0f;
-            }
-
-            Bounds bounds = _controller.bounds;
-            float skin = Mathf.Max(0.001f, _controller.skinWidth);
-            Vector3 scale = transform.lossyScale;
-            float radius = _controller.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
-            float halfSegment = Mathf.Max(0f, bounds.extents.y - radius);
-            int count = Physics.CapsuleCastNonAlloc(bounds.center + Vector3.up * halfSegment,
-                bounds.center - Vector3.up * halfSegment, Mathf.Max(0.001f, radius - skin),
-                direction, grabMovementHits, distance + skin, ~0, QueryTriggerInteraction.Ignore);
-            if (count >= grabMovementHits.Length)
-            {
-                return 0f;
-            }
-
-            for (int i = 0; i < count; i++)
-            {
-                RaycastHit hit = grabMovementHits[i];
-                Collider obstacle = hit.collider;
-                if (obstacle == null || obstacle.transform.IsChildOf(transform) ||
-                    obstacle.attachedRigidbody == grabbedBody ||
-                    Physics.GetIgnoreLayerCollision(gameObject.layer, obstacle.gameObject.layer) ||
-                    Physics.GetIgnoreCollision(_controller, obstacle) || Vector3.Dot(direction, hit.normal) >= -0.01f)
-                {
-                    continue;
-                }
-                distance = Mathf.Min(distance, Mathf.Max(0f, hit.distance - skin));
-            }
-            return distance;
         }
 
         private void UpdateDesiredSpeed(float targetSpeed, float deltaTime)

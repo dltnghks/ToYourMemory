@@ -39,7 +39,6 @@ public sealed class ForwardInteractionController : MonoBehaviour
     private float lastContactTime = float.NegativeInfinity;
     private IForwardInteractable contactedMovable;
     private Rigidbody contactedRigidbody;
-    private Collider contactedCollider;
     private Vector3 lastMoveDirection;
     private Vector3 lastContactPoint;
     private Vector3 lockedGrabDirection;
@@ -53,7 +52,6 @@ public sealed class ForwardInteractionController : MonoBehaviour
     public bool IsMovingObject { get; private set; }
     public bool IsPushing => IsGrabbing && currentGrabMode == ForwardInteractionMode.Push;
     public bool IsPulling => IsGrabbing && currentGrabMode == ForwardInteractionMode.Pull;
-    internal float GrabMoveSpeedLimit => GrabMoveSpeed;
 
     private bool HasActiveContact => contactedMovable != null && Time.time - lastContactTime <= ContactGraceSeconds;
 
@@ -71,16 +69,13 @@ public sealed class ForwardInteractionController : MonoBehaviour
 
     private void Update()
     {
-        UpdateDebugTint(IsGrabbing || HasActiveContact);
-    }
-
-    internal void PrepareMovement(float deltaTime)
-    {
+        IsMovingObject = false;
         bool grabInputPressed = IsForwardInteractionPressed();
         bool hasMoveInput = HasMoveInput();
         bool wasGrabbing = IsGrabbing;
+        currentGrabMode = ForwardInteractionMode.Push;
 
-        if (!grabInputPressed || !CanPlayerGrab())
+        if (!grabInputPressed)
         {
             ClearMovableTarget();
         }
@@ -94,10 +89,11 @@ public sealed class ForwardInteractionController : MonoBehaviour
         }
 
         bool hasRecentContact = HasActiveContact || grabStarted;
-        bool hasMovableTarget = contactedMovable != null && contactedRigidbody != null &&
-            contactedMovable.CanForwardInteract(gameObject) && IsTargetInGrabReach();
-        IsGrabbing = grabInputPressed && CanPlayerGrab() && hasRecentContact && hasMovableTarget;
-        grabHoldTimer = IsGrabbing ? grabHoldTimer + deltaTime : 0f;
+        bool hasMovableTarget = contactedMovable != null && contactedMovable.CanForwardInteract(gameObject) && contactedRigidbody != null;
+        bool wantsGrab = grabInputPressed && hasRecentContact && hasMovableTarget;
+
+        grabHoldTimer = wantsGrab ? grabHoldTimer + Time.deltaTime : 0f;
+        IsGrabbing = wantsGrab;
 
         if (IsGrabbing && !wasGrabbing)
         {
@@ -105,94 +101,21 @@ public sealed class ForwardInteractionController : MonoBehaviour
         }
         else if (!IsGrabbing)
         {
-            ClearMovableTarget();
+            ClearGrabDirectionLock();
         }
 
         ConfigureGrabMovement();
-        if (!IsGrabbing || !hasMoveInput || !TryGetGrabMoveDirection(out lastMoveDirection))
-        {
-            IsMovingObject = false;
-        }
-        UpdateGrabMoveState();
         UpdatePlayerStateOverride();
+
+        if (!hasRecentContact)
+        {
+            ClearMovableTarget();
+        }
+
         UpdateDebugState(grabInputPressed, hasRecentContact, hasMovableTarget);
         LogDebugStateIfNeeded();
-    }
-
-    internal Vector3 MoveGrabbedObject(Vector3 displacement, float deltaTime)
-    {
-        bool hasDirection = TryGetGrabMoveDirection(out Vector3 direction);
-        UpdatePlayerStateOverride();
-        if (!hasDirection || displacement.sqrMagnitude <= 0.00000001f)
-        {
-            contactedMovable.MoveDuringForwardInteraction(Vector3.zero, 0f, currentGrabMode);
-            IsMovingObject = false;
-            return Vector3.zero;
-        }
-
-        float requestedDistance = Mathf.Max(0f, Vector3.Dot(displacement, direction));
-        float allowedDistance = movementController.GetAllowedGrabDistance(direction, requestedDistance, contactedRigidbody);
-        float objectDistance = contactedMovable.MoveDuringForwardInteraction(direction, allowedDistance / deltaTime, currentGrabMode);
-        lastMoveDirection = direction;
-        return direction * objectDistance;
-    }
-
-    internal void CompleteGrabMovement(Vector3 requestedDisplacement, Vector3 actualDisplacement, float deltaTime)
-    {
-        float objectDistance = requestedDisplacement.magnitude;
-        Vector3 direction = objectDistance > 0f ? requestedDisplacement / objectDistance : Vector3.zero;
-        float actorDistance = Mathf.Clamp(Vector3.Dot(actualDisplacement, direction), 0f, objectDistance);
-        if (objectDistance > actorDistance + 0.0001f)
-        {
-            contactedMovable.MoveDuringForwardInteraction(-direction, (objectDistance - actorDistance) / deltaTime, currentGrabMode);
-        }
-
-        IsMovingObject = actorDistance > 0.0001f;
-        if (!CanPlayerGrab() || !IsTargetInGrabReach())
-        {
-            IsGrabbing = false;
-            ClearMovableTarget();
-            UpdatePlayerStateOverride();
-        }
-    }
-
-    private bool CanPlayerGrab()
-    {
-        return movementController != null && movementController.isActiveAndEnabled &&
-            movementController.Grounded && !movementController.IsSliding &&
-            !movementController.IsJumping && !movementController.IsMovementBlocked;
-    }
-
-    private bool IsTargetInGrabReach()
-    {
-        if (contactedCollider == null || !contactedCollider.enabled ||
-            !contactedCollider.gameObject.activeInHierarchy ||
-            !contactedMovable.IsForwardInteractionCollider(contactedCollider))
-        {
-            return false;
-        }
-
-        Vector3 origin = GetForwardProbeOrigin();
-        Vector3 closest = contactedCollider.ClosestPoint(origin);
-        float tolerance = characterController != null ? Mathf.Max(0.001f, characterController.skinWidth) : 0.01f;
-        if ((closest - origin).sqrMagnitude > Mathf.Pow(ForwardProbeDistance + ForwardProbeRadius + tolerance, 2f))
-        {
-            return false;
-        }
-        if (characterController != null && characterController.bounds.min.y >= contactedCollider.bounds.max.y - tolerance)
-        {
-            return false;
-        }
-
-        Vector3 toTarget = closest - transform.position;
-        toTarget.y = 0f;
-        if (toTarget.sqrMagnitude <= 0.0001f)
-        {
-            toTarget = contactedCollider.bounds.center - transform.position;
-            toTarget.y = 0f;
-        }
-        return toTarget.sqrMagnitude > 0.0001f &&
-            Vector3.Dot(GetForwardDirection(), toTarget.normalized) >= Mathf.Cos(ForwardProbeAngle * 0.5f * Mathf.Deg2Rad);
+        UpdateDebugTint(hasRecentContact && hasMovableTarget);
+        UpdateGrabMoveState(hasMoveInput);
     }
 
     private void OnDisable()
@@ -398,7 +321,6 @@ public sealed class ForwardInteractionController : MonoBehaviour
         lastContactPoint = contactPoint;
         contactedMovable = movable;
         contactedRigidbody = movable.ForwardInteractionRigidbody;
-        contactedCollider = hitCollider;
         lastMoveDirection = GetMoveDirectionForMode(currentGrabMode);
         debugBlockReason = string.Empty;
         return true;
@@ -426,7 +348,7 @@ public sealed class ForwardInteractionController : MonoBehaviour
         return GetGrabAxisDirection();
     }
 
-    private void UpdateGrabMoveState()
+    private void UpdateGrabMoveState(bool hasMoveInput)
     {
         if (!IsGrabbing)
         {
@@ -453,6 +375,19 @@ public sealed class ForwardInteractionController : MonoBehaviour
             }
         }
 
+        if (RequireMoveInputToMove && !hasMoveInput)
+        {
+            return;
+        }
+
+        if (!TryGetGrabMoveDirection(out Vector3 moveDirection))
+        {
+            return;
+        }
+
+        lastMoveDirection = moveDirection;
+        contactedMovable.MoveDuringForwardInteraction(lastMoveDirection, GetCurrentPlayerMoveSpeed(), currentGrabMode);
+        IsMovingObject = moveDirection.sqrMagnitude > 0.0001f;
     }
 
     private void ConfigureGrabMovement()
@@ -531,7 +466,6 @@ public sealed class ForwardInteractionController : MonoBehaviour
         EndForwardInteraction();
         contactedMovable = null;
         contactedRigidbody = null;
-        contactedCollider = null;
         ClearGrabDirectionLock();
         ClearDebugTint();
 
@@ -771,6 +705,30 @@ public sealed class ForwardInteractionController : MonoBehaviour
 
         bestDot = candidateDot;
         bestDirection = candidate;
+    }
+
+    private float GetCurrentPlayerMoveSpeed()
+    {
+        if (!HasMoveInput())
+        {
+            return 0f;
+        }
+
+        float targetSpeed = 0f;
+        if (movementController != null)
+        {
+            targetSpeed = movementController.CurrentMoveSpeed;
+        }
+
+        float actualSpeed = 0f;
+        if (characterController != null)
+        {
+            Vector3 velocity = characterController.velocity;
+            actualSpeed = new Vector3(velocity.x, 0f, velocity.z).magnitude;
+        }
+
+        float playerSpeed = targetSpeed > 0f ? targetSpeed : actualSpeed;
+        return GrabMoveSpeed > 0f ? Mathf.Min(playerSpeed, GrabMoveSpeed) : playerSpeed;
     }
 
     private float GrabInputHoldSeconds => settings != null ? settings.GrabInputHoldSeconds : 0.2f;

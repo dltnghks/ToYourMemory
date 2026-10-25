@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Reflection;
 using NUnit.Framework;
 using StarterAssets;
 using UnityEditor;
@@ -102,6 +103,87 @@ public sealed class PlayerControllerPlaybackTests
     public IEnumerator LoloPrefab_MovesAndConsumesShortJumpTapAtOneHundredTwentyFrames()
     {
         return ExercisePlayer("PlayerLolo", false, 1f / 120f);
+    }
+
+    [UnityTest]
+    public IEnumerator LoloPrefab_UsesOriginalObjectInteractionAtThirtyFrames()
+    {
+        return ExerciseOriginalInteraction(1f / 30f);
+    }
+
+    [UnityTest]
+    public IEnumerator LoloPrefab_UsesOriginalObjectInteractionAtOneHundredTwentyFrames()
+    {
+        return ExerciseOriginalInteraction(1f / 120f);
+    }
+
+    private static IEnumerator ExerciseOriginalInteraction(float frameTime)
+    {
+        yield return new EnterPlayMode();
+        GameServices.Manager?.SetState(GameState.Playing);
+        float previousCapture = Time.captureDeltaTime;
+        bool previousBackground = Application.runInBackground;
+        Time.captureDeltaTime = frameTime;
+        Application.runInBackground = true;
+        GameObject player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/04.Prefabs/Common/PlayerLolo.prefab"));
+        GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        try
+        {
+            Vector3 origin = new Vector3(720f, 720f, 720f);
+            ThirdPersonController movement = player.GetComponentInChildren<ThirdPersonController>();
+            CharacterController character = movement.GetComponent<CharacterController>();
+            ForwardInteractionController interaction = movement.GetComponent<ForwardInteractionController>();
+            StarterAssetsInputs input = movement.GetComponent<StarterAssetsInputs>();
+            movement.GetComponent<UnityEngine.InputSystem.PlayerInput>().enabled = false;
+            input.MoveInput(Vector2.zero);
+            character.enabled = false;
+            movement.transform.SetPositionAndRotation(origin + Vector3.up * 0.05f, Quaternion.identity);
+            character.enabled = true;
+            movement.ResetVerticalVelocity();
+            floor.transform.position = origin - Vector3.up * 0.1f;
+            floor.transform.localScale = new Vector3(10f, 0.2f, 10f);
+            box.transform.position = origin + new Vector3(0f, 0.15f, 0.3f);
+            box.transform.localScale = Vector3.one * 0.3f;
+            Rigidbody body = box.AddComponent<Rigidbody>();
+            body.constraints = RigidbodyConstraints.FreezeRotation;
+            MovableObject movable = box.AddComponent<MovableObject>();
+            SerializedObject objectSettings = new SerializedObject(movable);
+            objectSettings.FindProperty("slideSoundId").intValue = 0;
+            objectSettings.ApplyModifiedPropertiesWithoutUndo();
+            Physics.SyncTransforms();
+            yield return Advance(0.4f);
+            FieldInfo heldInput = typeof(ForwardInteractionController).GetField("forwardInteractionHeld",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            heldInput.SetValue(interaction, true);
+            yield return Advance(0.1f);
+            Assert.IsTrue(interaction.IsGrabbing);
+            Assert.IsTrue(movement.LockMoveRotation);
+            Assert.IsFalse(Physics.GetIgnoreCollision(character, box.GetComponent<Collider>()),
+                "The original interaction must keep its physical actor-object collision pair.");
+            Vector3 localDirection = Quaternion.Euler(0f, -movement.GetMovementReferenceYaw(), 0f) * movement.transform.forward;
+            input.MoveInput(new Vector2(localDirection.x, localDirection.z));
+            Vector3 actorBefore = movement.transform.position;
+            Vector3 boxBefore = body.position;
+            yield return Advance(0.7f);
+            Assert.Greater(Vector3.ProjectOnPlane(movement.transform.position - actorBefore, Vector3.up).magnitude, 0.03f);
+            Assert.Greater(Vector3.ProjectOnPlane(body.position - boxBefore, Vector3.up).magnitude, 0.03f);
+            input.MoveInput(Vector2.zero);
+            heldInput.SetValue(interaction, false);
+            yield return Advance(0.1f);
+            Assert.IsFalse(interaction.IsGrabbing);
+            Assert.IsFalse(movement.LockMoveRotation);
+            Assert.AreEqual(1f, movement.SpeedMultiplier);
+        }
+        finally
+        {
+            Time.captureDeltaTime = previousCapture;
+            Application.runInBackground = previousBackground;
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(box);
+            Object.DestroyImmediate(floor);
+        }
     }
 
     private static IEnumerator ExercisePlayer(string prefabName, bool usesStarterAnimation, float frameTime = 1f / 60f)
