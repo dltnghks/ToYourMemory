@@ -48,7 +48,7 @@ public sealed class DialoguePortraitTests
         try
         {
             DialoguePresenterBase presenter = root.GetComponent<DialoguePresenterBase>();
-            DialoguePortraitView view = root.GetComponentInChildren<DialoguePortraitView>(true);
+            DialoguePortraitView view = new SerializedObject(presenter).FindProperty("portraitView").objectReferenceValue as DialoguePortraitView;
             Assert.IsNotNull(view);
             UnityEngine.UI.Image image = view.GetComponent<UnityEngine.UI.Image>();
             DialogueCharacterCatalog catalog = ProjectDatabase().CharacterCatalog;
