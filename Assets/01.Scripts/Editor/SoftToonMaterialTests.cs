@@ -12,7 +12,7 @@ public sealed class SoftToonMaterialTests
     [SetUp]
     public void SetUp()
     {
-        shader = AssetDatabase.LoadAssetAtPath<Shader>(SoftToonExampleBuilder.ShaderPath);
+        shader = AssetDatabase.LoadAssetAtPath<Shader>(ChapterSoftToonSetup.ShaderPath);
         Assert.That(shader, Is.Not.Null);
         Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
     }
@@ -86,7 +86,7 @@ public sealed class SoftToonMaterialTests
     [Test]
     public void Graph_ProvidesLightingIncludeAndCameraCompatiblePasses()
     {
-        Assert.That(AssetDatabase.GetDependencies(SoftToonExampleBuilder.ShaderPath),
+        Assert.That(AssetDatabase.GetDependencies(ChapterSoftToonSetup.ShaderPath),
             Does.Contain("Assets/02.Art/Common/Shaders/SoftToonLighting.hlsl"));
         Material material = Own(new Material(shader));
         foreach (string property in new[] { "_BaseColor", "_Surface", "_SrcBlend", "_DstBlend", "_ZWrite", "_AlphaClip", "_Cutoff" })
@@ -97,28 +97,6 @@ public sealed class SoftToonMaterialTests
         {
             Assert.That(material.FindPass(pass), Is.GreaterThanOrEqualTo(0), pass);
         }
-    }
-
-    [Test]
-    public void SwitchingToGraph_PreservesSavedToonProperties()
-    {
-        Shader codeShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/02.Art/Common/Shaders/SoftToon.shader");
-        Material material = Own(new Material(codeShader));
-        Texture2D texture = Own(new Texture2D(2, 2));
-        material.SetTexture("_BaseMap", texture);
-        material.SetTextureScale("_BaseMap", new Vector2(0.6f, 0.7f));
-        material.SetTextureOffset("_BaseMap", new Vector2(0.2f, 0.3f));
-        material.SetFloat("_BandSoftness", 0.1f);
-        material.SetFloat("_OcclusionChannel", 0f);
-        Color tint = new Color(0.2f, 0.4f, 0.8f, 1f);
-        material.SetColor("_BaseColor", tint);
-        material.shader = shader;
-        Assert.That(material.GetTexture("_BaseMap"), Is.SameAs(texture));
-        Assert.That(material.GetTextureScale("_BaseMap"), Is.EqualTo(new Vector2(0.6f, 0.7f)));
-        Assert.That(material.GetTextureOffset("_BaseMap"), Is.EqualTo(new Vector2(0.2f, 0.3f)));
-        Assert.That(material.GetFloat("_BandSoftness"), Is.EqualTo(0.1f));
-        Assert.That(material.GetFloat("_OcclusionChannel"), Is.Zero);
-        Assert.That(Vector4.Distance(material.GetColor("_BaseColor"), tint), Is.LessThan(0.00001f));
     }
 
     [Test]

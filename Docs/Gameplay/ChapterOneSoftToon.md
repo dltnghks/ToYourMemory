@@ -11,11 +11,11 @@
 - 적용: `ToYourMemory > Look Dev > Chapter 1 > Apply Soft Toon`
 - 복원: `ToYourMemory > Look Dev > Chapter 1 > Restore Original Materials`
 
-복제 재질은 `Assets/02.Art/Chapter01/Materials/SoftToon`에 있다. 재적용할 때 기존 복제 재질을 재사용하므로 Inspector에서 조절한 툰 표현을 유지한다. 명암 경계·부드러움·환경광 세기는 [비교 예시 설명](SoftToonExample.md)을 참고한다.
+복제 재질은 `Assets/02.Art/Chapter01/Materials/SoftToon`에 있다. 재적용할 때 기존 복제 재질을 재사용하므로 Inspector에서 조절한 툰 표현을 유지한다. 명암 경계·부드러움·환경광 세기는 [Shader Graph 편집 안내](SoftToonGraph.md)를 참고한다.
 
 원본 연결 정보는 `Assets/01.Scripts/Editor/LookDev/ChapterOneSoftToonMap.asset`에 저장한다. 복원 기능을 유지하려면 이 파일도 함께 보관해야 한다. 씬의 렌더러 ID와 슬롯별 원본·툰 재질 참조를 사용하며, 사용자가 이후 다른 재질로 바꾼 슬롯은 복원·재적용 시 덮어쓰지 않는다. 복원 메뉴는 생성한 툰 재질 파일을 삭제하지 않는다.
 
-현재 복제 재질은 `SoftToon.shadergraph`를 사용한다. 챕터 재질 100개와 비교 씬 툰 재질 6개의 셰이더를 변경했으며, 텍스처·기존 조절값·재질 GUID와 씬 연결은 유지했다. [Shader Graph 편집 안내](SoftToonGraph.md)를 참고한다.
+현재 복제 재질 100개는 `SoftToon.shadergraph`를 사용한다. 텍스처·기존 조절값·재질 GUID와 씬 연결을 유지했다. 학습·비교용 씬과 재질, 비교용 구버전 코드 셰이더는 2026-11-08 정리했다. 게임용 적용·복원 메뉴와 그래프 열기 메뉴는 `ChapterSoftToonSetup`에서 제공한다.
 
 ## 검증
 
@@ -31,3 +31,5 @@
 최종 Play 검증에서 새 셰이더·렌더링 오류는 없었다. 기존 `RoundStool/Collision`의 동적 Rigidbody와 비볼록 MeshCollider 조합 오류는 남아 있다. 앞선 즉시 씬 재로드·캡처 검사에서는 URP Volume/Render Graph 초기화 오류가 있었으나, 이후 Play 모드에서는 재현되지 않았다.
 
 대상 플랫폼 빌드, GPU 성능 측정, 전체 챕터 플레이는 수행하지 않았다. 라이트맵·APV·조명 레이어를 사용하는 표현은 이 셰이더의 통합 검증 범위에 포함하지 않는다.
+
+2026-11-08 학습·비교 자산 정리 검증: Unity 6000.4.2f1에서 컴파일 완료, `SoftToonMaterialTests`의 게임용 검사 6개 통과. 제거한 구버전 셰이더로부터의 전환 비교 검사는 함께 제거했다. 유지 자산 1,621개의 직접 의존성에서 삭제 대상 참조가 없음을 확인했고, 게임용 재질 100개의 그래프 연결과 기존 변경을 포함한 보호 파일 212개의 SHA-256 일치를 확인했다. 이번 정리에서는 게임 씬·프리팹을 저장하거나 재적용하지 않았으며 플레이 화면·대상 플랫폼 빌드는 새로 검증하지 않았다.

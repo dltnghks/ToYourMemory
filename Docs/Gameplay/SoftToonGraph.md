@@ -17,6 +17,8 @@
 
 Blackboard의 속성은 기존 머티리얼과 같은 참조 이름을 사용한다. 예를 들어 `_BaseMap`, `_BaseColor`, `_BandSoftness`를 유지한다. 노드 연결이나 계산을 바꾸고 그래프를 저장하면 이 셰이더를 공유하는 머티리얼에 적용된다. 이미 존재하는 머티리얼의 조절값을 바꾸려면 해당 머티리얼 Inspector에서 수정한다. Blackboard의 기본값 변경은 기존 머티리얼의 저장된 값에 일괄 적용되지 않는다.
 
+게임용 머티리얼 Inspector의 `Dark / Mid Boundary`, `Mid / Light Boundary`로 세 명암 단계의 경계를, `Band Edge Softness`로 경계의 부드러움을 조절한다. `Mid Band Brightness`는 중간 밝기, `Ambient Shadow Tint`와 `Ambient Strength`는 환경광 색과 세기, `Simple Highlight`는 하이라이트, `Normal Strength`는 노멀맵 굴곡 강도다.
+
 Graph Settings는 Universal / Unlit, Allow Material Override와 Keep Lighting Variants를 켠 상태다. 전자는 카메라 가림 투명화에, 후자는 실제 조명·그림자·Forward+ 계산에 필요하다. Default SSAO와 Default Decal Blending은 끄고, Cast Shadows는 켰다. 원본 반투명 재질과 UI는 기존 셰이더를 유지한다.
 
 프로젝트 Shader Graph 17.4에서 지원하는 File 모드의 [Custom Function](https://docs.unity.cn/Packages/com.unity.shadergraph%4017.3/manual/Custom-Function-Node.html)을 사용한다. 새 버전의 Shader Function Reflection API나 패키지 업그레이드는 사용하지 않았다.
@@ -31,6 +33,6 @@ Graph Settings는 Universal / Unlit, Allow Material Override와 Keep Lighting Va
 - Play 모드에서 상호작용 아웃라인과 플레이어 투명화의 화면 변화를 확인했다. 커튼 시각 상태를 임시 전환하고 복구했으며 퍼즐 진행 상태는 유지했다.
 - 원본 복원 → 씬 재로드 → 툰 재적용 → 재로드를 거쳐 200개 슬롯이 일치했고, 챕터 복제 재질은 100개로 유지됐다.
 
-현재 조명 외의 조건에서 코드 셰이더와 픽셀 일치를 보장하지 않는다. 별도 방향광을 추가한 검사에서는 화면 차이가 남았다. 이 그래프는 URP의 표준 Unlit 패스를 사용하며, DepthNormalsOnly는 기하 노멀을 사용한다. 직접 툰 조명 계산에는 노멀맵을 사용한다. 추가 조명 환경의 정확한 일치와 노멀맵을 반영하는 깊이 노멀 출력은 후속 검증·개선 대상이다.
+위 비교는 2026-10-25의 검증 기록이며, 비교 씬·재질과 구버전 코드 셰이더는 2026-11-08 제거했다. 당시 별도 방향광을 추가한 검사에서는 화면 차이가 남았다. 이 그래프는 URP의 표준 Unlit 패스를 사용하며, DepthNormalsOnly는 기하 노멀을 사용한다. 직접 툰 조명 계산에는 노멀맵을 사용한다. 노멀맵을 반영하는 깊이 노멀 출력은 후속 검증·개선 대상이다.
 
 기존 RoundStool의 동적 Rigidbody/비볼록 MeshCollider 오류는 별개로 남아 있다. 대상 플랫폼 빌드·GPU 성능 측정·전체 챕터 플레이는 수행하지 않았다. Windows 화면 캡처 도구는 초기화 오류로 사용할 수 없어 노드 편집기의 실제 화면 캡처 검증은 하지 못했다.

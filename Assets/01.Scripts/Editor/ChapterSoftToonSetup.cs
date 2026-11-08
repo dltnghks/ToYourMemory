@@ -9,8 +9,16 @@ using UnityEngine.SceneManagement;
 public static class ChapterSoftToonSetup
 {
     public const string ScenePath = "Assets/00.Scenes/Chap_01.unity";
+    public const string ShaderPath = "Assets/02.Art/Common/Shaders/SoftToon.shadergraph";
     public const string MaterialFolder = "Assets/02.Art/Chapter01/Materials/SoftToon";
     public const string MappingPath = "Assets/01.Scripts/Editor/LookDev/ChapterOneSoftToonMap.asset";
+
+    [MenuItem("ToYourMemory/Look Dev/Open Soft Toon Graph", false, 221)]
+    public static void OpenGraph()
+    {
+        Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath);
+        if (shader != null) { AssetDatabase.OpenAsset(shader); }
+    }
 
     [MenuItem("ToYourMemory/Look Dev/Chapter 1/Apply Soft Toon", false, 230)]
     public static void ApplyFromMenu()
@@ -27,7 +35,7 @@ public static class ChapterSoftToonSetup
     public static string Apply()
     {
         Scene scene = RequireChapter();
-        Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(SoftToonExampleBuilder.ShaderPath);
+        Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath);
         if (shader == null || ShaderUtil.ShaderHasError(shader)) { throw new InvalidOperationException("Soft Toon shader has errors."); }
         EnsureFolder(MaterialFolder);
         EnsureFolder("Assets/01.Scripts/Editor/LookDev");
