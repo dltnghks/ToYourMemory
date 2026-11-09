@@ -211,9 +211,12 @@ public sealed class PointerInteractionController : MonoBehaviour
                 continue;
             }
 
+            bool isOpeningGuide = !gateUnlocked && highlight.IsForPuzzle(presentationGate.UnlockPuzzle);
+            // Guide the first interaction even before Lolo enters clicking range.
+            float highlightRange = isOpeningGuide ? float.PositiveInfinity : PlayerInteractionRange;
             highlight.SetHighlighted(canHighlight &&
-                (gateUnlocked || highlight.IsForPuzzle(presentationGate.UnlockPuzzle)) &&
-                highlight.CanHighlight(InteractionActor, playerTransform.position, PlayerInteractionRange, InteractableLayers));
+                (gateUnlocked || isOpeningGuide) &&
+                highlight.CanHighlight(InteractionActor, playerTransform.position, highlightRange, InteractableLayers));
         }
     }
 

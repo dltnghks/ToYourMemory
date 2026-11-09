@@ -11,6 +11,8 @@
 - 광원은 커튼을 연 뒤에도 유지된다. 기존 `PuzzleWorldState`가 천의 닫힘·열림 상태를 바꾸므로 완료 상태 복원과 초기화에도 같은 조명이 적용된다.
 - 창가의 `Lighting/View_Light`는 같은 달빛 색상 `#99C2FF`, Intensity 3, Range 6으로 맞췄다. 중복되던 `Lighting/Spot Light`는 끄고, 나머지 방·책상·바닥 조명과 커튼 뒤의 `Moonlight` 설정은 유지한다.
 - `Props/Room_01_0528`의 기존 `CH01_BG_WindowFrame_01`, `CH01_PROP_window` 렌더러는 표시와 충돌을 유지하되 Cast Shadows를 끈다. 교체한 커튼 모델과 별개로 기존 창틀의 십자 그림자가 남는 중복을 제거하며, 닫힌·열린 커튼 모델은 계속 양면 그림자를 만든다.
+- 커튼 완료 전 `PuzzlePresentationGate`가 잠긴 동안에는 해당 해제 퍼즐의 윤곽선을 플레이어 거리와 무관하게 표시한다. Playing 상태·활성 콜라이더·대상 레이어·상호작용 가능 상태 및 Nearby Highlights 설정은 계속 요구하며, 대화·팝업 중에는 숨긴다. 실제 클릭 거리는 기존 MouseInteractionSettings의 1m로 유지한다. 커튼 완료 후에는 다른 물체에 기존 거리 규칙을 적용한다.
+- 윤곽선 두께는 사용자 요청에 따라 커튼을 포함해 기존 PC/Mobile Renderer의 3px을 유지한다. 개별 폭 설정이나 공통 렌더 경로 변경은 적용하지 않는다. 기존 재질·빛 번짐·시작 카메라 각도도 유지한다.
 - `CurtainOpeningGuideTests`는 초기 구도, 광원 위치·색상·그림자, 커튼 상태 복원·초기화와 클릭 Raycast 보존을 검사한다.
 
 ## 퍼즐 연결
