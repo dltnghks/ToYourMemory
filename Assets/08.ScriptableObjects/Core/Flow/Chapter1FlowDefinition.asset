@@ -67,6 +67,7 @@ MonoBehaviour:
     - type: 5
       puzzleDefinition: {fileID: 11400000, guid: 245dbcaaf32541a41b55968b0f9b630f, type: 2}
       puzzleState: 3
+      dialogueGroup: {fileID: 0}
       itemDefinition: {fileID: 0}
       itemQuantity: 0
       conditionKey: {fileID: 0}
@@ -156,6 +157,7 @@ MonoBehaviour:
     - type: 3
       puzzleDefinition: {fileID: 0}
       puzzleState: 0
+      dialogueGroup: {fileID: 0}
       itemDefinition: {fileID: 11400000, guid: a424c67c5c2512f499a839c6e29a4f04, type: 2}
       itemQuantity: 1
       conditionKey: {fileID: 0}
@@ -165,6 +167,7 @@ MonoBehaviour:
     - type: 4
       puzzleDefinition: {fileID: 0}
       puzzleState: 0
+      dialogueGroup: {fileID: 0}
       itemDefinition: {fileID: 0}
       itemQuantity: 0
       conditionKey: {fileID: 11400000, guid: ca50c960c13e490d9e86fd76b29cc895, type: 2}
@@ -220,6 +223,7 @@ MonoBehaviour:
     - type: 3
       puzzleDefinition: {fileID: 0}
       puzzleState: 0
+      dialogueGroup: {fileID: 0}
       itemDefinition: {fileID: 11400000, guid: a424c67c5c2512f499a839c6e29a4f04, type: 2}
       itemQuantity: 1
       conditionKey: {fileID: 0}
@@ -229,6 +233,7 @@ MonoBehaviour:
     - type: 4
       puzzleDefinition: {fileID: 0}
       puzzleState: 0
+      dialogueGroup: {fileID: 0}
       itemDefinition: {fileID: 0}
       itemQuantity: 0
       conditionKey: {fileID: 11400000, guid: bc34565095c04d52845d0896681473f8, type: 2}
@@ -284,6 +289,7 @@ MonoBehaviour:
     - type: 3
       puzzleDefinition: {fileID: 0}
       puzzleState: 0
+      dialogueGroup: {fileID: 0}
       itemDefinition: {fileID: 11400000, guid: a424c67c5c2512f499a839c6e29a4f04, type: 2}
       itemQuantity: 1
       conditionKey: {fileID: 0}
@@ -306,6 +312,69 @@ MonoBehaviour:
       flagValue: 0
     failureActions: []
     executionPolicy: 0
+  - ruleId: ch01.sebastian.help
+    displayName: Ask Sebastian for help
+    editorPosition: {x: 732, y: 400}
+    trigger:
+      type: 0
+      interactionTiming: 0
+      objectDefinition: {fileID: 11400000, guid: 5d53156f6583c884a8d0595715c77d7c, type: 2}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
+      interactionType: 0
+      puzzleDefinition: {fileID: 0}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 2
+      currentPuzzleState: 1
+      tutorialDefinition: {fileID: 0}
+      chapterId: 0
+    conditions:
+    - type: 6
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 3
+      dialogueGroup: {fileID: 11400000, guid: 80957c9ff8f40d6438f3167dd3da09a5, type: 2}
+      itemDefinition: {fileID: 0}
+      itemQuantity: 1
+      conditionKey: {fileID: 0}
+      invert: 0
+      flagKey: {fileID: 0}
+      flagValue: 1
+    - type: 3
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 3
+      dialogueGroup: {fileID: 0}
+      itemDefinition: {fileID: 11400000, guid: a424c67c5c2512f499a839c6e29a4f04, type: 2}
+      itemQuantity: 1
+      conditionKey: {fileID: 0}
+      invert: 1
+      flagKey: {fileID: 0}
+      flagValue: 1
+    - type: 1
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 3
+      dialogueGroup: {fileID: 0}
+      itemDefinition: {fileID: 0}
+      itemQuantity: 1
+      conditionKey: {fileID: 0}
+      invert: 0
+      flagKey: {fileID: 11400000, guid: 4e02e94d69b219e4bb069446782846b8, type: 2}
+      flagValue: 0
+    successActions:
+    - type: 0
+      dialogueGroup: {fileID: 11400000, guid: 122402b399d2abf41a6ffd40516e9ddd, type: 2}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      albumEntry: {fileID: 0}
+      albumMemory: {fileID: 0}
+      chapterId: 0
+      message:
+      blockInteraction: 0
+      flagKey: {fileID: 0}
+      flagValue: 1
+    failureActions: []
+    executionPolicy: 1
   - ruleId: ch01.curtain.guide_after
     displayName: Show controls tutorial
     editorPosition: {x: 40, y: 580}
@@ -359,6 +428,7 @@ MonoBehaviour:
     - type: 3
       puzzleDefinition: {fileID: 0}
       puzzleState: 0
+      dialogueGroup: {fileID: 0}
       itemDefinition: {fileID: 11400000, guid: b225b5d814153814b852dcaa38cbef1b, type: 2}
       itemQuantity: 1
       conditionKey: {fileID: 0}
@@ -401,6 +471,7 @@ MonoBehaviour:
     - type: 3
       puzzleDefinition: {fileID: 0}
       puzzleState: 3
+      dialogueGroup: {fileID: 0}
       itemDefinition: {fileID: 11400000, guid: b225b5d814153814b852dcaa38cbef1b, type: 2}
       itemQuantity: 1
       conditionKey: {fileID: 0}
@@ -410,6 +481,7 @@ MonoBehaviour:
     - type: 1
       puzzleDefinition: {fileID: 0}
       puzzleState: 3
+      dialogueGroup: {fileID: 0}
       itemDefinition: {fileID: 0}
       itemQuantity: 1
       conditionKey: {fileID: 0}
@@ -453,6 +525,7 @@ MonoBehaviour:
     - type: 1
       puzzleDefinition: {fileID: 0}
       puzzleState: 3
+      dialogueGroup: {fileID: 0}
       itemDefinition: {fileID: 0}
       itemQuantity: 1
       conditionKey: {fileID: 0}

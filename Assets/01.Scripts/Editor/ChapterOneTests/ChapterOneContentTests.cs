@@ -12,6 +12,7 @@ public sealed class ChapterOneContentTests
     [TestCase("ch01.room.dark")]
     [TestCase("ch01.room.curtain")]
     [TestCase("ch01.room.guide_after")]
+    [TestCase("ch01.room.hint")]
     [TestCase("ch01.room.repair_suit")]
     [TestCase("ch01.room.repair_suit_fail")]
     [TestCase("ch01.room.door")]
