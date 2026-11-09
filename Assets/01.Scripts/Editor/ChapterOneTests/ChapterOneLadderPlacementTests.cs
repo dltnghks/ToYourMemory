@@ -284,19 +284,18 @@ public sealed class ChapterOneLadderPlacementTests
         GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/04.Prefabs/Chapter01/CH01_Player.prefab");
         CharacterController sourceController = playerPrefab.GetComponentInChildren<CharacterController>(true);
         ThirdPersonController sourceMovement = sourceController.GetComponent<ThirdPersonController>();
+        Scene originalScene = map.scene;
         Scene physicsScene = EditorSceneManager.NewPreviewScene();
-        GameObject ladderClone = null;
         GameObject player = null;
         GameObject floor = null;
         try
         {
-            ladderClone = Object.Instantiate(assembled);
-            SceneManager.MoveGameObjectToScene(ladderClone, physicsScene);
-            ladderClone.transform.SetPositionAndRotation(assembled.transform.position, assembled.transform.rotation);
-            ladderClone.transform.localScale = assembled.transform.lossyScale;
-            ladderClone.SetActive(true);
+            // Keep the real placement component and its installed collision mesh in the same
+            // isolated physics scene as the player so the access test checks their actual wiring.
+            SceneManager.MoveGameObjectToScene(map, physicsScene);
+            GameObject installedLadder = assembled;
 
-            Vector3 origin = ladderClone.transform.position;
+            Vector3 origin = installedLadder.transform.position;
             floor = new GameObject("LadderJumpTestFloor");
             SceneManager.MoveGameObjectToScene(floor, physicsScene);
             floor.transform.position = new Vector3(origin.x, -0.05f, origin.z);
@@ -314,6 +313,7 @@ public sealed class ChapterOneLadderPlacementTests
             {
                 controller.Move(Vector3.down * 0.02f);
             }
+            Assert.That(placement.IsStandingOnTop(player), Is.False, "The floor must not grant door access.");
 
             PhysicsScene physics = physicsScene.GetPhysicsScene();
             float previousSurface = 0f;
@@ -323,13 +323,15 @@ public sealed class ChapterOneLadderPlacementTests
             {
                 Assert.That(JumpToward(controller, sourceMovement, origin.z + landingOffsets[i]), Is.True,
                     "Lolo must land after jump " + (i + 1));
-                Assert.That(TryGetLadderSupport(physics, controller, ladderClone.transform, out float surface), Is.True,
+                Assert.That(TryGetLadderSupport(physics, controller, installedLadder.transform, out float surface), Is.True,
                     "The ladder must provide walkable support after jump " + (i + 1));
                 Assert.That(surface, Is.GreaterThan(previousSurface + 0.1f));
+                Assert.That(placement.IsStandingOnTop(player), Is.EqualTo(i == landingOffsets.Length - 1),
+                    "Only the highest installed ladder tread must grant door access after jump " + (i + 1));
                 previousSurface = surface;
             }
 
-            Assert.That(previousSurface, Is.EqualTo(ladderClone.GetComponent<Renderer>().bounds.max.y).Within(0.01f));
+            Assert.That(previousSurface, Is.EqualTo(installedLadder.GetComponent<Renderer>().bounds.max.y).Within(0.01f));
             Vector3 landingPosition = player.transform.position;
             for (int i = 0; i < 120; i++)
             {
@@ -338,7 +340,7 @@ public sealed class ChapterOneLadderPlacementTests
 
             Assert.That(player.transform.position.y, Is.EqualTo(landingPosition.y).Within(0.01f),
                 "Lolo must remain supported on the installed ladder.");
-            Assert.That(ladderClone.transform.position, Is.EqualTo(origin));
+            Assert.That(installedLadder.transform.position, Is.EqualTo(origin));
         }
         finally
         {
@@ -346,9 +348,9 @@ public sealed class ChapterOneLadderPlacementTests
             {
                 Object.DestroyImmediate(player);
             }
-            if (ladderClone != null)
+            if (map != null && originalScene.IsValid() && originalScene.isLoaded)
             {
-                Object.DestroyImmediate(ladderClone);
+                SceneManager.MoveGameObjectToScene(map, originalScene);
             }
             if (floor != null)
             {

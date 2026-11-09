@@ -20,7 +20,7 @@
 | Curtain | Attic_Curtains | 닫힌 커튼 → 열린 커튼, 나머지 첫 단계 퍼즐 잠금 해제 |
 | MovingDrawer | Attic_DeskLock (`attic_desklock`) | 커튼 완료 후 잠금 해제. 숫자 퍼즐 완료 시 서랍을 로컬 -Z 방향으로 0.25m 열고 편지·태엽 손잡이 지급 |
 | CH01_PUZZLE_PROP_towel | Attic_Repair (`attic_repair`) | 커튼 완료 후 잠금 해제. 원단 배치·수선 완료 시 수선된 정장 지급. 모델은 유지하고 보상 후 클릭 비활성화, 초기화 시 재활성화 |
-| Ladder | Attic_Ladder | 사다리 보상 지급 후 본체·부품·충돌체 숨김 |
+| Ladder | Attic_Ladder | 보상 지급 후 부품 숨김. 문 앞에서 아이템을 설치하면 완성 사다리 표시, 꼭대기에 서 있을 때 문 퍼즐 진입 |
 | MusicBox | Attic_Winder → Attic_MusicBox | 태엽 장착 → 리듬 퍼즐, 리듬 완료 후 열린 오르골 표시 |
 | Mirror | Attic_Mirror | 완료 후 클릭 영역과 상호작용 비활성화, 월드 모델 유지 |
 | HeightChart | Attic_HeightChart | 완료 후 클릭 영역과 상호작용 비활성화, 월드 모델 유지 |
@@ -47,6 +47,12 @@
 오르골 리듬은 잘못된 클릭과 놓친 노트를 합산해 세 번째 미스에서 곡을 중지하고 팝업 닫기를 시작한다. 실패 시 태엽 단계는 Available, 리듬 단계는 Locked로 초기화하고 월드 상호작용도 태엽으로 되돌린다. 조립 때 소모된 손잡이는 인벤토리에 1개 반환하며, 반환에는 새 아이템 획득 이벤트·획득 팝업·획득음을 발생시키지 않는다. 손잡이가 이미 있으면 추가하지 않는다. 이 재시도 상태는 저장·복원되며, 0~2회 미스에서 수동으로 닫으면 기존 태엽 조립 완료 상태를 유지한다. 구현·검증 기록은 `Docs/Testing/CH1.md`의 2026-11-09 오르골 실패 처리 항목을 참고한다.
 
 `CH01_PUZZLE_PROP_towel`은 크기 1의 상호작용 부모 아래 `Visual/CH01_PUZZLE_PROP_towel`로 기존 메시를 보존한다. 메시의 월드 위치·회전·크기 0.7은 유지한다. 수선 도구는 기존 `Attic_MusicBox` 보상인 `attic_repair_tool`이며, 팝업의 절단 작업에서 선택해 사용한다. 수선 완료 보상 `attic_repaired_suit`에는 각 옷의 원단 선택 정보도 저장된다. 정답 여부와 실패 후 재수선은 기존 `RepairPuzzleDefinition` 및 대사 흐름이 담당한다.
+
+## 사다리 설치와 문 진입
+
+기존 사다리 아이템 설치·저장 규칙은 유지한다. `ch01.door.access`의 설치 검사 다음에 Repeatable `ch01.door.climb_ladder` 규칙으로 현재 사다리 꼭대기에 서 있는지 검사한다. `ChapterOneDialogueFlow`의 `ladderTopCondition`과 `ladderPlacement`는 `Chap_01` 씬에서 연결한다.
+
+`ChapterOneLadderPlacement`는 플레이어의 CharacterController 접지와 실제 사다리 충돌체의 최상단 지지를 함께 확인한다. 바닥·아래 발판·공중·같은 높이의 다른 물체에서는 진입을 막으며, 내려온 뒤에도 다시 검사한다. 올라갔다는 순간 상태는 저장하지 않아 저장 복원 후에도 현재 위치로 판단한다. 새 안내 문구나 튜토리얼은 추가하지 않는다. 검증 조건과 제한은 `Docs/Testing/CH1.md`의 2026-11-09 사다리 진입 조건 항목을 참고한다.
 
 ## 세바스찬과 챕터 대사 연결
 

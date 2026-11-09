@@ -384,6 +384,8 @@ MonoBehaviour:
   doorknobItem: {fileID: 11400000, guid: 9672a2bc714586d40ad2a274080f1b2c, type: 2}
   repairSuitCorrectCondition: {fileID: 11400000, guid: ca50c960c13e490d9e86fd76b29cc895, type: 2}
   repairSuitIncorrectCondition: {fileID: 11400000, guid: bc34565095c04d52845d0896681473f8, type: 2}
+  ladderTopCondition: {fileID: 11400000, guid: 76c12b6f37f99a54098e5ae556cb561a, type: 2}
+  ladderPlacement: {fileID: 1325682763}
   showSebastianAction: {fileID: 11400000, guid: 79074e42c44b4dbc87110bf25224555e, type: 2}
   unlockPuzzlesAction: {fileID: 11400000, guid: a16d96e365e62b649877eb4b9cabf3a6, type: 2}
   resetRepairAction: {fileID: 11400000, guid: b120d425893c406e98c0dc361b9b0270, type: 2}
@@ -407,6 +409,17 @@ Transform:
   - {fileID: 1634205581}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1325682763 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 909858026339283115, guid: 481875d8919e6824a85713c25fe74d13, type: 3}
+  m_PrefabInstance: {fileID: 2062629957}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 603628679b630e142bbc527a36f02acd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterOneLadderPlacement
 --- !u!1 &1359732884
 GameObject:
   m_ObjectHideFlags: 0

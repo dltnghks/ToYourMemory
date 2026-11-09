@@ -549,6 +549,49 @@ MonoBehaviour:
       flagKey: {fileID: 0}
       flagValue: 0
     executionPolicy: 1
+  - ruleId: ch01.door.climb_ladder
+    displayName: Reach the door from the ladder top
+    editorPosition: {x: 1080, y: 760}
+    trigger:
+      type: 0
+      interactionTiming: 0
+      objectDefinition: {fileID: 11400000, guid: 43445566778899aabbccddeeff001122, type: 2}
+      matchAnyObject: 0
+      excludedObjectDefinition: {fileID: 0}
+      interactionType: 1
+      puzzleDefinition: {fileID: 0}
+      dialogueGroup: {fileID: 0}
+      previousPuzzleState: 0
+      currentPuzzleState: 0
+      tutorialDefinition: {fileID: 0}
+      chapterId: 0
+    conditions:
+    - type: 4
+      puzzleDefinition: {fileID: 0}
+      puzzleState: 3
+      dialogueGroup: {fileID: 0}
+      itemDefinition: {fileID: 0}
+      itemQuantity: 1
+      conditionKey: {fileID: 11400000, guid: 76c12b6f37f99a54098e5ae556cb561a, type: 2}
+      invert: 0
+      flagKey: {fileID: 0}
+      flagValue: 1
+    successActions: []
+    failureActions:
+    - type: 3
+      dialogueGroup: {fileID: 0}
+      followupDialogueGroup: {fileID: 0}
+      sequence: {fileID: 0}
+      tutorialDefinition: {fileID: 0}
+      actionKey: {fileID: 0}
+      albumEntry: {fileID: 0}
+      albumMemory: {fileID: 0}
+      chapterId: 0
+      message:
+      blockInteraction: 1
+      flagKey: {fileID: 0}
+      flagValue: 0
+    executionPolicy: 1
   - ruleId: ch01.door.miss
     displayName: Door attempt failed
     editorPosition: {x: 386, y: 760}
