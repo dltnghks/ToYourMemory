@@ -13,6 +13,41 @@ public sealed class PuzzleSequenceController : MonoBehaviour
 
     private Coroutine transitionCoroutine;
 
+    public PuzzleController FirstPuzzle => puzzles != null && puzzles.Length > 0 ? puzzles[0] : null;
+
+    public bool TryRestartFromFirstPuzzle(PuzzleController failedPuzzle)
+    {
+        if (FirstPuzzle == null || failedPuzzle == null || failedPuzzle.IsSolved ||
+            System.Array.IndexOf(puzzles, failedPuzzle) < 0)
+        {
+            return false;
+        }
+
+        if (transitionCoroutine != null)
+        {
+            StopCoroutine(transitionCoroutine);
+            transitionCoroutine = null;
+        }
+
+        for (int i = 0; i < puzzles.Length; i++)
+        {
+            PuzzleController puzzle = puzzles[i];
+            if (puzzle == null)
+            {
+                continue;
+            }
+
+            puzzle.ResetProgressToAvailable();
+            if (i > 0)
+            {
+                puzzle.SetLocked();
+            }
+        }
+
+        AssignCurrentPuzzleInteractable();
+        return true;
+    }
+
     private void Start()
     {
         LockFollowingPuzzles();

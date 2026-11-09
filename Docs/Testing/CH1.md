@@ -49,3 +49,80 @@
 사용자 정정에 따라 수선된 옷의 기준 아이템을 `attic_repaired_suit`로 변경했다. 수선 보상, 원단 데이터 저장 대상, 세바스찬의 검수 대상, Flow의 성공·실패·첫 대화 조건과 테스트 기대값은 모두 이 아이템을 사용한다.
 
 위 29개 통과 결과는 정정 전 설정으로 실행한 기록이다. 아이템 ID 정정 후에는 자동 테스트를 재실행하지 않았다.
+
+## Figma 수정 제안 대조 — 2026-11-09
+
+대상: [유니티 수정사항 프레임 3536:2](https://www.figma.com/design/xp7H7iogACb5FuyBP9T3Ux/?node-id=3536-2). 프레임의 전체 요청 문구와 오류·대화창·정리 퍼즐·사다리·커서 참조 이미지를 확인하고 현재 코드, ScriptableObject, 프리팹, 씬 연결 및 기존 검증 기록과 대조했다.
+
+기준 버전은 `LSH/feat/CH1-Polishing`의 `aacb5e40`, 게임 0.0.2, Unity 6000.4.2f1이다. 이번 점검에서는 게임 코드·에셋을 수정하거나 새 테스트, 빌드, Play Mode 및 실제 마우스·키보드 조작 검증을 수행하지 않았다. 아래의 **반영 확인**은 현재 구현·연결 및 기존 기록상 반영된 항목이며, 이번 실행으로 전체 플레이가 통과했다는 뜻이 아니다.
+
+요청을 관련 동작 단위로 묶은 27개 기준: **반영 확인 3개, 일부 반영 9개, 미반영 12개, 화면 확인 필요 3개**. '멘트 정리해서 업로드', '카메라 위치·회전각 캡처 업로드'처럼 자료 제공을 예고한 문구는 별도 구현 항목으로 세지 않았다.
+
+| 번호 | Figma 요청 | 판정 | 현재 상태·근거 |
+| --- | --- | --- | --- |
+| 1 | 게임 메커니즘을 말풍선 힌트로 안내 | 일부 반영 | `DialogueManager.cs:387`과 `BubbleDialoguePresenter`에 기반은 있다. CH1 대사 그룹 9개는 모두 FixedPanel이며 정리 드래그 안내 등 실제 메커니즘 문구·트리거는 미연결. Figma에도 최종 멘트 업로드 예고가 있다. |
+| 2 | 로로가 앉아 있다 일어서며 시작, 카메라 회전 | 미반영 | `Assets/01.Scripts/Player/LoloAnimationController.cs:66`은 활성화 시 서 있는 상태로 초기화하고, `:96`에서 5초 무입력 후에만 앉는다. 시작 전용 연출 연결 없음. |
+| 3 | 시작부터 커튼 아웃라인·커튼을 보는 구도·두꺼운 선 | 일부 반영 | `CH01_Player.prefab:757`의 pitch=4/yaw=25 및 `CurtainOpeningGuideTests.cs:88`에 초기 구도 반영. 아웃라인은 `PointerInteractionController.cs:199`의 거리·대화·UI 조건을 따르며 시작 상시 표시 특례 없음. `Assets/10.Settings/PC_Renderer.asset:18`, Mobile_Renderer의 두께는 10/02부터 3으로 동일. 10/23 발광 보강은 있으나 선 두께 증가는 없음. |
+| 4 | 체크리스트 완료 시 자동으로 열리고 다음 페이지 표시 | 반영 확인 | `Assets/01.Scripts/UI/InGame/HintChecklist.cs:233,295,473`에 완료 감지·자동 열림·다음 페이지 전환. `Artifacts/Diagnostics/hint-checklist-auto-completion-2026-10-24.md`에 과거 Edit/Play Mode 검증 기록. AutoHint OFF와 명시적 닫기는 알림을 억제하는 현재 정책. |
+| 5 | 체크리스트를 '마일로의 물건 정리해주기'로 변경 | 미반영 | `Assets/08.ScriptableObjects/UI/Hint/Chapter1HintChecklist.asset:54`에 '추억이 담긴 물건들 정리하기' 유지. |
+| 6 | 첫 시작부터 힌트 탭 열림, 사용자가 닫기 전까지 유지 | 미반영 | `HintChecklist.cs:84,620`에서 닫힌 상태로 초기화. 자동 완료 알림은 `:36,307`에서 1.5초 후 닫는다. 수동으로 연 경우에만 유지. |
+| 7 | 문고리 조립 도중 3D로 나갔다 돌아와도 마지막 진행 유지 | 반영 확인 | `Assets/01.Scripts/Puzzle/DoorPuzzlePopup.cs:35,75,102`에서 손잡이 설치·나사별 진행 저장 및 복원. 실제 Attic_Door 정의 연결. `DoorPuzzleReentryTests.cs:98,192`에 재진입·JSON 복원 검사 존재. |
+| 8 | 서랍을 열 때 이동 가능한 물건을 밀어내기 | 미반영 | `Assets/01.Scripts/Puzzle/WorldObjectActivationGuard.cs:21`의 안전장치는 플레이어 CharacterController만 옮긴다. 이동 가능 물건/Rigidbody를 밀어내는 처리는 없음. |
+| 9 | 가방 스크롤 효과음 | 미반영 | `Assets/01.Scripts/UI/ScrollRectRowSnap.cs:100,136` 및 InventoryPopup에 스크롤 오디오 호출 없음. 실제 인벤토리 ScrollRect/Scrollbar의 onValueChanged 연결도 빈 목록. |
+| 10 | 이미지로 제시한 문고리 주변 검은 직육면체 외형 오류 | 화면 확인 필요 | 참조 이미지 3536:54. `CH01_Door.prefab:306,334`에 활성 기본 Cube인 CH01_PROP_Door_H가 남고 실제 손잡이 모델은 초기 비활성. CH01_Map의 변경은 Cube 재질 교체. 문제 후보가 남아 있으나 현재 카메라의 실제 렌더 재현 전에는 해결/잔존을 확정하지 않음. |
+| 11 | 거울을 그림판 지우개처럼 부분적으로 닦기 | 미반영 | `Assets/01.Scripts/Puzzle/MirrorStainTarget.cs:18,36`은 클릭 시 얼룩 오브젝트 전체를 비활성화. 부분 브러시·마스크 제거 방식 없음. |
+| 12 | 커튼이 커서에 맞춰 열리도록 보정 | 일부 반영 | `CurtainPuzzlePopup.cs:79,241`에 드래그는 있으나 고정 360px 이동량을 6장 스프라이트 진행률로 변환한다. UI 배율·커튼 경계와 커서 위치를 직접 동기화하는 처리는 아님. 체감 보정 여부는 실제 화면·입력 확인 필요. |
+| 13 | 저장 없는 첫 플레이에서 Load 선택도 차단하고 회색 표시 | 일부 반영 | `Assets/01.Scripts/UI/Scene/UITitleScene.cs:271`의 interactable=false는 있음. TitleScene 프리팹의 명시적 Start→Load 탐색 링크와 선택 표시 경로는 유지. 비활성 tint 대상은 투명 Image이며 별도 TMP 문구의 회색 표시 없음. |
+| 14 | 오르골 3미스 즉시 종료 후 태엽 조립부터 다시 | 일부 반영 | maxMistakes=3은 있으나 `MusicBoxPuzzlePopup.cs:364`는 미스 누적만 하고 `:553`에서 곡 종료 시 실패 판정. `:520`은 닫기만 수행하며 태엽 조립 진행 초기화 없음. 요청한 즉시 종료·처음부터 재시작은 미충족. |
+| 15 | 세바스찬 대화창 글자 크기·색·위치 점검 | 반영 확인 | 11/08 `fe0f58c1`에서 `Assets/Resources/UI/Dialogue/FixedDialoguePresenter.prefab` 배경 1546×361, 이름 43.32pt, 본문 36.1pt, 영역·위치 조정. 두 텍스트 모두 검정. `Docs/UI_PREFAB_CATALOG.md:64,68`에 두 캐릭터 대화창의 과거 1920×1080 캡처 검수 기록. 해당 Figma의 긴 대사를 이번에 재생한 것은 아님. |
+| 16 | 세바스찬이 도움을 요청하라 한 뒤 다시 대화 가능 | 미반영 | `Chapter1FlowDefinition.asset:267,308`의 최초 소개는 Once. 도움 대사 ch01.room.hint는 존재하지만 Flow·씬·프리팹의 반복 도움 실행 경로에 연결되지 않음. |
+| 17 | 설정의 힌트 옵션을 즉시 반영 | 일부 반영 | `SettingsPopupBindings.cs:105`는 Working만 변경하고 `InGameMenu.cs:193,208`은 SettingsApplied/Current를 사용. `UISettingPopup.cs:64,105`의 닫기 시 Apply 후에는 반영되나 변경 즉시는 아님. |
+| 18 | 선택한 설정 인덱스 아래 인덱스들을 2px 내리기 | 미반영 | `Assets/01.Scripts/UI/PopupTabLayout.cs:117`에 X offset만 있음. `PopupTabLayoutTests.cs:57`은 선택해도 모든 Y 위치가 유지되는 현재 동작을 검사. |
+| 19 | 옵션 슬롯 클릭·W/S 선택의 일정한 아웃라인과 중간 행 탐색 | 일부 반영 | `UISettingPopup.cs:394,420,439`에 클릭·EventSystem 선택 표시와 공통 HighlightBorder 구현. sliced border 자산 및 관련 검사 존재. W/S 경로도 있으나 보고된 상단↔하단 이동 문제가 해결됐는지 실제 입력·중간 행 순서 검증 필요. |
+| 20 | 사다리에 올라야 문 퍼즐 진입, 둥근 아웃라인 | 일부 반영 | `Chapter1FlowDefinition.asset:436`은 ladderPlaced 설치 플래그만 검사. 올라선 상태/높이 검사는 없음. CH01_Door는 손잡이용 기존 MeshRenderer를 아웃라인 대상으로 사용하며 별도 원형 표시 없음. |
+| 21 | 다른 챕터로 이동할 때 확인 팝업 | 미반영 | `Assets/01.Scripts/UI/InGame/ProgressMapPopup.cs:84` → `SceneFlowManager.cs:204`가 바로 이동을 시작. 확인 팝업 분기와 프리팹 요소 없음. |
+| 22 | 맵의 현재 위치를 로로 모양으로 표시 | 미반영 | ProgressMapPopup은 진행 이미지·잠금·이동 버튼만 관리. 현재 챕터 마커 참조·갱신 및 실제 로로 마커 노드 없음. |
+| 23 | 정리 퍼즐 시작 화면 레이어·오브젝트 재배치 | 화면 확인 필요 | `Assets/04.Prefabs/UI/Popup/Puzzle/ClutterPuzzlePopup.prefab:288`에 InitGroup/InitPoint는 있다. 마지막 변경은 10/14 afa65b61이며 제안 후 재배치 완료 근거를 찾지 못함. Figma 참조 3701:27 및 시작 화면 디자인과 실제 화면 비교 필요. |
+| 24 | 수선 라인 그리기에서 자르기·바느질 커서 구분 | 미반영 | RepairPuzzlePopup 프리팹의 두 단계가 동일 반짇고리 acceptedTool을 사용. `PuzzleItemUseController.cs:262`는 아이템 프리뷰만 표시하며 단계별 가위·바늘 전환 없음. |
+| 25 | 메뉴바 참조에 맞춰 전체 커서 크기 확대 | 화면 확인 필요 | `Assets/01.Scripts/Manager/CursorManager.cs:226`에서 원본 256×256을 직접 Cursor.SetCursor에 전달. PNG 마지막 변경은 6/11이며 확대 변경 근거 없음. Figma 3701:45의 스크린샷 기준과 실제 OS 표시 크기 비교 필요. |
+| 26 | 세바스찬 대화 시 얼굴 줌인 | 일부 반영 | `CameraPresentationDirector.cs:204,215,217` 및 CH01_Player에 지정 대사 4개의 씬 세션 첫 1회 줌인 연결. 가까운 로로도 포함하는 구도이며 모든 대화에서 얼굴만 확대하는 구도는 아님. |
+| 27 | 상자 열기음은 유지하고 다른 퍼즐 클리어음 제거 | 미반영 | `Assets/01.Scripts/Puzzle/PuzzlePopupBase.cs:141`에서 여전히 모든 공통 퍼즐 완료 시 SoundId.BoxOpen 재생. TreasureChestPuzzlePopup의 별도 상자 열기음은 존재. |
+
+### 검증 근거와 다음 확인
+
+- 이번 결과는 Figma와 현재 파일의 정적 대조다. 기존 테스트 소스의 존재와 과거 실행 통과 기록을 구분했다. 10/24 체크리스트 기록의 전체 합계에는 기존 거울 테스트 실패 1건이 포함되어 있으며 전체 프로젝트 무결성의 근거로 사용하지 않았다.
+- 다음 실제 플레이에서는 새 저장으로 시작해 Load 선택, 앉기 연출, 커튼 초기 구도·아웃라인, 체크리스트 초기 상태를 먼저 확인한다. 이후 오르골 3미스, 세바스찬 재대화, 사다리 아래 문 진입, 설정 변경 즉시 반영과 W/S 중간 행 탐색을 재현한다.
+- 시각 판정이 남은 문고리 외형, 정리 퍼즐 시작 배치, 전체 커서 크기는 현재 빌드/Editor 화면과 Figma 참조를 같은 해상도에서 비교한다. 대화창의 긴 문장, 커튼 드래그 정렬, 얼굴 줌 구도도 이때 함께 확인한다.
+
+### 수정 우선순위 제안 — 2026-11-09
+
+아래는 진행 조건과 재시도 규칙, 첫 플레이 안내, 입력의 일관성을 먼저 다루기 위한 권장 순서다. 아직 구현에 착수한 상태는 아니다. 현재 화면에서 미확정인 문고리 검은 Cube, 정리 퍼즐 시작 배치, 전체 커서 크기는 먼저 짧게 재현해 수정 필요 여부와 범위를 확정한다. 이 세 항목을 미반영으로 단정하지 않는다.
+
+| 순서 | 수정 묶음 | 완료 기준 |
+| --- | --- | --- |
+| 1 | 오르골 3미스 즉시 종료·조립 초기화 → 세바스찬 반복 도움 대화 → 사다리 위에서만 문 진입 | 세 번째 미스 직후 닫히고 다음 진입은 태엽 조립부터 시작. 재시도에 필요한 아이템·진행 상태가 일관됨. 최초 안내 후 도움 대화를 다시 열 수 있음. 사다리 아래에서는 문 퍼즐이 열리지 않고 올라선 상태에서 열림. |
+| 2 | 초기 체크리스트 열림 유지, 커튼 초기 아웃라인·두께, 체크리스트 문구, 메커니즘 말풍선, 첫 플레이 Load 선택 차단·비활성 표시 | 새 저장으로 시작해 다음 행동을 알 수 있고 사용자가 닫기 전 체크리스트가 유지됨. Load는 마우스·키보드 모두 선택할 수 없고 비활성 상태가 보임. 말풍선은 최종 문구 확보 여부를 확인하고 연결. |
+| 3 | 커튼 드래그 정렬, 힌트 설정 즉시 반영, 옵션 클릭·W/S 중간 행 탐색과 테두리, 자르기·바느질 커서 | 실제 커서·입력과 화면 반응이 일치함. 설정창을 닫지 않아도 힌트 상태가 바뀌고 모든 옵션 행을 순서대로 탐색 가능. 단계별 도구 커서가 구분됨. |
+| 4 | 거울 부분 닦기, 서랍의 이동 물건 밀기, 챕터 이동 확인창·현재 위치 마커 | 변경된 퍼즐 방식이 완료 판정과 재진입을 유지함. 서랍을 열고 닫아도 물건이 끼거나 진행을 막지 않음. 이동 확인·취소와 맵 위치 표시가 실제 챕터에 맞음. |
+| 5 | 앉기·일어서기 시작 연출, 세바스찬 얼굴 구도, 원형 아웃라인, 인덱스 2px 이동, 가방 스크롤음·불필요한 클리어음 제거 | 기능·입력 확인 후 Figma와 화면·소리를 비교해 마무리. 기존 반영 확인 3개 항목은 관련 변경의 회귀 확인 대상으로 둠. |
+
+첫 수정 묶음은 1순위의 세 항목과 2순위의 초기 체크리스트·커튼 안내로 권장한다. 이후 실제 새 게임 진행으로 해당 다섯 항목을 확인한 뒤 다음 묶음으로 넘어간다. 큰 동작 변경인 거울과 서랍은 각각 별도로 구현·검증하며, 한꺼번에 시각 조정과 섞지 않는다.
+
+## 오르골 실패 처리 수정 — 2026-11-09
+
+위 Figma 초기 점검의 14번 요청을 구현했다. 세 번째 잘못된 클릭 또는 놓친 노트에서 음악과 노트를 즉시 정리하고 기존 UI 종료 전환을 시작한다. 태엽 조립을 Available, 리듬을 Locked로 초기화하고 월드 상호작용도 첫 단계로 되돌린다. 다음 진입에서는 태엽을 다시 조립해야 한다.
+
+조립 시 소모된 태엽 손잡이를 1개 반환한다. `InventoryManager.ReturnItem`은 인벤토리·저장 변경만 알리고 새 획득 이벤트·획득음은 만들지 않아 획득 팝업이나 보상이 중복되지 않는다. 이미 손잡이가 있는 경우에는 추가하지 않는다. 실패는 다른 퍼즐 진행을 지우지 않으며 저장 후 복원해도 재시도 상태가 유지된다. 0~2회 미스 후 수동 닫기는 기존 조립 완료 상태를 유지한다.
+
+변경 코드: `MusicBoxPuzzlePopup`, `PuzzleSequenceController`, `WinderPuzzlePopup`, `InventoryManager`. 씬·프리팹·퍼즐 데이터 값은 변경하지 않았다.
+
+### 검증 결과
+
+- Unity 6000.4.2f1 컴파일 오류 없음. 한 컴파일 요청 응답이 시간 초과됐으나 이후 recompile_status에서 completed/failed=false, Editor ready 및 새 테스트 타입의 로드를 확인했다.
+- 새 Edit Mode `MusicBoxFailureTests` 7개 통과: 세 번째 오클릭·노트 만료, 0/1/2회 미스 후 수동 닫기, 손잡이 중복 방지, 인벤토리·퍼즐 진행 JSON 복원. 실패 시 획득·완료·보상 이벤트가 발생하지 않고 다른 퍼즐 진행이 유지되는지도 검사한다.
+- 관련 `MusicBox` 필터의 최초 실행은 24개 중 23개 통과·1개 실패. 실패는 기존 `MusicBoxRewardPickupTests.Completion_WaitsForImageClickAndGrantsTheRewardOnce`가 AutoClosePopupOnComplete=true를 기대한 부분이다. 이 기대값은 10/11에 추가됐지만 실제 데이터는 10/12 커밋 `6439914d`부터 false였다. 현재의 수동 보상 획득 정책에 맞춰 테스트 기대값을 false로 정정하고 해당 검사를 다시 실행해 1개 통과했다. 따라서 이번 변경의 Edit Mode 관련 검사 24개는 각각 통과 결과가 있다.
+- Play Mode 진입 검사 `MusicBoxFailurePlaybackTests.TimedMissesAndMouseClicks_RestartAndAllowHandleReassembly` 1개 통과. 실제 PopupPuzzleRunner/UIManager, 재생 코루틴과 종료 전환을 사용해 자연 노트 3개 만료 → 창 닫힘 → 태엽 재진입·손잡이 재조립 → 합성 Input System 마우스 3회 오입력 → 다시 닫힘·재조립을 확인했다. 처음 두 실행은 검사 준비에서 Start 이전에 대상을 검사해 실패했으며, 실제 게임 프레임을 기다리도록 고친 후 통과했다. 수동 Start 호출로 우회하지 않았다.
+- 최종 Play Mode 원본 결과는 `Artifacts/Diagnostics/musicbox-failure-2026-11-09/playback-result.json`에 보관했다. Pipeline 결과 파일을 복사하고 SHA-256이 같은지 확인했다. 실행 결과를 수동으로 편집하지 않았다.
+- runtime 4개 파일 독립 코드 검수에서 수정이 필요한 결함은 발견되지 않았다. 검사 종료 후 Editor는 stopped/ready, 원래 `Chap_01` 씬은 저장되지 않은 변경 없이 복귀했다.
+
+Play Mode 검사는 격리 서비스, 10초 무음 합성 차트와 합성 마우스 입력을 사용한다. 태엽의 면 선택과 아이템 사용 애니메이션 완료는 진단 입력으로 대체했다. 실제 전체 곡·음향 청취·물리 마우스로의 전체 챕터 플레이, 시각 캡처 비교 및 플레이어 빌드 검증은 수행하지 않았다.

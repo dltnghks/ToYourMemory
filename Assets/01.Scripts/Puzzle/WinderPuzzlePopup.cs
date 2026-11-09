@@ -35,6 +35,8 @@ public sealed class WinderPuzzlePopup : PuzzlePopupBase
     private bool isRotating;
     private bool isHandleConnected;
 
+    public ItemDefinition HandleItem => handleItem;
+
     public bool CanConnectHandle =>
         !isRotating &&
         !isHandleConnected &&

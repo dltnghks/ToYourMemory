@@ -92,6 +92,16 @@ public sealed class InventoryManager : MonoBehaviour
 
     public bool AddItem(ItemDefinition item, int quantity, UnityEngine.Object source)
     {
+        return AddItem(item, quantity, source, true);
+    }
+
+    public bool ReturnItem(ItemDefinition item, int quantity = 1)
+    {
+        return CanAddItem(item, quantity) && AddItem(item, quantity, null, false);
+    }
+
+    private bool AddItem(ItemDefinition item, int quantity, UnityEngine.Object source, bool notifyAcquired)
+    {
         if (item == null)
         {
             return false;
@@ -112,8 +122,12 @@ public sealed class InventoryManager : MonoBehaviour
 
         quantities[item] = next;
         PublishChanged(item, next);
-        EventBus.Publish(new ItemAcquiredEvent(item, next - current, source));
-        GameServices.Audio?.Play(SoundId.ItemAcquired);
+        if (notifyAcquired)
+        {
+            EventBus.Publish(new ItemAcquiredEvent(item, next - current, source));
+            GameServices.Audio?.Play(SoundId.ItemAcquired);
+        }
+
         return true;
     }
 
