@@ -54,6 +54,12 @@
 
 `ChapterOneLadderPlacement`는 플레이어의 CharacterController 접지와 실제 사다리 충돌체의 최상단 지지를 함께 확인한다. 바닥·아래 발판·공중·같은 높이의 다른 물체에서는 진입을 막으며, 내려온 뒤에도 다시 검사한다. 올라갔다는 순간 상태는 저장하지 않아 저장 복원 후에도 현재 위치로 판단한다. 새 안내 문구나 튜토리얼은 추가하지 않는다. 검증 조건과 제한은 `Docs/Testing/CH1.md`의 2026-11-09 사다리 진입 조건 항목을 참고한다.
 
+## 문고리 원형 아웃라인
+
+`CH01_Door`의 `CH01_PROP_Door_H` Cube는 기존 `DOOR_H` 재질과 사용자 조정 위치·크기를 유지한다. 자식 `CH01_PROP_Door_H (1)` Sphere는 지름 약 0.09m, 두께 0.002m로 납작하게 만들고 문 전면보다 0.002m 앞에서 구멍 중심에 맞춘다. 이 자식의 MeshRenderer만 `RendererInteractionHighlight.Target Renderers`에 지정한다.
+
+자식에는 `Assets/10.Settings/InteractionHighlight/InteractionHighlightProxy.mat`를 사용한다. 전용 Shader `ToYourMemory/Interaction/Invisible Highlight Proxy`는 `ColorMask 0`, `ZWrite Off`이며 그림자·깊이 전용 패스를 포함하지 않는다. 일반 화면에는 보이지 않고 기존 아웃라인 패스가 마스크 재질로 메시를 다시 그릴 때만 원형 윤곽에 사용된다. MeshRenderer는 활성화 상태를 유지해야 한다. 아웃라인 색·강도는 기존 `RendererInteractionHighlight`에서 조정한다.
+
 ## 세바스찬과 챕터 대사 연결
 
 `Assets/00.Scenes/Chap_01.unity`의 `Player/NPC/Sebastian`에 세바스찬 상호작용을 설정했다. 크기 1의 부모에 `ChapterOneSebastianInteractable`, `RendererInteractionHighlight`, `DialogueAnchor`를 둔다. `Visual`에는 기존 평상복·정장 모델을 월드 위치·회전·크기를 보존하여 배치하고, `Interaction/SebastianClick`에는 두 모델을 감싸는 클릭용 Box Trigger를 둔다. `DialoguePoint`는 캐릭터 위의 대사 기준점이며 `CH01_Sebastian` 앵커에 연결한다.
