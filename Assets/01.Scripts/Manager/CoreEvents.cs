@@ -25,15 +25,22 @@ public readonly struct PopupStackChangedEvent
 public readonly struct ChapterLoadRequestedEvent
 {
     public ChapterLoadRequestedEvent(ChapterId chapterId, SceneId sceneId, string sceneName)
+        : this(chapterId, sceneId, sceneName, ChapterEntryMode.Travel)
+    {
+    }
+
+    public ChapterLoadRequestedEvent(ChapterId chapterId, SceneId sceneId, string sceneName, ChapterEntryMode entryMode)
     {
         ChapterId = chapterId;
         SceneId = sceneId;
         SceneName = sceneName;
+        EntryMode = entryMode;
     }
 
     public ChapterId ChapterId { get; }
     public SceneId SceneId { get; }
     public string SceneName { get; }
+    public ChapterEntryMode EntryMode { get; }
 }
 
 public readonly struct ChapterCompletedEvent

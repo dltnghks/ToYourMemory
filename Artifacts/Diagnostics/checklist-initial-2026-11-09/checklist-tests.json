@@ -1,0 +1,314 @@
+{
+  "status": "completed",
+  "duration": 0.57,
+  "summary": {
+    "total": 43,
+    "passed": 42,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "HintChecklistTests.AcquiredItemHistory_SurvivesConsumption_AndNewGameClearsAllConditions",
+      "Status": "Passed",
+      "Duration": 0.0657671,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.AlreadyCompletedProgressAndSessionRestore_DoNotQueueAutomaticOpening",
+      "Status": "Passed",
+      "Duration": 0.0737431,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.AutoHint_MenuReenableUsesLatestSettings_AndDoesNotDuplicateSubscription",
+      "Status": "Passed",
+      "Duration": 0.0166319,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.AutoHint_OffHidesTheEntireChecklist_AndOnRestoresItCollapsed",
+      "Status": "Passed",
+      "Duration": 0.0062667,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.AutoHint_OnDoesNotDisplayChecklistInOtherChapters",
+      "Status": "Passed",
+      "Duration": 0.0053011,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.AutoHint_UsesAppliedValues_AndKeepsChecksPendingWhileHidden",
+      "Status": "Passed",
+      "Duration": 0.0072301,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.AutomaticCompletion_OpensChecksAndClosesWithoutPausingGameplay",
+      "Status": "Passed",
+      "Duration": 0.0036255,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.AutomaticHintsOff_DoesNotQueueAnOldGoalWhenEnabledAgain",
+      "Status": "Passed",
+      "Duration": 0.0021899,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.ClosingDuringTheAnimation_LeavesUnfinishedChecksPending",
+      "Status": "Passed",
+      "Duration": 0.0030029,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.ClutterObjective_UsesTheRequestedWordingAndKeepsItsSaveIdentity",
+      "Status": "Passed",
+      "Duration": 0.0009769,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.CompletionDuringOtherStates_WaitsForPlaying(Puzzle)",
+      "Status": "Passed",
+      "Duration": 0.0038146,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.CompletionDuringOtherStates_WaitsForPlaying(Cutscene)",
+      "Status": "Passed",
+      "Duration": 0.0021512,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.CompletionDuringOtherStates_WaitsForPlaying(Paused)",
+      "Status": "Passed",
+      "Duration": 0.0020457,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.CompletionInManuallyOpenedPanel_DoesNotAutoCloseIt",
+      "Status": "Passed",
+      "Duration": 0.0028427,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.CompletionWhileOpen_IsPresented_AndFinalPageIsKept",
+      "Status": "Passed",
+      "Duration": 0.0140147,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.CompletionWhileParentIsHidden_IsRetainedUntilDialogueEnds",
+      "Status": "Passed",
+      "Duration": 0.0206448,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.DuplicateMilestone_IsRecordedOnce",
+      "Status": "Passed",
+      "Duration": 0.0012318,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_ActiveSaveRestoreCancelsPendingInitialOpen",
+      "Status": "Passed",
+      "Duration": 0.0024356,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_ActiveSceneChangeDoesNotDiscardThePendingInitialOpen",
+      "Status": "Passed",
+      "Duration": 0.0023211,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_AutoHintOffDoesNotQueueTheInitialOpen",
+      "Status": "Passed",
+      "Duration": 0.002584,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_DialogueDefersInitialOpenAndTemporaryHideRestoresIt",
+      "Status": "Passed",
+      "Duration": 0.0235924,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_DisablingAndReenablingAutoHintDoesNotReopenThePanel",
+      "Status": "Passed",
+      "Duration": 0.0055099,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_ExistingCompletionOrPresentedCheckSkipsInitialOpen(False)",
+      "Status": "Passed",
+      "Duration": 0.0025048,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_ExistingCompletionOrPresentedCheckSkipsInitialOpen(True)",
+      "Status": "Passed",
+      "Duration": 0.0021134,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_InitiallyOpensAndStaysOpenUntilTheTabIsClicked",
+      "Status": "Passed",
+      "Duration": 0.0030801,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_InitialOpeningWaitsForThePopupToClose",
+      "Status": "Passed",
+      "Duration": 0.0026765,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_LoadGameAndSessionRestoreDoNotOpenTheChecklist",
+      "Status": "Passed",
+      "Duration": 0.0021412,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_NewGameLoadRearmsOpeningAfterOldChapterWasReconfigured",
+      "Status": "Passed",
+      "Duration": 0.0024341,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_SessionRestoreCancelsAnAlreadyQueuedInitialOpen",
+      "Status": "Passed",
+      "Duration": 0.0032592,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.FreshChapter_TravelDoesNotReopenAfterDismissalButNewGameResetDoes",
+      "Status": "Passed",
+      "Duration": 0.0028089,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.HiddenChecklist_RefreshesFromRecordedProgress_AndClearsUnusedRows",
+      "Status": "Passed",
+      "Duration": 0.0126781,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.InterruptedOrIncorrectDialogue_DoesNotCompleteTheEntry",
+      "Status": "Passed",
+      "Duration": 0.0283996,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.LaterPageCompletedEarly_IsRememberedWithoutSkippingUnfinishedEarlierPages",
+      "Status": "Passed",
+      "Duration": 0.0221899,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.ManualDismissal_DoesNotImmediatelyReopen",
+      "Status": "Passed",
+      "Duration": 0.0025901,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.ManualPanelHiddenDuringCompletion_ReopensWithoutAutomaticClosing",
+      "Status": "Passed",
+      "Duration": 0.0023679,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.Mirror_ControllersCompleteCleaningAndRotationSeparately_AndRestoreCompletedViews",
+      "Status": "Failed",
+      "Duration": 0.012599,
+      "Message": "  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at HintChecklistTests.Mirror_ControllersCompleteCleaningAndRotationSeparately_AndRestoreCompletedViews () [0x003aa] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\HintChecklistTests.cs:313\r\n"
+    },
+    {
+      "FullName": "HintChecklistTests.OpenPopup_DefersChecksUntilItCloses",
+      "Status": "Passed",
+      "Duration": 0.0030579,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.Pages_AdvanceOnlyWhenEveryEntryIsCompleted_AndRetainFinalPage",
+      "Status": "Passed",
+      "Duration": 0.0223264,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.PresentationPage_RequiresEveryCheckToBeShownInOrder",
+      "Status": "Passed",
+      "Duration": 0.001056,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.PresentedChecks_PersistWhenTheViewIsRecreated_AndResetWithNewGame",
+      "Status": "Passed",
+      "Duration": 0.0025925,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.RealPuzzleCompletionAndInventoryEvents_WaitUntilTheChecklistIsOpened",
+      "Status": "Passed",
+      "Duration": 0.0058823,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.Reenable_DoesNotDuplicateTracking_AndDestroyUnsubscribes",
+      "Status": "Passed",
+      "Duration": 0.0033722,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.SeveralGoalsCompletedTogether_AreCheckedInOneOpening",
+      "Status": "Passed",
+      "Duration": 0.0030968,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

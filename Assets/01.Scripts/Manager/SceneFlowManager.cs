@@ -133,7 +133,7 @@ public sealed class SceneFlowManager : MonoBehaviour
 
         CurrentChapterId = chapter.ChapterId;
         string sceneName = GameServices.Data.GetSceneLoadName(chapter.SceneId);
-        EventBus.Publish(new ChapterLoadRequestedEvent(chapter.ChapterId, chapter.SceneId, sceneName));
+        EventBus.Publish(new ChapterLoadRequestedEvent(chapter.ChapterId, chapter.SceneId, sceneName, entryMode));
         LoadScene(sceneName, GameState.Playing, entryMode);
     }
 

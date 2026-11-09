@@ -71,7 +71,6 @@ public sealed class InGameInputGateTests
         GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/UI/System/InGameMenuPresenter.prefab");
         presenter = Object.Instantiate(source, root.transform).GetComponent<InGameMenuPresenter>();
         presenter.Initialize(ui);
-        typeof(InGameMenuPresenter).GetField("presentationGate", PrivateInstance).SetValue(presenter, null);
         gate = presenter.GetComponent<InGameInputGate>();
         Assert.That(gate, Is.Not.Null, "The runtime presenter must include the input gate.");
         menu = (InGameMenu)typeof(InGameMenuPresenter).GetField("menu", PrivateInstance).GetValue(presenter);
@@ -221,16 +220,19 @@ public sealed class InGameInputGateTests
     }
 
     [Test]
-    public void R_RespectsTheMenuUnlockPuzzle()
+    public void R_CanOpenInventoryBeforeAndAfterTheCurtainUnlock()
     {
         GameObject unlockObject = new GameObject("MenuUnlock");
         unlockObject.transform.SetParent(root.transform);
         PuzzleController unlockPuzzle = unlockObject.AddComponent<PuzzleController>();
         PuzzlePresentationGate presentationGate = unlockObject.AddComponent<PuzzlePresentationGate>();
         typeof(PuzzlePresentationGate).GetField("unlockPuzzle", PrivateInstance).SetValue(presentationGate, unlockPuzzle);
-        typeof(InGameMenuPresenter).GetField("presentationGate", PrivateInstance).SetValue(presenter, presentationGate);
 
-        Assert.That(gate.TryHandleKey(Key.R), Is.False);
+        Assert.That(presentationGate.IsUnlocked, Is.False);
+        Assert.That(gate.TryHandleKey(Key.R), Is.True);
+        Assert.That(inventoryPopup.IsOpen, Is.True);
+        Assert.That(gate.TryHandleKey(Key.R), Is.True);
+        Assert.That(inventoryPopup.IsOpen, Is.False);
         typeof(PuzzleController).GetField("state", PrivateInstance).SetValue(unlockPuzzle, PuzzleState.Rewarded);
         Assert.That(gate.TryHandleKey(Key.R), Is.True);
         Assert.That(inventoryPopup.IsOpen, Is.True);

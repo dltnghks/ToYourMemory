@@ -46,6 +46,8 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
     private bool isTrackingProgress;
     private bool manuallyExpanded;
     private bool automaticallyExpanded;
+    private bool initialExpansionPending;
+    private bool hasInitialPresentationDecision;
 
     public bool IsExpanded { get; private set; }
     public int DisplayedPageNumber { get; private set; }
@@ -97,13 +99,21 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
         ResetDrawer();
     }
 
-    public void ConfigureChapter(ChapterId chapterId)
+    public void ConfigureChapter(ChapterId chapterId, bool show = true)
     {
         InitializeProgressTracking();
-        bool visible = definition != null && definition.ChapterId == chapterId;
+        bool matchesChapter = definition != null && definition.ChapterId == chapterId;
+        if (matchesChapter && !hasInitialPresentationDecision)
+        {
+            hasInitialPresentationDecision = true;
+            initialExpansionPending = show && AutomaticHintsEnabled && IsFreshChecklist();
+        }
+
+        bool visible = matchesChapter && show;
         if (!visible)
         {
             manuallyExpanded = false;
+            initialExpansionPending = false;
             if (!AutomaticHintsEnabled || chapterId != ChapterId.None)
             {
                 pendingAutomaticEntries.Clear();
@@ -114,6 +124,34 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
         {
             RefreshChecklist();
         }
+    }
+
+    private bool IsFreshChecklist()
+    {
+        if ((GameServices.Save != null && GameServices.Save.IsRestoring) ||
+            (GameServices.SceneFlow != null && GameServices.SceneFlow.EntryMode == ChapterEntryMode.LoadGame))
+        {
+            return false;
+        }
+
+        FlowProgressManager flow = GameServices.FlowProgress;
+        foreach (HintChecklistPage page in definition.Pages)
+        {
+            if (page == null)
+            {
+                continue;
+            }
+            foreach (HintChecklistEntry entry in page.Entries)
+            {
+                if (entry != null &&
+                    (entry.IsCompleted(GameServices.PuzzleProgress, flow, GameServices.Inventory) ||
+                     (flow != null && flow.WasChecklistEntryPresented(definition, entry))))
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     public void SetInteractable(bool interactable)
@@ -147,6 +185,7 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
         }
         if (eventData.IsReset)
         {
+            hasInitialPresentationDecision = false;
             ResetProgressTracking();
             return;
         }
@@ -185,6 +224,10 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
 
     private void HandleChapterLoadRequested(ChapterLoadRequestedEvent eventData)
     {
+        if (eventData.EntryMode == ChapterEntryMode.NewGame)
+        {
+            hasInitialPresentationDecision = false;
+        }
         ResetProgressTracking();
     }
 
@@ -240,12 +283,16 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
 
     private void HandleSessionRestored(SessionRestoredEvent eventData)
     {
+        hasInitialPresentationDecision = true;
         ResetProgressTracking();
     }
 
     private void HandleActiveSceneChanged(Scene previous, Scene next)
     {
+        // The menu presenter may configure the new chapter earlier in this event batch.
+        bool initialRequest = initialExpansionPending;
         ResetProgressTracking();
+        initialExpansionPending = initialRequest;
     }
 
     private void ResetProgressTracking()
@@ -253,6 +300,7 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
         observedCompletions.Clear();
         pendingAutomaticEntries.Clear();
         manuallyExpanded = false;
+        initialExpansionPending = false;
         ResetDrawer();
         ObserveCompletions(false);
         RefreshChecklist();
@@ -275,7 +323,11 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
 
     private void RefreshPresentation()
     {
-        if (!IsExpanded && !manuallyExpanded && pendingAutomaticEntries.Count == 0)
+        if (!AutomaticHintsEnabled)
+        {
+            initialExpansionPending = false;
+        }
+        if (!IsExpanded && !manuallyExpanded && !initialExpansionPending && pendingAutomaticEntries.Count == 0)
         {
             return;
         }
@@ -288,6 +340,12 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
             return;
         }
 
+        if (initialExpansionPending)
+        {
+            initialExpansionPending = false;
+            // The first view stays open under the same ownership as a manual opening.
+            manuallyExpanded = true;
+        }
         if (manuallyExpanded && !IsExpanded)
         {
             SetDrawerExpanded(true, true);
@@ -571,6 +629,7 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
 
         manuallyExpanded = expanded;
         automaticallyExpanded = false;
+        initialExpansionPending = false;
         CancelAutomaticClose();
         if (!expanded)
         {

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
+using DG.Tweening;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -71,9 +72,10 @@ public sealed class PuzzlePresentationGateTests
     }
 
     [Test]
-    public void CurtainCompletionAndReset_ToggleControlsAndKeepHeader()
+    public void CurtainCompletionAndReset_KeepControlsAndHeaderVisible()
     {
-        AssertControls(false);
+        Assert.That(gate.IsUnlocked, Is.False);
+        AssertControls(true);
         Assert.That(menu.transform.Find("ChapterHeader").gameObject.activeSelf, Is.True);
         Assert.That(fixture.Puzzle(CurtainId).CanOpenPuzzle(root), Is.True);
 
@@ -84,7 +86,8 @@ public sealed class PuzzlePresentationGateTests
 
         fixture.Puzzle(CurtainId).ResetProgressToAvailable();
 
-        AssertControls(false);
+        Assert.That(gate.IsUnlocked, Is.False);
+        AssertControls(true);
         Assert.That(menu.transform.Find("ChapterHeader").gameObject.activeSelf, Is.True);
     }
 
@@ -101,14 +104,48 @@ public sealed class PuzzlePresentationGateTests
     }
 
     [Test]
-    public void LockedGate_HintAndMenuRefreshCannotReactivateControls()
+    public void LockedGate_HintAndMenuRefreshKeepControlsVisible()
     {
         menu.SetHintChapter(ChapterId.Attic);
         Invoke(menu, "Start");
         Invoke(menu, "OnDisable");
         Invoke(menu, "OnEnable");
 
-        AssertControls(false);
+        AssertControls(true);
+        Assert.That(menu.transform.Find("HintChecklist").gameObject.activeSelf, Is.True);
+    }
+
+    [Test]
+    public void LockedGate_InitialChecklistCanBeClosedWhileMenuControlsStayVisible()
+    {
+        Assert.That(gate.IsUnlocked, Is.False);
+        HintChecklist view = menu.GetComponentInChildren<HintChecklist>(true);
+        Assert.That(view.gameObject.activeInHierarchy, Is.True);
+        if (!Application.isPlaying)
+        {
+            // The menu is shown after its presenter hides it during setup; simulate
+            // the child's runtime re-enable so it rebinds the tab and schedules refresh.
+            Invoke(view, "OnEnable");
+        }
+        int remaining = 12;
+        Tween refresh;
+        while ((refresh = (Tween)typeof(HintChecklist).GetField("presentationRefreshTween", PrivateInstance).GetValue(view)) != null && remaining-- > 0)
+        {
+            refresh.Complete(true);
+        }
+        Assert.That(remaining, Is.GreaterThan(0));
+        Assert.That(view.IsExpanded, Is.True);
+        AssertControls(true);
+
+        UnityEngine.UI.Button tab = (UnityEngine.UI.Button)new SerializedObject(view)
+            .FindProperty("toggleButton").objectReferenceValue;
+        Assert.That(tab.IsInteractable(), Is.True);
+        tab.onClick.Invoke();
+
+        Assert.That(view.IsExpanded, Is.False);
+        Assert.That(view.gameObject.activeInHierarchy, Is.True, "The tab must remain available for reopening.");
+        Assert.That(gate.IsUnlocked, Is.False);
+        AssertControls(true);
     }
 
     [Test]
@@ -122,11 +159,12 @@ public sealed class PuzzlePresentationGateTests
     }
 
     [Test]
-    public void OtherPuzzleCompletion_DoesNotUnlockControls()
+    public void OtherPuzzleCompletion_KeepsControlsVisible()
     {
         fixture.Puzzle("attic_repair").CompletePuzzle();
 
-        AssertControls(false);
+        Assert.That(gate.IsUnlocked, Is.False);
+        AssertControls(true);
     }
 
     [Test]
@@ -275,7 +313,7 @@ public sealed class PuzzlePresentationGateTests
     {
         foreach (Transform child in menu.transform)
         {
-            if (child.name != "ChapterHeader")
+            if (child.name != "ChapterHeader" && child.name != "HintChecklist")
             {
                 Assert.That(child.gameObject.activeSelf, Is.EqualTo(expected), child.name);
             }

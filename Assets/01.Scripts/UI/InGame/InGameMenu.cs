@@ -30,7 +30,7 @@ public sealed class InGameMenu : UIBase
     [SerializeField] private Button settingButton;
     [SerializeField] private Button exitButton;
     [SerializeField] private UIHoverTooltip menuTooltip;
-    [Tooltip("Menu objects hidden while the scene's presentation gate is locked. Exclude the chapter header.")]
+    [Tooltip("Menu objects controlled by SetControlsVisible. Exclude the chapter header.")]
     [SerializeField] private GameObject[] controlsObjects = new GameObject[0];
 
     [Header("State Visuals")]
@@ -205,8 +205,8 @@ public sealed class InGameMenu : UIBase
 
     private void RefreshHintVisibility()
     {
-        bool showHint = controlsVisible && (settingsManager == null || settingsManager.Current.Game.AutoHint);
-        hintChecklist?.ConfigureChapter(showHint ? hintChapterId : ChapterId.None);
+        bool showHint = settingsManager == null || settingsManager.Current.Game.AutoHint;
+        hintChecklist?.ConfigureChapter(hintChapterId, showHint);
     }
 
     public void SetButtonSounds(SoundId confirmSoundId, SoundId cancelSoundId)

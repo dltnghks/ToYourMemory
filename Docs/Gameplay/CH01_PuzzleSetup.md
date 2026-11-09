@@ -60,6 +60,12 @@
 
 자식에는 `Assets/10.Settings/InteractionHighlight/InteractionHighlightProxy.mat`를 사용한다. 전용 Shader `ToYourMemory/Interaction/Invisible Highlight Proxy`는 `ColorMask 0`, `ZWrite Off`이며 그림자·깊이 전용 패스를 포함하지 않는다. 일반 화면에는 보이지 않고 기존 아웃라인 패스가 마스크 재질로 메시를 다시 그릴 때만 원형 윤곽에 사용된다. MeshRenderer는 활성화 상태를 유지해야 한다. 아웃라인 색·강도는 기존 `RendererInteractionHighlight`에서 조정한다.
 
+## 체크리스트 최초 표시
+
+자동 힌트가 켜져 있고 완료·표시 이력이 없는 체크리스트는 첫 조작 가능 시점에 자동으로 펼쳐진다. 커튼 완료 전에도 체크리스트 탭과 인게임 메뉴를 사용할 수 있다. 메뉴 아이콘은 기존처럼 접힌 상태로 표시되며, 클릭하면 메뉴 버튼이 펼쳐진다. 인벤토리 R 단축키도 커튼 완료를 요구하지 않는다. 대사·컷신·전환 중 표시와 입력 제한은 유지한다. 최초 열림은 수동으로 연 상태와 같은 소유권을 사용하므로 완료 체크 후에도 1.5초 자동 닫기가 적용되지 않는다. 대사·퍼즐·팝업으로 잠시 숨겨졌다면 복귀 시 다시 펼쳐지고, 사용자가 탭을 눌러 닫으면 그 최초 표시 요청은 끝난다. 이후 일반 완료 알림은 기존 자동 열기·잠시 유지·닫기 정책을 사용한다.
+
+자동 힌트 OFF, 저장 불러오기 및 기존 완료·표시 이력이 있으면 최초 열림을 생략한다. 자동 힌트를 다시 켜거나 다른 챕터를 다녀와도 같은 최초 열림을 반복하지 않는다. `ChapterLoadRequestedEvent`의 NewGame 진입 모드는 새 게임 재시작 시 첫 표시를 다시 허용하며, 기존 3인자 생성자의 기본 Travel 동작은 유지한다. 별도 저장 플래그나 저장 형식 변경은 없다. 두 번째 페이지의 정리 목표 문구는 기존 entryId와 완료 조건을 유지하면서 `마일로의 물건 정리해주기`로 변경했다.
+
 ## 세바스찬과 챕터 대사 연결
 
 `Assets/00.Scenes/Chap_01.unity`의 `Player/NPC/Sebastian`에 세바스찬 상호작용을 설정했다. 크기 1의 부모에 `ChapterOneSebastianInteractable`, `RendererInteractionHighlight`, `DialogueAnchor`를 둔다. `Visual`에는 기존 평상복·정장 모델을 월드 위치·회전·크기를 보존하여 배치하고, `Interaction/SebastianClick`에는 두 모델을 감싸는 클릭용 Box Trigger를 둔다. `DialoguePoint`는 캐릭터 위의 대사 기준점이며 `CH01_Sebastian` 앵커에 연결한다.

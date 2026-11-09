@@ -4,6 +4,7 @@ using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 
 public sealed class HintChecklistPlaybackTests
@@ -131,6 +132,72 @@ public sealed class HintChecklistPlaybackTests
             yield return new WaitForSecondsRealtime(1.7f);
             Assert.That(view.IsExpanded, Is.True, "A manually opened panel must not inherit the automatic timer.");
             view.SetExpanded(false, false);
+        }
+        finally
+        {
+            Application.runInBackground = previousBackground;
+            fixture.TearDown();
+        }
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator FreshChapter_StaysOpenPastTheAutomaticHoldUntilTabPointerClick()
+    {
+        yield return new EnterPlayMode();
+        GameServices.Manager.gameObject.SetActive(false);
+        HintChecklistTests fixture = new HintChecklistTests();
+        fixture.SetUp();
+        bool previousBackground = Application.runInBackground;
+        Application.runInBackground = true;
+        try
+        {
+            GameServices.Settings.Current.Game.AutoHint = true;
+            GameObject root = (GameObject)typeof(HintChecklistTests).GetField("root", PrivateInstance).GetValue(fixture);
+            GameObject cameraObject = new GameObject("HintChecklistInitialCamera", typeof(Camera));
+            cameraObject.transform.SetParent(root.transform, false);
+            Camera camera = cameraObject.GetComponent<Camera>();
+            camera.cullingMask = 0;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.12f, 0.15f, 0.18f);
+            GameObject canvasObject = new GameObject("HintChecklistInitialCanvas", typeof(RectTransform), typeof(Canvas),
+                typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster));
+            canvasObject.transform.SetParent(root.transform, false);
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            UnityEngine.UI.CanvasScaler scaler = canvasObject.GetComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            GameObject eventObject = new GameObject("HintChecklistInitialEventSystem", typeof(EventSystem));
+            eventObject.transform.SetParent(root.transform, false);
+            EventSystem events = eventObject.GetComponent<EventSystem>();
+
+            HintChecklist view = (HintChecklist)typeof(HintChecklistTests).GetMethod("CreateChecklist", PrivateInstance).Invoke(fixture, null);
+            view.transform.SetParent(canvasObject.transform, false);
+            view.ConfigureChapter(ChapterId.Attic);
+            double deadline = Time.realtimeSinceStartupAsDouble + 3d;
+            while (!view.IsExpanded && Time.realtimeSinceStartupAsDouble < deadline)
+            {
+                yield return null;
+            }
+            Assert.That(view.IsExpanded, Is.True, "A new chapter should open the checklist without any completed goal.");
+            yield return new WaitForSecondsRealtime(2f);
+            Assert.That(view.IsExpanded, Is.True, "The first open must outlast the ordinary automatic-close delay.");
+            ScreenCapture.CaptureScreenshot("Temp/HintChecklistInitialOpen.png");
+            yield return null;
+
+            UnityEngine.UI.Button tab = (UnityEngine.UI.Button)new SerializedObject(view)
+                .FindProperty("toggleButton").objectReferenceValue;
+            Assert.That(tab.IsInteractable(), Is.True);
+            PointerEventData pointer = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
+            ExecuteEvents.Execute(tab.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+            Assert.That(view.IsExpanded, Is.False, "The player's tab click must dismiss the initial opening.");
+            yield return new WaitForSecondsRealtime(0.4f);
+            view.gameObject.SetActive(false);
+            yield return null;
+            view.gameObject.SetActive(true);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.That(view.IsExpanded, Is.False, "Reactivating the checklist must respect the explicit dismissal.");
         }
         finally
         {
