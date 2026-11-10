@@ -1,0 +1,253 @@
+{
+  "startFrame": 1,
+  "endFrame": 78,
+  "sequences": [
+    {
+      "down": "S",
+      "up": "W",
+      "steps": [
+        {
+          "frame": 14,
+          "key": "S",
+          "expected": "ScreenMode",
+          "selected": "Button",
+          "selectedRow": "ScreenMode",
+          "activeBorders": [
+            {
+              "row": "ScreenMode",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 19,
+          "key": "S",
+          "expected": "QualityLevel",
+          "selected": "Button",
+          "selectedRow": "QualityLevel",
+          "activeBorders": [
+            {
+              "row": "QualityLevel",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 23,
+          "key": "S",
+          "expected": "Brightness",
+          "selected": "Slider",
+          "selectedRow": "Brightness",
+          "activeBorders": [
+            {
+              "row": "Brightness",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 27,
+          "key": "S",
+          "expected": "FrameRateLimit",
+          "selected": "Button",
+          "selectedRow": "FrameRateLimit",
+          "activeBorders": [
+            {
+              "row": "FrameRateLimit",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 30,
+          "key": "W",
+          "expected": "Brightness",
+          "selected": "Slider",
+          "selectedRow": "Brightness",
+          "activeBorders": [
+            {
+              "row": "Brightness",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 33,
+          "key": "W",
+          "expected": "QualityLevel",
+          "selected": "Button",
+          "selectedRow": "QualityLevel",
+          "activeBorders": [
+            {
+              "row": "QualityLevel",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 36,
+          "key": "W",
+          "expected": "ScreenMode",
+          "selected": "Button",
+          "selectedRow": "ScreenMode",
+          "activeBorders": [
+            {
+              "row": "ScreenMode",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "down": "DownArrow",
+      "up": "UpArrow",
+      "steps": [
+        {
+          "frame": 41,
+          "key": "DownArrow",
+          "expected": "ScreenMode",
+          "selected": "Button",
+          "selectedRow": "ScreenMode",
+          "activeBorders": [
+            {
+              "row": "ScreenMode",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 44,
+          "key": "DownArrow",
+          "expected": "QualityLevel",
+          "selected": "Button",
+          "selectedRow": "QualityLevel",
+          "activeBorders": [
+            {
+              "row": "QualityLevel",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 47,
+          "key": "DownArrow",
+          "expected": "Brightness",
+          "selected": "Slider",
+          "selectedRow": "Brightness",
+          "activeBorders": [
+            {
+              "row": "Brightness",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 51,
+          "key": "DownArrow",
+          "expected": "FrameRateLimit",
+          "selected": "Button",
+          "selectedRow": "FrameRateLimit",
+          "activeBorders": [
+            {
+              "row": "FrameRateLimit",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 54,
+          "key": "UpArrow",
+          "expected": "Brightness",
+          "selected": "Slider",
+          "selectedRow": "Brightness",
+          "activeBorders": [
+            {
+              "row": "Brightness",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 57,
+          "key": "UpArrow",
+          "expected": "QualityLevel",
+          "selected": "Button",
+          "selectedRow": "QualityLevel",
+          "activeBorders": [
+            {
+              "row": "QualityLevel",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        },
+        {
+          "frame": 60,
+          "key": "UpArrow",
+          "expected": "ScreenMode",
+          "selected": "Button",
+          "selectedRow": "ScreenMode",
+          "activeBorders": [
+            {
+              "row": "ScreenMode",
+              "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "blankRowClick": {
+    "foundBlankTarget": true,
+    "screen": "(587.94, 547.50)",
+    "hit": "Background",
+    "pointerDownHandler": "SelectElement - 그래픽 품질",
+    "pointerUpHandler": null,
+    "pointerClickHandler": null,
+    "before": {
+      "frame": 61,
+      "key": "None",
+      "expected": "QualityLevel",
+      "selected": "Button",
+      "selectedRow": "ScreenMode",
+      "activeBorders": [
+        {
+          "row": "ScreenMode",
+          "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+        }
+      ]
+    },
+    "after": {
+      "frame": 63,
+      "key": "None",
+      "expected": "QualityLevel",
+      "selected": "Button",
+      "selectedRow": "QualityLevel",
+      "activeBorders": [
+        {
+          "row": "QualityLevel",
+          "color": "RGBA(1.000, 0.525, 0.000, 1.000)"
+        }
+      ]
+    },
+    "settingsUnchanged": true
+  },
+  "submit": {
+    "key": "Enter",
+    "before": 1,
+    "after": 0,
+    "previewEvents": 1
+  },
+  "sliderInput": {
+    "before": 1.0,
+    "afterLeft": 0.9,
+    "afterRight": 1.0,
+    "previewEvents": 2
+  },
+  "inputModule": "InputSystemUIInputModule",
+  "defaultActions": "DefaultInputActions",
+  "moveActionEnabled": true,
+  "currentUnchanged": true,
+  "playerPrefsUnchanged": true,
+  "method": "Real settings prefab, isolated in-memory settings and EventSystem with InputSystemUIInputModule default actions. Keyboard events were queued to a temporary InputSystem Keyboard and processed by actual Play frames; pointer press events used the real GraphicRaycaster hit and ExecuteEvents hierarchy."
+}

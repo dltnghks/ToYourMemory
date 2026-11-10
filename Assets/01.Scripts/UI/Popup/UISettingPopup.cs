@@ -24,7 +24,6 @@ public sealed class UISettingPopup : UIPopupBase
 
     private SettingCategory currentCategory;
     private bool initialized;
-    private GameObject currentKeyboardSelectedObject;
     private UnityEngine.UI.Image currentKeyboardHighlight;
     private Transform highlightedOptionRoot;
     private Transform highlightedOptionParent;
@@ -55,8 +54,6 @@ public sealed class UISettingPopup : UIPopupBase
         BindTabs();
         BindButtons();
         ShowCategory(currentCategory);
-        ClearPopupSelection();
-        ClearKeyboardHighlight();
     }
 
     private void OnDisable()
@@ -73,11 +70,8 @@ public sealed class UISettingPopup : UIPopupBase
             return;
         }
 
+        MaintainMouseInputTarget();
         HandleKeyboardInput();
-        if (IsOpen)
-        {
-            RefreshKeyboardHighlight();
-        }
     }
 
     protected override void OnShow()
@@ -97,8 +91,6 @@ public sealed class UISettingPopup : UIPopupBase
         BindTabs();
         BindButtons();
         ShowCategory(currentCategory);
-        ClearPopupSelection();
-        ClearKeyboardHighlight();
     }
 
     protected override void OnHide()
@@ -116,6 +108,7 @@ public sealed class UISettingPopup : UIPopupBase
         confirmButton = confirmButton != null ? confirmButton : FindChildComponent<Button>("ConfirmButton");
         resetButton = resetButton != null ? resetButton : FindChildComponent<Button>("ResetButton");
         resetButton = resetButton != null ? resetButton : FindChildComponent<Button>("ReturnButton");
+        ConfigureMouseSelection();
     }
 
     private T FindChildComponent<T>(string childName) where T : Component
@@ -176,6 +169,7 @@ public sealed class UISettingPopup : UIPopupBase
         UpdateTitle(category);
         UpdateTabs(category);
         UpdatePages(category);
+        FocusMouseInputTarget();
     }
 
     private void UpdateTitle(SettingCategory category)
@@ -228,200 +222,63 @@ public sealed class UISettingPopup : UIPopupBase
         }
     }
 
-    private void SelectFirstPageControl(SettingPageView selectedPage)
+    private void ConfigureMouseSelection()
     {
-        if (selectedPage == null || EventSystem.current == null)
+        foreach (Selectable control in GetComponentsInChildren<Selectable>(true))
         {
-            return;
+            control.navigation = new Navigation { mode = Navigation.Mode.None };
         }
-
-        Selectable selectable = selectedPage.GetFirstSelectable();
-        if (selectable == null)
+        foreach (MonoBehaviour component in GetComponentsInChildren<MonoBehaviour>(true))
         {
-            return;
+            if (!(component is SettingChoiceOption) && !(component is SettingSliderOption) &&
+                !(component is SettingToggleOption))
+            {
+                continue;
+            }
+            SettingOptionFocus row = component.GetComponent<SettingOptionFocus>();
+            if (row == null)
+            {
+                row = component.gameObject.AddComponent<SettingOptionFocus>();
+            }
+            row.Initialize(this);
         }
-
-        EventSystem.current.SetSelectedGameObject(selectable.gameObject);
     }
 
     private void HandleKeyboardInput()
     {
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || EventSystem.current == null)
-        {
-            return;
-        }
-
-        if (keyboard.escapeKey.wasPressedThisFrame)
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {
             CloseWithCancelSound();
-            return;
-        }
-
-        if (TryGetNavigationDirection(keyboard, out Vector2 direction))
-        {
-            MoveSelection(direction);
-        }
-
-        if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
-        {
-            SubmitSelection();
         }
     }
 
-    private bool TryGetNavigationDirection(Keyboard keyboard, out Vector2 direction)
+    private void FocusMouseInputTarget()
     {
-        if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame)
+        if (IsOpen && EventSystem.current != null)
         {
-            direction = Vector2.up;
-            return true;
+            // A non-interactive target prevents keyboard events reaching the UI underneath the popup.
+            EventSystem.current.SetSelectedGameObject(gameObject);
         }
-
-        if (keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame)
-        {
-            direction = Vector2.down;
-            return true;
-        }
-
-        if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame)
-        {
-            direction = Vector2.left;
-            return true;
-        }
-
-        if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame)
-        {
-            direction = Vector2.right;
-            return true;
-        }
-
-        direction = Vector2.zero;
-        return false;
     }
 
-    private void MoveSelection(Vector2 direction)
+    private void MaintainMouseInputTarget()
     {
         EventSystem eventSystem = EventSystem.current;
-        if (eventSystem == null)
+        if (eventSystem == null || IsTransitioning || (Manager != null && Manager.TopPopup != this))
         {
             return;
         }
-
-        GameObject selectedObject = eventSystem.currentSelectedGameObject;
-        if (selectedObject == null || !selectedObject.transform.IsChildOf(transform))
+        GameObject selected = eventSystem.currentSelectedGameObject;
+        if (selected == null || !selected.activeInHierarchy || selected.transform.IsChildOf(transform))
         {
-            SelectFirstPageControl(GetCurrentPage());
-            return;
+            FocusMouseInputTarget();
         }
-
-        Selectable current = selectedObject.GetComponent<Selectable>();
-        if (current == null)
-        {
-            return;
-        }
-
-        Selectable next = GetNextSelectable(current, direction);
-        if (next == null || !next.gameObject.activeInHierarchy || !next.IsInteractable())
-        {
-            return;
-        }
-
-        eventSystem.SetSelectedGameObject(next.gameObject);
-        PlayUiSound(selectSoundId);
-    }
-
-    private Selectable GetNextSelectable(Selectable current, Vector2 direction)
-    {
-        if (direction == Vector2.up)
-        {
-            return current.FindSelectableOnUp();
-        }
-
-        if (direction == Vector2.down)
-        {
-            return current.FindSelectableOnDown();
-        }
-
-        if (direction == Vector2.left)
-        {
-            return current.FindSelectableOnLeft();
-        }
-
-        if (direction == Vector2.right)
-        {
-            return current.FindSelectableOnRight();
-        }
-
-        return null;
-    }
-
-    private void SubmitSelection()
-    {
-        EventSystem eventSystem = EventSystem.current;
-        GameObject selectedObject = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
-        if (selectedObject == null || !selectedObject.transform.IsChildOf(transform))
-        {
-            return;
-        }
-
-        Button button = selectedObject.GetComponent<Button>();
-        if (button == null || !button.IsInteractable())
-        {
-            return;
-        }
-
-        button.onClick.Invoke();
-    }
-
-    private SettingPageView GetCurrentPage()
-    {
-        if (pages == null)
-        {
-            return null;
-        }
-
-        foreach (SettingPageView page in pages)
-        {
-            if (page != null && page.Category == currentCategory)
-            {
-                return page;
-            }
-        }
-
-        return null;
-    }
-
-    private void RefreshKeyboardHighlight()
-    {
-        EventSystem eventSystem = EventSystem.current;
-        GameObject selectedObject = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
-        if (selectedObject == currentKeyboardSelectedObject)
-        {
-            return;
-        }
-
-        ClearKeyboardHighlight();
-        currentKeyboardSelectedObject = selectedObject;
-
-        if (selectedObject == null || !selectedObject.transform.IsChildOf(transform))
-        {
-            return;
-        }
-
-        Graphic highlightGraphic = FindHighlightGraphic(selectedObject);
-        if (highlightGraphic == null)
-        {
-            return;
-        }
-
-        SetOptionHighlight(highlightGraphic);
     }
 
     public void HighlightOption(Component option)
     {
         ClearKeyboardHighlight();
-        currentKeyboardSelectedObject = EventSystem.current != null
-            ? EventSystem.current.currentSelectedGameObject : null;
 
         Transform optionRoot = option != null ? FindOptionRoot(option.transform) : null;
         if (optionRoot == null || !optionRoot.gameObject.activeInHierarchy)
@@ -475,7 +332,6 @@ public sealed class UISettingPopup : UIPopupBase
         highlightedOptionParent = null;
         highlightedOptionSiblingIndex = -1;
         currentKeyboardHighlight = null;
-        currentKeyboardSelectedObject = null;
     }
 
     private void ClearPopupSelection()
@@ -491,23 +347,6 @@ public sealed class UISettingPopup : UIPopupBase
         {
             eventSystem.SetSelectedGameObject(null);
         }
-    }
-
-    private Graphic FindHighlightGraphic(GameObject selectedObject)
-    {
-        if (!selectedObject.activeInHierarchy)
-        {
-            return null;
-        }
-
-        Selectable selectable = selectedObject.GetComponent<Selectable>();
-        if (selectable == null || !selectable.IsInteractable())
-        {
-            return null;
-        }
-
-        Transform optionRoot = FindOptionRoot(selectedObject.transform);
-        return optionRoot != null ? FindChildGraphic(optionRoot, "Background") : null;
     }
 
     private Transform FindOptionRoot(Transform selectedTransform)
@@ -558,7 +397,7 @@ public sealed class UISettingPopup : UIPopupBase
         settingsManager.ResetWorkingToDefaults();
         SettingsPopupBindings.Bind(this, settingsManager.Working);
         ClearKeyboardHighlight();
-        ClearPopupSelection();
+        FocusMouseInputTarget();
     }
 
     private void CloseWithCancelSound()
