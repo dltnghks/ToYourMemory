@@ -934,7 +934,7 @@ public sealed class HintChecklistTests
     }
 
     [Test]
-    public void AutoHint_UsesAppliedValues_AndKeepsChecksPendingWhileHidden()
+    public void AutoHint_PreviewsValues_AndKeepsChecksPendingWhileHidden()
     {
         InGameMenu menu = CreateMenu(out HintChecklist view);
         Assert.That(view.gameObject.activeSelf, Is.False);
@@ -944,8 +944,9 @@ public sealed class HintChecklistTests
         Assert.That(view.gameObject.activeSelf, Is.False);
         Assert.That(settings.Current.Game.AutoHint, Is.False);
         Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.False);
-        settings.Current.Game.AutoHint = true;
-        NotifySettingsApplied();
+        settings.PreviewSettings();
+        Assert.That(settings.Current.Game.AutoHint, Is.False);
+        Assert.That(settings.Runtime.Game.AutoHint, Is.True);
         Assert.That(view.gameObject.activeInHierarchy, Is.True);
         Assert.That(view.IsExpanded, Is.False);
         Assert.That(flow.WasChecklistEntryPresented(definition, definition.Pages[0].Entries[1]), Is.False);

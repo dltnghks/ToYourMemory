@@ -9,10 +9,12 @@ public sealed class SettingsManager : MonoBehaviour
 
     private SettingsData currentSettings;
     private SettingsData workingSettings;
+    private SettingsData previewSettings;
     private bool initialized;
     private Image brightnessOverlay;
 
     public event Action SettingsApplied;
+    public event Action SettingsPreviewed;
     public event Action WorkingSettingsChanged;
 
     public SettingsData Current
@@ -30,6 +32,15 @@ public sealed class SettingsManager : MonoBehaviour
         {
             EnsureInitialized();
             return workingSettings;
+        }
+    }
+
+    public SettingsData Runtime
+    {
+        get
+        {
+            EnsureInitialized();
+            return previewSettings ?? currentSettings;
         }
     }
 
@@ -68,7 +79,7 @@ public sealed class SettingsManager : MonoBehaviour
     {
         EnsureInitialized();
         workingSettings = currentSettings.Clone();
-        PreviewAudioSettings();
+        PreviewSettings();
         WorkingSettingsChanged?.Invoke();
         return workingSettings;
     }
@@ -78,6 +89,7 @@ public sealed class SettingsManager : MonoBehaviour
         EnsureInitialized();
         workingSettings.Sanitize();
         currentSettings = workingSettings.Clone();
+        previewSettings = null;
         Save();
         ApplyRuntimeSettings();
         SettingsApplied?.Invoke();
@@ -87,7 +99,7 @@ public sealed class SettingsManager : MonoBehaviour
     {
         EnsureInitialized();
         workingSettings = currentSettings.Clone();
-        PreviewAudioSettings();
+        PreviewSettings();
         WorkingSettingsChanged?.Invoke();
     }
 
@@ -95,7 +107,7 @@ public sealed class SettingsManager : MonoBehaviour
     {
         EnsureInitialized();
         workingSettings = SettingsData.CreateDefault();
-        PreviewAudioSettings();
+        PreviewSettings();
         WorkingSettingsChanged?.Invoke();
     }
 
@@ -103,6 +115,7 @@ public sealed class SettingsManager : MonoBehaviour
     {
         currentSettings = LoadSettings();
         workingSettings = currentSettings.Clone();
+        previewSettings = null;
         initialized = true;
         ApplyRuntimeSettings();
         SettingsApplied?.Invoke();
@@ -112,14 +125,14 @@ public sealed class SettingsManager : MonoBehaviour
     public void ApplyRuntimeSettings()
     {
         EnsureInitialized();
+        SettingsData settings = Runtime;
+        ApplyAudioSettings(settings.Audio);
         if (!Application.isPlaying)
         {
             return;
         }
 
-        ApplyAudioSettings(currentSettings.Audio);
-
-        GraphicsSettingsData graphics = currentSettings.Graphics;
+        GraphicsSettingsData graphics = settings.Graphics;
         if (graphics.QualityLevel >= 0)
         {
             int qualityLevel = SettingsBindingCatalog.GetRuntimeQualityLevel(graphics.QualityLevel);
@@ -139,10 +152,24 @@ public sealed class SettingsManager : MonoBehaviour
                 ? FullScreenMode.Windowed
                 : graphics.ScreenMode == GameScreenMode.BorderlessWindow
                     ? FullScreenMode.FullScreenWindow : FullScreenMode.ExclusiveFullScreen;
-            Screen.SetResolution(graphics.ResolutionWidth, graphics.ResolutionHeight, mode);
+            if (Screen.width != graphics.ResolutionWidth || Screen.height != graphics.ResolutionHeight ||
+                Screen.fullScreenMode != mode)
+            {
+                Screen.SetResolution(graphics.ResolutionWidth, graphics.ResolutionHeight, mode);
+            }
         }
 
         ApplyBrightness(graphics.Brightness);
+    }
+
+    public void PreviewSettings()
+    {
+        EnsureInitialized();
+        workingSettings.Sanitize();
+        // Keep live consumers isolated from edits made by stale or rebound UI callbacks.
+        previewSettings = workingSettings.Clone();
+        ApplyRuntimeSettings();
+        SettingsPreviewed?.Invoke();
     }
 
     public void PreviewAudioSettings()

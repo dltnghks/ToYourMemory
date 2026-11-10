@@ -30,7 +30,7 @@ public sealed class SettingsAudioPreviewTests
         capturedPreferences = false;
         servicesObject = null;
         popupObject = null;
-        // These checks exercise the audio-only preview without applying graphics settings.
+        // The stopped Editor previews audio without applying native graphics settings.
         Assert.IsFalse(Application.isPlaying, "Run this fixture in the stopped Editor.");
         hadSavedSettings = PlayerPrefs.HasKey(PreferencesKey);
         savedSettings = PlayerPrefs.GetString(PreferencesKey, string.Empty);
@@ -199,7 +199,7 @@ public sealed class SettingsAudioPreviewTests
     }
 
     [Test]
-    public void NonAudioSlider_DoesNotApplyPendingAudioOrGraphics()
+    public void NonAudioSlider_PreviewsPendingAudioWithoutApplyingEditorGraphics()
     {
         settings.Working.Audio.MasterVolume = 0.15f;
         int quality = QualitySettings.GetQualityLevel();
@@ -211,7 +211,7 @@ public sealed class SettingsAudioPreviewTests
         GetSlider(SettingOptionId.MouseSensitivity).value = 0.35f;
 
         Assert.That(settings.Working.Control.MouseSensitivity, Is.EqualTo(0.35f));
-        Assert.That(audio.MasterVolume, Is.EqualTo(0.6f));
+        Assert.That(audio.MasterVolume, Is.EqualTo(0.15f));
         Assert.That(QualitySettings.GetQualityLevel(), Is.EqualTo(quality));
         Assert.That(QualitySettings.vSyncCount, Is.EqualTo(vSync));
         Assert.That(Application.targetFrameRate, Is.EqualTo(targetFrameRate));

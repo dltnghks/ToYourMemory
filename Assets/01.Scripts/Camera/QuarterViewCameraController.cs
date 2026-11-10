@@ -97,7 +97,7 @@ public sealed class QuarterViewCameraController : MonoBehaviour
     public void AdjustZoom(float steps)
     {
         SettingsManager settings = GameServices.Settings;
-        float speed = settings != null ? settings.Current.Control.CameraZoomSpeed : 1f;
+        float speed = settings != null ? settings.Runtime.Control.CameraZoomSpeed : 1f;
         float baseDistance = Mathf.Max(0.01f, fixedCameraDistance);
         zoomDistance = Mathf.Clamp(zoomDistance - steps * Mathf.Lerp(0.1f, 0.5f, speed),
             baseDistance * 0.5f, baseDistance * 2f);

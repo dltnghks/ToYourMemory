@@ -191,6 +191,7 @@ public sealed class InGameMenu : UIBase
         if (settingsManager != null)
         {
             settingsManager.SettingsApplied += RefreshHintVisibility;
+            settingsManager.SettingsPreviewed += RefreshHintVisibility;
         }
     }
 
@@ -199,13 +200,14 @@ public sealed class InGameMenu : UIBase
         if (settingsManager != null)
         {
             settingsManager.SettingsApplied -= RefreshHintVisibility;
+            settingsManager.SettingsPreviewed -= RefreshHintVisibility;
         }
         settingsManager = null;
     }
 
     private void RefreshHintVisibility()
     {
-        bool showHint = settingsManager == null || settingsManager.Current.Game.AutoHint;
+        bool showHint = settingsManager == null || settingsManager.Runtime.Game.AutoHint;
         hintChecklist?.ConfigureChapter(hintChapterId, showHint);
     }
 

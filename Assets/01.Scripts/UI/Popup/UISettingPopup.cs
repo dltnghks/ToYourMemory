@@ -575,6 +575,14 @@ public sealed class UISettingPopup : UIPopupBase
         }
     }
 
+    public void PreviewSettings()
+    {
+        if (isEditingSettings && settingsManager != null)
+        {
+            settingsManager.PreviewSettings();
+        }
+    }
+
     private void ApplySettingsEdit()
     {
         if (!isEditingSettings)

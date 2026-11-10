@@ -177,7 +177,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         Vector2 delta = mouse.delta.ReadValue();
         SettingsManager settings = GameServices.Settings;
         float sensitivity = settings != null
-            ? Mathf.Lerp(0.1f, 1f, settings.Current.Control.MouseSensitivity)
+            ? Mathf.Lerp(0.1f, 1f, settings.Runtime.Control.MouseSensitivity)
             : 1f;
         orbitYaw = Mathf.Repeat(orbitYaw + delta.x * orbitSensitivity.x * sensitivity, 360f);
         float verticalDirection = invertVerticalLook ? 1f : -1f;
@@ -342,7 +342,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         }
 
         SettingsManager settings = GameServices.Settings;
-        float speed = settings != null ? settings.Current.Control.CameraZoomSpeed : 1f;
+        float speed = settings != null ? settings.Runtime.Control.CameraZoomSpeed : 1f;
         zoomDistance = Mathf.Clamp(zoomDistance - steps * Mathf.Lerp(0.05f, 0.25f, speed),
             minimumDistance, maximumDistance);
     }

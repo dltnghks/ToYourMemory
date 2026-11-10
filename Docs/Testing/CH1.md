@@ -243,3 +243,17 @@ Figma 초기 점검 3번의 남은 강조 표시를 수정했다. 실제 시작 
 - 검증 중에만 runInBackground를 켜고 빈 씬의 전용 코어 및 격리 서비스를 사용했다. 소유 마커가 있는 Play 세션만 종료했다. 복원 명령 직후 원래 `Title` 씬을 확인했으며, 최종 읽기 점검 시에는 `Chap_01` 씬 1개·Play 정지·미저장 변경 없음이었다. 실제 SAVE 폴더는 검증 전후 파일 0개로 유지됐다. 새 Console 오류는 없었고 독립 코드 검수에서 필수 수정 결함은 발견되지 않았다.
 
 검사 원본·기존 구성 비교·화면과 관찰값은 `Artifacts/Diagnostics/curtain-drag-2026-11-10/`에 보관한다. 다음 체크리스트는 힌트 설정을 바꾼 즉시 현재 화면에 반영하는 동작이다.
+
+## 전체 활성 설정 즉시 반영 — 2026-11-10
+
+커튼 드래그는 `a315198d`로 커밋했다. 이어 Figma 17번의 힌트 즉시 반영을 사용자의 요청에 따라 현재 활성 옵션 12개 전체로 확장했다. `SettingsManager.Runtime`은 편집값의 미리보기 스냅샷을 제공하고, 모든 choice/slider/toggle 변경이 `PreviewSettings()`를 호출한다. 카메라 감도·줌, 대사 속도·글자 크기, 자동 힌트는 이 값을 읽으며 인게임 메뉴는 `SettingsPreviewed`에도 반응한다. 음량과 그래픽은 공통 런타임 적용 경로에서 즉시 반영한다. 품질과 화면 모드는 현재 상태를 비교한 뒤 변경한다.
+
+`Current`와 저장값은 편집 중 유지하고 기존 닫기 경로에서 한 번만 저장한다. 초기화는 기본값 미리보기와 재바인딩, Cancel은 마지막 적용값으로 복원을 수행한다. 미리보기는 Working의 복제본이므로 오래된 UI 콜백이 수정한 객체를 직접 읽지 않는다. 언어·자막·음향 효과 시각화·번쩍임 억제의 비활성 상태, 프리팹 구성과 안내 문구는 유지한다.
+
+- Unity 6000.4.2f1에서 컴파일 오류 없음. 최종 Edit Mode 검사 47개 통과: `SettingsRuntimePreviewTests` 5개, `SettingsAudioPreviewTests` 11개, `SettingsTests` 13개와 같은 이름 필터에 포함된 `SoundPlaybackSettingsTests` 10개, `SettingsBindingCatalogTests` 4개, `HintChecklistTests.AutoHint_` 4개. 실제 프리팹의 활성 12개 옵션, 저장 없는 미리보기·초기화·취소·닫기 1회 적용·재열기·오래된 바인딩 격리·인게임 체크리스트 OFF/ON을 확인했다. Test Runner 원본을 복사하고 매번 SHA-256을 대조했다.
+- 최초 힌트 검사 4개 중 1개는 BeginEdit 이후 Current를 직접 변경하고 적용 이벤트만 보내는 이전 계약을 전제해 실패했다. 해당 검사를 실제 PreviewSettings 경로로 바꿔 Current가 그대로인 상태에서 Runtime과 체크리스트가 갱신되는지 확인했고 최종 4개가 통과했다. 최초 실패와 최종 통과 원본을 각각 보관했다.
+- 격리 Play Mode에서 실제 설정 팝업 프리팹과 메모리 설정을 사용했다. 버튼 onClick/Slider value 콜백으로 12개 옵션을 조작했고 창이 열린 상태에서 미리보기 이벤트 15회·적용 이벤트 0회, Current/PlayerPrefs 불변을 확인했다. 품질 High→Low의 실제 인덱스는 3→1, FPS 제한 120→30과 vSync 0, 밝기 0.4에서 Overlay alpha 0.36·raycastTarget false, 음량 채널 0.25/0.35/0.45가 즉시 반영됐다. 1920×1080의 5개 페이지와 밝기 화면 6장을 시각 검수했다. 밝기 화면은 Screen Space Overlay가 카메라 RenderTexture에 담기지 않아 캡처 순간에만 같은 Overlay를 진단 카메라 Canvas로 렌더하고 원복했다.
+- 이 Play 진단은 합성 UI 콜백과 오디오 채널 전달값 검사이며 물리 입력·실청취·실제 카메라 조작·대사 읽기 체감 검증은 아니다. 화면 모드는 Runtime 값까지 확인했으며 OS의 실제 창/전체 화면 전환은 기존 Editor 차단 조건 때문에 Player 빌드에서 확인해야 한다. OS가 해상도를 보정하면 후속 변경 시 화면 설정을 재요청할 수 있다. 이번에 Player 빌드는 실행하지 않았다.
+- 전용 빈 씬·격리 서비스로 검증한 뒤 소유한 세션만 종료하고 원래 `Chap_01` 씬 1개를 미저장 변경 없이 복원했다. 품질·vSync·FPS·runInBackground·설정 PlayerPrefs도 검증 전 값과 같았다. 검증 시작 시 이미 있던 SAVE 두 파일의 개수·길이·SHA-256은 그대로다. 최초 저장 비교는 과거의 빈 폴더 전제를 잘못 사용해 false를 기록했으며, 실제 사전 스냅샷의 파일을 대조하는 검사로 다시 계산했다. 초기 결과도 보관했다. 새 Console 오류는 없었고 독립 정적 검수에서 필수 수정 결함은 발견되지 않았다.
+
+검사 원본·Play 관찰값·화면·저장 비교는 `Artifacts/Diagnostics/settings-preview-2026-11-10/`에 보관한다. 다음 체크리스트는 설정 옵션의 클릭·W/S 중간 행 탐색과 선택 표시다.

@@ -231,7 +231,7 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
         ResetProgressTracking();
     }
 
-    private bool AutomaticHintsEnabled => GameServices.Settings == null || GameServices.Settings.Current.Game.AutoHint;
+    private bool AutomaticHintsEnabled => GameServices.Settings == null || GameServices.Settings.Runtime.Game.AutoHint;
 
     private bool CanPresentCompletions()
     {
