@@ -1,0 +1,118 @@
+{
+  "status": "completed",
+  "duration": 0.45,
+  "summary": {
+    "total": 15,
+    "passed": 10,
+    "failed": 5,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "PuzzlePickupCompletionTests.AutomaticReward_CompletesAfterGrantingItemsWithoutAdditionalPickupUI(\"DeskLock\")",
+      "Status": "Failed",
+      "Duration": 0.0315148,
+      "Message": "  Expected: AfterItemPickup\r\n  But was:  WhenSolved\r\n",
+      "StackTrace": "at PuzzlePickupCompletionTests.ConfigureAutomaticReward (System.String puzzleName) [0x00021] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\PuzzlePickupCompletionTests.cs:333\r\nat PuzzlePickupCompletionTests.AutomaticReward_CompletesAfterGrantingItemsWithoutAdditionalPickupUI (System.String puzzleName) [0x00000] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\PuzzlePickupCompletionTests.cs:285\r\n"
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.AutomaticReward_CompletesAfterGrantingItemsWithoutAdditionalPickupUI(\"Ladder\")",
+      "Status": "Failed",
+      "Duration": 0.0013094,
+      "Message": "  Expected: AfterItemPickup\r\n  But was:  WhenSolved\r\n",
+      "StackTrace": "at PuzzlePickupCompletionTests.ConfigureAutomaticReward (System.String puzzleName) [0x00021] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\PuzzlePickupCompletionTests.cs:333\r\nat PuzzlePickupCompletionTests.AutomaticReward_CompletesAfterGrantingItemsWithoutAdditionalPickupUI (System.String puzzleName) [0x00000] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\PuzzlePickupCompletionTests.cs:285\r\n"
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.AutomaticReward_CompletesAfterGrantingItemsWithoutAdditionalPickupUI(\"Repair\")",
+      "Status": "Failed",
+      "Duration": 0.0173149,
+      "Message": "  Expected: AfterItemPickup\r\n  But was:  WhenSolved\r\n",
+      "StackTrace": "at PuzzlePickupCompletionTests.ConfigureAutomaticReward (System.String puzzleName) [0x00021] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\PuzzlePickupCompletionTests.cs:333\r\nat PuzzlePickupCompletionTests.AutomaticReward_CompletesAfterGrantingItemsWithoutAdditionalPickupUI (System.String puzzleName) [0x00000] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\PuzzlePickupCompletionTests.cs:285\r\n"
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.BlockedAutomaticReward_DoesNotPartiallyGrantOrCompleteAndCanRetry",
+      "Status": "Failed",
+      "Duration": 0.0013489,
+      "Message": "  Expected: AfterItemPickup\r\n  But was:  WhenSolved\r\n",
+      "StackTrace": "at PuzzlePickupCompletionTests.ConfigureAutomaticReward (System.String puzzleName) [0x00021] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\PuzzlePickupCompletionTests.cs:333\r\nat PuzzlePickupCompletionTests.BlockedAutomaticReward_DoesNotPartiallyGrantOrCompleteAndCanRetry () [0x00000] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\PuzzlePickupCompletionTests.cs:311\r\n"
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.ConfiguredPuzzle_RestoresPendingPickupAndCompletesAfterReceivingItsItems(\"Clutter\")",
+      "Status": "Passed",
+      "Duration": 0.1400559,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.CurtainConfiguration_WaitsForItsDusterAndClosesOnSuccess",
+      "Status": "Passed",
+      "Duration": 0.0011431,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.DefaultCompletionTiming_StillCompletesWhenSolved",
+      "Status": "Passed",
+      "Duration": 0.0006801,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.EveryPuzzleWithItems_HasAReachableDeferredPickup",
+      "Status": "Failed",
+      "Duration": 0.0104725,
+      "Message": "  attic_curtains\r\n  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at PuzzlePickupCompletionTests.EveryPuzzleWithItems_HasAReachableDeferredPickup () [0x00079] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\PuzzlePickupCompletionTests.cs:363\r\n"
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.FullInventory_DoesNotCompleteOrHideThePickup",
+      "Status": "Passed",
+      "Duration": 0.0009783,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.PickupBeforeSolving_DoesNotGrantOrComplete",
+      "Status": "Passed",
+      "Duration": 0.0004665,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.RewardPickup_GrantsOnceBeforeCompleting",
+      "Status": "Passed",
+      "Duration": 0.0024385,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.SolvedCurtain_CompletesTheLightingChecklistBeforeTheDusterEntry",
+      "Status": "Passed",
+      "Duration": 0.0007722,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.SolvedCurtain_ReopensFullyOpenAndRemembersItsSavedState",
+      "Status": "Passed",
+      "Duration": 0.0254379,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.Solving_EnablesPickupWithoutPublishingCompletion",
+      "Status": "Passed",
+      "Duration": 0.0010091,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzlePickupCompletionTests.SuccessfulPickup_CompletesOnceAndClosesThePuzzle",
+      "Status": "Passed",
+      "Duration": 0.0010528,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}
