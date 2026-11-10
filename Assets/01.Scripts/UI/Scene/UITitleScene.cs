@@ -34,8 +34,10 @@ public sealed class UITitleScene : UISceneBase
     [SerializeField] private TMP_Text albumText;
     [SerializeField] private TMP_Text optionText;
     [SerializeField] private TMP_Text exitText;
+    [SerializeField] private Color disabledTextColor = new Color(0.5f, 0.5f, 0.5f, 1f);
 
     private ButtonSelection[] buttonSelections;
+    private ButtonSelection loadSelection;
     private GameObject currentSelectedObject;
 
     private void OnEnable()
@@ -99,13 +101,14 @@ public sealed class UITitleScene : UISceneBase
             return;
         }
 
+        loadSelection = new ButtonSelection(loadButton, loadSelectIcon, loadText, disabledTextColor);
         buttonSelections = new[]
         {
-            new ButtonSelection(gameStartButton, gameStartSelectIcon, gameStartText),
-            new ButtonSelection(loadButton, loadSelectIcon, loadText),
-            new ButtonSelection(albumButton, albumSelectIcon, albumText),
-            new ButtonSelection(optionButton, optionSelectIcon, optionText),
-            new ButtonSelection(exitButton, exitSelectIcon, exitText)
+            new ButtonSelection(gameStartButton, gameStartSelectIcon, gameStartText, disabledTextColor),
+            loadSelection,
+            new ButtonSelection(albumButton, albumSelectIcon, albumText, disabledTextColor),
+            new ButtonSelection(optionButton, optionSelectIcon, optionText, disabledTextColor),
+            new ButtonSelection(exitButton, exitSelectIcon, exitText, disabledTextColor)
         };
     }
 
@@ -261,14 +264,30 @@ public sealed class UITitleScene : UISceneBase
     private async void OnClickLoad()
     {
         SaveManager save = GameServices.Save;
-        if (save == null) { return; }
+        if (loadButton == null || !loadButton.IsActive() || !loadButton.IsInteractable() ||
+            save == null || save.IsBusy || save.GetLatestSave() == null)
+        {
+            return;
+        }
         SaveResult result = await save.LoadLatestAsync();
         if (!result.Success) { EventBus.Publish(new InteractionBlockedEvent(result.Message)); }
     }
 
     private void RefreshLoadAvailability()
     {
-        if (loadButton != null) { loadButton.interactable = GameServices.Save != null && !GameServices.Save.IsBusy && GameServices.Save.GetLatestSave() != null; }
+        InitializeButtonSelections();
+        SaveManager save = GameServices.Save;
+        bool available = save != null && !save.IsBusy && save.GetLatestSave() != null;
+        if (loadButton != null)
+        {
+            loadButton.interactable = available;
+        }
+        foreach (ButtonSelection selection in buttonSelections)
+        {
+            selection.RefreshNavigation(available ? null : loadSelection);
+        }
+        SelectDefaultButton();
+        RefreshSelection();
     }
 
     private void HandleSaveCompleted(SaveResult result) => RefreshLoadAvailability();
@@ -361,18 +380,47 @@ public sealed class UITitleScene : UISceneBase
         private readonly GameObject selectIcon;
         private readonly TMP_Text text;
         private readonly Color normalTextColor;
+        private readonly Color disabledTextColor;
+        private readonly Navigation normalNavigation;
 
-        public ButtonSelection(Button button, GameObject selectIcon, TMP_Text text)
+        public ButtonSelection(Button button, GameObject selectIcon, TMP_Text text, Color disabledTextColor)
         {
             this.button = button;
             this.selectIcon = selectIcon;
             this.text = text;
             normalTextColor = text != null ? text.color : Color.white;
+            this.disabledTextColor = disabledTextColor;
+            normalNavigation = button != null ? button.navigation : default;
         }
 
         public bool IsButton(GameObject selectedObject)
         {
-            return button != null && button.gameObject == selectedObject;
+            return button != null && button.IsActive() && button.interactable && button.gameObject == selectedObject;
+        }
+
+        public void RefreshNavigation(ButtonSelection unavailable)
+        {
+            if (button == null)
+            {
+                return;
+            }
+            Navigation navigation = normalNavigation;
+            if (unavailable != null && unavailable.button != null)
+            {
+                if (navigation.selectOnUp == unavailable.button)
+                {
+                    navigation.selectOnUp = unavailable.normalNavigation.selectOnUp;
+                }
+                if (navigation.selectOnDown == unavailable.button)
+                {
+                    navigation.selectOnDown = unavailable.normalNavigation.selectOnDown;
+                }
+                if (button == unavailable.button)
+                {
+                    navigation.mode = Navigation.Mode.None;
+                }
+            }
+            button.navigation = navigation;
         }
 
         public void SetSelected(GameObject selectedObject)
@@ -386,7 +434,9 @@ public sealed class UITitleScene : UISceneBase
 
             if (text != null)
             {
-                text.color = isSelected ? Color.white : normalTextColor;
+                text.color = button != null && !button.interactable
+                    ? disabledTextColor
+                    : isSelected ? Color.white : normalTextColor;
             }
         }
     }

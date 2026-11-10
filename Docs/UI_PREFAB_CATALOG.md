@@ -56,6 +56,10 @@ InteractionMessageView message = GameServices.UI.CreateOverlay<InteractionMessag
 UI 경로 문자열을 받던 `UIManager.OpenPopup<T>(string)` API는 제거되었습니다.
 일반 에셋 로딩을 위한 ResourceManager의 경로 기반 API는 유지합니다.
 
+## 타이틀 저장 불러오기
+
+타이틀의 Load는 유효한 저장이 없거나 저장 서비스가 작업 중이면 비활성화한다. 이때 TMP 글자를 회색으로 표시하고 선택 아이콘을 숨기며, 위·아래 탐색은 시작 버튼과 앨범 버튼을 바로 연결해 Load를 건너뛴다. 유효한 저장이 준비되면 원래 탐색 링크와 글자색을 복원한다. 이미 비활성 Load가 선택돼 있으면 시작 버튼으로 복구하며, 팝업의 현재 선택은 유지한다. 실제 Load 호출도 버튼 상태·저장 존재·작업 중 여부를 다시 확인한다.
+
 ## UI 이미지 크기와 배치
 
 Canvas 기준 해상도는 1920×1080입니다. 이미지 파일을 교체해도 기존 RectTransform이나 글자 크기는 자동으로 변경되지 않습니다.
