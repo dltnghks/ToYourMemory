@@ -58,6 +58,12 @@
 
 `CH01_PUZZLE_PROP_towel`은 크기 1의 상호작용 부모 아래 `Visual/CH01_PUZZLE_PROP_towel`로 기존 메시를 보존한다. 메시의 월드 위치·회전·크기 0.7은 유지한다. 수선 도구는 기존 `Attic_MusicBox` 보상인 `attic_repair_tool`이며, 팝업의 절단 작업에서 선택해 사용한다. 수선 완료 보상 `attic_repaired_suit`에는 각 옷의 원단 선택 정보도 저장된다. 정답 여부와 실패 후 재수선은 기존 `RepairPuzzleDefinition` 및 대사 흐름이 담당한다.
 
+수선 도구를 선택하면 기존 반짇고리 프리뷰와 속 빈 원을 표시한다. 마우스 아래의 최상위 UI가 바느질 가능한 옷이면 원 중앙에 점을 추가한다(Figma `3702:181`, `3702:184`, `3701:40`; 중앙점 지름은 외곽 원의 27/43). 다른 부위의 절단 진행과 별개로 판정하며, 실제 절단 드래그 중에는 속 빈 원을 유지한다. 바느질 사용 애니메이션 중에는 해당 사용 대상을 기준으로 점을 유지하고, 영역 이탈·선택 취소·팝업 닫기 때 기존 커서 가시성 처리를 따른다. 공통 `PuzzleItemUseController`가 최상위 UI raycast와 포인터 그래픽을 관리하고 수선 팝업의 `IPuzzleItemUsePointerProvider`가 바느질 가능 여부를 판정한다. 별도 provider가 없는 퍼즐은 기존 속 빈 원을 표시한다.
+
+절단은 보드 안의 빈 곳이나 라인 밖에서 왼쪽 버튼을 누른 채 라인에 진입해도 시작한다. `RepairPuzzlePopup`이 uGUI의 Pointer Down/Drag/Up을 한 제스처로 소유하고, `RepairCutTarget`은 같은 경로로 입력을 위임한다. 보드 영역은 `boardRect`의 화면상 범위이며, 옷감은 실제 프리팹에서 배경 Panel의 형제이므로 같은 팝업 소속인지 별도로 검사한다. 다른 UI·인벤토리·배치 중 원단에서 시작한 입력은 절단을 시작하지 않는다. 시작 허용 거리는 `segmentTolerance × startToleranceMultiplier`(기본 1.6)이며, 실제 `segmentTolerance` 안에 들어오기 전에는 진행·경로 표시·절단음 없이 대기한다. 대기 중 놓기는 실패로 처리하지 않고, 실제 경로 진입 후에는 기존 이탈·미완성 종료 판정을 유지한다. 실패 후에는 버튼을 떼고 새로 눌러야 다시 시작하며, 도구 변경·팝업 닫기·비활성화·초점 상실·재초기화는 입력을 취소한다.
+
+현재 수선 프리팹의 세 부위는 기존 진행 허용 거리 `segmentTolerance=0.05`를 유지하고 시작 배율 `1.6`을 사용한다. 시작 허용 거리는 정규화 좌표 기준 `0.08`이며, 화면 픽셀이 아니라 각 타깃 RectTransform에 대한 비율이다.
+
 ## 사다리 설치와 문 진입
 
 기존 사다리 아이템 설치·저장 규칙은 유지한다. `ch01.door.access`의 설치 검사 다음에 Repeatable `ch01.door.climb_ladder` 규칙으로 현재 사다리 꼭대기에 서 있는지 검사한다. `ChapterOneDialogueFlow`의 `ladderTopCondition`과 `ladderPlacement`는 `Chap_01` 씬에서 연결한다.

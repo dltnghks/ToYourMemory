@@ -1,0 +1,250 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public static class VerifyRepairPointer
+{
+    private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+    private const BindingFlags StaticFlags = BindingFlags.Static | BindingFlags.NonPublic;
+    private const string DirectoryPath = "Artifacts/Diagnostics/repair-pointer-2026-11-11";
+
+    public static async Task<object> Main()
+    {
+        if (!EditorApplication.isPlaying || EditorApplication.isPaused) { throw new InvalidOperationException("Owned Play session required."); }
+        Directory.CreateDirectory(DirectoryPath);
+        GameManager core = GameManager.Instance;
+        bool coreActive = core != null && core.gameObject.activeSelf;
+        FieldInfo singleton = typeof(GameManager).GetField("<Instance>k__BackingField", StaticFlags);
+        Dictionary<FieldInfo, object> services = typeof(GameServices).GetFields(StaticFlags).ToDictionary(field => field, field => field.GetValue(null));
+        Dictionary<Type, Delegate> subscribers = (Dictionary<Type, Delegate>)typeof(EventBus).GetField("Subscribers", StaticFlags).GetValue(null);
+        Dictionary<Type, Delegate> savedSubscribers = new Dictionary<Type, Delegate>(subscribers);
+        List<EventSystem> registered = (List<EventSystem>)typeof(EventSystem).GetField("m_EventSystems", StaticFlags).GetValue(null);
+        List<EventSystem> savedEvents = new List<EventSystem>(registered);
+        Scene previousScene = SceneManager.GetActiveScene();
+        bool previousBackground = Application.runInBackground;
+        bool previousCursorVisible = Cursor.visible;
+        CursorLockMode previousCursorLock = Cursor.lockState;
+        Scene scene = default;
+        Camera camera = null;
+        RenderTexture renderTarget = null;
+        int firstFrame = Time.frameCount;
+        try
+        {
+            Application.runInBackground = true;
+            if (core != null) { core.gameObject.SetActive(false); }
+            singleton.SetValue(null, null);
+            foreach (FieldInfo field in services.Keys) { field.SetValue(null, null); }
+            subscribers.Clear();
+            scene = SceneManager.CreateScene("RepairPointerDiagnostic");
+            SceneManager.SetActiveScene(scene);
+            EditorWindow.GetWindow(Type.GetType("UnityEditor.GameView,UnityEditor")).Focus();
+            GameObject serviceObject = new GameObject("RepairDiagnosticServices");
+            InventoryManager inventory = serviceObject.AddComponent<InventoryManager>();
+            PuzzleProgressManager progress = serviceObject.AddComponent<PuzzleProgressManager>();
+            CursorManager cursor = serviceObject.AddComponent<CursorManager>();
+            typeof(GameServices).GetField("inventory", StaticFlags).SetValue(null, inventory);
+            typeof(GameServices).GetField("puzzleProgress", StaticFlags).SetValue(null, progress);
+            typeof(GameServices).GetField("cursor", StaticFlags).SetValue(null, cursor);
+            Camera diagnosticCamera = new GameObject("RepairDiagnosticCamera", typeof(Camera), typeof(UniversalAdditionalCameraData)).GetComponent<Camera>();
+            camera = diagnosticCamera;
+            diagnosticCamera.cullingMask = 1 << 5;
+            diagnosticCamera.clearFlags = CameraClearFlags.SolidColor;
+            diagnosticCamera.backgroundColor = new Color(0.12f, 0.15f, 0.18f);
+            diagnosticCamera.transform.position = new Vector3(0f, 0f, -10f);
+            renderTarget = new RenderTexture(1920, 1080, 24);
+            renderTarget.Create();
+            diagnosticCamera.targetTexture = renderTarget;
+            GameObject canvasObject = new GameObject("RepairDiagnosticCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = diagnosticCamera;
+            canvas.planeDistance = 1f;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            EventSystem events = new GameObject("RepairDiagnosticEvents", typeof(EventSystem)).GetComponent<EventSystem>();
+            EventSystem.current = events;
+            PuzzleController controller = new GameObject("RepairDiagnosticController").AddComponent<PuzzleController>();
+            Set(controller, "definition", AssetDatabase.LoadAssetAtPath<PuzzleDefinition>("Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Puzzle/Attic_Repair.asset"));
+            Set(controller, "state", PuzzleState.InProgress);
+            progress.SetState(controller.PuzzleId, PuzzleState.InProgress);
+            RepairPuzzlePopup popup = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/04.Prefabs/UI/Popup/Puzzle/RepairPuzzlePopup.prefab"), canvasObject.transform).GetComponent<RepairPuzzlePopup>();
+            foreach (Transform child in canvasObject.GetComponentsInChildren<Transform>(true)) { child.gameObject.layer = 5; }
+            Set(popup.GetComponent<UIPresentation>(), "preset", null);
+            popup.InitializePuzzle(controller);
+            popup.Show();
+            ItemDefinition tool = AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Inventory/attic_repair_tool.asset");
+            inventory.AddItem(tool);
+            PuzzleItemUseController itemUse = popup.GetComponent<PuzzleItemUseController>();
+            Require(itemUse.BeginUse(tool), "Tool selection failed.");
+            RepairSewTarget[] targets = popup.GetComponentsInChildren<RepairSewTarget>(true);
+            PlacementPuzzlePiece[] pieces = popup.GetComponentsInChildren<PlacementPuzzlePiece>(true);
+            foreach (RepairSewTarget target in targets)
+            {
+                PlacementPuzzlePiece piece = pieces.Single(candidate => candidate.PlacementId == target.ProgressId);
+                PointerEventData drag = new PointerEventData(events) { pointerDrag = piece.gameObject };
+                piece.OnBeginDrag(drag);
+                target.GetComponent<PlacementPuzzleSlot>().OnDrop(drag);
+                piece.OnEndDrag(drag);
+                Require(piece.CurrentSlot != null, "Fabric placement failed.");
+            }
+            await WaitFrames(3);
+            Canvas.ForceUpdateCanvases();
+            RepairSewTarget sewing = targets[0];
+            SerializedProperty path = new SerializedObject(sewing.CutTarget).FindProperty("requiredPath");
+            Vector2 first = path.GetArrayElementAtIndex(0).vector2Value;
+            Vector2 second = path.GetArrayElementAtIndex(1).vector2Value;
+            sewing.CutTarget.OnPointerDown(PointerAt(sewing.CutTarget, Vector2.Lerp(first, second, 0.1f), diagnosticCamera, events));
+            for (int i = 1; i < path.arraySize; i++)
+            {
+                Vector2 start = path.GetArrayElementAtIndex(i - 1).vector2Value;
+                Vector2 end = path.GetArrayElementAtIndex(i).vector2Value;
+                for (int step = 1; step <= 10; step++) { sewing.CutTarget.OnDrag(PointerAt(sewing.CutTarget, Vector2.Lerp(start, end, step / 10f), diagnosticCamera, events)); }
+            }
+            sewing.CutTarget.OnDrag(PointerAt(sewing.CutTarget, first, diagnosticCamera, events));
+            sewing.CutTarget.OnPointerUp(PointerAt(sewing.CutTarget, first, diagnosticCamera, events));
+            Require(sewing.IsReadyToSew && popup.IsCutting, "Mixed cut/sew state was not established.");
+            PuzzleItemUsePointerGraphic graphic = (PuzzleItemUsePointerGraphic)Get(itemUse, "pointerIndicatorGraphic");
+            MethodInfo updatePosition = typeof(PuzzleItemUseController).GetMethod("UpdatePreviewPosition", Flags);
+            Vector2 sewingPosition = FindHitPosition(sewing, events, diagnosticCamera);
+            itemUse.enabled = false;
+            // OnDisable cancels selection; reselect, then manually drive the normal frame method at deterministic positions.
+            Require(itemUse.BeginUse(tool), "Reselect failed.");
+            updatePosition.Invoke(itemUse, new object[] { sewingPosition });
+            Require(graphic.CenterVisible, "Ready sewing target did not fill the center.");
+            Require(!Cursor.visible, "System cursor was not suppressed in the item-use area.");
+            await Capture(diagnosticCamera, "sewing.png");
+            Vector2 cuttingPosition = FindHitPosition(targets[1], events, diagnosticCamera);
+            updatePosition.Invoke(itemUse, new object[] { cuttingPosition });
+            Require(!graphic.CenterVisible, "Uncut target displayed sewing center.");
+            await Capture(diagnosticCamera, "cutting.png");
+            GameObject blocker = new GameObject("PointerBlocker", typeof(RectTransform), typeof(Image));
+            blocker.transform.SetParent(canvasObject.transform, false);
+            blocker.layer = 5;
+            RectTransform blockerRect = blocker.GetComponent<RectTransform>();
+            blockerRect.anchorMin = Vector2.zero;
+            blockerRect.anchorMax = Vector2.one;
+            blockerRect.sizeDelta = Vector2.zero;
+            blocker.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.01f);
+            Canvas.ForceUpdateCanvases();
+            await WaitFrames(1);
+            List<RaycastResult> blockerHits = new List<RaycastResult>();
+            events.RaycastAll(new PointerEventData(events) { position = sewingPosition }, blockerHits);
+            Require(blockerHits.Count > 0 && blockerHits[0].gameObject == blocker,
+                "Diagnostic blocker is not the topmost graphic: " + string.Join(",", blockerHits.Select(hit => hit.gameObject.name)));
+            updatePosition.Invoke(itemUse, new object[] { sewingPosition });
+            Require(!graphic.CenterVisible, "Blocking UI did not suppress sewing center.");
+            blocker.SetActive(false);
+            updatePosition.Invoke(itemUse, new object[] { sewingPosition });
+            Require(graphic.CenterVisible, "Sewing center failed to restore after blocker removal.");
+            itemUse.CancelUse();
+            Require(!graphic.CenterVisible && !graphic.gameObject.activeSelf, "Cancel did not reset pointer.");
+            Require(itemUse.BeginUse(tool), "Reselect failed.");
+            updatePosition.Invoke(itemUse, new object[] { sewingPosition });
+            Require(tool.ItemUseAnimationClip != null && itemUse.TryUseOnTarget(sewing), "Actual sewing animation failed to start.");
+            Require((bool)Get(itemUse, "isUseAnimationPlaying"), "Actual animation was not running.");
+            updatePosition.Invoke(itemUse, new object[] { cuttingPosition });
+            Require(graphic.CenterVisible, "Active sewing target lost its center when the pointer moved.");
+            updatePosition.Invoke(itemUse, new object[] { new Vector2(-100f, -100f) });
+            Require(!graphic.enabled && !graphic.CenterVisible, "Outside-area graphics remained visible.");
+            Require(Cursor.visible, "System cursor failed to return outside the area.");
+            updatePosition.Invoke(itemUse, new object[] { sewingPosition });
+            Require(graphic.CenterVisible, "Reentry did not restore sewing center.");
+            double animationDeadline = EditorApplication.timeSinceStartup + 8;
+            while ((bool)Get(itemUse, "isUseAnimationPlaying") && EditorApplication.timeSinceStartup < animationDeadline) { await WaitFrames(1); }
+            Require(sewing.IsComplete && !(bool)Get(itemUse, "isUseAnimationPlaying"), "Actual sewing animation did not finish the garment.");
+            updatePosition.Invoke(itemUse, new object[] { sewingPosition });
+            Require(!graphic.CenterVisible, "Completed garment retained the sewing center.");
+            popup.Hide();
+            Require(!graphic.CenterVisible && !itemUse.IsUsingItem, "Closing popup retained the cursor.");
+            Require(Cursor.visible, "Closing popup did not restore the system cursor.");
+            LadderPuzzlePopup ladder = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/04.Prefabs/UI/Popup/Puzzle/LadderPuzzlePopup.prefab"), canvasObject.transform).GetComponent<LadderPuzzlePopup>();
+            foreach (Transform child in ladder.GetComponentsInChildren<Transform>(true)) { child.gameObject.layer = 5; }
+            Set(ladder.GetComponent<UIPresentation>(), "preset", null);
+            ladder.Show();
+            PuzzleItemUseController ladderUse = ladder.GetComponent<PuzzleItemUseController>();
+            Require(ladderUse.BeginUse(tool), "Other puzzle preview failed.");
+            updatePosition.Invoke(ladderUse, new object[] { new Vector2(960f, 540f) });
+            Require(!((PuzzleItemUsePointerGraphic)Get(ladderUse, "pointerIndicatorGraphic")).CenterVisible, "Another puzzle inherited sewing style.");
+            ladder.Hide();
+            object result = new { firstFrame, lastFrame = Time.frameCount, resolution = "1920x1080", mixedState = true, sewingCenter = true, cuttingRing = true,
+                topmostBlockerRespected = true, animationTargetRetained = true, actualAnimationCompletedGarment = true, otherPuzzleRing = true,
+                outsideAreaHidden = true, systemCursorRestored = true, cancelAndCloseReset = true,
+                methodology = "Isolated real prefabs and services; actual cut path via synthetic handler events; real EventSystem.RaycastAll through normal UpdatePreviewPosition at deterministic screen positions; actual sewing animation clip and completion callback. Physical mouse input was not exercised." };
+            File.WriteAllText(Path.Combine(DirectoryPath, "play-observations.json"), JsonConvert.SerializeObject(result, Formatting.Indented));
+            return result;
+        }
+        finally
+        {
+            if (camera != null) { camera.targetTexture = null; camera.enabled = false; }
+            if (renderTarget != null) { renderTarget.Release(); UnityEngine.Object.Destroy(renderTarget); }
+            if (previousScene.IsValid() && previousScene.isLoaded) { SceneManager.SetActiveScene(previousScene); }
+            if (scene.IsValid() && scene.isLoaded)
+            {
+                AsyncOperation unload = SceneManager.UnloadSceneAsync(scene);
+                while (unload != null && !unload.isDone) { await Task.Delay(16); }
+            }
+            singleton.SetValue(null, core);
+            if (core != null && coreActive) { core.gameObject.SetActive(true); }
+            registered.Clear(); registered.AddRange(savedEvents);
+            foreach (KeyValuePair<FieldInfo, object> pair in services) { pair.Key.SetValue(null, pair.Value); }
+            subscribers.Clear(); foreach (KeyValuePair<Type, Delegate> pair in savedSubscribers) { subscribers.Add(pair.Key, pair.Value); }
+            Application.runInBackground = previousBackground;
+            Cursor.lockState = previousCursorLock;
+            Cursor.visible = previousCursorVisible;
+        }
+    }
+
+    private static Vector2 FindHitPosition(RepairSewTarget target, EventSystem events, Camera camera)
+    {
+        RectTransform rect = target.GetComponent<RectTransform>();
+        for (int y = 1; y < 10; y++) for (int x = 1; x < 10; x++)
+        {
+            Vector2 local = new Vector2(Mathf.Lerp(rect.rect.xMin, rect.rect.xMax, x / 10f), Mathf.Lerp(rect.rect.yMin, rect.rect.yMax, y / 10f));
+            Vector2 position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(local));
+            List<RaycastResult> hits = new List<RaycastResult>();
+            events.RaycastAll(new PointerEventData(events) { position = position }, hits);
+            if (hits.Count > 0 && hits[0].gameObject.GetComponentInParent<RepairSewTarget>() == target) { return position; }
+        }
+        throw new InvalidOperationException("No topmost hit for " + target.name);
+    }
+
+    private static PointerEventData PointerAt(RepairCutTarget cut, Vector2 point, Camera camera, EventSystem events)
+    {
+        RectTransform rect = cut.GetComponent<RectTransform>();
+        Vector2 local = new Vector2(Mathf.Lerp(rect.rect.xMin, rect.rect.xMax, point.x), Mathf.Lerp(rect.rect.yMin, rect.rect.yMax, point.y));
+        return new PointerEventData(events) { position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(local)), button = PointerEventData.InputButton.Left,
+            pointerPressRaycast = new RaycastResult { module = cut.GetComponentInParent<GraphicRaycaster>() } };
+    }
+
+    private static async Task Capture(Camera camera, string name)
+    {
+        Canvas.ForceUpdateCanvases(); await WaitFrames(2);
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture.active = camera.targetTexture;
+        Texture2D texture = new Texture2D(1920, 1080, TextureFormat.RGBA32, false);
+        try { texture.ReadPixels(new Rect(0f, 0f, 1920f, 1080f), 0, 0); texture.Apply(); File.WriteAllBytes(Path.Combine(DirectoryPath, name), texture.EncodeToPNG()); }
+        finally { RenderTexture.active = previous; UnityEngine.Object.Destroy(texture); }
+    }
+
+    private static async Task WaitFrames(int count)
+    {
+        int frame = Time.frameCount; double deadline = EditorApplication.timeSinceStartup + 6;
+        while (Time.frameCount < frame + count && EditorApplication.timeSinceStartup < deadline) { EditorApplication.QueuePlayerLoopUpdate(); await Task.Delay(16); }
+        Require(Time.frameCount >= frame + count, "Play did not advance.");
+    }
+
+    private static object Get(object target, string field) { return target.GetType().GetField(field, Flags).GetValue(target); }
+    private static void Set(object target, string field, object value) { target.GetType().GetField(field, Flags).SetValue(target, value); }
+    private static void Require(bool value, string message) { if (!value) { throw new InvalidOperationException(message); } }
+}

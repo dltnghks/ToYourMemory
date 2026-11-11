@@ -91,7 +91,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         base.OnHide();
     }
 
-    private void OnDisable()
+    protected virtual void OnDisable()
     {
         StopPlacementFeedback();
         CancelActiveDrag();

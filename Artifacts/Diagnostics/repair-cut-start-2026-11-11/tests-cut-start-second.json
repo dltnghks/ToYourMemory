@@ -1,0 +1,76 @@
+{
+  "status": "completed",
+  "duration": 0.95,
+  "summary": {
+    "total": 9,
+    "passed": 8,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "RepairCutStartTests.BoardPressDraggedOntoLine_BeginsCutting",
+      "Status": "Passed",
+      "Duration": 0.4189203,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairCutStartTests.DisabledPopup_ClearsHeldCutAndDoesNotRestoreItOnReenable",
+      "Status": "Failed",
+      "Duration": 0.0347431,
+      "Message": "  Expected: False\r\n  But was:  True\r\n",
+      "StackTrace": "at RepairCutStartTests.DisabledPopup_ClearsHeldCutAndDoesNotRestoreItOnReenable () [0x00040] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterOneTests\\RepairCutStartTests.cs:215\r\n"
+    },
+    {
+      "FullName": "RepairCutStartTests.ExpandedStartMargin_WaitsForLineAndReleasingThereDoesNotRecordCut",
+      "Status": "Passed",
+      "Duration": 0.0543164,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairCutStartTests.PressOnOtherUi_DoesNotArmCutEvenWhenDraggedOntoLine",
+      "Status": "Passed",
+      "Duration": 0.0322504,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairCutStartTests.PressOutsideLineOnGarment_DoesNotFailAndCanEnterLineWhileHeld",
+      "Status": "Passed",
+      "Duration": 0.0460319,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairCutStartTests.SelectionChangedDuringCut_CancelsItAndRequiresNewPress",
+      "Status": "Passed",
+      "Duration": 0.0317342,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairCutStartTests.TopmostBlocker_PreventsAcquiringGarmentUntilItIsUncovered",
+      "Status": "Passed",
+      "Duration": 0.0314985,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairCutStartTests.TracingDeviation_FailsAndCannotRestartUntilTheNextPress",
+      "Status": "Passed",
+      "Duration": 0.0315148,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairCutStartTests.WrongToolAndRightButton_CannotStartCutting",
+      "Status": "Passed",
+      "Duration": 0.0307263,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

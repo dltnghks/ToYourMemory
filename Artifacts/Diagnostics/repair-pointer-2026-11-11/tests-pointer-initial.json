@@ -1,0 +1,62 @@
+{
+  "status": "completed",
+  "duration": 0.91,
+  "summary": {
+    "total": 7,
+    "passed": 6,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "RepairPointerTests.ActiveCutDrag_HidesCenterEvenOverAnotherReadyGarment",
+      "Status": "Passed",
+      "Duration": 0.4185968,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairPointerTests.ActiveUseTarget_TakesPriorityOverTheCurrentHover",
+      "Status": "Passed",
+      "Duration": 0.0393462,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairPointerTests.BlockedHoverAndOtherPopup_DoNotShowCenter",
+      "Status": "Passed",
+      "Duration": 0.0453256,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairPointerTests.CancelUse_ResetsTheActualIndicatorCenter",
+      "Status": "Passed",
+      "Duration": 0.0384169,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairPointerTests.MixedCutAndSew_OnlyReadyHoveredGarmentShowsCenter",
+      "Status": "Passed",
+      "Duration": 0.0412273,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairPointerTests.PointerMesh_AddsOnlyTheScaledCenterDiskWhenEnabled",
+      "Status": "Failed",
+      "Duration": 0.0461296,
+      "Message": "System.Reflection.AmbiguousMatchException : Ambiguous match found.",
+      "StackTrace": "  at System.RuntimeType.GetMethodImplCommon (System.String name, System.Int32 genericParameterCount, System.Reflection.BindingFlags bindingAttr, System.Reflection.Binder binder, System.Reflection.CallingConventions callConv, System.Type[] types, System.Reflection.ParameterModifier[] modifiers) [0x00050] in <f713e1c3c5f545ce9b1df47230f4f853>:0 \r\n  at System.RuntimeType.GetMethodImpl (System.String name, System.Reflection.BindingFlags bindingAttr, System.Reflection.Binder binder, System.Reflection.CallingConventions callConv, System.Type[] types, System.Reflection.ParameterModifier[] modifiers) [0x00000] in <f713e1c3c5f545ce9b1df47230f4f853>:0 \r\n  at System.Type.GetMethod (System.String name, System.Reflection.BindingFlags bindingAttr) [0x0000e] in <f713e1c3c5f545ce9b1df47230f4f853>:0 \r\n  at RepairPointerTests.PointerMesh_AddsOnlyTheScaledCenterDiskWhenEnabled () [0x0003c] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterOneTests\\RepairPointerTests.cs:151 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+    },
+    {
+      "FullName": "RepairPointerTests.WrongItemAndCompletedGarment_DoNotShowCenter",
+      "Status": "Passed",
+      "Duration": 0.0433449,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}
