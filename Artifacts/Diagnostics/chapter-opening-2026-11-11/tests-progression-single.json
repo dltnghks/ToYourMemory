@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "duration": 0.42,
+  "summary": {
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "ChapterOneProgressionTests.SceneStartToChapterClear_FollowsRealDialogueRewardsAndAlbumRules",
+      "Status": "Failed",
+      "Duration": 0.3107247,
+      "Message": "  attic_musicbox cannot be opened. State=Available, dialogue=none\r\n  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at ChapterOneFlowTestFixture.CompletePuzzle (System.String puzzleId) [0x0000f] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterOneTests\\ChapterOneFlowTestFixture.cs:248\r\nat ChapterOneProgressionTests.SceneStartToChapterClear_FollowsRealDialogueRewardsAndAlbumRules () [0x000d7] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterOneTests\\ChapterOneProgressionTests.cs:42\r\n"
+    }
+  ]
+}

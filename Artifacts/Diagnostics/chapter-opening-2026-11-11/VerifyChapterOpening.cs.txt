@@ -1,0 +1,183 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+
+public static class VerifyChapterOpening
+{
+    private const string Output="Artifacts/Diagnostics/chapter-opening-2026-11-11";
+    private const BindingFlags Private=BindingFlags.Instance|BindingFlags.NonPublic;
+    public static async Task<object> Main()
+    {
+        string marker=SessionState.GetString("ToYourMemory.ChapterTravelVerification","");
+        Require(EditorApplication.isPlaying && marker.Length>0 && GameObject.Find(marker)!=null,"Owned Play required.");
+        SceneFlowManager flow=GameServices.SceneFlow;
+        SaveManager save=GameServices.Save;
+        Require(save!=null && !save.enabled,"Real save writer must be disabled.");
+        SerializedObject settings=new SerializedObject(flow);
+        settings.FindProperty("minimumLoadingTime").floatValue=0;
+        settings.FindProperty("fadeDuration").floatValue=.15f;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        List<object> stages=new List<object>();
+        HashSet<string> playedInstances=new HashSet<string>();
+        string previousId=null;
+        int previousStage=-1, starts=0, firstFrame=Time.frameCount;
+        bool dialogueBeforeOpeningFinished=false;
+        EditorApplication.CallbackFunction observe=()=>{
+            ChapterOpeningPresentation o=Opening();
+            if(o==null) { return; }
+            string id=o.GetEntityId().ToString(); int stage=(int)o.Stage;
+            if(o.IsPresenting) { playedInstances.Add(id); }
+            if(id!=previousId || stage!=previousStage)
+            {
+                stages.Add(new {frame=Time.frameCount,mode=flow.EntryMode.ToString(),stage=o.Stage.ToString(),pose=o.transform.position.ToString(),yaw=Orbit(o).y,game=GameServices.Manager.CurrentState.ToString()});
+                previousId=id;previousStage=stage;
+            }
+        };
+        Action<DialogueStartedEvent> onDialogue=e=>{
+            if(e.Group!=null && e.Group.GroupId=="ch01.mailo_room.wakeup")
+            {
+                starts++;
+                ChapterOpeningPresentation o=Opening();
+                dialogueBeforeOpeningFinished|=o==null || o.Stage!=ChapterOpeningStage.Completed;
+            }
+        };
+        bool background=Application.runInBackground;
+        Mouse previousMouse=Mouse.current;
+        Keyboard previousKeyboard=Keyboard.current;
+        Mouse mouse=null; Keyboard keyboard=null;
+        try
+        {
+            Application.runInBackground=true;
+            EditorWindow.GetWindow(Type.GetType("UnityEditor.GameView,UnityEditor")).Focus();
+            mouse=InputSystem.AddDevice<Mouse>();mouse.MakeCurrent();
+            keyboard=InputSystem.AddDevice<Keyboard>();keyboard.MakeCurrent();
+            EditorApplication.update+=observe;
+            EventBus.Subscribe(onDialogue);
+            flow.LoadChapter(ChapterId.Attic,ChapterEntryMode.NewGame);
+            await Until(()=>Opening()!=null && Opening().Stage==ChapterOpeningStage.Sitting && Fade(flow)<.01f,35);
+            ChapterOpeningPresentation opening=Opening();
+            LoloAnimationController animation=opening.GetComponentInChildren<LoloAnimationController>();
+            Animator animator=animation.GetComponent<Animator>();
+            Vector3 root=opening.transform.position;
+            Quaternion facing=opening.transform.rotation;
+            Vector3 startingOrbit=Orbit(opening);
+            Require(animation.IsOpening && Mathf.Abs(animator.GetCurrentAnimatorStateInfo(0).normalizedTime-1)<.01f,"First revealed pose is not seated.");
+            Require(GameServices.Manager.CurrentState==GameState.Cutscene && !save.CanCaptureNow,"Opening did not retain input/save gate.");
+            await Capture("sitting.png");
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
+            InputSystem.QueueStateEvent(mouse,new MouseState {position=new Vector2(960,540),buttons=2,delta=new Vector2(600,200)});
+            await Until(()=>opening.Stage==ChapterOpeningStage.Standing && animator.GetCurrentAnimatorStateInfo(0).normalizedTime<.65f,5);
+            await Capture("standing.png");
+            Require(Vector2.Distance(new Vector2(root.x,root.z),new Vector2(opening.transform.position.x,opening.transform.position.z))<.001f,"Movement input moved the player during opening.");
+            Require(Mathf.Abs(root.y-opening.transform.position.y)<.015f,"The seated player fell after the scene was revealed.");
+            Require(Quaternion.Angle(facing,opening.transform.rotation)<.01f,"Opening turned the player root.");
+            Require(Mathf.Abs(Mathf.DeltaAngle(startingOrbit.y,Orbit(opening).y))<.01f,"Mouse look changed the held opening camera.");
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+            InputSystem.QueueStateEvent(mouse,new MouseState {position=new Vector2(960,540)});
+            await Until(()=>opening.Stage==ChapterOpeningStage.Turning && (float)typeof(ChapterOpeningPresentation).GetField("elapsed",Private).GetValue(opening)>.55f,5);
+            await Capture("turning.png");
+            await Until(()=>!flow.IsTransitioning,10);
+            Require(opening.Stage==ChapterOpeningStage.Completed && !animation.IsOpening,"Opening did not finish.");
+            Require(starts==1 && !dialogueBeforeOpeningFinished,"Original scene-start dialogue did not wait for opening completion.");
+            Vector3 endOrbit=Orbit(opening);
+            Require(Mathf.Abs(endOrbit.x-4f)<.01f && Mathf.Abs(Mathf.DeltaAngle(endOrbit.y,facing.eulerAngles.y+25f))<.01f,"Authored curtain orbit was not restored.");
+            await Capture("curtain-after.png");
+            ScreenCapture.CaptureScreenshot(Output+"/start-dialogue-screen.png");await Frames(3);
+            GameServices.Dialogue.Stop();
+
+            GameSaveData.PlayerPose savedPose=new GameSaveData.PlayerPose {sceneId=SceneId.Chapter01Attic,position=opening.transform.position,rotation=Quaternion.Euler(0,90,0)};
+            typeof(SaveManager).GetProperty("PendingPlayer").SetValue(save,savedPose);
+            typeof(SaveManager).GetProperty("IsRestoring").SetValue(save,true);
+            int countBefore=playedInstances.Count;
+            bool loaded=false,loadDone=false;
+            flow.StartCoroutine(flow.LoadSavedChapter(ChapterId.Attic,ok=>{ loaded=ok;loadDone=true; }));
+            await Until(()=>loadDone && !flow.IsTransitioning,35);
+            Require(loaded && Opening()!=null && Opening().Stage==ChapterOpeningStage.None,"LoadGame replayed the opening.");
+            Require(Vector3.Distance(Opening().transform.position,savedPose.position)<.03f && Quaternion.Angle(Opening().transform.rotation,savedPose.rotation)<.01f,"Saved player pose was not restored.");
+            Require(playedInstances.Count==countBefore && starts==1,"LoadGame repeated opening or scene-start dialogue.");
+            typeof(SaveManager).GetProperty("PendingPlayer").SetValue(save,null);
+            typeof(SaveManager).GetProperty("IsRestoring").SetValue(save,false);
+
+            flow.CompleteChapter(ChapterId.Attic);
+            Require(flow.TryTravelToChapter(ChapterId.Stairs),"Travel to Stairs was rejected.");
+            await Until(()=>!flow.IsTransitioning && flow.CurrentChapterId==ChapterId.Stairs,35);
+            GameServices.Dialogue.Stop();
+            Require(flow.TryTravelToChapter(ChapterId.Attic),"Return travel to Attic was rejected.");
+            await Until(()=>!flow.IsTransitioning && flow.CurrentChapterId==ChapterId.Attic,35);
+            Require(Opening()!=null && Opening().Stage==ChapterOpeningStage.None && playedInstances.Count==countBefore,"Travel replayed the opening.");
+            GameServices.Dialogue.Stop();
+
+            flow.LoadChapter(ChapterId.Attic,ChapterEntryMode.NewGame);
+            await Until(()=>Opening()!=null && Opening().Stage==ChapterOpeningStage.Standing,35);
+            ChapterOpeningPresentation cancelled=Opening();
+            cancelled.enabled=false;
+            await Until(()=>!flow.IsTransitioning,10);
+            Require(!cancelled.IsPresenting && !cancelled.GetComponentInChildren<LoloAnimationController>().IsOpening,"Interrupted opening kept its animation override.");
+            Require(GameServices.Manager.CurrentState==GameState.Playing,"Interrupted opening left gameplay locked.");
+            GameServices.Dialogue.Stop();
+            Vector3 beforeMove=cancelled.transform.position;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
+            await Task.Delay(250);await Frames(2);
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());await Frames(2);
+            Require(Vector3.Distance(beforeMove,cancelled.transform.position)>.02f,"Gameplay movement did not resume after opening interruption.");
+            object result=new {success=true,firstFrame,lastFrame=Time.frameCount,originalDialogueStarts=starts,dialogueBeforeOpeningFinished,firstVisibleSeated=true,standReversedExistingClip=true,inputBlocked=true,playerFacingPreserved=true,startingOrbit=startingOrbit.ToString(),curtainOrbit=endOrbit.ToString(),loadSkippedOpening=true,savedPlayerPoseRestored=true,travelSkippedOpening=true,interruptedOpeningReleasedGameplay=true,stages};
+            File.WriteAllText(Output+"/native-play.json",JsonConvert.SerializeObject(result,Formatting.Indented));
+            return result;
+        }
+        catch(Exception error)
+        {
+            File.WriteAllText(Output+"/native-failure.json",JsonConvert.SerializeObject(new {frame=Time.frameCount,error=error.ToString(),starts,dialogueBeforeOpeningFinished,stages},Formatting.Indented));
+            throw;
+        }
+        finally
+        {
+            EditorApplication.update-=observe;EventBus.Unsubscribe(onDialogue);
+            typeof(SaveManager).GetProperty("PendingPlayer").SetValue(save,null);
+            typeof(SaveManager).GetProperty("IsRestoring").SetValue(save,false);
+            if(mouse!=null && mouse.added) { InputSystem.RemoveDevice(mouse); }
+            if(keyboard!=null && keyboard.added) { InputSystem.RemoveDevice(keyboard); }
+            if(previousMouse!=null && previousMouse.added) { previousMouse.MakeCurrent(); }
+            if(previousKeyboard!=null && previousKeyboard.added) { previousKeyboard.MakeCurrent(); }
+            Application.runInBackground=background;
+        }
+    }
+    private static ChapterOpeningPresentation Opening()
+    {
+        ChapterSceneBindings b=ChapterSceneBindings.FindIn(SceneManager.GetActiveScene());
+        return b!=null && b.Player!=null?b.Player.GetComponent<ChapterOpeningPresentation>():null;
+    }
+    private static Vector3 Orbit(ChapterOpeningPresentation opening) => (Vector3)typeof(ThirdPersonCameraController).GetMethod("CaptureOrbit",Private).Invoke(opening.GetComponent<ThirdPersonCameraController>(),null);
+    private static float Fade(SceneFlowManager flow)
+    {
+        CanvasGroup fade=(CanvasGroup)typeof(SceneFlowManager).GetField("fadeCanvasGroup",Private).GetValue(flow);
+        return fade!=null?fade.alpha:0;
+    }
+    private static async Task Frames(int count) { int frame=Time.frameCount;await Until(()=>Time.frameCount>=frame+count,5); }
+    private static async Task Until(Func<bool> condition,float seconds)
+    {
+        double end=EditorApplication.timeSinceStartup+seconds;
+        while(!condition() && EditorApplication.timeSinceStartup<end) { EditorApplication.QueuePlayerLoopUpdate();await Task.Delay(16); }
+        Require(condition(),"Timed out waiting for chapter opening.");
+    }
+    private static async Task Capture(string name)
+    {
+        await Frames(2);
+        Camera camera=Camera.main;Require(camera!=null,"Main camera missing.");
+        RenderTexture target=new RenderTexture(1920,1080,24);target.Create();
+        RenderTexture previous=RenderTexture.active,old=camera.targetTexture;
+        float aspect=camera.aspect;
+        Texture2D texture=new Texture2D(1920,1080,TextureFormat.RGBA32,false);
+        try { camera.targetTexture=target;camera.aspect=16f/9f;camera.Render();RenderTexture.active=target;texture.ReadPixels(new Rect(0,0,1920,1080),0,0);texture.Apply();File.WriteAllBytes(Output+"/"+name,texture.EncodeToPNG()); }
+        finally { camera.targetTexture=old;camera.aspect=aspect;RenderTexture.active=previous;target.Release();UnityEngine.Object.Destroy(target);UnityEngine.Object.Destroy(texture); }
+    }
+    private static void Require(bool condition,string message) { if(!condition) { throw new InvalidOperationException(message); } }
+}

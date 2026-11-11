@@ -1,0 +1,36 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Collections.Generic;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class ProbeChapterProgressionFailure
+{
+    public static object Main()
+    {
+        if(EditorApplication.isPlaying) { throw new InvalidOperationException("Edit Mode diagnostic only."); }
+        ChapterOneProgressionTests test=new ChapterOneProgressionTests();
+        test.SetUp();
+        try
+        {
+            try { test.SceneStartToChapterClear_FollowsRealDialogueRewardsAndAlbumRules(); return new {passed=true}; }
+            catch(Exception error)
+            {
+                const BindingFlags f=BindingFlags.Instance|BindingFlags.NonPublic;
+                ChapterOneFlowTestFixture fixture=(ChapterOneFlowTestFixture)typeof(ChapterOneProgressionTests).GetField("fixture",f).GetValue(test);
+                GameObject actor=(GameObject)typeof(ChapterOneFlowTestFixture).GetField("actor",f).GetValue(fixture);
+                PuzzleController music=fixture.Puzzle("attic_musicbox");
+                PuzzleController winder=fixture.Puzzle("attic_winder");
+                PuzzleController active=(PuzzleController)typeof(PuzzleController).GetField("activePuzzle",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+                PuzzleController pending=(PuzzleController)typeof(PuzzleController).GetField("pendingPuzzle",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+                Dictionary<string,PuzzleInteractable> interactions=(Dictionary<string,PuzzleInteractable>)typeof(ChapterOneFlowTestFixture).GetField("interactions",f).GetValue(fixture);
+                object result=new {passed=false,error=error.Message,musicEnabled=music.isActiveAndEnabled,musicState=music.State.ToString(),musicOpen=music.IsPuzzleOpen,musicPending=music.IsOpenPending,musicCanOpen=music.CanOpenPuzzle(actor),musicInteractionTarget=interactions["attic_musicbox"].PuzzleController.PuzzleId,winderState=winder.State.ToString(),winderOpen=winder.IsPuzzleOpen,active=active!=null?active.PuzzleId:"null",pending=pending!=null?pending.PuzzleId:"null",game=GameServices.Manager!=null?GameServices.Manager.CurrentState.ToString():"null",introInFixture=music.transform.root.GetComponentInChildren<ChapterOpeningPresentation>(true)!=null};
+                File.WriteAllText("Artifacts/Diagnostics/chapter-opening-2026-11-11/progression-failure-probe.json",JsonConvert.SerializeObject(result,Formatting.Indented));
+                return result;
+            }
+        }
+        finally { test.TearDown(); }
+    }
+}

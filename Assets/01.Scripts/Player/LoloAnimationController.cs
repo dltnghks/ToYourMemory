@@ -11,6 +11,8 @@ public sealed class LoloAnimationController : MonoBehaviour
     private static readonly int PushingId = Animator.StringToHash("ispushing");
     private static readonly int WalkingStateId = Animator.StringToHash("Armature|Walk");
     private static readonly int PushingStateId = Animator.StringToHash("Armature|Push");
+    private static readonly int SittingStateId = Animator.StringToHash("Base Layer.Armature|Sit");
+    private static readonly int IdleStateId = Animator.StringToHash("Base Layer.Armature|Idle");
 
     [SerializeField] private Animator animator;
     [SerializeField] private ThirdPersonController movementController;
@@ -29,9 +31,13 @@ public sealed class LoloAnimationController : MonoBehaviour
     private int lastFootstepState;
     private int lastFootstepIndex;
     private bool hasFootstepPhase;
+    private float openingPose;
+    private float openingStandDuration;
 
     public bool IsSitting { get; private set; }
     public bool IsPushing { get; private set; }
+    public bool IsOpening { get; private set; }
+    public float OpeningStandDuration => openingStandDuration;
 
     private void Awake()
     {
@@ -61,6 +67,7 @@ public sealed class LoloAnimationController : MonoBehaviour
         }
 
         characterTransform = movementController != null ? movementController.transform : transform;
+        CacheOpeningStandDuration();
     }
 
     private void OnEnable()
@@ -74,6 +81,12 @@ public sealed class LoloAnimationController : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (IsOpening)
+        {
+            ApplyOpeningPose();
+            return;
+        }
+
         Vector3 displacement = characterTransform.position - lastPosition;
         lastPosition = characterTransform.position;
         Vector3 velocity = movementController != null ? movementController.Velocity :
@@ -104,6 +117,7 @@ public sealed class LoloAnimationController : MonoBehaviour
 
     private void OnDisable()
     {
+        EndOpening();
         idleTime = 0f;
         IsSitting = false;
         IsPushing = false;
@@ -113,6 +127,92 @@ public sealed class LoloAnimationController : MonoBehaviour
             animator.SetBool(WalkingId, false);
             animator.SetBool(SittingId, false);
             animator.SetBool(PushingId, false);
+        }
+    }
+
+    public bool BeginOpening()
+    {
+        if (IsOpening || !isActiveAndEnabled || animator == null || !animator.isActiveAndEnabled ||
+            animator.runtimeAnimatorController == null || !animator.HasState(0, SittingStateId) || openingStandDuration <= 0f)
+        {
+            return false;
+        }
+
+        IsOpening = true;
+        openingPose = 1f;
+        ApplyOpeningPose();
+        return true;
+    }
+
+    public void SetOpeningPose(float normalizedSitTime)
+    {
+        if (!IsOpening)
+        {
+            return;
+        }
+
+        openingPose = Mathf.Clamp01(normalizedSitTime);
+        ApplyOpeningPose();
+    }
+
+    public void EndOpening()
+    {
+        if (!IsOpening)
+        {
+            return;
+        }
+
+        IsOpening = false;
+        idleTime = 0f;
+        lastPosition = characterTransform != null ? characterTransform.position : transform.position;
+        IsSitting = false;
+        IsPushing = false;
+        hasFootstepPhase = false;
+        if (animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null)
+        {
+            animator.SetBool(WalkingId, false);
+            animator.SetBool(SittingId, false);
+            animator.SetBool(PushingId, false);
+            if (animator.HasState(0, IdleStateId))
+            {
+                animator.Play(IdleStateId, 0, 0f);
+                animator.Update(0f);
+            }
+        }
+    }
+
+    private void ApplyOpeningPose()
+    {
+        IsSitting = true;
+        IsPushing = false;
+        hasFootstepPhase = false;
+        if (animator == null || !animator.isActiveAndEnabled)
+        {
+            return;
+        }
+
+        animator.SetBool(WalkingId, false);
+        animator.SetBool(SittingId, true);
+        animator.SetBool(PushingId, false);
+        animator.Play(SittingStateId, 0, openingPose);
+        animator.Update(0f);
+    }
+
+    private void CacheOpeningStandDuration()
+    {
+        RuntimeAnimatorController controller = animator != null ? animator.runtimeAnimatorController : null;
+        if (controller == null)
+        {
+            return;
+        }
+
+        foreach (AnimationClip clip in controller.animationClips)
+        {
+            if (clip != null && clip.name == "Armature|Sit")
+            {
+                openingStandDuration = clip.length;
+                return;
+            }
         }
     }
 
@@ -131,7 +231,7 @@ public sealed class LoloAnimationController : MonoBehaviour
 
     public void OnFootstep(AnimationEvent animationEvent)
     {
-        if (animationEvent.animatorClipInfo.weight <= 0.5f || !CanAnimateGameplay() ||
+        if (IsOpening || animationEvent.animatorClipInfo.weight <= 0.5f || !CanAnimateGameplay() ||
             movementController == null || !movementController.Grounded || Time.deltaTime <= 0f)
         {
             return;

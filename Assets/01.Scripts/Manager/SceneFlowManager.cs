@@ -34,6 +34,7 @@ public sealed class SceneFlowManager : MonoBehaviour
     private bool isStartingNewGame;
     private bool isAdvancingChapter;
     private bool isTravelling;
+    private ChapterOpeningPresentation activeOpeningPresentation;
     private ChapterId advancingChapterId;
     private CanvasGroup fadeCanvasGroup;
     private Image fadeImage;
@@ -55,6 +56,8 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     private void OnDisable()
     {
+        activeOpeningPresentation?.Cancel();
+        activeOpeningPresentation = null;
         StopAllCoroutines();
         fadeTween?.Kill();
         fadeTween = null;
@@ -789,27 +792,63 @@ public sealed class SceneFlowManager : MonoBehaviour
                     onLoaded?.Invoke(false);
                     yield break;
                 }
+                if (entryMode == ChapterEntryMode.NewGame && loadedChapter.ChapterId == ChapterId.Attic && bindings != null && bindings.Player != null)
+                {
+                    // Let the authored spawn settle on the floor before revealing the seated pose.
+                    StarterAssets.ThirdPersonController movement = bindings.Player.GetComponent<StarterAssets.ThirdPersonController>();
+                    float groundedDeadline = Time.realtimeSinceStartup + 0.75f;
+                    while (movement != null && !bindings.Player.isGrounded && Time.realtimeSinceStartup < groundedDeadline)
+                    {
+                        yield return null;
+                    }
+                }
                 if (uiManager != null)
                 {
                     yield return uiManager.WarmUpItemAcquiredPopup();
                 }
-                foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+
+                ChapterOpeningPresentation opening = bindings != null && bindings.Player != null
+                    ? bindings.Player.GetComponent<ChapterOpeningPresentation>() : null;
+                if (opening != null && opening.Prepare(entryMode, loadedChapter.ChapterId))
                 {
-                    foreach (FlowSystem flow in root.GetComponentsInChildren<FlowSystem>(true)) { flow.CompleteChapterEntry(entryMode); }
+                    activeOpeningPresentation = opening;
+                }
+                else
+                {
+                    CompleteChapterEntryFlows(entryMode);
                 }
             }
 
             ApplySceneAudio(stateAfterLoad);
             uiManager?.HideLoadingOverlay();
             yield return FadeTo(0f);
+            if (activeOpeningPresentation != null)
+            {
+                yield return activeOpeningPresentation.Play();
+                activeOpeningPresentation = null;
+                CompleteChapterEntryFlows(entryMode);
+            }
             GameServices.Manager.SetState(stateAfterLoad);
             if (loadedChapter != null) { GameServices.Save?.NotifyChapterReady(); }
             onLoaded?.Invoke(true);
         }
         finally
         {
+            activeOpeningPresentation?.Cancel();
+            activeOpeningPresentation = null;
             uiManager?.HideLoadingOverlay();
             IsLoading = false;
+        }
+    }
+
+    private static void CompleteChapterEntryFlows(ChapterEntryMode entryMode)
+    {
+        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            foreach (FlowSystem flow in root.GetComponentsInChildren<FlowSystem>(true))
+            {
+                flow.CompleteChapterEntry(entryMode);
+            }
         }
     }
 

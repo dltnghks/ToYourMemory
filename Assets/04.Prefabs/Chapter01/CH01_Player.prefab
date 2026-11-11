@@ -821,15 +821,65 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 937053939631399678, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8782250318189232141}
     - targetCorrespondingSourceObject: {fileID: 9161639411587616669, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4268681632913259897}
   m_SourcePrefab: {fileID: 100100000, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
+--- !u!1 &396272799409555452 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 937053939631399678, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
+  m_PrefabInstance: {fileID: 612152639570371842}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8782250318189232141
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 396272799409555452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b96ca7c630d76543a4d417981248374, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ChapterOpeningPresentation
+  animationController: {fileID: 5681656821629057084}
+  cameraController: {fileID: 5147573825856478160}
+  seatedHoldDuration: 0.65
+  cameraTurnDuration: 1.35
+  startingYawOffset: 140
+  startingPitch: 8
+  startingDistance: 0.9
+  startingFocusHeightOffset: -0.18
 --- !u!4 &4155063612432811096 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3591354356267311450, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
   m_PrefabInstance: {fileID: 612152639570371842}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5147573825856478160 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5697359786445569746, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
+  m_PrefabInstance: {fileID: 612152639570371842}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 396272799409555452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4552b7daf6d7d7f4a8232ff3416a431f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCameraController
+--- !u!114 &5681656821629057084 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5091180100892171582, guid: ed10318bbdb196043bc283e9452bf059, type: 3}
+  m_PrefabInstance: {fileID: 612152639570371842}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e177217c04a0f74b8f41b1e725e6d5f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LoloAnimationController
 --- !u!4 &7409080369412244734 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7974919199771058684, guid: ed10318bbdb196043bc283e9452bf059, type: 3}

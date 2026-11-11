@@ -82,6 +82,28 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     internal float CollisionRepositionSpeed => collisionRepositionSpeed;
     internal float CollisionRecoveryDelay => collisionRecoveryDelay;
 
+    internal Vector3 CaptureOrbit()
+    {
+        return new Vector3(orbitPitch, orbitYaw, zoomDistance);
+    }
+
+    internal void SetPresentationOrbit(Vector3 pose, bool resetCamera = false)
+    {
+        if (!initialized)
+        {
+            return;
+        }
+
+        orbitPitch = Mathf.Clamp(pose.x, minimumPitch, maximumPitch);
+        orbitYaw = Mathf.Repeat(pose.y, 360f);
+        zoomDistance = Mathf.Clamp(pose.z, minimumDistance, maximumDistance);
+        ApplyOrbitPose();
+        if (resetCamera)
+        {
+            thirdPersonCamera.PreviousStateIsValid = false;
+        }
+    }
+
     internal void GetPreferredCameraPose(out Vector3 position, out Vector3 focus)
     {
         Quaternion rotation = orbitTarget.rotation;
