@@ -29,6 +29,11 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
     private float snapTargetPosition;
     private float snapElapsed;
     private float lastScrollChangedTime;
+    private SoundId scrollUpSound;
+    private SoundId scrollDownSound;
+    private bool isUserScrolling;
+    private bool isRefreshingLayout;
+    private float lastSoundRowPosition;
 
     private void Awake()
     {
@@ -40,6 +45,10 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
         CacheReferences();
         Subscribe();
         ApplyScrollConfiguration();
+        if (HasValidLayout())
+        {
+            lastSoundRowPosition = GetSoundRowPosition();
+        }
     }
 
     private void OnDisable()
@@ -49,6 +58,7 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
         isDragging = false;
         isSnapping = false;
         isSnapPending = false;
+        isUserScrolling = false;
     }
 
     private void Update()
@@ -75,6 +85,12 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
 
     public void OnBeginDrag(PointerEventData eventData)
     {
+        if (eventData.button != PointerEventData.InputButton.Left)
+        {
+            return;
+        }
+
+        BeginUserScroll();
         isDragging = true;
         isSnapPending = false;
         isSnapping = false;
@@ -95,6 +111,7 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
         }
 
         SnapToNearestRow(true);
+        EndUserScroll();
     }
 
     public void OnScroll(PointerEventData eventData)
@@ -112,12 +129,40 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
             return;
         }
 
+        float previousRowPosition = GetSoundRowPosition();
         float currentPosition = GetNearestRowPosition(GetCurrentScrollPosition());
         float direction = -Mathf.Sign(eventData.scrollDelta.y);
         isSnapping = false;
         isSnapPending = false;
         scrollRect.StopMovement();
         SetScrollPosition(currentPosition + direction * rowHeight);
+        PlayScrollSound(previousRowPosition, GetSoundRowPosition());
+        lastSoundRowPosition = GetSoundRowPosition();
+    }
+
+    public void ConfigureScrollSounds(SoundId upSound, SoundId downSound)
+    {
+        scrollUpSound = upSound;
+        scrollDownSound = downSound;
+    }
+
+    public void BeginUserScroll()
+    {
+        if (!isActiveAndEnabled || !HasValidLayout() || isUserScrolling)
+        {
+            return;
+        }
+
+        isUserScrolling = true;
+    }
+
+    public void EndUserScroll(bool playSound = true)
+    {
+        if (playSound)
+        {
+            UpdateScrollSound();
+        }
+        isUserScrolling = false;
     }
 
     public void RefreshLayout()
@@ -128,13 +173,34 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
             return;
         }
 
-        Canvas.ForceUpdateCanvases();
-        ApplyScrollConfiguration();
-        SnapToNearestRow(false);
+        isRefreshingLayout = true;
+        try
+        {
+            Canvas.ForceUpdateCanvases();
+            ApplyScrollConfiguration();
+            SnapToNearestRow(false);
+        }
+        finally
+        {
+            lastSoundRowPosition = GetSoundRowPosition();
+            isRefreshingLayout = false;
+        }
     }
 
     private void HandleScrollPositionChanged(Vector2 normalizedPosition)
     {
+        if (!isApplyingPosition)
+        {
+            if (isUserScrolling)
+            {
+                UpdateScrollSound();
+            }
+            else if (HasValidLayout())
+            {
+                lastSoundRowPosition = GetSoundRowPosition();
+            }
+        }
+
         if (isApplyingPosition || isDragging || isSnapping)
         {
             return;
@@ -142,6 +208,40 @@ public sealed class ScrollRectRowSnap : MonoBehaviour, IBeginDragHandler, IEndDr
 
         isSnapPending = true;
         lastScrollChangedTime = Time.unscaledTime;
+    }
+
+    private void UpdateScrollSound()
+    {
+        if (!isUserScrolling || isRefreshingLayout || !HasValidLayout())
+        {
+            return;
+        }
+
+        float position = GetSoundRowPosition();
+        PlayScrollSound(lastSoundRowPosition, position);
+        lastSoundRowPosition = position;
+    }
+
+    private float GetSoundRowPosition()
+    {
+        float position = GetCurrentScrollPosition();
+        float maximum = GetMaximumScrollPosition();
+        // A final partial row still counts as a step when the wheel reaches the bottom.
+        return Mathf.Approximately(position, maximum) ? maximum : GetNearestRowPosition(position);
+    }
+
+    private void PlayScrollSound(float previousPosition, float position)
+    {
+        if (Mathf.Abs(position - previousPosition) < 0.01f)
+        {
+            return;
+        }
+
+        SoundId sound = position > previousPosition ? scrollDownSound : scrollUpSound;
+        if (sound != SoundId.None)
+        {
+            GameServices.Audio?.Play(sound);
+        }
     }
 
     private void SnapToNearestRow(bool animate)

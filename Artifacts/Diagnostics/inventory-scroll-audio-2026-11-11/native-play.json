@@ -1,0 +1,49 @@
+{
+  "success": true,
+  "firstFrame": 2,
+  "lastFrame": 224,
+  "upPlays": 1,
+  "downPlays": 4,
+  "rowHeight": 107.0,
+  "maximumScroll": 321.0,
+  "upClip": "Assets/05.Audio/SFX/TITLE_SFX_UiButton_ScrollUp.wav",
+  "downClip": "Assets/05.Audio/SFX/TITLE_SFX_UiButton_ScrollDown.wav",
+  "nativeWheel": true,
+  "nativeScrollbarDrag": true,
+  "nativeTrackClick": true,
+  "nativeContentDrag": true,
+  "edgesSilent": true,
+  "refreshAndReopenSilent": true,
+  "steps": [
+    {
+      "name": "wheel-down",
+      "position": 107.0,
+      "upPlays": 0,
+      "downPlays": 1
+    },
+    {
+      "name": "edges-refresh",
+      "position": 321.0,
+      "upPlays": 1,
+      "downPlays": 1
+    },
+    {
+      "name": "bar-drag",
+      "position": 106.999969,
+      "upPlays": 1,
+      "downPlays": 2
+    },
+    {
+      "name": "bar-track",
+      "position": 321.000031,
+      "upPlays": 1,
+      "downPlays": 3
+    },
+    {
+      "name": "content-drag",
+      "position": 106.999863,
+      "upPlays": 1,
+      "downPlays": 4
+    }
+  ]
+}

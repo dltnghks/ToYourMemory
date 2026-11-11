@@ -400,6 +400,8 @@ public sealed class InventoryPopup : UIPopupBase
         {
             gridRowSnap = gridScrollRect.gameObject.AddComponent<ScrollRectRowSnap>();
         }
+
+        gridRowSnap.ConfigureScrollSounds(SoundId.UiSliderIncrease, SoundId.UiSliderDecrease);
     }
 
     private void BindButtons()

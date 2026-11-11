@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Scrollbar))]
-public sealed class ScrollbarRowSnapDragRelay : MonoBehaviour, IBeginDragHandler, IEndDragHandler
+public sealed class ScrollbarRowSnapDragRelay : MonoBehaviour, IBeginDragHandler, IEndDragHandler, IPointerDownHandler, IPointerUpHandler
 {
     private ScrollRectRowSnap rowSnap;
     private bool isDragging;
@@ -27,6 +27,24 @@ public sealed class ScrollbarRowSnapDragRelay : MonoBehaviour, IBeginDragHandler
         rowSnap.OnBeginDrag(eventData);
     }
 
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        Scrollbar scrollbar = GetComponent<Scrollbar>();
+        if (rowSnap != null && rowSnap.isActiveAndEnabled && scrollbar.IsActive()
+            && scrollbar.IsInteractable() && eventData.button == PointerEventData.InputButton.Left)
+        {
+            rowSnap.BeginUserScroll();
+        }
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left && rowSnap != null)
+        {
+            rowSnap.EndUserScroll();
+        }
+    }
+
     public void OnEndDrag(PointerEventData eventData)
     {
         EndDrag(eventData);
@@ -34,6 +52,10 @@ public sealed class ScrollbarRowSnapDragRelay : MonoBehaviour, IBeginDragHandler
 
     private void OnDisable()
     {
+        if (rowSnap != null)
+        {
+            rowSnap.EndUserScroll(false);
+        }
         EndDrag(null);
     }
 

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
@@ -10,10 +12,38 @@ public sealed class ScrollRectRowSnapTests
     private GameObject canvasObject;
     private ScrollRect scrollRect;
     private ScrollRectRowSnap rowSnap;
+    private InventoryPopup inventory;
+    private GameObject audioObject;
+    private AudioManager audio;
+    private readonly List<Object> audioAssets = new List<Object>();
+    private readonly Dictionary<SoundId, AudioClip> clips = new Dictionary<SoundId, AudioClip>();
+    private object previousAudio;
 
     [SetUp]
     public void SetUp()
     {
+        FieldInfo service = typeof(GameServices).GetField("audio", BindingFlags.Static | BindingFlags.NonPublic);
+        previousAudio = service.GetValue(null);
+        audioObject = new GameObject("InventoryScrollAudioTest");
+        audioObject.SetActive(false);
+        audio = audioObject.AddComponent<AudioManager>();
+        List<SoundDefinition> definitions = new List<SoundDefinition>();
+        foreach (SoundId id in new[] { SoundId.UiSliderIncrease, SoundId.UiSliderDecrease })
+        {
+            AudioClip clip = AudioClip.Create(id.ToString(), 24000, 1, 24000, false);
+            SoundDefinition definition = ScriptableObject.CreateInstance<SoundDefinition>();
+            SetField(definition, "soundId", id);
+            SetField(definition, "clips", new[] { clip });
+            definitions.Add(definition);
+            clips.Add(id, clip);
+            audioAssets.Add(definition);
+            audioAssets.Add(clip);
+        }
+        SetField(audio, "resourcesDefinitionPath", string.Empty);
+        SetField(audio, "soundDefinitions", definitions);
+        Invoke(audio, "Awake");
+        audioObject.SetActive(true);
+        service.SetValue(null, audio);
         canvasObject = new GameObject("InventoryScrollTestCanvas", typeof(RectTransform), typeof(Canvas));
         canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/UI/Popup/UIInventory/InventoryPopup.prefab");
@@ -21,7 +51,8 @@ public sealed class ScrollRectRowSnapTests
         SerializedObject presentation = new SerializedObject(root.GetComponent<UIPresentation>());
         presentation.FindProperty("preset").objectReferenceValue = null;
         presentation.ApplyModifiedPropertiesWithoutUndo();
-        root.GetComponent<InventoryPopup>().Show();
+        inventory = root.GetComponent<InventoryPopup>();
+        inventory.Show();
         scrollRect = root.GetComponentInChildren<ScrollRect>();
         rowSnap = scrollRect.GetComponent<ScrollRectRowSnap>();
         SerializedObject snapSettings = new SerializedObject(rowSnap);
@@ -42,6 +73,18 @@ public sealed class ScrollRectRowSnapTests
     public void TearDown()
     {
         Object.DestroyImmediate(canvasObject);
+        if (audio != null)
+        {
+            Invoke(audio, "OnDisable");
+        }
+        Object.DestroyImmediate(audioObject);
+        foreach (Object asset in audioAssets)
+        {
+            Object.DestroyImmediate(asset);
+        }
+        audioAssets.Clear();
+        clips.Clear();
+        typeof(GameServices).GetField("audio", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, previousAudio);
     }
 
     [Test]
@@ -93,6 +136,174 @@ public sealed class ScrollRectRowSnapTests
         ExecuteEvents.ExecuteHierarchy(slot, wheel, ExecuteEvents.scrollHandler);
         ExecuteEvents.ExecuteHierarchy(slot, wheel, ExecuteEvents.scrollHandler);
         Assert.That(scrollRect.content.anchoredPosition.y, Is.EqualTo(0f).Within(0.01f));
+    }
+
+    [Test]
+    public void Wheel_OneRowDownAndUpPlaysDirectionalSounds()
+    {
+        AssertSounds(0, 0);
+        Wheel(Vector2.down);
+        Assert.That(scrollRect.content.anchoredPosition.y, Is.EqualTo(RowHeight()).Within(0.01f));
+        AssertSounds(0, 1);
+        Wheel(Vector2.up);
+        Assert.That(scrollRect.content.anchoredPosition.y, Is.EqualTo(0f).Within(0.01f));
+        AssertSounds(1, 1);
+    }
+
+    [Test]
+    public void Wheel_AtEitherBoundaryIsSilent()
+    {
+        Wheel(Vector2.up);
+        Assert.That(scrollRect.content.anchoredPosition.y, Is.EqualTo(0f).Within(0.01f));
+        AssertSounds(0, 0);
+        scrollRect.verticalNormalizedPosition = 0f;
+        rowSnap.RefreshLayout();
+        float bottom = scrollRect.content.anchoredPosition.y;
+        Assert.That(bottom, Is.GreaterThan(0f));
+        Wheel(Vector2.down);
+        Assert.That(scrollRect.content.anchoredPosition.y, Is.EqualTo(bottom).Within(0.01f));
+        AssertSounds(0, 0);
+    }
+
+    [Test]
+    public void Scrollbar_DragCrossesRowOnceAndReleaseDoesNotRepeatSound()
+    {
+        PointerEventData drag = BeginScrollbarDrag();
+        GameObject handler = ExecuteEvents.GetEventHandler<IDragHandler>(scrollRect.verticalScrollbar.handleRect.gameObject);
+        drag.position = drag.pressPosition + Vector2.down * 70f;
+        ExecuteEvents.Execute(handler, drag, ExecuteEvents.dragHandler);
+        PublishScrollChange();
+        Assert.That(scrollRect.content.anchoredPosition.y, Is.GreaterThan(RowHeight() * 0.5f));
+        AssertSounds(0, 1);
+        PublishScrollChange();
+        ExecuteEvents.Execute(handler, drag, ExecuteEvents.endDragHandler);
+        PublishScrollChange();
+        Assert.That(scrollRect.content.anchoredPosition.y, Is.EqualTo(RowHeight()).Within(0.01f));
+        AssertSounds(0, 1);
+    }
+
+    [Test]
+    public void Scrollbar_TrackPointerChangesRowAndReleaseDoesNotRepeatSound()
+    {
+        Scrollbar scrollbar = scrollRect.verticalScrollbar;
+        PointerEventData pointer = new PointerEventData(null) { button = PointerEventData.InputButton.Left };
+        ExecuteEvents.Execute(scrollbar.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+        scrollRect.verticalNormalizedPosition = 1f - RowHeight() / MaximumScroll();
+        PublishScrollChange();
+        Assert.That(scrollRect.content.anchoredPosition.y, Is.EqualTo(RowHeight()).Within(0.01f));
+        AssertSounds(0, 1);
+        ExecuteEvents.Execute(scrollbar.gameObject, pointer, ExecuteEvents.pointerUpHandler);
+        PublishScrollChange();
+        AssertSounds(0, 1);
+    }
+
+    [Test]
+    public void ContentDrag_ChangesRowWithDownSound()
+    {
+        Vector2 point = RectTransformUtility.WorldToScreenPoint(null, scrollRect.viewport.TransformPoint(scrollRect.viewport.rect.center));
+        PointerEventData drag = new PointerEventData(null)
+        {
+            button = PointerEventData.InputButton.Left,
+            position = point,
+            pressPosition = point,
+            pointerPressRaycast = new RaycastResult { gameObject = scrollRect.gameObject, screenPosition = point }
+        };
+        ExecuteEvents.Execute(scrollRect.gameObject, drag, ExecuteEvents.initializePotentialDrag);
+        ExecuteEvents.Execute(scrollRect.gameObject, drag, ExecuteEvents.beginDragHandler);
+        drag.position = point + Vector2.up * RowHeight();
+        ExecuteEvents.Execute(scrollRect.gameObject, drag, ExecuteEvents.dragHandler);
+        PublishScrollChange();
+        Assert.That(scrollRect.content.anchoredPosition.y, Is.GreaterThan(RowHeight() * 0.5f));
+        AssertSounds(0, 1);
+        ExecuteEvents.Execute(scrollRect.gameObject, drag, ExecuteEvents.endDragHandler);
+        PublishScrollChange();
+        AssertSounds(0, 1);
+    }
+
+    [Test]
+    public void WheelDuringPartialContentDrag_ReturnsToSameRowWithoutSound()
+    {
+        Vector2 point = RectTransformUtility.WorldToScreenPoint(null, scrollRect.viewport.TransformPoint(scrollRect.viewport.rect.center));
+        PointerEventData drag = new PointerEventData(null)
+        {
+            button = PointerEventData.InputButton.Left,
+            position = point,
+            pressPosition = point,
+            pointerPressRaycast = new RaycastResult { gameObject = scrollRect.gameObject, screenPosition = point }
+        };
+        ExecuteEvents.Execute(scrollRect.gameObject, drag, ExecuteEvents.initializePotentialDrag);
+        ExecuteEvents.Execute(scrollRect.gameObject, drag, ExecuteEvents.beginDragHandler);
+        drag.position = point + Vector2.up * (RowHeight() * 0.2f);
+        ExecuteEvents.Execute(scrollRect.gameObject, drag, ExecuteEvents.dragHandler);
+        PublishScrollChange();
+        Assert.That(scrollRect.content.anchoredPosition.y, Is.EqualTo(RowHeight() * 0.2f).Within(0.01f));
+        AssertSounds(0, 0);
+
+        Wheel(Vector2.up);
+        Assert.That(scrollRect.content.anchoredPosition.y, Is.EqualTo(0f).Within(0.01f));
+        AssertSounds(0, 0);
+        ExecuteEvents.Execute(scrollRect.gameObject, drag, ExecuteEvents.endDragHandler);
+        PublishScrollChange();
+        AssertSounds(0, 0);
+    }
+
+    [Test]
+    public void RefreshAndReopen_DoNotPlayScrollSounds()
+    {
+        AssertSounds(0, 0);
+        scrollRect.verticalNormalizedPosition = 0f;
+        rowSnap.RefreshLayout();
+        PublishScrollChange();
+        inventory.Hide();
+        inventory.Show();
+        rowSnap.RefreshLayout();
+        PublishScrollChange();
+        AssertSounds(0, 0);
+    }
+
+    [Test]
+    public void UnconfiguredSounds_WheelMovementIsSilent()
+    {
+        rowSnap.ConfigureScrollSounds(SoundId.None, SoundId.None);
+        Wheel(Vector2.down);
+        Assert.That(scrollRect.content.anchoredPosition.y, Is.EqualTo(RowHeight()).Within(0.01f));
+        AssertSounds(0, 0);
+    }
+
+    private void Wheel(Vector2 delta)
+    {
+        PointerEventData wheel = new PointerEventData(null) { scrollDelta = delta };
+        ExecuteEvents.ExecuteHierarchy(scrollRect.content.GetChild(0).gameObject, wheel, ExecuteEvents.scrollHandler);
+        PublishScrollChange();
+    }
+
+    private void PublishScrollChange()
+    {
+        typeof(ScrollRect).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(scrollRect, null);
+    }
+
+    private float MaximumScroll()
+    {
+        return scrollRect.content.rect.height - scrollRect.viewport.rect.height;
+    }
+
+    private void AssertSounds(int up, int down)
+    {
+        AudioSource[] sources = audioObject.GetComponentsInChildren<AudioSource>(true);
+        Assert.That(sources.Count(source => source.clip == clips[SoundId.UiSliderIncrease]), Is.EqualTo(up), "up sound");
+        Assert.That(sources.Count(source => source.clip == clips[SoundId.UiSliderDecrease]), Is.EqualTo(down), "down sound");
+    }
+
+    private static void SetField(object target, string name, object value)
+    {
+        FieldInfo field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.That(field, Is.Not.Null, name);
+        field.SetValue(target, value);
+    }
+
+    private static void Invoke(object target, string name)
+    {
+        target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, null);
     }
 
     private PointerEventData BeginScrollbarDrag()

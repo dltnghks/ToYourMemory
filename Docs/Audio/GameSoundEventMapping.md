@@ -42,8 +42,8 @@
 
 | SoundId | 시트 키 | 발생 시점·수명 | 연결 주체 |
 | --- | --- | --- | --- |
-| `UiSliderDecrease` | `TITLE_SFX_UiButton_ScrollDown` | 사용자가 설정 슬라이더 값을 낮춘 실제 변경마다 한 번 재생. 초기화·범위 끝의 변경 없는 입력은 무음이다. | `SettingSliderOption.HandleSliderValueChanged` |
-| `UiSliderIncrease` | `TITLE_SFX_UiButton_ScrollUp` | 사용자가 설정 슬라이더 값을 높인 실제 변경마다 한 번 재생한다. | `SettingSliderOption.HandleSliderValueChanged` |
+| `UiSliderDecrease` | `TITLE_SFX_UiButton_ScrollDown` | 설정 슬라이더 값 감소 또는 가방의 아래 행 이동 시 한 번 재생. 초기화·목록 갱신·범위 끝의 변경 없는 입력은 무음이다. | `SettingSliderOption.HandleSliderValueChanged`, `ScrollRectRowSnap` |
+| `UiSliderIncrease` | `TITLE_SFX_UiButton_ScrollUp` | 설정 슬라이더 값 증가 또는 가방의 위 행 이동 시 한 번 재생한다. | `SettingSliderOption.HandleSliderValueChanged`, `ScrollRectRowSnap` |
 | `UiObjectClick` | `CH01_SFX_Object_Click` | 범위 내 유효한 월드 포인터 상호작용, 허용된 퍼즐 조각 드래그 시작, 퍼즐 인벤토리 아이템 선택마다 한 번 재생한다. | `PointerInteractionController.TryPointerInteract`, `PlacementPuzzlePopup.BeginDrag`, `PuzzleInventoryIndexItem.OnPointerClick` |
 | `UiSelect` | `TITLE_SFX_UiButton_Hover` | 활성 버튼의 호버·선택에 재생. 공통 버튼은 런타임에 연결하고 기존 타이틀 선택 경로의 중복 재생을 억제한다. | `UIButtonSound`, `UITitleScene` |
 | `UiConfirm` | `TITLE_SFX_UiButton_Click` | 일반 버튼의 유효한 클릭에 한 번 재생. 숫자 다이얼·슬라이더·대사 넘김·종이 닫기처럼 자체 소리가 있는 버튼은 공통 클릭음을 억제한다. | `UIBase`, `UIButtonSound`, 각 버튼 바인딩 |
