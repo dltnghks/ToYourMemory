@@ -16,6 +16,7 @@ public sealed class AudioManagerPlaybackTests
     private SoundDefinition definition;
     private AudioClip clip;
     private AudioMixerConfig config;
+    private bool previousBackground;
 
     [UnitySetUp]
     public IEnumerator SetUp()
@@ -25,6 +26,9 @@ public sealed class AudioManagerPlaybackTests
             yield return new EnterPlayMode();
         }
 
+        previousBackground = Application.runInBackground;
+        Application.runInBackground = true;
+        EditorWindow.GetWindow(Type.GetType("UnityEditor.GameView,UnityEditor")).Focus();
         config = Resources.Load<AudioMixerConfig>(AudioMixerConfig.DefaultResourcePath);
         string[] parameters =
         {
@@ -51,6 +55,10 @@ public sealed class AudioManagerPlaybackTests
 
         root = new GameObject("AudioManagerPlaybackTests");
         root.SetActive(false);
+        if (Object.FindFirstObjectByType<AudioListener>() == null)
+        {
+            root.AddComponent<AudioListener>();
+        }
         manager = root.AddComponent<AudioManager>();
         SerializedObject audio = new SerializedObject(manager);
         audio.FindProperty("resourcesDefinitionPath").stringValue = string.Empty;
@@ -75,10 +83,125 @@ public sealed class AudioManagerPlaybackTests
         {
             config.Mixer.SetFloat(entry.Key, entry.Value);
         }
+        Application.runInBackground = previousBackground;
         if (Application.isPlaying)
         {
             yield return new ExitPlayMode();
         }
+    }
+
+    [UnityTest]
+    public IEnumerator InventoryAcquisitions_CoalesceSoundWithoutDroppingItemsOrEvents()
+    {
+        SerializedObject sound = new SerializedObject(definition);
+        sound.FindProperty("soundId").intValue = (int)SoundId.ItemAcquired;
+        sound.ApplyModifiedPropertiesWithoutUndo();
+        manager.RebuildDefinitions();
+        SetRange(0.1f, 0.5f);
+        InventoryManager inventory = root.AddComponent<InventoryManager>();
+        ItemDefinition first = ScriptableObject.CreateInstance<ItemDefinition>();
+        ItemDefinition second = ScriptableObject.CreateInstance<ItemDefinition>();
+        FieldInfo audioService = typeof(GameServices).GetField("audio", BindingFlags.Static | BindingFlags.NonPublic);
+        object previousAudio = audioService.GetValue(null);
+        FieldInfo subscriberField = typeof(EventBus).GetField("Subscribers", BindingFlags.Static | BindingFlags.NonPublic);
+        Dictionary<Type, Delegate> subscribers = (Dictionary<Type, Delegate>)subscriberField.GetValue(null);
+        Dictionary<Type, Delegate> previousSubscribers = new Dictionary<Type, Delegate>(subscribers);
+        subscribers.Clear();
+        List<ItemAcquiredEvent> acquired = new List<ItemAcquiredEvent>();
+        Action<ItemAcquiredEvent> onAcquired = acquired.Add;
+        EventBus.Subscribe(onAcquired);
+        audioService.SetValue(null, manager);
+        try
+        {
+            Assert.IsTrue(inventory.AddItem(first, 2, root));
+            AudioSource source = Source("Pooled SFX Source 1");
+            Assert.IsTrue(inventory.AddItem(second, 1, root));
+            Assert.AreEqual(1, PlayingClipCount());
+            yield return new WaitForSecondsRealtime(0.1f);
+            int sample = source.timeSamples;
+            Assert.That(sample, Is.GreaterThan(2400), "The test listener must advance native audio playback.");
+            Assert.IsTrue(inventory.AddItem(first, 1, root));
+            Assert.AreEqual(1, PlayingClipCount());
+            Assert.That(source.timeSamples, Is.GreaterThanOrEqualTo(sample), "A second acquisition must not restart the active sound.");
+            Assert.AreEqual(3, inventory.GetQuantity(first));
+            Assert.AreEqual(1, inventory.GetQuantity(second));
+            Assert.AreEqual(3, acquired.Count);
+            Assert.AreSame(first, acquired[0].Item);
+            Assert.AreEqual(2, acquired[0].Quantity);
+            Assert.AreSame(second, acquired[1].Item);
+            Assert.AreSame(root, acquired[2].Source);
+            Assert.IsFalse(inventory.AddItem(null));
+            Assert.AreEqual(3, acquired.Count);
+
+            yield return new WaitForSecondsRealtime(0.45f);
+            Assert.AreEqual(0, PlayingClipCount());
+            Assert.IsTrue(inventory.ReturnItem(first));
+            Assert.AreEqual(0, PlayingClipCount(), "Returning an item is silent.");
+            Assert.AreEqual(3, acquired.Count);
+            Assert.IsTrue(inventory.AddItem(second));
+            Assert.AreEqual(1, PlayingClipCount(), "A later acquisition must play again after the clip finishes.");
+            Assert.AreEqual(4, acquired.Count);
+        }
+        finally
+        {
+            audioService.SetValue(null, previousAudio);
+            EventBus.Unsubscribe(onAcquired);
+            subscribers.Clear();
+            foreach (KeyValuePair<Type, Delegate> entry in previousSubscribers)
+            {
+                subscribers.Add(entry.Key, entry.Value);
+            }
+            Object.DestroyImmediate(first);
+            Object.DestroyImmediate(second);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator NonOverlappingOneShot_PreservesPauseAndReleasesOnDisable()
+    {
+        SetRange(0.1f, 1.5f);
+        bool previousPause = AudioListener.pause;
+        try
+        {
+            manager.PlayIfNotPlaying(SoundId.ObjectSlide);
+            AudioSource source = Source("Pooled SFX Source 1");
+            yield return new WaitForSecondsRealtime(0.1f);
+            int sample = source.timeSamples;
+            AudioListener.pause = true;
+            yield return null;
+            manager.PlayIfNotPlaying(SoundId.ObjectSlide);
+            Assert.IsNull(root.transform.Find("Pooled SFX Source 2"), "A paused sound still owns its voice.");
+            Assert.AreSame(clip, source.clip);
+            AudioListener.pause = false;
+            yield return new WaitForSecondsRealtime(0.1f);
+            Assert.That(source.timeSamples, Is.GreaterThan(sample));
+
+            manager.enabled = false;
+            Assert.IsNull(source.clip);
+            manager.enabled = true;
+            manager.PlayIfNotPlaying(SoundId.ObjectSlide);
+            Assert.AreEqual(1, PlayingClipCount());
+            manager.Play(SoundId.ObjectSlide);
+            Assert.AreEqual(2, PlayingClipCount(), "Ordinary one-shots keep their existing overlapping playback policy.");
+        }
+        finally
+        {
+            AudioListener.pause = previousPause;
+        }
+    }
+
+    private int PlayingClipCount()
+    {
+        int count = 0;
+        foreach (AudioSource source in root.GetComponentsInChildren<AudioSource>())
+        {
+            if (source.clip == clip && source.isPlaying)
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     [UnityTest]

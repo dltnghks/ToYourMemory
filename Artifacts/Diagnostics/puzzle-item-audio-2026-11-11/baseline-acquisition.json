@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "duration": 0.84,
+  "summary": {
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "AudioManagerPlaybackTests.InventoryAcquisitions_CoalesceSoundWithoutDroppingItemsOrEvents",
+      "Status": "Failed",
+      "Duration": 8.2170537,
+      "Message": "  Expected: 1\r\n  But was:  2\r\n",
+      "StackTrace": "at AudioManagerPlaybackTests+<InventoryAcquisitions_CoalesceSoundWithoutDroppingItemsOrEvents>d__8.MoveNext () [0x0015e] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\AudioManagerPlaybackTests.cs:106\r\nat UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@76560ee600cb\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:44\r\n"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class VerifyItemAcquisitionAudio
+{
+    public static async Task<object> Main()
+    {
+        string marker = SessionState.GetString("ToYourMemory.ChapterTravelVerification", string.Empty);
+        Require(EditorApplication.isPlaying && marker.Length > 0 && GameObject.Find(marker) != null, "Owned Play required.");
+        Require(GameServices.Save != null && !GameServices.Save.enabled, "Save writer must be disabled.");
+        const string output = "Artifacts/Diagnostics/puzzle-item-audio-2026-11-11";
+        AudioManager audio = GameServices.Audio;
+        SoundDefinition definition = Resources.LoadAll<SoundDefinition>("Audio").Single(d => d.SoundId == SoundId.ItemAcquired);
+        AudioClip clip = definition.GetClip();
+        Require(clip != null, "Actual acquisition clip required.");
+        GameObject host = new GameObject("ItemAudioVerification", typeof(AudioListener), typeof(InventoryManager));
+        InventoryManager inventory = host.GetComponent<InventoryManager>();
+        ItemDefinition first = ScriptableObject.CreateInstance<ItemDefinition>();
+        ItemDefinition second = ScriptableObject.CreateInstance<ItemDefinition>();
+        FieldInfo field = typeof(EventBus).GetField("Subscribers", BindingFlags.Static | BindingFlags.NonPublic);
+        Dictionary<Type, Delegate> subscribers = (Dictionary<Type, Delegate>)field.GetValue(null);
+        Dictionary<Type, Delegate> saved = new Dictionary<Type, Delegate>(subscribers);
+        subscribers.Clear();
+        int events = 0;
+        EventBus.Subscribe<ItemAcquiredEvent>(e => events++);
+        bool background = Application.runInBackground;
+        int firstFrame = Time.frameCount;
+        try
+        {
+            Application.runInBackground = true;
+            EditorWindow.GetWindow(Type.GetType("UnityEditor.GameView,UnityEditor")).Focus();
+            await Task.Delay(100);
+            Require(inventory.AddItem(first, 2), "First acquisition failed.");
+            AudioSource source = audio.GetComponentsInChildren<AudioSource>().Single(s => s.clip == clip);
+            int startSample = source.timeSamples;
+            Require(inventory.AddItem(second), "Second acquisition failed.");
+            Require(Voices(audio, clip) == 1, "Same-frame acquisitions overlapped.");
+            await Task.Delay(180);
+            int advancedSample = source.timeSamples;
+            Require(advancedSample > startSample, "Native audio did not advance: " + startSample + " -> " + advancedSample);
+            Require(inventory.AddItem(first), "Repeated acquisition failed.");
+            Require(Voices(audio, clip) == 1 && source.timeSamples >= advancedSample, "Repeated acquisition overlapped or restarted.");
+            Require(events == 3 && inventory.GetQuantity(first) == 3 && inventory.GetQuantity(second) == 1, "Items/events lost.");
+            await Until(() => Voices(audio, clip) == 0, clip.length + 2f);
+            Require(inventory.ReturnItem(first) && Voices(audio, clip) == 0 && events == 3, "Return played an acquisition sound.");
+            Require(inventory.AddItem(second) && Voices(audio, clip) == 1 && events == 4, "Later acquisition did not play again.");
+            object result = new { success=true, firstFrame, lastFrame=Time.frameCount, clip=AssetDatabase.GetAssetPath(clip), clipLength=clip.length, startSample, advancedSample, simultaneousVoices=1, acquiredEvents=events, firstQuantity=inventory.GetQuantity(first), secondQuantity=inventory.GetQuantity(second), sameFrameCoalesced=true, repeatedCoalesced=true, laterAcquisitionPlays=true, returnedItemSilent=true };
+            File.WriteAllText(output + "/native-actual-clip.json", JsonConvert.SerializeObject(result, Formatting.Indented));
+            return result;
+        }
+        catch (Exception error)
+        {
+            File.WriteAllText(output + "/native-actual-clip-failure.json", JsonConvert.SerializeObject(new { frame=Time.frameCount, dsp=AudioSettings.dspTime, error=error.ToString() }, Formatting.Indented));
+            throw;
+        }
+        finally
+        {
+            subscribers.Clear();
+            foreach (KeyValuePair<Type, Delegate> entry in saved) { subscribers.Add(entry.Key, entry.Value); }
+            Application.runInBackground = background;
+            UnityEngine.Object.Destroy(host);
+            UnityEngine.Object.Destroy(first);
+            UnityEngine.Object.Destroy(second);
+        }
+    }
+    private static int Voices(AudioManager audio, AudioClip clip) => audio.GetComponentsInChildren<AudioSource>().Count(s => s.clip == clip && s.isPlaying);
+    private static async Task Until(Func<bool> condition, float seconds)
+    {
+        double end = EditorApplication.timeSinceStartup + seconds;
+        while (!condition()) { Require(EditorApplication.timeSinceStartup < end, "Audio completion timed out."); await Task.Delay(25); }
+    }
+    private static void Require(bool condition, string message) { if (!condition) { throw new InvalidOperationException(message); } }
+}

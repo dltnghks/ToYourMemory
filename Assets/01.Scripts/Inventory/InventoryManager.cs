@@ -125,7 +125,7 @@ public sealed class InventoryManager : MonoBehaviour
         if (notifyAcquired)
         {
             EventBus.Publish(new ItemAcquiredEvent(item, next - current, source));
-            GameServices.Audio?.Play(SoundId.ItemAcquired);
+            GameServices.Audio?.PlayIfNotPlaying(SoundId.ItemAcquired);
         }
 
         return true;

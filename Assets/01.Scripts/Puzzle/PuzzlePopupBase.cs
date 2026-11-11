@@ -138,7 +138,6 @@ public abstract class PuzzlePopupBase : UIPopupBase
 
         if (Controller != null && Controller.SolvePuzzle())
         {
-            GameServices.Audio?.Play(SoundId.BoxOpen);
             RefreshCommonState();
             return true;
         }

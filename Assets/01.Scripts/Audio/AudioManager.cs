@@ -224,6 +224,15 @@ public sealed class AudioManager : MonoBehaviour
         PlayDefinition(definition, null, volumeScale);
     }
 
+    // Coalesce one-shot requests without restarting an active voice.
+    public void PlayIfNotPlaying(SoundId soundId)
+    {
+        if (TryGetDefinition(soundId, out SoundDefinition definition))
+        {
+            PlayDefinition(definition, null, 1f, false);
+        }
+    }
+
     public void PlayAt(SoundId soundId, Vector3 position)
     {
         PlayAt(soundId, position, 1f);
@@ -570,11 +579,30 @@ public sealed class AudioManager : MonoBehaviour
         return false;
     }
 
-    private void PlayDefinition(SoundDefinition definition, Vector3? position, float volumeScale)
+    private void PlayDefinition(SoundDefinition definition, Vector3? position, float volumeScale, bool allowOverlap = true)
     {
         if (!isActiveAndEnabled)
         {
             return;
+        }
+
+        if (!allowOverlap)
+        {
+            for (int i = rangePlaybacks.Count - 1; i >= 0; i--)
+            {
+                RangePlayback playback = rangePlaybacks[i];
+                if (playback.SoundId != definition.SoundId)
+                {
+                    continue;
+                }
+
+                if (playback.UpdateSource())
+                {
+                    return;
+                }
+
+                ReleasePlayback(playback, true);
+            }
         }
 
         AudioClip clip = definition.GetClip();
@@ -595,6 +623,7 @@ public sealed class AudioManager : MonoBehaviour
         source.spatialBlend = position.HasValue ? Mathf.Clamp01(definition.SpatialBlend) : 0f;
         BeginPlayback(source, settings, definition.Channel,
             definition.Volume * Mathf.Clamp01(volumeScale), false);
+        playbackBySource[source].SoundId = definition.SoundId;
     }
 
     private void PlayPersistent(SoundId soundId, AudioSource source, AudioChannel channel, float fadeSeconds, ref Coroutine fadeRoutine)
@@ -837,6 +866,7 @@ public sealed class AudioManager : MonoBehaviour
         }
 
         public AudioSource Source { get; }
+        public SoundId SoundId { get; set; }
         public bool IsPaused { get; set; }
         public bool OwnsClip => Source != null && Source.clip == settings.Clip;
 
