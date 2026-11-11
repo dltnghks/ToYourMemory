@@ -16,12 +16,13 @@ public sealed class ProgressMapPopup : InGameMenuPopup
         [SerializeField] private GameObject lockedOverlay;
         [SerializeField] private Sprite beforeImage;
         [SerializeField] private Sprite afterImage;
+        [SerializeField] private Sprite currentImage;
 
         public ChapterId ChapterId => chapterId;
         public Button SlotButton => slotButton;
         public Button IndexButton => indexButton;
 
-        public void Refresh(bool unlocked, bool canTravel)
+        public void Refresh(bool unlocked, bool canTravel, bool isCurrent)
         {
             if (slotButton != null)
             {
@@ -33,7 +34,7 @@ public sealed class ProgressMapPopup : InGameMenuPopup
             }
             if (progressImage != null)
             {
-                progressImage.sprite = unlocked ? afterImage : beforeImage;
+                progressImage.sprite = isCurrent && currentImage != null ? currentImage : unlocked ? afterImage : beforeImage;
             }
             if (lockedOverlay != null)
             {
@@ -147,7 +148,8 @@ public sealed class ProgressMapPopup : InGameMenuPopup
                 ? sceneFlow.IsChapterUnlocked(destination.ChapterId)
                 : destination.ChapterId == ChapterId.Attic;
             bool canTravel = sceneFlow != null && sceneFlow.CanTravelToChapter(destination.ChapterId);
-            destination.Refresh(unlocked, canTravel);
+            bool isCurrent = sceneFlow != null && sceneFlow.CurrentChapterId == destination.ChapterId;
+            destination.Refresh(unlocked, canTravel, isCurrent);
         }
     }
 

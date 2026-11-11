@@ -78,6 +78,7 @@ MonoBehaviour:
     lockedOverlay: {fileID: 1014495297368290744}
     beforeImage: {fileID: 21300000, guid: 35a6131e92bdf5a4194f4ce52b04e793, type: 3}
     afterImage: {fileID: 21300000, guid: 35a6131e92bdf5a4194f4ce52b04e793, type: 3}
+    currentImage: {fileID: 21300000, guid: 11a6036ffd6949a49b5d7ef5888a3e72, type: 3}
   - chapterId: 2
     slotButton: {fileID: 2721328317863545468}
     indexButton: {fileID: 9165957515714299004}
@@ -85,6 +86,7 @@ MonoBehaviour:
     lockedOverlay: {fileID: 5812233630941522008}
     beforeImage: {fileID: 21300000, guid: 0f3d98b72a654cb4a87b7fceeaf8c03c, type: 3}
     afterImage: {fileID: 21300000, guid: 64d797530d8eeeb4a95e5d814411dd56, type: 3}
+    currentImage: {fileID: 21300000, guid: 4142c212b8e4ff64cada155f7d66728a, type: 3}
   - chapterId: 3
     slotButton: {fileID: 1919371203147012651}
     indexButton: {fileID: 3391421853348915134}
@@ -92,6 +94,7 @@ MonoBehaviour:
     lockedOverlay: {fileID: 3177687134136425975}
     beforeImage: {fileID: 21300000, guid: 4e142831a67c59041a31a0b9117487b6, type: 3}
     afterImage: {fileID: 21300000, guid: 7ebab0072d0061643b8fe5a172b10de8, type: 3}
+    currentImage: {fileID: 0}
   - chapterId: 5
     slotButton: {fileID: 6593213852386390349}
     indexButton: {fileID: 2926116440243506593}
@@ -99,6 +102,7 @@ MonoBehaviour:
     lockedOverlay: {fileID: 7012913910392303396}
     beforeImage: {fileID: 21300000, guid: 601862f21515c194ab043f0af38ab415, type: 3}
     afterImage: {fileID: 21300000, guid: 6adc447502e60fd4f8b188fa8698b709, type: 3}
+    currentImage: {fileID: 0}
   - chapterId: 4
     slotButton: {fileID: 4790739283700045474}
     indexButton: {fileID: 5717121728233849573}
@@ -106,6 +110,7 @@ MonoBehaviour:
     lockedOverlay: {fileID: 4423131424055031686}
     beforeImage: {fileID: 21300000, guid: 63f11328e06c4d349880ec4cb5c1587f, type: 3}
     afterImage: {fileID: 21300000, guid: b74452aa4708529408833cc061d0e205, type: 3}
+    currentImage: {fileID: 0}
   travelConfirmationPrefab: {fileID: 835990158020113009, guid: 9c9c71d3ffd836343873a01611fb5a18, type: 3}
 --- !u!114 &2413372040714730788
 MonoBehaviour:
@@ -1839,7 +1844,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 
+  m_ActiveFontFeatures:
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1976,7 +1981,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 
+  m_ActiveFontFeatures:
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -2113,7 +2118,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 
+  m_ActiveFontFeatures:
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -2250,7 +2255,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 
+  m_ActiveFontFeatures:
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -2387,7 +2392,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 
+  m_ActiveFontFeatures:
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -2524,7 +2529,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 
+  m_ActiveFontFeatures:
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1

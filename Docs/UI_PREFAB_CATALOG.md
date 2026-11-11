@@ -52,6 +52,8 @@ InteractionMessageView message = GameServices.UI.CreateOverlay<InteractionMessag
 
 맵 호버는 카드 이미지와 이름표를 함께 1.05배로 확대합니다. 각 `MapSlot`에 기존 `UIButtonMotion`을 연결하고 motionTarget을 카드 자신으로 지정합니다. 이름표는 원래 카드의 자식이므로 부모 배율을 그대로 받으며, 이름표 자체의 중복 모션은 제거했습니다. 카드·이름표 어느 쪽에서 진입해도 같은 부모의 호버가 유지되고 이탈·닫기·재열기에서 원래 배율로 복원됩니다. 기존 프리셋의 0.1초 전환과 hoverWhenDisabled 설정을 유지해 현재/잠긴 챕터도 호버 표현은 제공하며 이동 가능 조건은 그대로 적용합니다.
 
+현재 위치는 별도 마커 대신 카드 이미지를 교체해 표시합니다. `ProgressMapPopup.Destination.currentImage`가 있고 `SceneFlowManager.CurrentChapterId`와 일치하면 현재용 이미지를 사용하고, 다른 챕터는 기존 해금/잠금 이미지를 사용합니다. 제공된 [Drive 폴더](https://drive.google.com/drive/folders/1lOlzjCRQgGR7SrfAsuKAFwhxI-rGUVhC)의 다락방·계단 로로 이미지는 `Assets/06.UI/MainUI/Map/Current/`에 연결했습니다. 기존 다락방 AfterClear 이미지는 로로 없는 원본으로 교체해 다른 챕터에 있을 때 캐릭터가 남지 않게 했습니다. 현재 전용 이미지가 제공되지 않은 03~05는 기존 해금 이미지를 사용하며 추후 currentImage만 연결하면 됩니다.
+
 ## 새 공통 UI 추가
 
 1. 프리팹의 루트 컴포넌트를 준비합니다. 팝업은 UIPopupBase를 상속합니다.
