@@ -1,0 +1,146 @@
+{
+  "status": "completed",
+  "duration": 1.18,
+  "summary": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "MirrorWipingTests.AuthoredStainSprite_CanBeCopiedAndWipedWithoutChangingItsAsset",
+      "Status": "Passed",
+      "Duration": 0.4177127,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.ButtonOrInventoryPress_DoesNotStartWipingAfterDraggingOntoStain",
+      "Status": "Passed",
+      "Duration": 0.030921,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.CancelToolAndClosePopup_StopTheCurrentStroke",
+      "Status": "Passed",
+      "Duration": 0.0317566,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.CompletedStain_FiresOnceAndPersistsWhilePartialStainResets",
+      "Status": "Passed",
+      "Duration": 0.0461102,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.DisableStain_StopsTheStrokeUntilANewPress",
+      "Status": "Passed",
+      "Duration": 0.0387442,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.LongDrag_ErasesBetweenPointerSamplesOnOverlayAndCameraCanvas(False)",
+      "Status": "Passed",
+      "Duration": 0.0339984,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.LongDrag_ErasesBetweenPointerSamplesOnOverlayAndCameraCanvas(True)",
+      "Status": "Passed",
+      "Duration": 0.0340108,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.MirrorBackgroundPress_CanBeginWipingWhenDraggedOntoStain",
+      "Status": "Passed",
+      "Duration": 0.0308193,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.OneBackgroundPress_CanWipeTwoStainsWithoutReleasing(False)",
+      "Status": "Passed",
+      "Duration": 0.03098,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.OneBackgroundPress_CanWipeTwoStainsWithoutReleasing(True)",
+      "Status": "Passed",
+      "Duration": 0.0358108,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.PopupBackgroundAndUiBlockers_DoNotEraseUnrelatedStains",
+      "Status": "Passed",
+      "Duration": 0.0265019,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.PressOutsideMirrorSurface_DoesNotArmWiping",
+      "Status": "Passed",
+      "Duration": 0.017504,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.RaycastFilter_UsesOriginalAlphaEvenAfterTheSpotIsWiped",
+      "Status": "Passed",
+      "Duration": 0.0257364,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.ReinitializePartialStain_RestoresItsOriginalPixels",
+      "Status": "Passed",
+      "Duration": 0.0199898,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.ReleasedBackgroundPress_CannotStartWipingWithoutAnotherPress",
+      "Status": "Passed",
+      "Duration": 0.0202873,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.RemovingHandkerchiefFromInventory_PreventsWipingEvenIfStillSelected",
+      "Status": "Passed",
+      "Duration": 0.0351127,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.RepeatedWipeOnTheSameSpot_DoesNotIncreaseCleanedFraction",
+      "Status": "Passed",
+      "Duration": 0.0346094,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.Wipe_RemovesPixelsImmediatelyWithoutChangingOriginalSpriteOrTexture",
+      "Status": "Passed",
+      "Duration": 0.0295098,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.WrongItemAndRightMouseButton_DoNotClean",
+      "Status": "Passed",
+      "Duration": 0.0252107,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

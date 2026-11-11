@@ -1,0 +1,352 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public static class VerifyMirrorWipe
+{
+    private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+    private const BindingFlags StaticFlags = BindingFlags.Static | BindingFlags.NonPublic;
+    private const string DirectoryPath = "Artifacts/Diagnostics/mirror-wipe-2026-11-11";
+
+    public static async Task<object> Main()
+    {
+        if (!EditorApplication.isPlaying || EditorApplication.isPaused) { throw new InvalidOperationException("Owned Play session required."); }
+        Directory.CreateDirectory(DirectoryPath);
+        GameManager core = GameManager.Instance;
+        bool coreActive = core != null && core.gameObject.activeSelf;
+        FieldInfo singleton = typeof(GameManager).GetField("<Instance>k__BackingField", StaticFlags);
+        Dictionary<FieldInfo, object> services = typeof(GameServices).GetFields(StaticFlags).ToDictionary(field => field, field => field.GetValue(null));
+        Dictionary<Type, Delegate> subscribers = (Dictionary<Type, Delegate>)typeof(EventBus).GetField("Subscribers", StaticFlags).GetValue(null);
+        Dictionary<Type, Delegate> savedSubscribers = new Dictionary<Type, Delegate>(subscribers);
+        List<EventSystem> registered = (List<EventSystem>)typeof(EventSystem).GetField("m_EventSystems", StaticFlags).GetValue(null);
+        List<EventSystem> savedEvents = new List<EventSystem>(registered);
+        Scene previousScene = SceneManager.GetActiveScene();
+        bool previousBackground = Application.runInBackground;
+        bool previousCursorVisible = Cursor.visible;
+        CursorLockMode previousCursorLock = Cursor.lockState;
+        Scene scene = default;
+        Camera camera = null;
+        RenderTexture renderTarget = null;
+        int firstFrame = Time.frameCount;
+        Mouse previousMouse = Mouse.current;
+        Mouse mouse = null;
+        try
+        {
+            Application.runInBackground = true;
+            if (core != null) { core.gameObject.SetActive(false); }
+            singleton.SetValue(null, null);
+            foreach (FieldInfo field in services.Keys) { field.SetValue(null, null); }
+            subscribers.Clear();
+            scene = SceneManager.CreateScene("RepairPointerDiagnostic");
+            SceneManager.SetActiveScene(scene);
+            EditorWindow.GetWindow(Type.GetType("UnityEditor.GameView,UnityEditor")).Focus();
+            GameObject serviceObject = new GameObject("MirrorDiagnosticServices");
+            InventoryManager inventory = serviceObject.AddComponent<InventoryManager>();
+            PuzzleProgressManager progress = serviceObject.AddComponent<PuzzleProgressManager>();
+            CursorManager cursor = serviceObject.AddComponent<CursorManager>();
+            typeof(GameServices).GetField("inventory", StaticFlags).SetValue(null, inventory);
+            typeof(GameServices).GetField("puzzleProgress", StaticFlags).SetValue(null, progress);
+            typeof(GameServices).GetField("cursor", StaticFlags).SetValue(null, cursor);
+            Camera diagnosticCamera = new GameObject("MirrorDiagnosticCamera", typeof(Camera), typeof(UniversalAdditionalCameraData)).GetComponent<Camera>();
+            camera = diagnosticCamera;
+            diagnosticCamera.cullingMask = 1 << 5;
+            diagnosticCamera.clearFlags = CameraClearFlags.SolidColor;
+            diagnosticCamera.backgroundColor = new Color(0.12f, 0.15f, 0.18f);
+            diagnosticCamera.transform.position = new Vector3(0f, 0f, -10f);
+            renderTarget = new RenderTexture(1920, 1080, 24);
+            renderTarget.Create();
+            diagnosticCamera.targetTexture = renderTarget;
+            GameObject canvasObject = new GameObject("MirrorDiagnosticCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = diagnosticCamera;
+            canvas.planeDistance = 1f;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            EventSystem events = new GameObject("MirrorDiagnosticEvents", typeof(EventSystem), typeof(InputSystemUIInputModule)).GetComponent<EventSystem>();
+            EventSystem.current = events;
+            InputSystemUIInputModule input = events.GetComponent<InputSystemUIInputModule>();
+            if (input.actionsAsset == null) { input.AssignDefaultActions(); }
+            mouse = InputSystem.AddDevice<Mouse>();
+            mouse.MakeCurrent();
+            PuzzleController controller = new GameObject("MirrorDiagnosticController").AddComponent<PuzzleController>();
+            Set(controller, "definition", AssetDatabase.LoadAssetAtPath<PuzzleDefinition>("Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Puzzle/Attic_MirrorCleaning.asset"));
+            Set(controller, "state", PuzzleState.InProgress);
+            progress.SetState(controller.PuzzleId, PuzzleState.InProgress);
+            MirrorCleaningPuzzlePopup popup = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/04.Prefabs/UI/Popup/Puzzle/MirrorCleaningPuzzlePopup.prefab"), canvasObject.transform).GetComponent<MirrorCleaningPuzzlePopup>();
+            foreach (Transform child in canvasObject.GetComponentsInChildren<Transform>(true)) { child.gameObject.layer = 5; }
+            Set(popup.GetComponent<UIPresentation>(), "preset", null);
+            popup.InitializePuzzle(controller);
+            popup.Show();
+
+            FlowProgressManager flow = serviceObject.AddComponent<FlowProgressManager>();
+            typeof(GameServices).GetField("flowProgress", StaticFlags).SetValue(null, flow);
+            MirrorStainTarget[] stains = popup.GetComponentsInChildren<MirrorStainTarget>(true);
+            ItemDefinition tool = AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Inventory/Attic_Handkertchief.asset");
+            inventory.AddItem(tool);
+            PuzzleItemUseController itemUse = popup.GetComponent<PuzzleItemUseController>();
+            await WaitFrames(3);
+            Canvas.ForceUpdateCanvases();
+            PuzzleInventoryIndexItem slot = popup.GetComponentsInChildren<PuzzleInventoryIndexItem>(true).Single(candidate => candidate.CurrentStack.Item == tool);
+            Vector2 slotPosition = ScreenPoint(slot.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), diagnosticCamera);
+            await MoveMouse(mouse, slotPosition, false);
+            await MoveMouse(mouse, slotPosition, true);
+            await MoveMouse(mouse, slotPosition, false);
+            Require(itemUse.SelectedItem == tool, "Native inventory selection failed.");
+            await MoveMouse(mouse, new Vector2(1850f, 1000f), false);
+            await Capture(diagnosticCamera, "before.png");
+            Color32[] beforePixels = ReadCamera(diagnosticCamera);
+            Sprite[] sourceSprites = stains.Select(stain => stain.GetComponent<Image>().sprite).ToArray();
+            foreach (MirrorStainTarget stain in stains)
+            {
+                Require((bool)typeof(MirrorStainTarget).GetMethod("EnsureSurface", Flags).Invoke(stain, null), "Runtime sprite copy failed.");
+            }
+            await Capture(diagnosticCamera, "runtime-copy.png");
+            Color32[] copiedPixels = ReadCamera(diagnosticCamera);
+            int maxColorDelta = 0;
+            long colorDeltaSum = 0;
+            for (int pixel = 0; pixel < beforePixels.Length; pixel++)
+            {
+                int delta = Math.Abs(beforePixels[pixel].r - copiedPixels[pixel].r) + Math.Abs(beforePixels[pixel].g - copiedPixels[pixel].g) + Math.Abs(beforePixels[pixel].b - copiedPixels[pixel].b);
+                maxColorDelta = Math.Max(maxColorDelta, delta);
+                colorDeltaSum += delta;
+            }
+            double meanColorDelta = colorDeltaSum / (double)beforePixels.Length;
+            Require(meanColorDelta < 1.0, "Runtime copy changed the visible color/orientation: " + meanColorDelta);
+            MirrorStainTarget first = stains[0];
+            Vector2 startPosition = ScreenPoint(first.GetComponent<RectTransform>(), new Vector2(0.3f, 0.5f), diagnosticCamera);
+            Vector2 endPosition = ScreenPoint(first.GetComponent<RectTransform>(), new Vector2(0.65f, 0.5f), diagnosticCamera);
+            Require(TopHit(events, startPosition)?.GetComponentInParent<MirrorStainTarget>() == first, "First stroke is not the topmost stain hit.");
+            await MoveMouse(mouse, startPosition, false);
+            await MoveMouse(mouse, startPosition, true);
+            await MoveMouse(mouse, endPosition, true);
+            await MoveMouse(mouse, endPosition, false);
+            float partialFraction = first.CleanedFraction;
+            Require(partialFraction > 0f && partialFraction < 0.9f && first.gameObject.activeSelf, "Stroke did not leave a partial stain.");
+            Require(!itemUse.IsUseAnimationPlaying, "Wiping started the old whole-item animation.");
+            await Capture(diagnosticCamera, "partial.png");
+            await MoveMouse(mouse, endPosition, true);
+            popup.enabled = false;
+            await WaitFrames(1);
+            popup.enabled = true;
+            await MoveMouse(mouse, ScreenPoint(first.GetComponent<RectTransform>(), new Vector2(0.5f, 0.7f), diagnosticCamera), true);
+            Require(Mathf.Approximately(first.CleanedFraction, partialFraction), "Disabled popup resumed an old held gesture.");
+            await MoveMouse(mouse, endPosition, false);
+            popup.Hide();
+            popup.InitializePuzzle(controller);
+            popup.Show();
+            Require(stains.All(stain => stain.CleanedFraction == 0f) && first.GetComponent<Image>().sprite == sourceSprites[0], "Incomplete stain failed to restore on reentry.");
+            Require(itemUse.BeginUse(tool), "Tool reselection failed.");
+            PuzzleController rotation = new GameObject("MirrorRotationController").AddComponent<PuzzleController>();
+            Set(rotation, "definition", AssetDatabase.LoadAssetAtPath<PuzzleDefinition>("Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Puzzle/Attic_Mirror.asset"));
+            Set(rotation, "state", PuzzleState.Locked);
+            GameObject sequenceRoot = new GameObject("MirrorSequence");
+            PuzzleInteractable interactable = sequenceRoot.AddComponent<PuzzleInteractable>();
+            interactable.SetPuzzleController(controller);
+            PuzzleSequenceController sequence = sequenceRoot.AddComponent<PuzzleSequenceController>();
+            Set(sequence, "puzzles", new[] { controller, rotation });
+            Set(sequence, "puzzleInteractable", interactable);
+            Set(sequence, "autoOpenNextPuzzle", false);
+            int cleanEvents = 0;
+            foreach (MirrorStainTarget stain in stains) { stain.Cleaned += _ => cleanEvents++; }
+            await WaitFrames(2);
+            foreach (MirrorStainTarget stain in stains)
+            {
+                RectTransform rect = stain.GetComponent<RectTransform>();
+                Vector2 visibleStart = FindVisibleStainPosition(stain, events, diagnosticCamera);
+                await MoveMouse(mouse, visibleStart, false);
+                await MoveMouse(mouse, visibleStart, true);
+                for (int row = 0; row < 14 && stain.gameObject.activeSelf; row++)
+                {
+                    float y = Mathf.Lerp(0.05f, 0.95f, row / 13f);
+                    await MoveMouse(mouse, ScreenPoint(rect, new Vector2(row % 2 == 0 ? 0.05f : 0.95f, y), diagnosticCamera), true);
+                    await MoveMouse(mouse, ScreenPoint(rect, new Vector2(row % 2 == 0 ? 0.95f : 0.05f, y), diagnosticCamera), true);
+                }
+                await MoveMouse(mouse, ScreenPoint(rect, new Vector2(0.95f, 0.95f), diagnosticCamera), false);
+                await Capture(diagnosticCamera, "last-wipe.png");
+                Require(!stain.gameObject.activeSelf && progress.IsTargetCompleted(controller.PuzzleId, stain.ProgressId),
+                    "Native wiping did not complete: " + stain.name + ", fraction=" + stain.CleanedFraction + ", controller=" + controller.State +
+                    ", popupOpen=" + popup.IsOpen + ", selected=" + itemUse.SelectedItem?.name + ", hit=" + TopHit(events, ScreenPoint(rect, new Vector2(0.05f, 0.05f), diagnosticCamera))?.name);
+            }
+            Require(cleanEvents == 2 && controller.State == PuzzleState.Completed, "Cleaning completion was missing or repeated.");
+            Require(flow.WasPuzzleMilestoneCompleted(controller.PuzzleId, MirrorCleaningPuzzlePopup.CleaningMilestoneId), "Cleaning checklist milestone was not recorded.");
+            Require(rotation.State == PuzzleState.Available && interactable.PuzzleController == rotation, "Existing sequence did not unlock and assign the rotation puzzle.");
+            Require(inventory.GetQuantity(tool) == 1, "Wiping consumed the handkerchief.");
+            await Capture(diagnosticCamera, "cleaned.png");
+            popup.Hide();
+            popup.InitializePuzzle(controller);
+            popup.Show();
+            Require(stains.All(stain => !stain.gameObject.activeSelf) && cleanEvents == 2, "Completed stains were not restored without replaying clean events.");
+            popup.Hide();
+            object result = new { firstFrame, lastFrame = Time.frameCount, resolution = "1920x1080", nativeInventorySelection = true,
+                meanColorDelta, maxColorDelta, partialFraction, immediatePartialWipe = true, oldAnimationBypassed = true,
+                disabledGestureCancelled = true, incompleteReentryRestored = true, bothStainsCompleted = true, cleanEvents,
+                targetProgressSaved = true, checklistMilestone = true, rotationUnlocked = true, handkerchiefPreserved = true,
+                completedReentryHidden = true,
+                methodology = "Actual imported non-readable sprites and real cleaning prefab, isolated memory services; InputSystemUIInputModule default actions and queued temporary Mouse input. EnsureSurface was invoked once without erasing only to compare before/copy colors. Wiping and completion used native pointer events; physical mouse, audio output and Player build were not exercised." };
+
+            File.WriteAllText(Path.Combine(DirectoryPath, "play-observations.json"), JsonConvert.SerializeObject(result, Formatting.Indented));
+            return result;
+        }
+        finally
+        {
+            if (mouse != null && mouse.added) { InputSystem.RemoveDevice(mouse); }
+            if (previousMouse != null && previousMouse.added) { previousMouse.MakeCurrent(); }
+            if (camera != null) { camera.targetTexture = null; camera.enabled = false; }
+            if (renderTarget != null) { renderTarget.Release(); UnityEngine.Object.Destroy(renderTarget); }
+            if (previousScene.IsValid() && previousScene.isLoaded) { SceneManager.SetActiveScene(previousScene); }
+            if (scene.IsValid() && scene.isLoaded)
+            {
+                AsyncOperation unload = SceneManager.UnloadSceneAsync(scene);
+                while (unload != null && !unload.isDone) { await Task.Delay(16); }
+            }
+            singleton.SetValue(null, core);
+            if (core != null && coreActive) { core.gameObject.SetActive(true); }
+            registered.Clear(); registered.AddRange(savedEvents);
+            foreach (KeyValuePair<FieldInfo, object> pair in services) { pair.Key.SetValue(null, pair.Value); }
+            subscribers.Clear(); foreach (KeyValuePair<Type, Delegate> pair in savedSubscribers) { subscribers.Add(pair.Key, pair.Value); }
+            Application.runInBackground = previousBackground;
+            Cursor.lockState = previousCursorLock;
+            Cursor.visible = previousCursorVisible;
+        }
+    }
+
+    private static Vector2 FindHitPosition(RepairSewTarget target, EventSystem events, Camera camera)
+    {
+        RectTransform rect = target.GetComponent<RectTransform>();
+        for (int y = 1; y < 10; y++) for (int x = 1; x < 10; x++)
+        {
+            Vector2 local = new Vector2(Mathf.Lerp(rect.rect.xMin, rect.rect.xMax, x / 10f), Mathf.Lerp(rect.rect.yMin, rect.rect.yMax, y / 10f));
+            Vector2 position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(local));
+            List<RaycastResult> hits = new List<RaycastResult>();
+            events.RaycastAll(new PointerEventData(events) { position = position }, hits);
+            if (hits.Count > 0 && hits[0].gameObject.GetComponentInParent<RepairSewTarget>() == target) { return position; }
+        }
+        throw new InvalidOperationException("No topmost hit for " + target.name);
+    }
+
+    private static bool Dragging(RepairCutTarget target)
+    {
+        return (bool)typeof(RepairCutTarget).GetProperty("IsDragging", Flags).GetValue(target);
+    }
+
+    private static Vector2 ScreenPoint(RectTransform rect, Vector2 point, Camera camera)
+    {
+        Vector2 local = new Vector2(Mathf.Lerp(rect.rect.xMin, rect.rect.xMax, point.x), Mathf.Lerp(rect.rect.yMin, rect.rect.yMax, point.y));
+        return RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(local));
+    }
+
+    private static Vector2 FindVisibleStainPosition(MirrorStainTarget stain, EventSystem events, Camera camera)
+    {
+        for (int y = 2; y < 9; y++) for (int x = 2; x < 9; x++)
+        {
+            Vector2 point = ScreenPoint(stain.GetComponent<RectTransform>(), new Vector2(x / 10f, y / 10f), camera);
+            if (TopHit(events, point)?.GetComponentInParent<MirrorStainTarget>() == stain) { return point; }
+        }
+        throw new InvalidOperationException("No visible stain start point.");
+    }
+
+    private static Color32[] ReadCamera(Camera camera)
+    {
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture.active = camera.targetTexture;
+        Texture2D texture = new Texture2D(1920, 1080, TextureFormat.RGBA32, false);
+        try { texture.ReadPixels(new Rect(0f, 0f, 1920f, 1080f), 0, 0); texture.Apply(); return texture.GetPixels32(); }
+        finally { RenderTexture.active = previous; UnityEngine.Object.Destroy(texture); }
+    }
+
+    private static async Task MoveMouse(Mouse mouse, Vector2 position, bool pressed)
+    {
+        InputSystem.QueueStateEvent(mouse, new MouseState { position = position, buttons = (ushort)(pressed ? 1 : 0) });
+        await WaitFrames(2);
+    }
+
+    private static GameObject TopHit(EventSystem events, Vector2 position)
+    {
+        List<RaycastResult> hits = new List<RaycastResult>();
+        events.RaycastAll(new PointerEventData(events) { position = position }, hits);
+        return hits.Count > 0 ? hits[0].gameObject : null;
+    }
+
+    private static Vector2 FindBoardPosition(RepairPuzzlePopup popup, EventSystem events, Camera camera)
+    {
+        RectTransform board = (RectTransform)new SerializedObject(popup).FindProperty("boardRect").objectReferenceValue;
+        for (int y = 1; y < 10; y++) for (int x = 1; x < 10; x++)
+        {
+            Vector2 point = new Vector2(Mathf.Lerp(board.rect.xMin, board.rect.xMax, x / 10f), Mathf.Lerp(board.rect.yMin, board.rect.yMax, y / 10f));
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(camera, board.TransformPoint(point));
+            GameObject hit = TopHit(events, screen);
+            if (hit != null && hit.transform.IsChildOf(board) && hit.GetComponentInParent<RepairCutTarget>() == null &&
+                hit.GetComponentInParent<PlacementPuzzlePiece>() == null && hit.GetComponentInParent<Selectable>() == null) { return screen; }
+        }
+        throw new InvalidOperationException("No blank board hit found.");
+    }
+
+    private static Vector2 FindMarginPosition(RepairCutTarget cut, EventSystem events, Camera camera)
+    {
+        SerializedObject settings = new SerializedObject(cut);
+        float tolerance = settings.FindProperty("segmentTolerance").floatValue;
+        SerializedProperty path = settings.FindProperty("requiredPath");
+        for (int y = 1; y < 100; y++) for (int x = 1; x < 100; x++)
+        {
+            Vector2 point = new Vector2(x / 100f, y / 100f);
+            float closest = float.PositiveInfinity;
+            for (int i = 0; i < path.arraySize; i++)
+            {
+                Vector2 start = path.GetArrayElementAtIndex(i).vector2Value;
+                Vector2 end = path.GetArrayElementAtIndex((i + 1) % path.arraySize).vector2Value;
+                Vector2 segment = end - start;
+                float projection = segment.sqrMagnitude > 0.0001f ? Mathf.Clamp01(Vector2.Dot(point - start, segment) / segment.sqrMagnitude) : 0f;
+                closest = Mathf.Min(closest, Vector2.Distance(point, start + segment * projection));
+            }
+            if (closest < tolerance * 1.2f || closest > tolerance * 1.4f) { continue; }
+            Vector2 screen = PointerAt(cut, point, camera, events).position;
+            GameObject hit = TopHit(events, screen);
+            if (hit != null && hit.GetComponentInParent<RepairCutTarget>() == cut) { return screen; }
+        }
+        throw new InvalidOperationException("No start margin point found.");
+    }
+
+    private static PointerEventData PointerAt(RepairCutTarget cut, Vector2 point, Camera camera, EventSystem events)
+    {
+        RectTransform rect = cut.GetComponent<RectTransform>();
+        Vector2 local = new Vector2(Mathf.Lerp(rect.rect.xMin, rect.rect.xMax, point.x), Mathf.Lerp(rect.rect.yMin, rect.rect.yMax, point.y));
+        return new PointerEventData(events) { position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(local)), button = PointerEventData.InputButton.Left,
+            pointerPressRaycast = new RaycastResult { module = cut.GetComponentInParent<GraphicRaycaster>() } };
+    }
+
+    private static async Task Capture(Camera camera, string name)
+    {
+        Canvas.ForceUpdateCanvases(); await WaitFrames(2);
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture.active = camera.targetTexture;
+        Texture2D texture = new Texture2D(1920, 1080, TextureFormat.RGBA32, false);
+        try { texture.ReadPixels(new Rect(0f, 0f, 1920f, 1080f), 0, 0); texture.Apply(); File.WriteAllBytes(Path.Combine(DirectoryPath, name), texture.EncodeToPNG()); }
+        finally { RenderTexture.active = previous; UnityEngine.Object.Destroy(texture); }
+    }
+
+    private static async Task WaitFrames(int count)
+    {
+        int frame = Time.frameCount; double deadline = EditorApplication.timeSinceStartup + 6;
+        while (Time.frameCount < frame + count && EditorApplication.timeSinceStartup < deadline) { EditorApplication.QueuePlayerLoopUpdate(); await Task.Delay(16); }
+        Require(Time.frameCount >= frame + count, "Play did not advance.");
+    }
+
+    private static object Get(object target, string field) { return target.GetType().GetField(field, Flags).GetValue(target); }
+    private static void Set(object target, string field, object value) { target.GetType().GetField(field, Flags).SetValue(target, value); }
+    private static void Require(bool value, string message) { if (!value) { throw new InvalidOperationException(message); } }
+}

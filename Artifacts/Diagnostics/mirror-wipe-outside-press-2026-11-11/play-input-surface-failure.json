@@ -1,0 +1,9 @@
+{
+  "diagnostics": [],
+  "compileMs": 84,
+  "executeMs": 335,
+  "assemblyName": "PipelineRunScript_VerifyMirrorWipe_6d58214d61d5427fb0620b43d63ea033",
+  "success": false,
+  "error": "Runtime Error",
+  "errorDetails": "InvalidOperationException: No blank mirror hit found. graphicRaycast=True, active=False, enabled=True, cull=False, depth=-1, color=RGBA(0.235, 0.310, 0.290, 1.000), rect=(x:-400.00, y:-200.00, width:800.00, height:400.00), hits=(640.98, 380.49):,(720.74, 380.49):,(800.49, 380.49):,(880.25, 380.49):,(960.00, 380.49):,(1039.75, 380.49):Stain02,(1119.51, 380.49):Stain02,(1199.26, 380.49):,(1279.02, 380.49):\n  at VerifyMirrorWipe.FindBlankMirrorPosition (MirrorCleaningPuzzlePopup popup, UnityEngine.RectTransform mirror, UnityEngine.EventSystems.EventSystem events, UnityEngine.Camera camera) [0x00113] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Temp\\VerifyMirrorWipe.cs:299 \r\n  at VerifyMirrorWipe.Main () [0x0228b] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Temp\\VerifyMirrorWipe.cs:227 \r\n  at VerifyMirrorWipe.Main () [0x025e2] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Temp\\VerifyMirrorWipe.cs:249 \r\n  at Unity.Pipeline.Editor.Commands.Scripts.RunScriptCommand.RunEphemeral (System.String file, System.String entry, Newtonsoft.Json.Linq.JArray args, System.String[] references, System.String[] defines, System.Boolean pdb, System.Boolean dryRun, System.Int32 timeoutMs, System.Diagnostics.Stopwatch total) [0x00492] in .\\Library\\PackageCache\\com.unity.pipeline@9bb4172c603c\\Editor\\Commands\\Scripts\\RunScriptCommand.cs:252 "
+}

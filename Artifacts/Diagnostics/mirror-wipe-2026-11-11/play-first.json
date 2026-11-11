@@ -1,0 +1,9 @@
+{
+  "diagnostics": [],
+  "compileMs": 1216,
+  "executeMs": 1398,
+  "assemblyName": "PipelineRunScript_VerifyMirrorWipe_c833f5ee212d4d5589ae89a2a7349d4c",
+  "success": false,
+  "error": "Runtime Error",
+  "errorDetails": "InvalidOperationException: Native wiping did not complete and save the stain.\n  at VerifyMirrorWipe.Main () [0x01922] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Temp\\VerifyMirrorWipe.cs:179 \r\n  at VerifyMirrorWipe.Main () [0x01ef9] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Temp\\VerifyMirrorWipe.cs:221 \r\n  at Unity.Pipeline.Editor.Commands.Scripts.RunScriptCommand.RunEphemeral (System.String file, System.String entry, Newtonsoft.Json.Linq.JArray args, System.String[] references, System.String[] defines, System.Boolean pdb, System.Boolean dryRun, System.Int32 timeoutMs, System.Diagnostics.Stopwatch total) [0x00492] in .\\Library\\PackageCache\\com.unity.pipeline@9bb4172c603c\\Editor\\Commands\\Scripts\\RunScriptCommand.cs:252 "
+}

@@ -1,0 +1,55 @@
+{
+  "status": "completed",
+  "duration": 0.59,
+  "summary": {
+    "total": 6,
+    "passed": 4,
+    "failed": 2,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "MirrorPuzzleSequenceTests.AuthoredMaps_UseTwoControllersAndSeparatePopupContent",
+      "Status": "Failed",
+      "Duration": 0.2260708,
+      "Message": "  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at MirrorPuzzleSequenceTests.AuthoredMaps_UseTwoControllersAndSeparatePopupContent () [0x000eb] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\MirrorPuzzleSequenceTests.cs:116\r\n"
+    },
+    {
+      "FullName": "MirrorPuzzleSequenceTests.FreshSequence_OpensCleaningAndKeepsRotationLocked",
+      "Status": "Passed",
+      "Duration": 0.0259288,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorPuzzleSequenceTests.SavedCleaningCompletion_ResumesAtRotation(Completed)",
+      "Status": "Passed",
+      "Duration": 0.0271687,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorPuzzleSequenceTests.SavedCleaningCompletion_ResumesAtRotation(Rewarded)",
+      "Status": "Passed",
+      "Duration": 0.0242654,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorPuzzleSequenceTests.Transition_ClosesCleaningBeforeOpeningRotationAndPreservesActor(True)",
+      "Status": "Passed",
+      "Duration": 0.0297161,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorPuzzleSequenceTests.Transition_ClosesCleaningBeforeOpeningRotationAndPreservesActor(False)",
+      "Status": "Failed",
+      "Duration": 0.0386632,
+      "Message": "  Expected: False\r\n  But was:  True\r\n",
+      "StackTrace": "at MirrorPuzzleSequenceTests.Transition_ClosesCleaningBeforeOpeningRotationAndPreservesActor (System.Boolean openNext) [0x000c3] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\MirrorPuzzleSequenceTests.cs:83\r\n"
+    }
+  ]
+}

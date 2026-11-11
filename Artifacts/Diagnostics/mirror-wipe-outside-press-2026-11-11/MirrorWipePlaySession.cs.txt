@@ -1,0 +1,45 @@
+using System;
+using System.IO;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public static class MirrorWipePlaySession
+{
+    private const string Key = "ToYourMemory.MirrorWipeVerification";
+    public static object Prepare()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve user's Play session."); }
+        foreach (SceneSetup entry in EditorSceneManager.GetSceneManagerSetup())
+        {
+            if (SceneManager.GetSceneByPath(entry.path).isDirty) { throw new InvalidOperationException("Preserve unsaved changes."); }
+        }
+        File.WriteAllText("Temp/mirror-wipe-original-scenes.json", JsonConvert.SerializeObject(EditorSceneManager.GetSceneManagerSetup()));
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        GameManager diagnosticCore = new GameObject("MirrorWipeDiagnosticCore").AddComponent<GameManager>();
+        SerializedObject coreSettings = new SerializedObject(diagnosticCore);
+        coreSettings.FindProperty("loadTitleOnStart").boolValue = false;
+        coreSettings.ApplyModifiedPropertiesWithoutUndo();
+        diagnosticCore.enabled = false;
+        string marker = "MirrorWipeVerification_" + Guid.NewGuid().ToString("N");
+        new GameObject(marker);
+        SessionState.SetString(Key, marker);
+        return marker;
+    }
+    public static object Stop()
+    {
+        string marker = SessionState.GetString(Key, string.Empty);
+        if (!EditorApplication.isPlaying || marker.Length == 0 || GameObject.Find(marker) == null) { throw new InvalidOperationException("Not an owned Play session."); }
+        EditorApplication.isPlaying = false;
+        return true;
+    }
+    public static object Restore()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Wait for stop."); }
+        EditorSceneManager.RestoreSceneManagerSetup(JsonConvert.DeserializeObject<SceneSetup[]>(File.ReadAllText("Temp/mirror-wipe-original-scenes.json")));
+        SessionState.EraseString(Key);
+        return new { scene = SceneManager.GetActiveScene().path, dirty = SceneManager.GetActiveScene().isDirty };
+    }
+}
