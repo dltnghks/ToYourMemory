@@ -9,6 +9,8 @@ public class InGameMenuPopup : UIPopupBase
     [SerializeField] private Button closeButton;
     [SerializeField] private SoundId cancelSoundId = SoundId.UiCancel;
 
+    protected virtual bool CanHandleBackInput => Manager == null || Manager.TopPopup == this;
+
     protected override void Awake()
     {
         base.Awake();
@@ -22,7 +24,7 @@ public class InGameMenuPopup : UIPopupBase
 
     private void Update()
     {
-        if (!IsOpen || Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (!IsOpen || !CanHandleBackInput || Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             return;
         }

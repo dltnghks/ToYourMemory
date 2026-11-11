@@ -1,0 +1,111 @@
+{
+  "status": "completed",
+  "duration": 1.27,
+  "summary": {
+    "total": 14,
+    "passed": 9,
+    "failed": 5,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "ProgressMapTests.ChapterCompletion_RefreshesTheNextCardWithoutReopening",
+      "Status": "Passed",
+      "Duration": 0.4452452,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ProgressMapTests.CompletingAttic_UnlocksStairsAndTransitionBlocksTravel",
+      "Status": "Passed",
+      "Duration": 0.0421891,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ProgressMapTests.CurrentChapter_StaysVisuallyUnlockedWhenTravelIsDisabled",
+      "Status": "Passed",
+      "Duration": 0.0470788,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ProgressMapTests.EnteringStairs_AllowsAtticReturnAndKeepsStairsUnlocked",
+      "Status": "Passed",
+      "Duration": 0.054853,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ProgressMapTests.NewProgress_ShowsOnlyTheAtticUnlocked",
+      "Status": "Passed",
+      "Duration": 0.059671,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ProgressMapTests.Popup_ImageAndIndexShareUnlockRulesForEveryMap",
+      "Status": "Passed",
+      "Duration": 0.0551391,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ProgressMapTests.Prefab_WiresEveryCardAndKeepsLockGraphicsPassive",
+      "Status": "Passed",
+      "Duration": 0.0589296,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ProgressMapTests.ResetProgress_RestoresLocksWhenThePopupIsReopened",
+      "Status": "Passed",
+      "Duration": 0.0507459,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ProgressMapTests.SlotHover_EnlargesWholeSlotEvenWhenTravelIsDisabled(\"MapSlotAttic\")",
+      "Status": "Failed",
+      "Duration": 0.0546172,
+      "Message": "  Expected: not null\r\n  But was:  null\r\n",
+      "StackTrace": "at ProgressMapTests.SlotHover_EnlargesWholeSlotEvenWhenTravelIsDisabled (System.String slotName) [0x00040] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ProgressMapTests.cs:116\r\n"
+    },
+    {
+      "FullName": "ProgressMapTests.SlotHover_EnlargesWholeSlotEvenWhenTravelIsDisabled(\"MapSlotStairs\")",
+      "Status": "Failed",
+      "Duration": 0.0482668,
+      "Message": "  Expected: not null\r\n  But was:  null\r\n",
+      "StackTrace": "at ProgressMapTests.SlotHover_EnlargesWholeSlotEvenWhenTravelIsDisabled (System.String slotName) [0x00040] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ProgressMapTests.cs:116\r\n"
+    },
+    {
+      "FullName": "ProgressMapTests.SlotHover_EnlargesWholeSlotEvenWhenTravelIsDisabled(\"MapSlotLivingroom\")",
+      "Status": "Failed",
+      "Duration": 0.0601466,
+      "Message": "  Expected: not null\r\n  But was:  null\r\n",
+      "StackTrace": "at ProgressMapTests.SlotHover_EnlargesWholeSlotEvenWhenTravelIsDisabled (System.String slotName) [0x00040] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ProgressMapTests.cs:116\r\n"
+    },
+    {
+      "FullName": "ProgressMapTests.SlotHover_EnlargesWholeSlotEvenWhenTravelIsDisabled(\"MapSlotMastersRoom\")",
+      "Status": "Failed",
+      "Duration": 0.048114,
+      "Message": "  Expected: not null\r\n  But was:  null\r\n",
+      "StackTrace": "at ProgressMapTests.SlotHover_EnlargesWholeSlotEvenWhenTravelIsDisabled (System.String slotName) [0x00040] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ProgressMapTests.cs:116\r\n"
+    },
+    {
+      "FullName": "ProgressMapTests.SlotHover_EnlargesWholeSlotEvenWhenTravelIsDisabled(\"MapSlotHallway\")",
+      "Status": "Failed",
+      "Duration": 0.0472892,
+      "Message": "  Expected: not null\r\n  But was:  null\r\n",
+      "StackTrace": "at ProgressMapTests.SlotHover_EnlargesWholeSlotEvenWhenTravelIsDisabled (System.String slotName) [0x00040] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ProgressMapTests.cs:116\r\n"
+    },
+    {
+      "FullName": "ProgressMapTests.VisitedChapter_StaysUnlockedAfterReturningToTheAttic",
+      "Status": "Passed",
+      "Duration": 0.0488213,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

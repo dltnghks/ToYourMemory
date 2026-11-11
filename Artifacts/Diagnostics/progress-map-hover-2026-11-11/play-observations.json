@@ -1,0 +1,63 @@
+{
+  "firstFrame": 3911,
+  "lastFrame": 4965,
+  "resolution": "1920x1080",
+  "hoverDestinations": 5,
+  "hoverZones": 10,
+  "hoverObservations": [
+    {
+      "card": "MapSlotAttic",
+      "interactable": false,
+      "imageScale": 1.05,
+      "nameWorldScale": 1.05,
+      "nameLocalScale": 1.0
+    },
+    {
+      "card": "MapSlotStairs",
+      "interactable": true,
+      "imageScale": 1.05,
+      "nameWorldScale": 1.05,
+      "nameLocalScale": 1.0
+    },
+    {
+      "card": "MapSlotLivingroom",
+      "interactable": false,
+      "imageScale": 1.05,
+      "nameWorldScale": 1.05,
+      "nameLocalScale": 1.0
+    },
+    {
+      "card": "MapSlotMastersRoom",
+      "interactable": false,
+      "imageScale": 1.05,
+      "nameWorldScale": 1.05,
+      "nameLocalScale": 1.0
+    },
+    {
+      "card": "MapSlotHallway",
+      "interactable": false,
+      "imageScale": 1.05,
+      "nameWorldScale": 1.05,
+      "nameLocalScale": 1.0
+    }
+  ],
+  "pairTransferStable": true,
+  "closeAndReopenRestored": true,
+  "nativeAtticCardRequest": true,
+  "nativeCardRequest": true,
+  "nativeIndexRequest": true,
+  "noTravelBeforeConfirm": true,
+  "destinationMessage": "이동할 챕터: 계단",
+  "modalBlocksMap": true,
+  "nativeCancelKeepsMap": true,
+  "escapeOnlyClosesConfirmation": true,
+  "secondEscapeClosesMap": true,
+  "staleUnlockRevalidatedInPlay": true,
+  "nativeConfirmTravels": true,
+  "loads": 1,
+  "noPopupsAtLoad": true,
+  "scene": "Assets/00.Scenes/Chap_02/Chap_02.unity",
+  "currentChapter": "Stairs",
+  "saveWriterDisabled": true,
+  "methodology": "Owned fresh Play core with default Title boot disabled and SaveManager disabled before Play. Actual map/confirmation prefabs, original presentation durations and InputSystemUIInputModule default actions; temporary Mouse/Keyboard states queued across real frames. Confirm loaded the actual Chapter02Stairs scene through the unchanged SceneFlowManager. Physical devices, audio quality and Player build were not tested."
+}

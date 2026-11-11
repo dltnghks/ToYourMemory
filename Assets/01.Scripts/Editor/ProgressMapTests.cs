@@ -112,25 +112,49 @@ public sealed class ProgressMapTests
         ProgressMapPopup popup = CreatePopup();
         popup.Show();
         Transform slot = popupObject.transform.Find("MapPanel/" + slotName);
+        Assert.That(slot, Is.Not.Null);
+        SerializedProperty destinations = new SerializedObject(popup).FindProperty("destinations");
+        Button indexButton = null;
+        for (int i = 0; i < destinations.arraySize; i++)
+        {
+            SerializedProperty destination = destinations.GetArrayElementAtIndex(i);
+            Button slotButton = destination.FindPropertyRelative("slotButton").objectReferenceValue as Button;
+            if (slotButton != null && slotButton.transform == slot)
+            {
+                indexButton = destination.FindPropertyRelative("indexButton").objectReferenceValue as Button;
+                break;
+            }
+        }
+        Assert.That(indexButton, Is.Not.Null);
+        Assert.That(indexButton.transform.IsChildOf(slot), Is.True);
         UIButtonMotion motion = slot.GetComponent<UIButtonMotion>();
         Assert.That(motion, Is.Not.Null);
         Vector3 original = slot.localScale;
+        Vector3 labelLocalScale = indexButton.transform.localScale;
+        Vector3 labelLossyScale = indexButton.transform.lossyScale;
         typeof(UIButtonMotion).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(motion, null);
 
         motion.OnPointerEnter(new PointerEventData(null));
         DOTween.Complete(slot);
         Assert.That(Vector3.Distance(slot.localScale, original * 1.05f), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.localScale, labelLocalScale), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale * 1.05f), Is.LessThan(0.0001f));
 
         motion.OnPointerExit(new PointerEventData(null));
         DOTween.Complete(slot);
         Assert.That(Vector3.Distance(slot.localScale, original), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.localScale, labelLocalScale), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale), Is.LessThan(0.0001f));
 
         motion.OnPointerEnter(new PointerEventData(null));
         DOTween.Complete(slot);
+        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale * 1.05f), Is.LessThan(0.0001f));
         popup.Hide();
         // Edit Mode does not dispatch MonoBehaviour.OnDisable on the instantiated UI.
         typeof(UIButtonMotion).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(motion, null);
         Assert.That(Vector3.Distance(slot.localScale, original), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.localScale, labelLocalScale), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale), Is.LessThan(0.0001f));
     }
 
     private ProgressMapPopup CreatePopup()
