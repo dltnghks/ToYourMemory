@@ -1,7 +1,9 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
@@ -65,6 +67,61 @@ public sealed class UIManager : MonoBehaviour
     private void Start()
     {
         EnsurePresenterHost();
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneUnloaded += HandleSceneUnloaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneUnloaded -= HandleSceneUnloaded;
+        ReleaseItemAcquiredEffects();
+    }
+
+    private void HandleSceneUnloaded(Scene scene)
+    {
+        ReleaseItemAcquiredEffects();
+    }
+
+    private void ReleaseItemAcquiredEffects()
+    {
+        if (TryGetPopup(out ItemAcquiredPopup popup))
+        {
+            popup.GetComponent<ItemAcquiredPopupVfx>()?.ReleaseResources();
+        }
+    }
+
+    public IEnumerator WarmUpItemAcquiredPopup()
+    {
+        ItemAcquiredPopup popup = GetPopup<ItemAcquiredPopup>();
+        ItemAcquiredPopupVfx effects = popup != null ? popup.GetComponent<ItemAcquiredPopupVfx>() : null;
+        if (effects == null || popup.PresentationState != UIPresentationState.Hidden)
+        {
+            yield break;
+        }
+
+        CanvasGroup group = popup.GetComponent<CanvasGroup>();
+        try
+        {
+            // Called only while SceneFlow's opaque fade covers the loading scene.
+            popup.gameObject.SetActive(true);
+            group.alpha = 1f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            Canvas.ForceUpdateCanvases();
+            effects.Prepare();
+            yield return effects.WarmUp();
+        }
+        finally
+        {
+            effects.Stop();
+            group.alpha = 0f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            popup.gameObject.SetActive(false);
+        }
     }
 
     private void OnDestroy()
@@ -219,6 +276,7 @@ public sealed class UIManager : MonoBehaviour
         popupStack.Remove(popup);
         popupStack.Add(popup);
         popup.Show();
+        PlaytestLog.Record(PlaytestEventNames.PopupOpened, popup, value: popup.GetType().Name, quantity: popupStack.Count);
         RefreshPopupBackdrop();
         ApplyPauseState();
         EventBus.Publish(new PopupStackChangedEvent(this));
@@ -281,6 +339,7 @@ public sealed class UIManager : MonoBehaviour
             return;
         }
 
+        PlaytestLog.Record(PlaytestEventNames.PopupClosed, popup, value: popup.GetType().Name, quantity: popupStack.Count);
         RefreshPopupBackdrop();
         ApplyPauseState();
         EventBus.Publish(new PopupStackChangedEvent(this));

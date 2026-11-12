@@ -28,7 +28,7 @@ public sealed class SoundSheetPuzzleAudioTests
         SoundId[] soundIds =
         {
             SoundId.MusicBoxOpen, SoundId.PlacementClear, SoundId.FabricSew,
-            SoundId.ItemPlaced, SoundId.UiObjectClick
+            SoundId.ItemPlaced, SoundId.UiObjectClick, SoundId.BoxOpen
         };
         foreach (SoundId soundId in soundIds)
         {
@@ -129,9 +129,103 @@ public sealed class SoundSheetPuzzleAudioTests
 
         Assert.That(controller.State, Is.EqualTo(PuzzleState.Solved));
         Assert.That(PlaybackCount(SoundId.PlacementClear), Is.EqualTo(1));
+        Assert.That(PlaybackCount(SoundId.BoxOpen), Is.Zero);
         popup.InitializePuzzle(controller);
         Invoke(popup, "OnPlacementCompleted");
         Assert.That(PlaybackCount(SoundId.PlacementClear), Is.EqualTo(1));
+        Assert.That(PlaybackCount(SoundId.BoxOpen), Is.Zero);
+    }
+
+    [Test]
+    public void RepairClear_DoesNotPlayBoxOpen()
+    {
+        PuzzleController controller = fixture.Puzzle("attic_repair");
+        fixture.SeedPuzzleState("attic_repair", PuzzleState.InProgress);
+        SerializedObject repairDefinition = new SerializedObject(controller.Definition);
+        repairDefinition.FindProperty("autoClosePopupOnComplete").boolValue = false;
+        repairDefinition.ApplyModifiedPropertiesWithoutUndo();
+        RepairPuzzlePopup popup = Object.Instantiate(controller.Definition.PopupPrefab) as RepairPuzzlePopup;
+        Assert.That(popup, Is.Not.Null);
+        popup.transform.SetParent(root.transform, false);
+        ((RectTransform)popup.transform).sizeDelta = new Vector2(1920f, 1080f);
+        foreach (PlacementPuzzlePiece piece in popup.GetComponentsInChildren<PlacementPuzzlePiece>(true))
+        {
+            Invoke(piece, "Awake");
+        }
+        foreach (PlacementPuzzleSlot slot in popup.GetComponentsInChildren<PlacementPuzzleSlot>(true))
+        {
+            Invoke(slot, "Awake");
+        }
+        foreach (RepairCutTarget target in popup.GetComponentsInChildren<RepairCutTarget>(true))
+        {
+            Invoke(target, "Awake");
+        }
+        foreach (RepairSewTarget target in popup.GetComponentsInChildren<RepairSewTarget>(true))
+        {
+            Invoke(target, "Awake");
+        }
+        PuzzleItemUseController itemUse = popup.GetComponent<PuzzleItemUseController>();
+        if (itemUse != null)
+        {
+            Invoke(itemUse, "Awake");
+        }
+        SerializedObject presentation = new SerializedObject(popup.GetComponent<UIPresentation>());
+        presentation.FindProperty("preset").objectReferenceValue = null;
+        presentation.ApplyModifiedPropertiesWithoutUndo();
+        Invoke(popup, "Awake");
+        popup.InitializePuzzle(controller);
+        popup.Show();
+
+        Assert.That(popup.ClearForDevelopment(), Is.True);
+        Assert.That(controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded, Is.True);
+        Assert.That(PlaybackCount(SoundId.BoxOpen), Is.Zero);
+    }
+
+    [Test]
+    public void TreasureChest_OnlyCorrectAnswerPlaysBoxOpenOnce()
+    {
+        KeypadPuzzleDefinition source = AssetDatabase.LoadAssetAtPath<KeypadPuzzleDefinition>(
+            "Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Puzzle/Attic_TreasureChest.asset");
+        Assert.That(source, Is.Not.Null);
+        KeypadPuzzleDefinition definition = Object.Instantiate(source);
+        ownedAssets.Add(definition);
+        SetField(definition, "answerCode", "1234");
+        SerializedObject definitionSettings = new SerializedObject(definition);
+        definitionSettings.FindProperty("rewards").ClearArray();
+        definitionSettings.ApplyModifiedPropertiesWithoutUndo();
+        PuzzleController controller = Child(root.transform, "ChestController").AddComponent<PuzzleController>();
+        SetField(controller, "definition", definition);
+        SetField(controller, "state", PuzzleState.InProgress);
+        TreasureChestPuzzlePopup popup = Object.Instantiate(source.PopupPrefab) as TreasureChestPuzzlePopup;
+        Assert.That(popup, Is.Not.Null);
+        popup.transform.SetParent(root.transform, false);
+        Invoke(popup, "Awake");
+        popup.InitializePuzzle(controller);
+        Assert.That(PlaybackCount(SoundId.BoxOpen), Is.Zero);
+
+        SerializedProperty keypads = new SerializedObject(popup).FindProperty("keypads");
+        Assert.That(keypads.arraySize, Is.EqualTo(4));
+        SetKeypadValues(keypads, "1235");
+        Assert.That(controller.State, Is.EqualTo(PuzzleState.InProgress));
+        Assert.That(PlaybackCount(SoundId.BoxOpen), Is.Zero);
+        SetKeypadValues(keypads, "1234");
+        Assert.That(controller.IsSolved, Is.True);
+        Assert.That(PlaybackCount(SoundId.BoxOpen), Is.EqualTo(1));
+
+        SetKeypadValues(keypads, "1234");
+        popup.InitializePuzzle(controller);
+        SetKeypadValues(keypads, "1234");
+        Assert.That(PlaybackCount(SoundId.BoxOpen), Is.EqualTo(1));
+    }
+
+    private static void SetKeypadValues(SerializedProperty keypads, string value)
+    {
+        for (int i = 0; i < value.Length; i++)
+        {
+            PuzzleKeypad keypad = keypads.GetArrayElementAtIndex(i).objectReferenceValue as PuzzleKeypad;
+            Assert.That(keypad, Is.Not.Null);
+            keypad.SetValue(value[i] - '0');
+        }
     }
 
     [Test]

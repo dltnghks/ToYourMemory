@@ -48,6 +48,7 @@ public static class SettingsPopupBindings
             valueChanged == null ? null : (selectedIndex, _) =>
             {
                 valueChanged(selectedIndex);
+                popup.PreviewSettings();
                 popup.HighlightOption(option);
             });
         SetAvailable(option, definition.IsAvailable && hasBinding);
@@ -74,6 +75,7 @@ public static class SettingsPopupBindings
         option.Initialize(definition.DisplayName, initialValue, valueChanged == null ? null : value =>
         {
             valueChanged(value);
+            popup.PreviewSettings();
             popup.HighlightOption(option);
         });
         SetAvailable(option, definition.IsAvailable && hasBinding);
@@ -99,6 +101,7 @@ public static class SettingsPopupBindings
         option.Initialize(definition.DisplayName, initialValue, valueChanged == null ? null : value =>
         {
             valueChanged(value);
+            popup.PreviewSettings();
             popup.HighlightOption(option);
         });
         SetAvailable(option, definition.IsAvailable && hasBinding);

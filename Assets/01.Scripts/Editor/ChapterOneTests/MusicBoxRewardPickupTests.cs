@@ -50,7 +50,7 @@ public sealed class MusicBoxRewardPickupTests
         EventBus.Subscribe<PuzzleRewardedEvent>(_ => rewardedEvents++);
         EventBus.Subscribe<PuzzleCompletedEvent>(_ => completedEvents++);
         Assert.That(controller.Definition.AutoGrantRewardsOnComplete, Is.False);
-        Assert.That(controller.Definition.AutoClosePopupOnComplete, Is.True);
+        Assert.That(controller.Definition.AutoClosePopupOnComplete, Is.False);
 
         Assert.That(controller.SolvePuzzle(), Is.True);
         popup.InitializePuzzle(controller);

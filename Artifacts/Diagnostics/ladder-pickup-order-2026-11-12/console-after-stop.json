@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"entries\": [\n    {\n      \"seq\": 1166,\n      \"timestampUtc\": \"2026-11-12T12:28:15.6624637Z\",\n      \"level\": \"error\",\n      \"message\": \"MissingReferenceException: The object of type 'ItemAcquiredPopup' has been destroyed but you are still trying to access it.\\nYour script should either check if it is null or you should not destroy the object.\",\n      \"stackTrace\": \"UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) (at <61dc858e9c064822b944126a40a6078e>:0)\\nUnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) (at <61dc858e9c064822b944126a40a6078e>:0)\\nUnityEngine.Component.GetComponentFastPath (System.Type type, System.IntPtr oneFurtherThanResultValue) (at <61dc858e9c064822b944126a40a6078e>:0)\\nUnityEngine.Component.GetComponent[T] () (at <61dc858e9c064822b944126a40a6078e>:0)\\nUIManager.ReleaseItemAcquiredEffects () (at Assets/01.Scripts/UI/UIManager.cs:92)\\nUIManager.OnDisable () (at Assets/01.Scripts/UI/UIManager.cs:80)\\n\"\n    }\n  ],\n  \"cursor\": 1166,\n  \"returned\": 1,\n  \"dropped\": false\n}"
+    }
+  ]
+}

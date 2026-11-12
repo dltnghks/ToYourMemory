@@ -12,6 +12,7 @@ namespace StarterAssets
 		public Vector2 look;
 		public bool jump;
 		public bool sprint;
+        private bool jumpPressed;
 
 		[Header("Movement Settings")]
 		public bool analogMovement;
@@ -68,7 +69,27 @@ namespace StarterAssets
 		public void JumpInput(bool newJumpState)
 		{
 			jump = newJumpState;
+            // A press and release can both arrive before the next physics tick.
+            jumpPressed |= newJumpState;
 		}
+
+        public bool ConsumeJumpPress()
+        {
+            bool pressed = jumpPressed || jump;
+            ClearJumpInput();
+            return pressed;
+        }
+
+        public void ClearJumpInput()
+        {
+            jump = false;
+            jumpPressed = false;
+        }
+
+        private void OnDisable()
+        {
+            ClearJumpInput();
+        }
 
 		public void SprintInput(bool newSprintState)
 		{
@@ -79,6 +100,7 @@ namespace StarterAssets
 		{
 			if (!hasFocus)
 			{
+                ClearJumpInput();
 				return;
 			}
 

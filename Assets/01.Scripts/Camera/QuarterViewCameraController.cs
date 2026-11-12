@@ -1,4 +1,3 @@
-using StarterAssets;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -25,24 +24,12 @@ public sealed class QuarterViewCameraController : MonoBehaviour
     [SerializeField, Min(0f)] private float fadeReleaseDelay = 0.12f;
 
     private readonly CameraOcclusionFader occlusionFader = new CameraOcclusionFader();
-    private ThirdPersonController thirdPersonController;
     private float zoomDistance;
+    internal Transform FollowTarget => target;
 
     private void Awake()
     {
         zoomDistance = Mathf.Max(0.01f, fixedCameraDistance);
-        thirdPersonController = GetComponent<ThirdPersonController>();
-
-        if (thirdPersonController != null)
-        {
-            thirdPersonController.LockCameraPosition = true;
-
-            if (target == null && thirdPersonController.CinemachineCameraTarget != null)
-            {
-                target = thirdPersonController.CinemachineCameraTarget.transform;
-            }
-        }
-
         if (cameraTransform == null && Camera.main != null)
         {
             cameraTransform = Camera.main.transform;
@@ -74,11 +61,6 @@ public sealed class QuarterViewCameraController : MonoBehaviour
 
     private void ApplyQuarterViewRotation()
     {
-        if (thirdPersonController != null)
-        {
-            thirdPersonController.LockCameraPosition = true;
-        }
-
         if (target != null)
         {
             target.rotation = Quaternion.Euler(pitch, yaw, 0f);
@@ -115,7 +97,7 @@ public sealed class QuarterViewCameraController : MonoBehaviour
     public void AdjustZoom(float steps)
     {
         SettingsManager settings = GameServices.Settings;
-        float speed = settings != null ? settings.Current.Control.CameraZoomSpeed : 1f;
+        float speed = settings != null ? settings.Runtime.Control.CameraZoomSpeed : 1f;
         float baseDistance = Mathf.Max(0.01f, fixedCameraDistance);
         zoomDistance = Mathf.Clamp(zoomDistance - steps * Mathf.Lerp(0.1f, 0.5f, speed),
             baseDistance * 0.5f, baseDistance * 2f);

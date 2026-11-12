@@ -1,0 +1,132 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering.Universal;
+
+public static class VerifyClutterLayout
+{
+    private const string Output="Artifacts/Diagnostics/clutter-layout-2026-11-12";
+    public static async Task<object> Main(string phase)
+    {
+        string marker=SessionState.GetString("ToYourMemory.ChapterTravelVerification","");
+        Require(EditorApplication.isPlaying && marker.Length>0 && GameObject.Find(marker)!=null,"Owned Play required.");
+        Require(GameServices.Save!=null && !GameServices.Save.enabled,"Save writer must be disabled.");
+        bool background=Application.runInBackground;
+        Mouse previous=Mouse.current;
+        Mouse mouse=null;
+        Camera camera=null;
+        RenderTexture texture=null;
+        int firstFrame=Time.frameCount;
+        List<object> observations=new List<object>();
+        try
+        {
+            Application.runInBackground=true;
+            EditorWindow.GetWindow(Type.GetType("UnityEditor.GameView,UnityEditor")).Focus();
+            GameManager.Instance.SetState(GameState.Playing);
+            camera=new GameObject("ClutterLayoutCamera",typeof(Camera),typeof(AudioListener),typeof(UniversalAdditionalCameraData)).GetComponent<Camera>();
+            camera.transform.position=new Vector3(0,0,-10);
+            camera.cullingMask=1<<5;
+            camera.clearFlags=CameraClearFlags.SolidColor;
+            camera.backgroundColor=new Color(.12f,.15f,.18f);
+            texture=new RenderTexture(1920,1080,24);texture.Create();camera.targetTexture=texture;
+            UIManager ui=GameServices.UI;
+            ui.RootCanvas.renderMode=RenderMode.ScreenSpaceCamera;
+            ui.RootCanvas.worldCamera=camera;ui.RootCanvas.planeDistance=1;
+            InputSystemUIInputModule input=EventSystem.current.GetComponent<InputSystemUIInputModule>();
+            Require(input!=null,"Actual input module missing.");
+            if(input.actionsAsset==null){input.AssignDefaultActions();}
+            mouse=InputSystem.AddDevice<Mouse>();mouse.MakeCurrent();
+            PuzzleDefinition definition=AssetDatabase.LoadAssetAtPath<PuzzleDefinition>("Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Puzzle/Attic_Clutter.asset");
+            GameObject host=new GameObject("ClutterLayoutController");host.SetActive(false);
+            PuzzleController controller=host.AddComponent<PuzzleController>();
+            SerializedObject serialized=new SerializedObject(controller);
+            serialized.FindProperty("definition").objectReferenceValue=definition;serialized.ApplyModifiedPropertiesWithoutUndo();
+            GameServices.PuzzleProgress.SetState(definition.PuzzleId,PuzzleState.Available);
+            host.SetActive(true);
+            Require(controller.OpenPuzzle(host),"Actual controller failed to open clutter.");
+            ClutterPuzzlePopup popup=ui.PopupRoot.GetComponentInChildren<ClutterPuzzlePopup>(true);
+            Require(popup!=null,"Clutter popup missing.");
+            await Until(()=>popup.PresentationState==UIPresentationState.Visible);
+            foreach(Transform t in ui.RootCanvas.GetComponentsInChildren<Transform>(true)){t.gameObject.layer=5;}
+            await Frames(4);
+            await Capture(camera,phase+"-initial");
+            PlacementPuzzlePiece[] pieces=popup.GetComponentsInChildren<PlacementPuzzlePiece>(true);
+            PlacementPuzzleSlot[] slots=popup.GetComponentsInChildren<PlacementPuzzleSlot>(true);
+            observations.Add(new { name="initial", pieces=pieces.Select(p=>new {id=p.PlacementId,slot=p.CurrentSlot!=null?p.CurrentSlot.AcceptedPlacementId:null,x=Point(p.RectTransform,camera).x,y=Point(p.RectTransform,camera).y,rotation=p.RectTransform.eulerAngles.z}).ToArray() });
+            if(phase=="after")
+            {
+                Require(pieces.Count(p=>p.CurrentSlot!=null)==7,"Expected seven authored initial placements.");
+                PlacementPuzzlePiece clip=pieces.Single(p=>p.PlacementId=="Clips");
+                PlacementPuzzleSlot clipSlot=slots.Single(s=>s.AcceptedPlacementId=="Clips05");
+                await Drag(mouse,Point(clip.RectTransform,camera),Point((RectTransform)clipSlot.transform,camera));
+                Require(clip.CurrentSlot!=null,"Native clip drag did not snap.");
+                string savedSlot=clip.CurrentSlot.AcceptedPlacementId;
+                Require(GameServices.PuzzleProgress.TryGetPlacement(controller.PuzzleId,clip.PlacementId,out string restoredSlot)&&restoredSlot==savedSlot,"Accepted drag did not save.");
+                await Task.Delay(300);await Frames(3);
+                controller.ClosePuzzle();await Until(()=>!controller.IsPuzzleOpen);
+                Require(controller.OpenPuzzle(host),"Reopen failed.");
+                popup=ui.PopupRoot.GetComponentInChildren<ClutterPuzzlePopup>(true);
+                await Until(()=>popup.PresentationState==UIPresentationState.Visible);await Frames(3);
+                pieces=popup.GetComponentsInChildren<PlacementPuzzlePiece>(true);
+                clip=pieces.Single(p=>p.PlacementId=="Clips");
+                Require(clip.CurrentSlot!=null&&clip.CurrentSlot.AcceptedPlacementId==savedSlot,"Reopen lost placement.");
+                observations.Add(new {name="native-drag-and-reopen",piece=clip.PlacementId,slot=savedSlot});
+                popup.ResetPuzzle();await Frames(3);
+                Require(pieces.Count(p=>p.CurrentSlot!=null)==7,"Reset lost initial placements.");
+                PlacementPuzzlePiece driver=pieces.Single(p=>p.PlacementId=="Driver");
+                PuzzleItemPickup pickup=driver.GetComponent<PuzzleItemPickup>();
+                Require(pickup!=null&&!popup.IsItemPickupEnabled,"Driver unlocked too early.");
+                PlacementPuzzleDevelopmentControls controls=popup.GetComponentInChildren<PlacementPuzzleDevelopmentControls>(true);
+                Require(controls!=null,"Development controls missing.");
+                RectTransform clickArea=(RectTransform)popup.GetComponentsInChildren<Transform>(true).Single(t=>t.name=="DevelopmentPuzzleClickArea");
+                for(int i=0;i<5;i++){await Click(mouse,Point(clickArea,camera));}
+                UnityEngine.UI.Button clear=popup.GetComponentsInChildren<UnityEngine.UI.Button>(true).FirstOrDefault(b=>b.GetComponentInChildren<TMPro.TMP_Text>(true)?.text=="퍼즐 클리어");
+                Require(clear!=null&&clear.gameObject.activeInHierarchy,"Five clicks did not reveal clear button.");
+                // The existing helper uses the same placement and reward completion flow.
+                Require(popup.AutoPlaceForDevelopment(),"Existing auto placement failed.");
+                await Frames(3);
+                Require(controller.IsSolved,"Required placements did not solve puzzle.");
+                await Capture(camera,"after-complete");
+                await Until(()=>popup.IsItemPickupEnabled);
+                ItemDefinition reward=(ItemDefinition)new SerializedObject(pickup).FindProperty("item").objectReferenceValue;
+                Require(!GameServices.Inventory.HasItem(reward),"Driver already granted.");
+                await Click(mouse,Point(driver.RectTransform,camera));
+                await Frames(5);
+                Require(GameServices.Inventory.HasItem(reward),"Native driver pickup did not grant reward.");
+                observations.Add(new {name="reset-development-complete-pickup",initialPlacements=7,nativeFiveClicks=true,nativeDriverPickup=true,state=controller.State.ToString()});
+            }
+            object result=new { success=true,phase,firstFrame,lastFrame=Time.frameCount,observations };
+            File.WriteAllText(Output+"/native-"+phase+".json",JsonConvert.SerializeObject(result,Formatting.Indented));
+            return result;
+        }
+        catch(Exception error)
+        {
+            File.WriteAllText(Output+"/native-"+phase+"-failure.json",JsonConvert.SerializeObject(new {error=error.ToString(),observations},Formatting.Indented));throw;
+        }
+        finally
+        {
+            if(mouse!=null&&mouse.added){InputSystem.RemoveDevice(mouse);}
+            if(previous!=null&&previous.added){previous.MakeCurrent();}
+            if(camera!=null){camera.targetTexture=null;UnityEngine.Object.Destroy(camera.gameObject);}
+            if(texture!=null){texture.Release();UnityEngine.Object.Destroy(texture);}
+            Application.runInBackground=background;
+        }
+    }
+    private static Vector2 Point(RectTransform rect,Camera camera)=>RectTransformUtility.WorldToScreenPoint(camera,rect.TransformPoint(rect.rect.center));
+    private static async Task Set(Mouse mouse,Vector2 point,bool held){InputSystem.QueueStateEvent(mouse,new MouseState{position=point,buttons=(ushort)(held?1:0)});await Frames(3);}
+    private static async Task Click(Mouse mouse,Vector2 point){await Set(mouse,point,false);await Set(mouse,point,true);await Set(mouse,point,false);}
+    private static async Task Drag(Mouse mouse,Vector2 start,Vector2 end){await Set(mouse,start,false);await Set(mouse,start,true);await Set(mouse,start+Vector2.right*10,true);for(int i=1;i<=8;i++){await Set(mouse,Vector2.Lerp(start,end,i/8f),true);}await Set(mouse,end,false);}
+    private static async Task Frames(int count){int end=Time.frameCount+count;await Until(()=>Time.frameCount>=end);}
+    private static async Task Until(Func<bool> condition){double end=EditorApplication.timeSinceStartup+6;while(!condition()){if(EditorApplication.timeSinceStartup>end){throw new TimeoutException("State wait timed out.");}EditorApplication.QueuePlayerLoopUpdate();await Task.Delay(16);}}
+    private static async Task Capture(Camera camera,string name){await Frames(3);camera.Render();RenderTexture previous=RenderTexture.active;RenderTexture.active=camera.targetTexture;Texture2D image=new Texture2D(1920,1080,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,1920,1080),0,0);image.Apply();File.WriteAllBytes(Output+"/"+name+".png",image.EncodeToPNG());UnityEngine.Object.Destroy(image);RenderTexture.active=previous;}
+    private static void Require(bool condition,string message){if(!condition){throw new InvalidOperationException(message);}}
+}

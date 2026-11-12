@@ -163,6 +163,103 @@ MonoBehaviour:
   - {fileID: 2000256}
   - {fileID: 2000276}
   - {fileID: 2000286}
+  placementDependencies:
+  - slot: {fileID: 3000055}
+    requiredSlots:
+    - {fileID: 3000005}
+    - {fileID: 3000025}
+  - slot: {fileID: 3000135}
+    requiredSlots:
+    - {fileID: 3000005}
+    - {fileID: 3000055}
+  - slot: {fileID: 3000145}
+    requiredSlots:
+    - {fileID: 3000025}
+    - {fileID: 3000055}
+  - slot: {fileID: 3000065}
+    requiredSlots:
+    - {fileID: 3000005}
+    - {fileID: 3000025}
+  - slot: {fileID: 3000215}
+    requiredSlots:
+    - {fileID: 3000005}
+    - {fileID: 3000065}
+  - slot: {fileID: 3000225}
+    requiredSlots:
+    - {fileID: 3000025}
+    - {fileID: 3000065}
+  - slot: {fileID: 3000075}
+    requiredSlots:
+    - {fileID: 3000025}
+    - {fileID: 3000035}
+  - slot: {fileID: 3000155}
+    requiredSlots:
+    - {fileID: 3000025}
+    - {fileID: 3000075}
+  - slot: {fileID: 3000165}
+    requiredSlots:
+    - {fileID: 3000035}
+    - {fileID: 3000075}
+  - slot: {fileID: 3000085}
+    requiredSlots:
+    - {fileID: 3000025}
+    - {fileID: 3000035}
+  - slot: {fileID: 3000235}
+    requiredSlots:
+    - {fileID: 3000025}
+    - {fileID: 3000085}
+  - slot: {fileID: 3000245}
+    requiredSlots:
+    - {fileID: 3000035}
+    - {fileID: 3000085}
+  - slot: {fileID: 3000095}
+    requiredSlots:
+    - {fileID: 3000035}
+    - {fileID: 3000015}
+  - slot: {fileID: 3000175}
+    requiredSlots:
+    - {fileID: 3000035}
+    - {fileID: 3000095}
+  - slot: {fileID: 3000185}
+    requiredSlots:
+    - {fileID: 3000015}
+    - {fileID: 3000095}
+  - slot: {fileID: 3000105}
+    requiredSlots:
+    - {fileID: 3000035}
+    - {fileID: 3000015}
+  - slot: {fileID: 3000255}
+    requiredSlots:
+    - {fileID: 3000035}
+    - {fileID: 3000105}
+  - slot: {fileID: 3000265}
+    requiredSlots:
+    - {fileID: 3000015}
+    - {fileID: 3000105}
+  - slot: {fileID: 3000115}
+    requiredSlots:
+    - {fileID: 3000015}
+    - {fileID: 3000045}
+  - slot: {fileID: 3000195}
+    requiredSlots:
+    - {fileID: 3000015}
+    - {fileID: 3000115}
+  - slot: {fileID: 3000205}
+    requiredSlots:
+    - {fileID: 3000045}
+    - {fileID: 3000115}
+  - slot: {fileID: 3000125}
+    requiredSlots:
+    - {fileID: 3000015}
+    - {fileID: 3000045}
+  - slot: {fileID: 3000275}
+    requiredSlots:
+    - {fileID: 3000015}
+    - {fileID: 3000125}
+  - slot: {fileID: 3000285}
+    requiredSlots:
+    - {fileID: 3000045}
+    - {fileID: 3000125}
 --- !u!114 &8390542048325444691
 MonoBehaviour:
   m_ObjectHideFlags: 0

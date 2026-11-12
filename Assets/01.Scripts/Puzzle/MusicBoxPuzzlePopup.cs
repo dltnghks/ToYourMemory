@@ -205,6 +205,7 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
         LastJudgementTargetTime = float.NaN;
         ResetFrequency();
         isPlaying = true;
+        PlaytestLog.Record(PlaytestEventNames.RhythmStarted, this, quantity: endNoteIndex - nextNoteIndex);
         playbackGain = musicSource.volume;
         hasPlaybackGain = true;
         musicSource.Stop();
@@ -330,6 +331,11 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     private void TryHitNote()
     {
+        if (!isPlaying)
+        {
+            return;
+        }
+
         ActiveNote bestNote = null;
         float bestOffset = float.MaxValue;
         float inputTime = GetSongTime();
@@ -362,8 +368,17 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     private void RegisterMistake()
     {
+        if (!isPlaying)
+        {
+            return;
+        }
+
         mistakeCount++;
         PlayMissFeedback();
+        if (mistakeCount >= Mathf.Max(1, maxMistakes))
+        {
+            FailPuzzle();
+        }
     }
 
     private void PlayMissFeedback()
@@ -377,6 +392,9 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     private void RecordJudgement(float targetTime, float offsetSeconds, bool succeeded, bool wasInput)
     {
+        PlaytestLog.Record(PlaytestEventNames.RhythmJudgement, this, result: succeeded ? PlaytestResults.Hit : wasInput ? PlaytestResults.WrongTiming : PlaytestResults.Missed,
+            durationSeconds: float.IsNaN(offsetSeconds) || float.IsInfinity(offsetSeconds) ? -1d : offsetSeconds,
+            value: float.IsNaN(targetTime) ? "no_nearby_note" : targetTime.ToString("F3", System.Globalization.CultureInfo.InvariantCulture));
         JudgementCount++;
         LastJudgementTargetTime = targetTime;
         LastJudgementOffsetSeconds = offsetSeconds;
@@ -515,6 +533,12 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
     private void FailPuzzle()
     {
+        if (!isPlaying)
+        {
+            return;
+        }
+
+        PlaytestLog.Record(PlaytestEventNames.RhythmFailed, this, quantity: mistakeCount);
         if (isPlaying && mistakeCount >= Mathf.Max(1, maxMistakes))
         {
             GameServices.Audio?.Play(SoundId.MusicBoxSpringDrop);
@@ -522,6 +546,37 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
 
         StopPlayback();
         Close();
+        ResetAssemblyForRetry();
+    }
+
+    private void ResetAssemblyForRetry()
+    {
+        if (Controller == null || Controller.IsSolved)
+        {
+            return;
+        }
+
+        PuzzleSequenceController sequence = Controller.GetComponentInParent<PuzzleSequenceController>();
+        PuzzleController assembly = sequence != null ? sequence.FirstPuzzle : null;
+        WinderPuzzlePopup assemblyPrefab = assembly != null && assembly.Definition != null
+            ? assembly.Definition.PopupPrefab as WinderPuzzlePopup
+            : null;
+        if (assemblyPrefab != null && assembly.IsSolved)
+        {
+            ItemDefinition handle = assemblyPrefab.HandleItem;
+            InventoryManager inventory = GameServices.Inventory;
+            if (handle == null || inventory == null ||
+                (!inventory.HasItem(handle) && !inventory.ReturnItem(handle)))
+            {
+                GameDebugger.LogError("Music box retry could not return its installed handle.", this);
+                return;
+            }
+        }
+
+        if (sequence == null || !sequence.TryRestartFromFirstPuzzle(Controller))
+        {
+            Controller.ResetProgressToAvailable();
+        }
     }
 
     private void FinishSong()
@@ -535,20 +590,22 @@ public sealed class MusicBoxPuzzlePopup : PuzzlePopupBase
             }
 
             RecordJudgement(activeNote.HitTime, elapsedTime - activeNote.HitTime, false, false);
-            mistakeCount++;
+            RegisterMistake();
+            if (!isPlaying)
+            {
+                return;
+            }
         }
 
         for (int i = nextNoteIndex; i < endNoteIndex; i++)
         {
             float noteTime = rhythmChart.NoteTimes[i];
             RecordJudgement(noteTime, elapsedTime - noteTime, false, false);
-            mistakeCount++;
-        }
-
-        if (mistakeCount >= Mathf.Max(1, maxMistakes))
-        {
-            FailPuzzle();
-            return;
+            RegisterMistake();
+            if (!isPlaying)
+            {
+                return;
+            }
         }
 
         CompleteSequence();

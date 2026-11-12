@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"diagnostics\": [],\n  \"compileMs\": 1183,\n  \"executeMs\": 751,\n  \"assemblyName\": \"PipelineRunScript_VerifyLadderPickupOrder_649fcac5511a4d4e8832df11d13b5b2f\",\n  \"success\": false,\n  \"error\": \"Runtime Error\",\n  \"errorDetails\": \"InvalidOperationException: Out-of-order drop accepted: LadderBracket01\\n  at VerifyLadderPickupOrder.RejectedDrag (PlacementPuzzlePiece piece, System.String name, PlacementPuzzleSlot[] slots, UnityEngine.InputSystem.Mouse mouse, UnityEngine.Camera camera, PuzzleController controller, System.Collections.Generic.List`1[T] steps) [0x0042c] in P:\\\\Unity\\\\ToYourMemory\\\\ToYourMemory\\\\Temp\\\\VerifyLadderPickupOrder.cs:114 \\r\\n  at VerifyLadderPickupOrder.Main () [0x0108f] in P:\\\\Unity\\\\ToYourMemory\\\\ToYourMemory\\\\Temp\\\\VerifyLadderPickupOrder.cs:95 \\r\\n  at Unity.Pipeline.Editor.Commands.Scripts.RunScriptCommand.RunEphemeral (System.String file, System.String entry, Newtonsoft.Json.Linq.JArray args, System.String[] references, System.String[] defines, System.Boolean pdb, System.Boolean dryRun, System.Int32 timeoutMs, System.Diagnostics.Stopwatch total) [0x00492] in .\\\\Library\\\\PackageCache\\\\com.unity.pipeline@9bb4172c603c\\\\Editor\\\\Commands\\\\Scripts\\\\RunScriptCommand.cs:252 \"\n}"
+    }
+  ]
+}

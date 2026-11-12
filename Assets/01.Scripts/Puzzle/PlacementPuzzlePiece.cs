@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -30,6 +31,10 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
     private int initialSiblingIndex;
     private PlacementPuzzleSlot currentSlot;
     private PlacementPuzzlePopup popup;
+    private Tween feedbackTween;
+    private Vector3 feedbackRestingPosition;
+    private Vector3 feedbackRestingScale;
+    private bool hasFeedbackTransform;
 
     public string PlacementId => placementId;
     public string PlacementGroupId => placementGroupId;
@@ -54,6 +59,16 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
         initialWorldRotation = rectTransform.rotation;
         initialLocalScale = rectTransform.localScale;
         initialSiblingIndex = rectTransform.GetSiblingIndex();
+    }
+
+    private void OnDisable()
+    {
+        StopPlacementFeedback();
+    }
+
+    private void OnDestroy()
+    {
+        StopPlacementFeedback();
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -110,6 +125,7 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
 
     internal void RestoreDragOrigin()
     {
+        StopPlacementFeedback();
         if (!hasDragOrigin || dragOriginParent == null)
         {
             return;
@@ -123,6 +139,7 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
 
     internal void RestoreInitialLayout()
     {
+        StopPlacementFeedback();
         if (initialParent == null)
         {
             return;
@@ -136,6 +153,7 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
 
     internal void RestoreToInitialPoint(PlacementPuzzleInitialPoint initialPoint)
     {
+        StopPlacementFeedback();
         if (initialPoint == null || initialPoint.RectTransform == null)
         {
             RestoreInitialLayout();
@@ -165,6 +183,7 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
 
     internal void SnapTo(PlacementPuzzleSlot slot)
     {
+        StopPlacementFeedback();
         gameObject.SetActive(true);
         RectTransform snapTarget = slot.SnapTarget;
         if (snapTarget == null)
@@ -179,6 +198,65 @@ public sealed class PlacementPuzzlePiece : MonoBehaviour, IBeginDragHandler, IDr
             : snapTarget.anchoredPosition;
         RectTransform.localRotation = snapTarget.localRotation;
         RectTransform.localScale = snapTarget.localScale;
+    }
+
+    internal void PlayAcceptedFeedback(float scale, float duration)
+    {
+        StopPlacementFeedback();
+        if (!isActiveAndEnabled || duration <= 0f || scale <= 1f)
+        {
+            return;
+        }
+
+        CaptureFeedbackTransform();
+        Sequence sequence = DOTween.Sequence().SetUpdate(true).SetTarget(RectTransform);
+        sequence.Append(RectTransform.DOScale(feedbackRestingScale * scale, duration * 0.4f).SetEase(Ease.OutQuad));
+        sequence.Append(RectTransform.DOScale(feedbackRestingScale, duration * 0.6f).SetEase(Ease.InOutQuad));
+        sequence.OnComplete(FinishPlacementFeedback);
+        feedbackTween = sequence;
+    }
+
+    internal void PlayReturnFeedback(Vector3 releasePosition, float duration)
+    {
+        StopPlacementFeedback();
+        if (!isActiveAndEnabled || duration <= 0f)
+        {
+            return;
+        }
+
+        // Placement and saved progress already point to the origin; only its visual return is delayed.
+        CaptureFeedbackTransform();
+        RectTransform.position = releasePosition;
+        feedbackTween = RectTransform.DOAnchorPos3D(feedbackRestingPosition, duration)
+            .SetEase(Ease.OutCubic)
+            .SetUpdate(true)
+            .OnComplete(FinishPlacementFeedback);
+    }
+
+    internal void StopPlacementFeedback()
+    {
+        feedbackTween?.Kill();
+        FinishPlacementFeedback();
+    }
+
+    private void CaptureFeedbackTransform()
+    {
+        feedbackRestingPosition = RectTransform.anchoredPosition3D;
+        feedbackRestingScale = RectTransform.localScale;
+        hasFeedbackTransform = true;
+    }
+
+    private void FinishPlacementFeedback()
+    {
+        feedbackTween = null;
+        if (!hasFeedbackTransform)
+        {
+            return;
+        }
+
+        RectTransform.anchoredPosition3D = feedbackRestingPosition;
+        RectTransform.localScale = feedbackRestingScale;
+        hasFeedbackTransform = false;
     }
 
     internal void SetRaycastsBlocked(bool blocked)

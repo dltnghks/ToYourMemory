@@ -1,0 +1,76 @@
+using System;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplyClutterLayout
+{
+    private sealed class Target
+    {
+        public string id;
+        public string placementId;
+        public float x,y,width,height,rotation;
+    }
+    public static object Main()
+    {
+        if(EditorApplication.isPlaying){throw new InvalidOperationException("Stop owned Play before applying prefab.");}
+        string path="Assets/04.Prefabs/UI/Popup/Puzzle/ClutterPuzzlePopup.prefab";
+        Target[] targets=JsonConvert.DeserializeObject<Target[]>(File.ReadAllText("Temp/clutter-figma-target.json"));
+        GameObject root=PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            RectTransform rect=(RectTransform)root.transform;
+            Vector2 originalSize=rect.sizeDelta;
+            rect.sizeDelta=new Vector2(1920,1080);rect.ForceUpdateRectTransforms();
+            PlacementPuzzlePiece[] pieces=root.GetComponentsInChildren<PlacementPuzzlePiece>(true);
+            PlacementPuzzleInitialPoint[] points=root.GetComponentsInChildren<PlacementPuzzleInitialPoint>(true);
+            PlacementPuzzleSlot[] slots=root.GetComponentsInChildren<PlacementPuzzleSlot>(true);
+            if(targets.Length!=pieces.Length){throw new InvalidOperationException("Figma/prefab piece count mismatch.");}
+            foreach(Target target in targets)
+            {
+                PlacementPuzzlePiece piece=pieces.Single(p=>p.PlacementId==target.placementId);
+                RectTransform pieceRect=piece.RectTransform;
+                pieceRect.sizeDelta=new Vector2(target.width,target.height);
+                pieceRect.position=rect.TransformPoint(new Vector3(target.x-960,540-target.y,0));
+                pieceRect.localPosition=new Vector3(pieceRect.localPosition.x,pieceRect.localPosition.y,0);
+                pieceRect.rotation=Quaternion.Euler(0,0,target.rotation);
+                pieceRect.SetAsLastSibling();
+                PlacementPuzzleInitialPoint point=points.SingleOrDefault(p=>p.PlacementId==target.placementId);
+                if(point!=null){point.RectTransform.position=pieceRect.position;point.RectTransform.localPosition=new Vector3(point.RectTransform.localPosition.x,point.RectTransform.localPosition.y,0);point.RectTransform.rotation=pieceRect.rotation;}
+            }
+            // Keep every clip's existing identity and distinct final position while matching the four starting clips.
+            foreach(string[] moved in new[]{new[]{"Clips","776"},new[]{"Clips07","827"}})
+            {
+                RectTransform snap=slots.Single(s=>s.AcceptedPlacementId==moved[0]).SnapTarget;
+                Vector3 position=snap.position;position.x=rect.TransformPoint(new Vector3(float.Parse(moved[1])-960,0,0)).x;snap.position=position;
+            }
+            string[] fixedIds={"BluePencil","GreenPencil","Eraser02","Clips08","Clips02","Clips13","Clips03"};
+            string[][] fixedPieces=fixedIds.Select(id=>new[]{id,id}).ToArray();
+            foreach(string id in fixedIds)
+            {
+                RectTransform snap=slots.Single(s=>s.AcceptedPlacementId==id).SnapTarget;
+                RectTransform authored=pieces.Single(p=>p.PlacementId==id).RectTransform;
+                Vector3 position=snap.position;position.x=authored.position.x;position.y=authored.position.y;
+                // Preserve the completed pencil row's spacing beside the charcoal pencil.
+                if(id=="GreenPencil"){position.x=rect.TransformPoint(new Vector3(270,0,0)).x;}
+                snap.position=position;
+            }
+            SerializedObject popup=new SerializedObject(root.GetComponent<ClutterPuzzlePopup>());
+            SerializedProperty initial=popup.FindProperty("initialPlacements");initial.arraySize=fixedPieces.Length;
+            for(int i=0;i<fixedPieces.Length;i++)
+            {
+                initial.GetArrayElementAtIndex(i).FindPropertyRelative("piece").objectReferenceValue=pieces.Single(p=>p.PlacementId==fixedPieces[i][0]);
+                initial.GetArrayElementAtIndex(i).FindPropertyRelative("slot").objectReferenceValue=slots.Single(s=>s.AcceptedPlacementId==fixedPieces[i][1]);
+            }
+            popup.ApplyModifiedPropertiesWithoutUndo();
+            rect.sizeDelta=originalSize;
+            PrefabUtility.SaveAsPrefabAsset(root,path,out bool success);
+            if(!success){throw new InvalidOperationException("Prefab save failed.");}
+            File.Copy("Temp/clutter-figma-target.json","Artifacts/Diagnostics/clutter-layout-2026-11-12/figma-target.json",true);
+            return new {success,pieces=targets.Length,initialPlacements=fixedPieces.Length,path};
+        }
+        finally {PrefabUtility.UnloadPrefabContents(root);}
+    }
+}

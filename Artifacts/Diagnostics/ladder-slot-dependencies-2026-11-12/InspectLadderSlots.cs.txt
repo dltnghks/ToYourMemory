@@ -1,0 +1,22 @@
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class InspectLadderSlots
+{
+    public static object Main()
+    {
+        const string output="Artifacts/Diagnostics/ladder-slot-dependencies-2026-11-12";
+        Directory.CreateDirectory(output);
+        GameObject root=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/04.Prefabs/UI/Popup/Puzzle/LadderPuzzlePopup.prefab");
+        object[] slots=root.GetComponentsInChildren<PlacementPuzzleSlot>(true).Select(slot=>{
+            Vector3 center=root.transform.InverseTransformPoint(slot.SnapTarget.position);
+            return (object)new {id=slot.AcceptedPlacementId,group=slot.AcceptedGroupId,path=AnimationUtility.CalculateTransformPath(slot.transform,root.transform),x=center.x,y=center.y,snap=slot.SnapTarget.name};
+        }).ToArray();
+        object result=new {slots};
+        File.WriteAllText(output+"/slot-layout.json",JsonConvert.SerializeObject(result,Formatting.Indented));
+        return result;
+    }
+}

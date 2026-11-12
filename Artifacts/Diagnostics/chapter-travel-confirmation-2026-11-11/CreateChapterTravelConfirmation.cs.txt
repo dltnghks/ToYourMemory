@@ -1,0 +1,60 @@
+using System;
+using UnityEditor;
+using UnityEngine;
+
+public static class CreateChapterTravelConfirmation
+{
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve Play session."); }
+        const string source = "Assets/Resources/UI/Popup/System/ExitConfirmationPopup.prefab";
+        const string target = "Assets/Resources/UI/Popup/InGame/ChapterTravelConfirmationPopup.prefab";
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(target) != null) { throw new InvalidOperationException("Target already exists."); }
+        GameObject contents = PrefabUtility.LoadPrefabContents(source);
+        try
+        {
+            UnityEngine.Object.DestroyImmediate(contents.GetComponent<ExitConfirmationPopup>());
+            contents.name = "ChapterTravelConfirmationPopup";
+            ChapterTravelConfirmationPopup popup = contents.AddComponent<ChapterTravelConfirmationPopup>();
+            SerializedObject fields = new SerializedObject(popup);
+            fields.FindProperty("hideOnAwake").boolValue = true;
+            fields.FindProperty("pauseWhileOpen").boolValue = true;
+            fields.FindProperty("closeButton").objectReferenceValue = contents.transform.Find("Panel/CloseButton").GetComponent<UnityEngine.UI.Button>();
+            fields.FindProperty("confirmButton").objectReferenceValue = contents.transform.Find("Panel/ConfirmButton").GetComponent<UnityEngine.UI.Button>();
+            fields.FindProperty("cancelButton").objectReferenceValue = contents.transform.Find("Panel/CancelButton").GetComponent<UnityEngine.UI.Button>();
+            fields.FindProperty("destinationText").objectReferenceValue = contents.transform.Find("Panel/Message").GetComponent<TMPro.TMP_Text>();
+            fields.ApplyModifiedPropertiesWithoutUndo();
+            TMPro.TMP_Text title = contents.transform.Find("Panel/Title").GetComponent<TMPro.TMP_Text>();
+            title.text = "챕터를 이동하시겠습니까?";
+            title.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 500f);
+            TMPro.TMP_Text message = contents.transform.Find("Panel/Message").GetComponent<TMPro.TMP_Text>();
+            message.text = "이동할 챕터";
+            message.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 480f);
+            contents.transform.Find("Panel/ConfirmButton/Label").GetComponent<TMPro.TMP_Text>().text = "이동하기";
+            contents.transform.Find("Panel/CancelButton/Label").GetComponent<TMPro.TMP_Text>().text = "취소";
+            PrefabUtility.SaveAsPrefabAsset(contents, target);
+        }
+        finally { PrefabUtility.UnloadPrefabContents(contents); }
+
+        const string mapPath = "Assets/Resources/UI/Popup/InGame/ProgressMapPopup.prefab";
+        GameObject map = PrefabUtility.LoadPrefabContents(mapPath);
+        try
+        {
+            SerializedObject fields = new SerializedObject(map.GetComponent<ProgressMapPopup>());
+            fields.FindProperty("travelConfirmationPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(target).GetComponent<ChapterTravelConfirmationPopup>();
+            SerializedProperty destinations = fields.FindProperty("destinations");
+            for (int i=0;i<destinations.arraySize;i++)
+            {
+                SerializedProperty entry = destinations.GetArrayElementAtIndex(i);
+                if (entry.FindPropertyRelative("chapterId").enumValueIndex == (int)ChapterId.Attic)
+                {
+                    entry.FindPropertyRelative("slotButton").objectReferenceValue = map.transform.Find("MapPanel/MapSlotAttic").GetComponent<UnityEngine.UI.Button>();
+                }
+            }
+            fields.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(map, mapPath);
+        }
+        finally { PrefabUtility.UnloadPrefabContents(map); }
+        return new { created=target, connected=mapPath };
+    }
+}

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -23,7 +25,11 @@ public sealed class PuzzleItemUseController : MonoBehaviour
     private RectTransform previewCanvasRect;
     private GameObject pointerIndicatorObject;
     private RectTransform pointerIndicatorRect;
-    private RepairCutPathGraphic pointerIndicatorGraphic;
+    private PuzzleItemUsePointerGraphic pointerIndicatorGraphic;
+    private IPuzzleItemUsePointerProvider pointerProvider;
+    private PointerEventData pointerEventData;
+    private EventSystem pointerEventSystem;
+    private readonly List<RaycastResult> pointerRaycasts = new List<RaycastResult>();
     private ItemDefinition selectedItem;
     private PuzzleInventoryIndexItem selectedSlot;
     private bool isUseAnimationPlaying;
@@ -35,6 +41,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     public ItemDefinition SelectedItem => selectedItem;
     public bool IsUsingItem => selectedItem != null;
+    public bool IsUseAnimationPlaying => isUseAnimationPlaying;
     public bool BlocksPuzzleObjectDrag => selectedItem != null && selectedItem.BlockPuzzleObjectDrag;
     public event Action<ItemDefinition> SelectedItemChanged;
 
@@ -113,11 +120,13 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         RebuildReferences();
         if (item == null || Inventory == null || !Inventory.HasItem(item))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleItemSelected, this, result: PlaytestResults.Rejected, reason: PlaytestReasons.ItemNotOwned, itemId: item != null ? item.ItemId : null);
             CancelUse();
             return false;
         }
 
         SetSelectedItem(item);
+        PlaytestLog.Record(PlaytestEventNames.PuzzleItemSelected, this, result: PlaytestResults.Selected, itemId: item.ItemId);
         ShowPreview(item);
         UpdatePreviewPosition(GetPointerPosition());
         return true;
@@ -150,10 +159,14 @@ public sealed class PuzzleItemUseController : MonoBehaviour
     {
         if (isUseAnimationPlaying || !IsUsingItem || !CanUseTarget(target, selectedItem))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleItemUse, target as UnityEngine.Object, result: PlaytestResults.Rejected,
+                reason: isUseAnimationPlaying ? PlaytestReasons.AnimationInProgress : !IsUsingItem ? PlaytestReasons.NoSelectedItem : PlaytestReasons.TargetUnavailableOrWrongItem,
+                itemId: selectedItem != null ? selectedItem.ItemId : null);
             return false;
         }
 
         ItemDefinition item = selectedItem;
+        PlaytestLog.Record(PlaytestEventNames.PuzzleItemUseStarted, target as UnityEngine.Object, itemId: item.ItemId);
         AnimationClip animationClip = item.ItemUseAnimationClip;
         if (animationClip == null)
         {
@@ -182,12 +195,14 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         isUseAnimationPlaying = false;
         if (!IsUsingItem || selectedItem != item || !CanUseTarget(target, item))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleItemUse, target as UnityEngine.Object, result: PlaytestResults.Cancelled, reason: PlaytestReasons.ItemOrTargetChanged, itemId: item != null ? item.ItemId : null);
             UpdatePreviewPosition(GetPointerPosition());
             return;
         }
 
         if (!target.UseItem(item))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleItemUse, target as UnityEngine.Object, result: PlaytestResults.Failed, reason: PlaytestReasons.TargetRejected, itemId: item.ItemId);
             UpdatePreviewPosition(GetPointerPosition());
             return;
         }
@@ -199,10 +214,12 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
         if (target.ConsumeItem && (Inventory == null || !Inventory.UseItem(item)))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleItemUse, target as UnityEngine.Object, result: PlaytestResults.Failed, reason: PlaytestReasons.ItemConsumptionFailed, itemId: item.ItemId);
             CancelUse();
             return;
         }
 
+        PlaytestLog.Record(PlaytestEventNames.PuzzleItemUse, target as UnityEngine.Object, result: PlaytestResults.Success, itemId: item.ItemId, quantity: target.ConsumeItem ? 1 : 0);
         if (target.ConsumeItem)
         {
             CancelUse();
@@ -277,6 +294,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     private void HidePreview()
     {
+        pointerIndicatorGraphic?.SetCenterVisible(false);
         if (previewImage != null)
         {
             previewImage.gameObject.SetActive(false);
@@ -331,6 +349,8 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         bool visible = itemUseArea != null && itemUseArea.gameObject.activeInHierarchy &&
             RectTransformUtility.RectangleContainsScreenPoint(itemUseArea, screenPosition, eventCamera);
 
+        UpdatePointerIndicator(visible, screenPosition);
+
         // Hiding only the graphics lets an item-use animation finish outside the area.
         if (previewImage != null && previewImage.enabled != visible)
         {
@@ -343,6 +363,37 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         }
 
         SetCursorVisibilitySuppressed(visible);
+    }
+
+    private void UpdatePointerIndicator(bool visible, Vector2 screenPosition)
+    {
+        bool showCenter = false;
+        if (visible && IsUsingItem && pointerProvider != null)
+        {
+            GameObject pointerTarget = null;
+            if (!isUseAnimationPlaying && EventSystem.current != null)
+            {
+                if (pointerEventData == null || pointerEventSystem != EventSystem.current)
+                {
+                    pointerEventSystem = EventSystem.current;
+                    pointerEventData = new PointerEventData(EventSystem.current);
+                }
+
+                pointerEventData.Reset();
+                pointerEventData.position = screenPosition;
+                pointerRaycasts.Clear();
+                EventSystem.current.RaycastAll(pointerEventData, pointerRaycasts);
+                if (pointerRaycasts.Count > 0)
+                {
+                    pointerTarget = pointerRaycasts[0].gameObject;
+                }
+            }
+
+            showCenter = pointerProvider.ShouldShowPointerCenter(
+                selectedItem, pointerTarget, isUseAnimationPlaying ? activeUseTarget : null);
+        }
+
+        pointerIndicatorGraphic?.SetCenterVisible(showCenter);
     }
 
     private void ShowPointerIndicator()
@@ -374,6 +425,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
 
     private void RebuildReferences()
     {
+        pointerProvider = GetComponent<IPuzzleItemUsePointerProvider>();
         previewRoot = previewRoot != null ? previewRoot : FindChildComponent<RectTransform>("ItemUsePreviewRoot");
         previewImage = previewImage != null ? previewImage : FindChildComponent<Image>("ItemUsePreview");
         itemUseArea = itemUseArea != null ? itemUseArea : FindChildComponent<RectTransform>("ContentRoot");
@@ -404,7 +456,7 @@ public sealed class PuzzleItemUseController : MonoBehaviour
             "ItemUsePointerIndicator",
             typeof(RectTransform),
             typeof(CanvasRenderer),
-            typeof(RepairCutPathGraphic));
+            typeof(PuzzleItemUsePointerGraphic));
         pointerIndicatorObject.transform.SetParent(previewRoot, false);
         pointerIndicatorObject.transform.SetAsLastSibling();
 
@@ -417,31 +469,11 @@ public sealed class PuzzleItemUseController : MonoBehaviour
         pointerIndicatorRect.localScale = Vector3.one;
         pointerIndicatorRect.localRotation = Quaternion.identity;
 
-        pointerIndicatorGraphic = pointerIndicatorObject.GetComponent<RepairCutPathGraphic>();
+        pointerIndicatorGraphic = pointerIndicatorObject.GetComponent<PuzzleItemUsePointerGraphic>();
         pointerIndicatorGraphic.color = pointerIndicatorColor;
         pointerIndicatorGraphic.raycastTarget = false;
-        pointerIndicatorGraphic.SetDashed(false);
         pointerIndicatorGraphic.SetLineWidth(pointerIndicatorLineWidth);
-        pointerIndicatorGraphic.SetSmoothing(1);
-        pointerIndicatorGraphic.SetPoints(CreatePointerIndicatorPoints());
         pointerIndicatorObject.SetActive(false);
-    }
-
-    private Vector2[] CreatePointerIndicatorPoints()
-    {
-        const int pointCount = 32;
-        const float radius = 0.4f;
-        Vector2[] points = new Vector2[pointCount + 1];
-
-        for (int i = 0; i <= pointCount; i++)
-        {
-            float angle = i / (float)pointCount * Mathf.PI * 2f;
-            points[i] = new Vector2(
-                0.5f + Mathf.Cos(angle) * radius,
-                0.5f + Mathf.Sin(angle) * radius);
-        }
-
-        return points;
     }
 
     private PuzzleItemUseAnimator GetItemUseAnimator()
@@ -486,4 +518,9 @@ public interface IPuzzleItemUseTarget
 public interface IPuzzleItemUseSoundTarget
 {
     SoundId UseSound { get; }
+}
+
+public interface IPuzzleItemUsePointerProvider
+{
+    bool ShouldShowPointerCenter(ItemDefinition item, GameObject pointerTarget, IPuzzleItemUseTarget activeUseTarget);
 }

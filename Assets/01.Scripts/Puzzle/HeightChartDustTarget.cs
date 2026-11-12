@@ -5,11 +5,13 @@ using UnityEngine.EventSystems;
 [DisallowMultipleComponent]
 public sealed class HeightChartDustTarget : MonoBehaviour, IPointerClickHandler, IPuzzleItemUseTarget, IPuzzleItemUseSoundTarget
 {
+    [SerializeField] private string progressId;
     [SerializeField] private ItemDefinition acceptedItem;
     [SerializeField] private bool consumeItem = true;
     [SerializeField] private bool hideAfterUse = true;
 
     public bool ConsumeItem => consumeItem;
+    public string ProgressId => progressId;
     public SoundId UseSound => SoundId.DustClean;
     public event Action<HeightChartDustTarget> Used;
 

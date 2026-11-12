@@ -22,7 +22,7 @@ public sealed class DialogueSheetImporter : EditorWindow
     private string sheetCsvUrl;
     private bool isDownloadingSheet;
 
-    [MenuItem("Tools/Dialogue/Import Google Sheet")]
+    [MenuItem("ToYourMemory/Content/Dialogue/Import Sheet", false, 120)]
     private static void Open()
     {
         GetWindow<DialogueSheetImporter>("Dialogue Importer");

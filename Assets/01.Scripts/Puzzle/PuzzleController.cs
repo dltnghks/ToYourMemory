@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -5,6 +6,7 @@ using UnityEngine;
 public class PuzzleController : MonoBehaviour
 {
     private static PuzzleController activePuzzle;
+    private static PuzzleController pendingPuzzle;
 
     [SerializeField] private PuzzleDefinition definition;
     [SerializeField] private MonoBehaviour puzzleRunner;
@@ -17,12 +19,17 @@ public class PuzzleController : MonoBehaviour
     private GameState stateBeforePuzzle = GameState.Playing;
     private bool hasStateBeforePuzzle;
     private Coroutine autoCloseRoutine;
+    private bool hasPendingOpen;
+    private GameObject pendingActor;
+    private Action<bool> pendingOpenCallback;
+    private PuzzleCameraPresentation pendingPresentation;
 
     public PuzzleDefinition Definition => definition;
     public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
     public PuzzleState State => state;
     public bool IsSolved => state == PuzzleState.Solved || state == PuzzleState.Completed || state == PuzzleState.Rewarded;
     public bool IsPuzzleOpen => activeRunner != null;
+    public bool IsOpenPending => hasPendingOpen;
     public GameObject ActiveActor => activeActor;
     public string PuzzleId => definition != null ? definition.PuzzleId : name;
     public string DisplayName => definition != null ? definition.DisplayName : name;
@@ -46,6 +53,7 @@ public class PuzzleController : MonoBehaviour
 
     private void OnDisable()
     {
+        CancelPendingOpen();
         // Reward claiming disables this component while the popup can still be open.
         if (!gameObject.activeInHierarchy)
         {
@@ -55,12 +63,14 @@ public class PuzzleController : MonoBehaviour
 
     private void OnDestroy()
     {
+        CancelPendingOpen();
         CancelAutomaticClose();
     }
 
     public bool CanOpenPuzzle(GameObject actor)
     {
-        if (!isActiveAndEnabled || state == PuzzleState.Locked || state == PuzzleState.Rewarded || activeRunner != null || (activePuzzle != null && activePuzzle != this))
+        if (!isActiveAndEnabled || state == PuzzleState.Locked || state == PuzzleState.Rewarded || activeRunner != null ||
+            (activePuzzle != null && activePuzzle != this) || (pendingPuzzle != null && pendingPuzzle != this))
         {
             return false;
         }
@@ -75,15 +85,86 @@ public class PuzzleController : MonoBehaviour
         return resolvedRunner != null && resolvedRunner.CanOpen(context);
     }
 
+    // User-facing routes request entry here. OpenPuzzle remains the immediate runner primitive.
+    public bool RequestOpenPuzzle(GameObject actor, Action<bool> onOpened = null)
+    {
+        if (hasPendingOpen || (pendingPuzzle != null && pendingPuzzle != this))
+        {
+            return false;
+        }
+
+        PuzzleCameraPresentation presentation = GetComponentInParent<PuzzleCameraPresentation>();
+        if (presentation != null && CanOpenPuzzle(actor))
+        {
+            hasPendingOpen = true;
+            pendingPuzzle = this;
+            pendingActor = actor;
+            pendingOpenCallback = onOpened;
+            pendingPresentation = presentation;
+            if (presentation.TryPresentEntry(this, actor, FinishPendingOpen, CancelPendingOpen))
+            {
+                return true;
+            }
+            ClearPendingOpen();
+        }
+
+        bool opened = OpenPuzzle(actor);
+        onOpened?.Invoke(opened);
+        return opened;
+    }
+
+    private void FinishPendingOpen()
+    {
+        if (!hasPendingOpen)
+        {
+            return;
+        }
+        GameObject actor = pendingActor;
+        Action<bool> callback = pendingOpenCallback;
+        ClearPendingOpen();
+        bool opened = OpenPuzzle(actor);
+        callback?.Invoke(opened);
+    }
+
+    private void CancelPendingOpen()
+    {
+        if (!hasPendingOpen)
+        {
+            return;
+        }
+        Action<bool> callback = pendingOpenCallback;
+        PuzzleCameraPresentation presentation = pendingPresentation;
+        ClearPendingOpen();
+        presentation?.CancelEntry(this);
+        callback?.Invoke(false);
+    }
+
+    private void ClearPendingOpen()
+    {
+        hasPendingOpen = false;
+        if (pendingPuzzle == this)
+        {
+            pendingPuzzle = null;
+        }
+        pendingActor = null;
+        pendingOpenCallback = null;
+        pendingPresentation = null;
+    }
+
     public bool OpenPuzzle(GameObject actor)
     {
-        if (activeRunner != null || (activePuzzle != null && activePuzzle != this))
+        if (pendingPuzzle != null || activeRunner != null || (activePuzzle != null && activePuzzle != this))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleOpenRejected, this, result: PlaytestResults.Blocked, reason: PlaytestReasons.AnotherPuzzleOpen, puzzleId: PuzzleId);
             return false;
         }
 
         if (!CanOpenPuzzle(actor))
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleOpenRejected, this, result: PlaytestResults.Blocked, puzzleId: PuzzleId, value: state.ToString(),
+                reason: !isActiveAndEnabled ? PlaytestReasons.ControllerDisabled : state == PuzzleState.Locked ? PlaytestReasons.Locked :
+                    state == PuzzleState.Rewarded ? PlaytestReasons.AlreadyRewarded :
+                    state == PuzzleState.Available && !HasStartRequirements() ? PlaytestReasons.MissingStartItems : PlaytestReasons.RunnerOrUiUnavailable);
             PublishBlocked(MissingRequirementsMessage);
             return false;
         }
@@ -102,6 +183,7 @@ public class PuzzleController : MonoBehaviour
         {
             if (!ConsumeStartRequirements())
             {
+                PlaytestLog.Record(PlaytestEventNames.PuzzleOpenRejected, this, result: PlaytestResults.Blocked, reason: PlaytestReasons.RequirementsNotConsumed, puzzleId: PuzzleId);
                 PublishBlocked(MissingRequirementsMessage);
                 return false;
             }
@@ -142,6 +224,7 @@ public class PuzzleController : MonoBehaviour
         }
 
         RestoreGameStateIfNeeded();
+        PlaytestLog.Record(PlaytestEventNames.PuzzleOpenRejected, this, result: PlaytestResults.Failed, reason: PlaytestReasons.RunnerOpenFailed, puzzleId: PuzzleId);
         return false;
     }
 
@@ -202,6 +285,7 @@ public class PuzzleController : MonoBehaviour
 
     public void ClosePuzzle()
     {
+        CancelPendingOpen();
         CancelAutomaticClose();
         if (activeRunner != null)
         {
@@ -228,6 +312,7 @@ public class PuzzleController : MonoBehaviour
 
         if (!CanGrantRewards())
         {
+            PlaytestLog.Record(PlaytestEventNames.PuzzleRewardRejected, this, result: PlaytestResults.Blocked, reason: PlaytestReasons.InventoryCapacityOrRequirements, puzzleId: PuzzleId);
             PublishBlocked(RewardBlockedMessage);
             return false;
         }
@@ -285,6 +370,8 @@ public class PuzzleController : MonoBehaviour
         ClearScrewProgress();
         ClearCutProgress();
         ClearSewProgress();
+        GameServices.PuzzleProgress?.ClearTargetProgress(PuzzleId);
+        enabled = true;
         SetPuzzleState(PuzzleState.Available);
     }
 
@@ -324,6 +411,16 @@ public class PuzzleController : MonoBehaviour
     {
         return GameServices.PuzzleProgress != null &&
             GameServices.PuzzleProgress.IsSewCompleted(PuzzleId, targetId);
+    }
+
+    internal void SaveTargetProgress(string targetId)
+    {
+        GameServices.PuzzleProgress?.SaveTargetProgress(PuzzleId, targetId);
+    }
+
+    internal bool IsTargetCompleted(string targetId)
+    {
+        return GameServices.PuzzleProgress != null && GameServices.PuzzleProgress.IsTargetCompleted(PuzzleId, targetId);
     }
 
     internal bool TryGetPlacementProgress(string pieceId, out string slotId)
@@ -441,7 +538,21 @@ public class PuzzleController : MonoBehaviour
 
     private bool HasStartRequirements()
     {
-        return PuzzleRequirementEvaluator.HasStartRequirements(definition, GameServices.Inventory);
+        ItemDefinition installedItem = null;
+        PuzzlePopupBase popup = popupPrefabOverride;
+        if (popup == null && definition != null)
+        {
+            popup = definition.PopupPrefab;
+        }
+
+        if (popup is DoorPuzzlePopup door && definition != null && !definition.ConsumeRequirementsOnStart &&
+            TryGetPlacementProgress(DoorPuzzlePopup.DoorknobPlacementId, out string slotId) &&
+            slotId == DoorPuzzlePopup.DoorknobSlotId)
+        {
+            installedItem = door.DoorknobItem;
+        }
+
+        return PuzzleRequirementEvaluator.HasStartRequirements(definition, GameServices.Inventory, installedItem);
     }
 
     private bool ConsumeStartRequirements()

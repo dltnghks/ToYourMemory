@@ -1,0 +1,69 @@
+{
+  "status": "completed",
+  "duration": 0.31,
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "LoloAnimationTests.HeldAction_CompletesEntryWithoutRepeatedlyInterruptingItself(\"issitting\",\"Armature|Sit\",False)",
+      "Status": "Passed",
+      "Duration": 0.0567784,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "LoloAnimationTests.HeldAction_CompletesEntryWithoutRepeatedlyInterruptingItself(\"ispushing\",\"Armature|Push\",True)",
+      "Status": "Passed",
+      "Duration": 0.0054556,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "LoloAnimationTests.Movement_InterruptsSeatedPoseAndRestoresWalking",
+      "Status": "Passed",
+      "Duration": 0.0043611,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "LoloAnimationTests.Opening_DisableRestoresIdleAndAllowsAnotherOpening",
+      "Status": "Passed",
+      "Duration": 0.006099,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "LoloAnimationTests.Opening_SamplesSitPoseClampsAndOverridesGameplayUntilEnded",
+      "Status": "Passed",
+      "Duration": 0.0039313,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "LoloAnimationTests.Opening_WithoutAnimatorControllerFailsSafely",
+      "Status": "Passed",
+      "Duration": 0.0008496,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "LoloAnimationTests.Push_ReturnsToWalkingWhenReleasedDuringMovement",
+      "Status": "Passed",
+      "Duration": 0.0037733,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "LoloAnimationTests.Push_TakesPriorityAndReturnsToIdleWhenReleased",
+      "Status": "Passed",
+      "Duration": 0.0050083,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

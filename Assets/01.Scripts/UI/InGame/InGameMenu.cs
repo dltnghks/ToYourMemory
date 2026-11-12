@@ -30,7 +30,7 @@ public sealed class InGameMenu : UIBase
     [SerializeField] private Button settingButton;
     [SerializeField] private Button exitButton;
     [SerializeField] private UIHoverTooltip menuTooltip;
-    [Tooltip("Menu objects hidden while the scene's presentation gate is locked. Exclude the chapter header.")]
+    [Tooltip("Menu objects controlled by SetControlsVisible. Exclude the chapter header.")]
     [SerializeField] private GameObject[] controlsObjects = new GameObject[0];
 
     [Header("State Visuals")]
@@ -63,6 +63,7 @@ public sealed class InGameMenu : UIBase
     protected override void Awake()
     {
         hintChecklist = hintChecklist != null ? hintChecklist : GetComponentInChildren<HintChecklist>(true);
+        hintChecklist?.InitializeProgressTracking();
         CacheMenuAnimation();
         SetMenuExpandedImmediately(false);
         base.Awake();
@@ -93,6 +94,12 @@ public sealed class InGameMenu : UIBase
     protected override void OnHide()
     {
         menuTooltip?.Hide();
+    }
+
+    private void OnDestroy()
+    {
+        // A checklist hidden before its first activation might not receive OnDestroy.
+        hintChecklist?.DisposeProgressTracking();
     }
 
     public void Configure(
@@ -184,6 +191,7 @@ public sealed class InGameMenu : UIBase
         if (settingsManager != null)
         {
             settingsManager.SettingsApplied += RefreshHintVisibility;
+            settingsManager.SettingsPreviewed += RefreshHintVisibility;
         }
     }
 
@@ -192,14 +200,15 @@ public sealed class InGameMenu : UIBase
         if (settingsManager != null)
         {
             settingsManager.SettingsApplied -= RefreshHintVisibility;
+            settingsManager.SettingsPreviewed -= RefreshHintVisibility;
         }
         settingsManager = null;
     }
 
     private void RefreshHintVisibility()
     {
-        bool showHint = controlsVisible && (settingsManager == null || settingsManager.Current.Game.AutoHint);
-        hintChecklist?.ConfigureChapter(showHint ? hintChapterId : ChapterId.None);
+        bool showHint = settingsManager == null || settingsManager.Runtime.Game.AutoHint;
+        hintChecklist?.ConfigureChapter(hintChapterId, showHint);
     }
 
     public void SetButtonSounds(SoundId confirmSoundId, SoundId cancelSoundId)

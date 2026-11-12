@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class ChapterContentEditorWindow : EditorWindow
 {
-    private const string MenuPath = "Tools/ToYourMemory/Chapter Content Editor";
+    private const string MenuPath = "ToYourMemory/Content/Chapter Content Editor";
     private const string WindowTitle = "Chapter Content";
     private const string DefaultRootPath = "Assets/08.ScriptableObjects/Core/ChapterContent";
 
@@ -19,7 +19,7 @@ public sealed class ChapterContentEditorWindow : EditorWindow
     private string newRecipeName = "NewRecipe";
     private string newPuzzleName = "NewPuzzle";
 
-    [MenuItem(MenuPath)]
+    [MenuItem(MenuPath, false, 100)]
     public static void Open()
     {
         ChapterContentEditorWindow window = GetWindow<ChapterContentEditorWindow>(WindowTitle);

@@ -1,0 +1,178 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+public static class VerifyInventoryScrollAudio
+{
+    private const string Output = "Artifacts/Diagnostics/inventory-scroll-audio-2026-11-11";
+    public static async Task<object> Main()
+    {
+        string marker = SessionState.GetString("ToYourMemory.ChapterTravelVerification", "");
+        Require(EditorApplication.isPlaying && marker.Length > 0 && GameObject.Find(marker) != null, "Owned Play required.");
+        Require(GameServices.Save != null && !GameServices.Save.enabled, "Save writer must be disabled.");
+        UIManager ui = GameServices.UI;
+        AudioManager audio = GameServices.Audio;
+        SoundDefinition up = Resources.LoadAll<SoundDefinition>("Audio").Single(d => d.SoundId == SoundId.UiSliderIncrease);
+        SoundDefinition down = Resources.LoadAll<SoundDefinition>("Audio").Single(d => d.SoundId == SoundId.UiSliderDecrease);
+        AudioClip upClip = up.GetClip();
+        AudioClip downClip = down.GetClip();
+        int upPlays=0, downPlays=0, firstFrame=Time.frameCount;
+        Dictionary<AudioSource, AudioClip> previousClips = new Dictionary<AudioSource, AudioClip>();
+        EditorApplication.CallbackFunction observe = () => {
+            foreach (AudioSource source in audio.GetComponentsInChildren<AudioSource>())
+            {
+                AudioClip clip=source.clip;
+                previousClips.TryGetValue(source, out AudioClip previous);
+                if (clip != previous) { if (clip==upClip) { upPlays++; } if (clip==downClip) { downPlays++; } }
+                previousClips[source]=clip;
+            }
+        };
+        bool background=Application.runInBackground;
+        Mouse previousMouse=Mouse.current;
+        Mouse mouse=null;
+        Camera camera=null;
+        RenderTexture target=null;
+        List<object> steps=new List<object>();
+        try
+        {
+            Application.runInBackground=true;
+            EditorWindow.GetWindow(Type.GetType("UnityEditor.GameView,UnityEditor")).Focus();
+            GameManager.Instance.SetState(GameState.Playing);
+            GameObject cameraObject=new GameObject("InventoryScrollVerificationCamera",typeof(Camera),typeof(AudioListener),typeof(UniversalAdditionalCameraData));
+            camera=cameraObject.GetComponent<Camera>();
+            camera.transform.position=new Vector3(0,0,-10);
+            camera.cullingMask=1<<5;
+            camera.clearFlags=CameraClearFlags.SolidColor;
+            camera.backgroundColor=new Color(.12f,.15f,.18f);
+            target=new RenderTexture(1920,1080,24); target.Create(); camera.targetTexture=target;
+            ui.RootCanvas.renderMode=RenderMode.ScreenSpaceCamera;
+            ui.RootCanvas.worldCamera=camera; ui.RootCanvas.planeDistance=1;
+            InputSystemUIInputModule input=EventSystem.current.GetComponent<InputSystemUIInputModule>();
+            Require(input!=null,"Actual input module missing.");
+            if(input.actionsAsset==null) { input.AssignDefaultActions(); }
+            mouse=InputSystem.AddDevice<Mouse>(); mouse.MakeCurrent();
+            EditorApplication.update+=observe;
+            InventoryPopup popup=ui.OpenPopup<InventoryPopup>();
+            await Until(()=>popup.PresentationState==UIPresentationState.Visible,5);
+            foreach(Transform child in ui.RootCanvas.GetComponentsInChildren<Transform>(true)) { child.gameObject.layer=5; }
+            ScrollRect scroll=popup.GetComponentInChildren<ScrollRect>();
+            ScrollRectRowSnap snap=scroll.GetComponent<ScrollRectRowSnap>();
+            GridLayoutGroup grid=scroll.content.GetComponent<GridLayoutGroup>();
+            float row=grid.cellSize.y+grid.spacing.y;
+            await Frames(3);
+            float max=scroll.content.rect.height-scroll.viewport.rect.height;
+            Require(max>=row,"Fixture needs a scrollable inventory.");
+            Vector2 body=Point(scroll.viewport,camera);
+            Require(upPlays==0 && downPlays==0,"Opening played a scroll sound.");
+
+            await Wheel(mouse,body,-120);
+            Require(Mathf.Abs(scroll.content.anchoredPosition.y-row)<1 && downPlays==1 && upPlays==0,"Native down wheel did not produce one row/sound.");
+            steps.Add(new { name="wheel-down",position=scroll.content.anchoredPosition.y,upPlays,downPlays });
+            await Wheel(mouse,body,120);
+            Require(scroll.content.anchoredPosition.y<1 && upPlays==1 && downPlays==1,"Native up wheel did not produce one row/sound.");
+            await Wheel(mouse,body,120);
+            Require(upPlays==1 && downPlays==1,"Top boundary played a sound.");
+            scroll.verticalNormalizedPosition=0; snap.RefreshLayout(); await Frames(3);
+            await Wheel(mouse,body,-120);
+            Require(upPlays==1 && downPlays==1,"Bottom boundary or programmatic refresh played a sound.");
+            steps.Add(new { name="edges-refresh",position=scroll.content.anchoredPosition.y,upPlays,downPlays });
+
+            scroll.verticalNormalizedPosition=1; snap.RefreshLayout(); await Frames(3);
+            Scrollbar bar=scroll.verticalScrollbar;
+            RectTransform sliding=(RectTransform)bar.handleRect.parent;
+            Vector2 handle=Point(bar.handleRect,camera);
+            Vector3 startWorld=bar.handleRect.TransformPoint(bar.handleRect.rect.center);
+            Vector3 worldDelta=sliding.TransformVector(Vector3.down*(sliding.rect.height-bar.handleRect.rect.height)*row/max);
+            Vector2 handleEnd=(Vector2)camera.WorldToScreenPoint(startWorld+worldDelta)+Vector2.down*10;
+            await Drag(mouse,handle,handleEnd);
+            await Task.Delay(180); await Frames(2);
+            Require(Mathf.Abs(scroll.content.anchoredPosition.y-row)<1 && downPlays==2,"Native scrollbar drag/snap did not produce one sound.");
+            steps.Add(new { name="bar-drag",position=scroll.content.anchoredPosition.y,upPlays,downPlays });
+
+            scroll.verticalNormalizedPosition=1; snap.RefreshLayout(); await Frames(3);
+            Vector3 trackWorld=sliding.TransformPoint(new Vector3(sliding.rect.center.x,sliding.rect.yMin+sliding.rect.height*.1f));
+            Vector2 track=camera.WorldToScreenPoint(trackWorld);
+            await Click(mouse,track); await Task.Delay(180); await Frames(2);
+            Require(scroll.content.anchoredPosition.y>row*.5f && downPlays==3,"Native track click first step was missing or duplicated.");
+            steps.Add(new { name="bar-track",position=scroll.content.anchoredPosition.y,upPlays,downPlays });
+
+            scroll.verticalNormalizedPosition=1; snap.RefreshLayout(); await Frames(3);
+            Vector3 bodyWorld=scroll.viewport.TransformPoint(scroll.viewport.rect.center);
+            Vector3 bodyDelta=scroll.viewport.TransformVector(Vector3.up*row);
+            Vector2 bodyEnd=(Vector2)camera.WorldToScreenPoint(bodyWorld+bodyDelta)+Vector2.up*10;
+            await Drag(mouse,body,bodyEnd); await Task.Delay(180); await Frames(2);
+            Require(Mathf.Abs(scroll.content.anchoredPosition.y-row)<1 && downPlays==4,"Native content drag did not produce one sound.");
+            steps.Add(new { name="content-drag",position=scroll.content.anchoredPosition.y,upPlays,downPlays });
+
+            scroll.verticalNormalizedPosition=0; snap.RefreshLayout(); popup.SetInventory(GameServices.Inventory); await Frames(3);
+            popup.Close(); await Until(()=>!popup.IsOpen,5);
+            ui.OpenPopup(popup); await Until(()=>popup.PresentationState==UIPresentationState.Visible,5); await Frames(3);
+            Require(upPlays==1 && downPlays==4 && scroll.content.anchoredPosition.y<1,"List refresh/reopen played a scroll sound.");
+            await Capture(camera);
+            object result=new { success=true,firstFrame,lastFrame=Time.frameCount,upPlays,downPlays,rowHeight=row,maximumScroll=max,upClip=AssetDatabase.GetAssetPath(upClip),downClip=AssetDatabase.GetAssetPath(downClip),nativeWheel=true,nativeScrollbarDrag=true,nativeTrackClick=true,nativeContentDrag=true,edgesSilent=true,refreshAndReopenSilent=true,steps };
+            File.WriteAllText(Output+"/native-play.json",JsonConvert.SerializeObject(result,Formatting.Indented));
+            return result;
+        }
+        catch(Exception error)
+        {
+            File.WriteAllText(Output+"/native-failure.json",JsonConvert.SerializeObject(new { frame=Time.frameCount,upPlays,downPlays,error=error.ToString(),steps },Formatting.Indented));
+            throw;
+        }
+        finally
+        {
+            EditorApplication.update-=observe;
+            if(mouse!=null && mouse.added) { InputSystem.RemoveDevice(mouse); }
+            if(previousMouse!=null && previousMouse.added) { previousMouse.MakeCurrent(); }
+            if(camera!=null) { camera.targetTexture=null; UnityEngine.Object.Destroy(camera.gameObject); }
+            if(target!=null) { target.Release(); UnityEngine.Object.Destroy(target); }
+            Application.runInBackground=background;
+        }
+    }
+    private static Vector2 Point(RectTransform rect,Camera camera) => RectTransformUtility.WorldToScreenPoint(camera,rect.TransformPoint(rect.rect.center));
+    private static async Task Wheel(Mouse mouse,Vector2 point,float y)
+    {
+        InputSystem.QueueStateEvent(mouse,new MouseState {position=point,scroll=new Vector2(0,y)}); await Frames(2);
+        InputSystem.QueueStateEvent(mouse,new MouseState {position=point}); await Frames(2);
+    }
+    private static async Task Click(Mouse mouse,Vector2 point)
+    {
+        InputSystem.QueueStateEvent(mouse,new MouseState {position=point}); await Frames(2);
+        InputSystem.QueueStateEvent(mouse,new MouseState {position=point,buttons=1}); await Frames(2);
+        InputSystem.QueueStateEvent(mouse,new MouseState {position=point}); await Frames(2);
+    }
+    private static async Task Drag(Mouse mouse,Vector2 start,Vector2 end)
+    {
+        InputSystem.QueueStateEvent(mouse,new MouseState {position=start}); await Frames(2);
+        InputSystem.QueueStateEvent(mouse,new MouseState {position=start,buttons=1}); await Frames(2);
+        InputSystem.QueueStateEvent(mouse,new MouseState {position=start+(end-start).normalized*10,buttons=1}); await Frames(2);
+        InputSystem.QueueStateEvent(mouse,new MouseState {position=end,buttons=1}); await Frames(3);
+        InputSystem.QueueStateEvent(mouse,new MouseState {position=end}); await Frames(3);
+    }
+    private static async Task Frames(int count) { int frame=Time.frameCount; await Until(()=>Time.frameCount>=frame+count,5); }
+    private static async Task Until(Func<bool> done,float seconds)
+    {
+        double end=EditorApplication.timeSinceStartup+seconds;
+        while(!done() && EditorApplication.timeSinceStartup<end) { EditorApplication.QueuePlayerLoopUpdate(); await Task.Delay(16); }
+        Require(done(),"Timed out waiting for native Play.");
+    }
+    private static async Task Capture(Camera camera)
+    {
+        Canvas.ForceUpdateCanvases(); await Frames(2);
+        RenderTexture previous=RenderTexture.active; RenderTexture.active=camera.targetTexture;
+        Texture2D texture=new Texture2D(1920,1080,TextureFormat.RGBA32,false);
+        try { texture.ReadPixels(new Rect(0,0,1920,1080),0,0); texture.Apply(); File.WriteAllBytes(Output+"/inventory-open.png",texture.EncodeToPNG()); }
+        finally { RenderTexture.active=previous; UnityEngine.Object.Destroy(texture); }
+    }
+    private static void Require(bool condition,string message) { if(!condition) { throw new InvalidOperationException(message); } }
+}

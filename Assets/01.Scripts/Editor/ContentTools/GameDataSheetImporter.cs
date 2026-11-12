@@ -27,7 +27,7 @@ public sealed class GameDataSheetImporter : EditorWindow
     private string status;
     private MessageType statusType = MessageType.Info;
 
-    [MenuItem("Tools/ToYourMemory/Import Game Data Sheet")]
+    [MenuItem("ToYourMemory/Content/Import Game Data Sheet", false, 110)]
     public static void Open()
     {
         GameDataSheetImporter window = GetWindow<GameDataSheetImporter>("Game Data Importer");

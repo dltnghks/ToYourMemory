@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RectTransform))]
@@ -31,11 +33,21 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
     [SerializeField, Min(0f)] private float checkInterval = 0.1f;
     [SerializeField, Min(0f)] private float completedPageHoldDuration = 0.6f;
     [SerializeField, Min(0f)] private float pageFadeDuration = 0.15f;
+    [SerializeField, Min(0f)] private float automaticCloseDelay = 1.5f;
 
+    private readonly HashSet<HintChecklistEntry> observedCompletions = new HashSet<HintChecklistEntry>();
+    private readonly HashSet<HintChecklistEntry> pendingAutomaticEntries = new HashSet<HintChecklistEntry>();
     private Tween slideTween;
+    private Tween presentationRefreshTween;
+    private Tween automaticCloseTween;
     private Sequence completionSequence;
     private bool isHovered;
     private bool isInteractable = true;
+    private bool isTrackingProgress;
+    private bool manuallyExpanded;
+    private bool automaticallyExpanded;
+    private bool initialExpansionPending;
+    private bool hasInitialPresentationDecision;
 
     public bool IsExpanded { get; private set; }
     public int DisplayedPageNumber { get; private set; }
@@ -43,13 +55,35 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
 
     private void Awake()
     {
+        InitializeProgressTracking();
         BindButton();
+    }
+
+    public void InitializeProgressTracking()
+    {
+        if (isTrackingProgress)
+        {
+            return;
+        }
+
+        // The parent menu is hidden during dialogue/puzzles. Keep tracking until destruction
+        // so completions are queued even while the checklist cannot be shown.
+        isTrackingProgress = true;
+        ObserveCompletions(false);
+        EventBus.Subscribe<FlowProgressChangedEvent>(HandleFlowProgressChanged);
+        EventBus.Subscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
+        EventBus.Subscribe<SessionRestoredEvent>(HandleSessionRestored);
+        EventBus.Subscribe<GameStateChangedEvent>(HandlePresentationStateChanged);
+        EventBus.Subscribe<DialogueStartedEvent>(HandleDialogueStarted);
+        EventBus.Subscribe<DialogueEndedEvent>(HandleDialogueEnded);
+        EventBus.Subscribe<PopupStackChangedEvent>(HandlePopupStackChanged);
+        EventBus.Subscribe<ChapterLoadRequestedEvent>(HandleChapterLoadRequested);
+        SceneManager.activeSceneChanged += HandleActiveSceneChanged;
     }
 
     private void OnEnable()
     {
-        EventBus.Subscribe<FlowProgressChangedEvent>(HandleFlowProgressChanged);
-        EventBus.Subscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
+        InitializeProgressTracking();
         BindButton();
         ResetDrawer();
         RefreshChecklist();
@@ -62,19 +96,62 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
 
     private void OnDisable()
     {
-        EventBus.Unsubscribe<FlowProgressChangedEvent>(HandleFlowProgressChanged);
-        EventBus.Unsubscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
         ResetDrawer();
     }
 
-    public void ConfigureChapter(ChapterId chapterId)
+    public void ConfigureChapter(ChapterId chapterId, bool show = true)
     {
-        bool visible = definition != null && definition.ChapterId == chapterId;
+        InitializeProgressTracking();
+        bool matchesChapter = definition != null && definition.ChapterId == chapterId;
+        if (matchesChapter && !hasInitialPresentationDecision)
+        {
+            hasInitialPresentationDecision = true;
+            initialExpansionPending = show && AutomaticHintsEnabled && IsFreshChecklist();
+        }
+
+        bool visible = matchesChapter && show;
+        if (!visible)
+        {
+            manuallyExpanded = false;
+            initialExpansionPending = false;
+            if (!AutomaticHintsEnabled || chapterId != ChapterId.None)
+            {
+                pendingAutomaticEntries.Clear();
+            }
+        }
         gameObject.SetActive(visible);
         if (visible)
         {
             RefreshChecklist();
         }
+    }
+
+    private bool IsFreshChecklist()
+    {
+        if ((GameServices.Save != null && GameServices.Save.IsRestoring) ||
+            (GameServices.SceneFlow != null && GameServices.SceneFlow.EntryMode == ChapterEntryMode.LoadGame))
+        {
+            return false;
+        }
+
+        FlowProgressManager flow = GameServices.FlowProgress;
+        foreach (HintChecklistPage page in definition.Pages)
+        {
+            if (page == null)
+            {
+                continue;
+            }
+            foreach (HintChecklistEntry entry in page.Entries)
+            {
+                if (entry != null &&
+                    (entry.IsCompleted(GameServices.PuzzleProgress, flow, GameServices.Inventory) ||
+                     (flow != null && flow.WasChecklistEntryPresented(definition, entry))))
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     public void SetInteractable(bool interactable)
@@ -92,23 +169,248 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
 
         if (!interactable)
         {
-            isHovered = false;
-            SetExpanded(false);
+            ResetDrawer();
+        }
+        else
+        {
+            SchedulePresentationRefresh();
         }
     }
 
     private void HandleFlowProgressChanged(FlowProgressChangedEvent eventData)
     {
+        if (eventData.Progress != GameServices.FlowProgress)
+        {
+            return;
+        }
         if (eventData.IsReset)
         {
-            StopCompletionPresentation();
+            hasInitialPresentationDecision = false;
+            ResetProgressTracking();
+            return;
         }
+        ObserveCompletions(true);
         RefreshChecklist();
     }
 
     private void HandlePuzzleStateChanged(PuzzleStateChangedEvent eventData)
     {
+        ObserveCompletions(true);
         RefreshChecklist();
+    }
+
+    private void HandlePresentationStateChanged(GameStateChangedEvent eventData)
+    {
+        SchedulePresentationRefresh();
+    }
+
+    private void HandleDialogueStarted(DialogueStartedEvent eventData)
+    {
+        SchedulePresentationRefresh();
+    }
+
+    private void HandleDialogueEnded(DialogueEndedEvent eventData)
+    {
+        SchedulePresentationRefresh();
+    }
+
+    private void HandlePopupStackChanged(PopupStackChangedEvent eventData)
+    {
+        if (eventData.Manager == GameServices.UI)
+        {
+            SchedulePresentationRefresh();
+        }
+    }
+
+    private void HandleChapterLoadRequested(ChapterLoadRequestedEvent eventData)
+    {
+        if (eventData.EntryMode == ChapterEntryMode.NewGame)
+        {
+            hasInitialPresentationDecision = false;
+        }
+        ResetProgressTracking();
+    }
+
+    private bool AutomaticHintsEnabled => GameServices.Settings == null || GameServices.Settings.Runtime.Game.AutoHint;
+
+    private bool CanPresentCompletions()
+    {
+        GameManager game = GameServices.Manager;
+        return isActiveAndEnabled && isInteractable &&
+            (game == null || game.CurrentState == GameState.Playing) &&
+            (GameServices.Dialogue == null || !GameServices.Dialogue.IsPlaying) &&
+            (GameServices.UI == null || !GameServices.UI.HasOpenPopup) &&
+            (GameServices.SceneFlow == null || !GameServices.SceneFlow.IsTransitioning) &&
+            (GameServices.Save == null || !GameServices.Save.IsRestoring);
+    }
+
+    private void ObserveCompletions(bool notify)
+    {
+        if (definition == null)
+        {
+            return;
+        }
+
+        FlowProgressManager flow = GameServices.FlowProgress;
+        bool canNotify = notify && AutomaticHintsEnabled &&
+            (GameServices.Save == null || !GameServices.Save.IsRestoring);
+        foreach (HintChecklistPage page in definition.Pages)
+        {
+            if (page == null)
+            {
+                continue;
+            }
+            foreach (HintChecklistEntry entry in page.Entries)
+            {
+                if (entry == null)
+                {
+                    continue;
+                }
+                if (!entry.IsCompleted(GameServices.PuzzleProgress, flow, GameServices.Inventory))
+                {
+                    observedCompletions.Remove(entry);
+                    pendingAutomaticEntries.Remove(entry);
+                }
+                else if (observedCompletions.Add(entry) && canNotify && flow != null &&
+                    !flow.WasChecklistEntryPresented(definition, entry))
+                {
+                    pendingAutomaticEntries.Add(entry);
+                    CancelAutomaticClose();
+                }
+            }
+        }
+    }
+
+    private void HandleSessionRestored(SessionRestoredEvent eventData)
+    {
+        hasInitialPresentationDecision = true;
+        ResetProgressTracking();
+    }
+
+    private void HandleActiveSceneChanged(Scene previous, Scene next)
+    {
+        // The menu presenter may configure the new chapter earlier in this event batch.
+        bool initialRequest = initialExpansionPending;
+        ResetProgressTracking();
+        initialExpansionPending = initialRequest;
+    }
+
+    private void ResetProgressTracking()
+    {
+        observedCompletions.Clear();
+        pendingAutomaticEntries.Clear();
+        manuallyExpanded = false;
+        initialExpansionPending = false;
+        ResetDrawer();
+        ObserveCompletions(false);
+        RefreshChecklist();
+    }
+
+    private void SchedulePresentationRefresh()
+    {
+        if (!isActiveAndEnabled || presentationRefreshTween != null)
+        {
+            return;
+        }
+
+        // Coalesce events from the same action and let all subscribers finish changing state.
+        presentationRefreshTween = DOVirtual.DelayedCall(0f, () =>
+        {
+            presentationRefreshTween = null;
+            RefreshPresentation();
+        }).SetUpdate(true).SetLink(gameObject, LinkBehaviour.KillOnDisable);
+    }
+
+    private void RefreshPresentation()
+    {
+        if (!AutomaticHintsEnabled)
+        {
+            initialExpansionPending = false;
+        }
+        if (!IsExpanded && !manuallyExpanded && !initialExpansionPending && pendingAutomaticEntries.Count == 0)
+        {
+            return;
+        }
+        if (!CanPresentCompletions())
+        {
+            if (IsExpanded)
+            {
+                ResetDrawer();
+            }
+            return;
+        }
+
+        if (initialExpansionPending)
+        {
+            initialExpansionPending = false;
+            // The first view stays open under the same ownership as a manual opening.
+            manuallyExpanded = true;
+        }
+        if (manuallyExpanded && !IsExpanded)
+        {
+            SetDrawerExpanded(true, true);
+        }
+        else if (!IsExpanded && AutomaticHintsEnabled && HasPendingAutomaticEntriesOnCurrentPage())
+        {
+            automaticallyExpanded = true;
+            SetDrawerExpanded(true, true);
+        }
+
+        if (!automaticallyExpanded || IsPresentingCompletion)
+        {
+            return;
+        }
+        if (automaticCloseTween == null)
+        {
+            automaticCloseTween = DOVirtual.DelayedCall(automaticCloseDelay, CloseAutomaticDrawer)
+                .SetUpdate(true).SetLink(gameObject, LinkBehaviour.KillOnDisable);
+        }
+    }
+
+    private void CloseAutomaticDrawer()
+    {
+        automaticCloseTween = null;
+        if (!automaticallyExpanded || manuallyExpanded)
+        {
+            return;
+        }
+        if (!CanPresentCompletions())
+        {
+            ResetDrawer();
+            return;
+        }
+        automaticallyExpanded = false;
+        SetDrawerExpanded(false, true);
+    }
+
+    private void CancelAutomaticClose()
+    {
+        automaticCloseTween?.Kill();
+        automaticCloseTween = null;
+    }
+
+    private bool HasPendingAutomaticEntriesOnCurrentPage()
+    {
+        FlowProgressManager flow = GameServices.FlowProgress;
+        if (pendingAutomaticEntries.Count == 0 || definition == null || flow == null)
+        {
+            return false;
+        }
+
+        int pageIndex = definition.GetPresentedPageIndex(flow);
+        HintChecklistPage page = pageIndex >= 0 ? definition.Pages[pageIndex] : null;
+        if (page == null)
+        {
+            return false;
+        }
+        foreach (HintChecklistEntry entry in page.Entries)
+        {
+            if (entry != null && pendingAutomaticEntries.Contains(entry) && !flow.WasChecklistEntryPresented(definition, entry))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void RefreshChecklist()
@@ -122,6 +424,7 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
         int pageIndex = definition.GetPresentedPageIndex(flow);
         RenderPage(flow, pageIndex);
         PresentPendingCompletions();
+        SchedulePresentationRefresh();
     }
 
     private void RenderPage(FlowProgressManager flow, int pageIndex)
@@ -149,7 +452,7 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
     private void PresentPendingCompletions()
     {
         FlowProgressManager flow = GameServices.FlowProgress;
-        if (!IsExpanded || !isActiveAndEnabled || flow == null || IsPresentingCompletion ||
+        if (!IsExpanded || !CanPresentCompletions() || flow == null || IsPresentingCompletion ||
             DisplayedPageNumber <= 0)
         {
             return;
@@ -177,6 +480,7 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
             if (!Application.isPlaying)
             {
                 flow.MarkChecklistEntryPresented(definition, entry);
+                pendingAutomaticEntries.Remove(entry);
                 continue;
             }
 
@@ -193,6 +497,7 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
             sequence.AppendCallback(() =>
             {
                 flow.MarkChecklistEntryPresented(definition, entry);
+                pendingAutomaticEntries.Remove(entry);
                 item.SetContent(entry.Text, true);
             });
             sequence.AppendInterval(checkInterval);
@@ -263,11 +568,32 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
 
     private void OnDestroy()
     {
+        DisposeProgressTracking();
         StopCompletionPresentation();
         StopTween();
         if (toggleButton != null)
         {
             toggleButton.onClick.RemoveListener(ToggleExpanded);
+        }
+    }
+
+    public void DisposeProgressTracking()
+    {
+        presentationRefreshTween?.Kill();
+        presentationRefreshTween = null;
+        CancelAutomaticClose();
+        if (isTrackingProgress)
+        {
+            EventBus.Unsubscribe<FlowProgressChangedEvent>(HandleFlowProgressChanged);
+            EventBus.Unsubscribe<PuzzleStateChangedEvent>(HandlePuzzleStateChanged);
+            EventBus.Unsubscribe<SessionRestoredEvent>(HandleSessionRestored);
+            EventBus.Unsubscribe<GameStateChangedEvent>(HandlePresentationStateChanged);
+            EventBus.Unsubscribe<DialogueStartedEvent>(HandleDialogueStarted);
+            EventBus.Unsubscribe<DialogueEndedEvent>(HandleDialogueEnded);
+            EventBus.Unsubscribe<PopupStackChangedEvent>(HandlePopupStackChanged);
+            EventBus.Unsubscribe<ChapterLoadRequestedEvent>(HandleChapterLoadRequested);
+            SceneManager.activeSceneChanged -= HandleActiveSceneChanged;
+            isTrackingProgress = false;
         }
     }
 
@@ -301,6 +627,20 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
             return;
         }
 
+        manuallyExpanded = expanded;
+        automaticallyExpanded = false;
+        initialExpansionPending = false;
+        CancelAutomaticClose();
+        if (!expanded)
+        {
+            // An explicit dismissal must not immediately reopen the same notification.
+            pendingAutomaticEntries.Clear();
+        }
+        SetDrawerExpanded(expanded, animated);
+    }
+
+    private void SetDrawerExpanded(bool expanded, bool animated)
+    {
         if (!expanded)
         {
             StopCompletionPresentation();
@@ -331,7 +671,14 @@ public sealed class HintChecklist : MonoBehaviour, IPointerEnterHandler, IPointe
     private void ResetDrawer()
     {
         isHovered = false;
-        SetExpanded(false, false);
+        automaticallyExpanded = false;
+        presentationRefreshTween?.Kill();
+        presentationRefreshTween = null;
+        CancelAutomaticClose();
+        StopCompletionPresentation();
+        IsExpanded = false;
+        UpdateInputArea();
+        MoveDrawer(0f, false);
     }
 
     private void UpdateInputArea()

@@ -1,0 +1,283 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public static class VerifyProgressMapHover
+{
+    private const string Output = "Artifacts/Diagnostics/progress-map-hover-2026-11-11";
+
+    public static async Task<object> Main()
+    {
+        string marker = SessionState.GetString("ToYourMemory.ChapterTravelVerification", string.Empty);
+        Require(EditorApplication.isPlaying && marker.Length > 0 && GameObject.Find(marker) != null, "Owned Play session required.");
+        Directory.CreateDirectory(Output);
+        Require(GameServices.Save != null && !GameServices.Save.enabled, "Real save writer must stay disabled.");
+        GameManager core = GameManager.Instance;
+        UIManager ui = GameServices.UI;
+        SceneFlowManager flow = GameServices.SceneFlow;
+        ui.CloseAllPopups();
+        await Until(() => !ui.HasOpenPopup, 5);
+        flow.ResetChapterProgress();
+        core.SetState(GameState.Playing);
+        flow.InitializeSceneAudio(SceneId.Chapter01Attic);
+        flow.CompleteChapter(ChapterId.Attic);
+        bool previousBackground = Application.runInBackground;
+        Camera camera = null;
+        RenderTexture target = null;
+        Mouse mouse = null;
+        Keyboard keyboard = null;
+        Mouse previousMouse = Mouse.current;
+        Keyboard previousKeyboard = Keyboard.current;
+        int firstFrame = Time.frameCount;
+        int loads = 0;
+        bool noPopupsAtLoad = false;
+        ChapterId loadedRequest = ChapterId.None;
+        Action<ChapterLoadRequestedEvent> onLoad = e => { loads++; loadedRequest=e.ChapterId; noPopupsAtLoad=!ui.HasOpenPopup; };
+        EventBus.Subscribe<ChapterLoadRequestedEvent>(onLoad);
+        try
+        {
+            Application.runInBackground = true;
+            EditorWindow.GetWindow(Type.GetType("UnityEditor.GameView,UnityEditor")).Focus();
+            GameObject cameraObject = new GameObject("ChapterTravelDiagnosticCamera", typeof(Camera), typeof(UniversalAdditionalCameraData));
+            UnityEngine.Object.DontDestroyOnLoad(cameraObject);
+            camera = cameraObject.GetComponent<Camera>();
+            camera.cullingMask = 1 << 5;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.12f, 0.15f, 0.18f);
+            camera.transform.position = new Vector3(0f, 0f, -10f);
+            target = new RenderTexture(1920, 1080, 24);
+            target.Create();
+            camera.targetTexture = target;
+            ui.RootCanvas.renderMode = RenderMode.ScreenSpaceCamera;
+            ui.RootCanvas.worldCamera = camera;
+            ui.RootCanvas.planeDistance = 1f;
+            EventSystem events = EventSystem.current;
+            Require(events != null, "Actual EventSystem missing.");
+            InputSystemUIInputModule input = events.GetComponent<InputSystemUIInputModule>();
+            Require(input != null, "InputSystemUIInputModule missing.");
+            if (input.actionsAsset == null) { input.AssignDefaultActions(); }
+            mouse = InputSystem.AddDevice<Mouse>();
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            mouse.MakeCurrent();
+            keyboard.MakeCurrent();
+            ProgressMapPopup map = ui.OpenPopup<ProgressMapPopup>();
+            await Until(() => map.PresentationState == UIPresentationState.Visible, 5);
+            foreach (Transform child in ui.RootCanvas.GetComponentsInChildren<Transform>(true)) { child.gameObject.layer=5; }
+            Canvas.ForceUpdateCanvases();
+            List<object> hoverObservations = new List<object>();
+            SerializedProperty hoverEntries = new SerializedObject(map).FindProperty("destinations");
+            await Capture(camera, "hover-normal.png");
+            for (int i=0;i<hoverEntries.arraySize;i++)
+            {
+                SerializedProperty entry=hoverEntries.GetArrayElementAtIndex(i);
+                Button cardButton=entry.FindPropertyRelative("slotButton").objectReferenceValue as Button;
+                Button nameButton=entry.FindPropertyRelative("indexButton").objectReferenceValue as Button;
+                RectTransform card=cardButton.GetComponent<RectTransform>();
+                RectTransform name=nameButton.GetComponent<RectTransform>();
+                await HoverMouse(mouse, new Vector2(100f,100f));
+                Vector3 cardRest=card.localScale;
+                Vector3 nameRest=name.localScale;
+                Vector3 nameWorld=name.lossyScale;
+                await HoverMouse(mouse, Point(card,camera));
+                await Until(()=>Vector3.Distance(card.localScale,cardRest*1.05f)<0.0001f,5);
+                Require(Mathf.Abs(name.lossyScale.x/nameWorld.x-1.05f)<0.001f && Vector3.Distance(name.localScale,nameRest)<0.0001f,"Card hover did not enlarge its name exactly once: "+card.name);
+                if(card.name=="MapSlotStairs") { await Capture(camera,"hover-image.png"); }
+                await HoverMouse(mouse, Point(name,camera));
+                await Frames(5);
+                Require(Vector3.Distance(card.localScale,cardRest*1.05f)<0.0001f,"Image-to-name movement dropped hover: "+card.name);
+                await HoverMouse(mouse, Point(card,camera));
+                await Frames(5);
+                Require(Vector3.Distance(card.localScale,cardRest*1.05f)<0.0001f,"Name-to-image movement dropped hover: "+card.name);
+                await HoverMouse(mouse,new Vector2(100f,100f));
+                await Until(()=>Vector3.Distance(card.localScale,cardRest)<0.0001f,5);
+                Require(Mathf.Abs(name.lossyScale.x/nameWorld.x-1f)<0.001f,"Exit did not restore the name: "+card.name);
+                await HoverMouse(mouse,Point(name,camera));
+                await Until(()=>Vector3.Distance(card.localScale,cardRest*1.05f)<0.0001f,5);
+                Require(Mathf.Abs(name.lossyScale.x/nameWorld.x-1.05f)<0.001f && Vector3.Distance(name.localScale,nameRest)<0.0001f,"Direct name hover did not enlarge the whole card: "+card.name);
+                if(card.name=="MapSlotStairs") { await Capture(camera,"hover-name.png"); }
+                if(card.name=="MapSlotLivingroom") { await Capture(camera,"hover-locked.png"); }
+                hoverObservations.Add(new { card=card.name,interactable=cardButton.interactable,imageScale=card.localScale.x/cardRest.x,nameWorldScale=name.lossyScale.x/nameWorld.x,nameLocalScale=name.localScale.x/nameRest.x });
+                map.Close();
+                await Until(()=>!map.IsOpen,5);
+                Require(Vector3.Distance(card.localScale,cardRest)<0.0001f && Vector3.Distance(name.localScale,nameRest)<0.0001f,"Close retained hover scale: "+card.name);
+                await HoverMouse(mouse,new Vector2(100f,100f));
+                ui.OpenPopup((UIPopupBase)map);
+                await Until(()=>map.PresentationState==UIPresentationState.Visible,5);
+                Require(Vector3.Distance(card.localScale,cardRest)<0.0001f,"Reopen accumulated hover scale: "+card.name);
+            }
+            Require(loads==0 && !flow.IsTransitioning,"Hover started travel.");
+            flow.InitializeSceneAudio(SceneId.Chapter02Stairs);
+            map.RefreshDestinations();
+            Button atticSlot = DestinationButton(map, ChapterId.Attic, "slotButton");
+            await Click(mouse, Point(atticSlot.GetComponent<RectTransform>(), camera));
+            ChapterTravelConfirmationPopup atticConfirmation = ui.TopPopup as ChapterTravelConfirmationPopup;
+            Require(atticConfirmation != null && atticConfirmation.Destination == ChapterId.Attic, "Native Attic return card did not request confirmation.");
+            await Until(() => atticConfirmation.PresentationState == UIPresentationState.Visible, 5);
+            await Click(mouse, Point(ChildButton(atticConfirmation,"CancelButton").GetComponent<RectTransform>(), camera));
+            await Until(() => !atticConfirmation.IsOpen, 5);
+            Require(map.IsOpen && loads == 0, "Attic return request skipped cancellation.");
+            flow.ResetChapterProgress();
+            flow.InitializeSceneAudio(SceneId.Chapter01Attic);
+            flow.CompleteChapter(ChapterId.Attic);
+            map.RefreshDestinations();
+            Button slot = DestinationButton(map, ChapterId.Stairs, "slotButton");
+            Button index = DestinationButton(map, ChapterId.Stairs, "indexButton");
+            Vector2 slotPoint = Point(slot.GetComponent<RectTransform>(), camera);
+            Vector2 indexPoint = Point(index.GetComponent<RectTransform>(), camera);
+            await Capture(camera, "map.png");
+            await Click(mouse, slotPoint);
+            ChapterTravelConfirmationPopup confirmation = ui.TopPopup as ChapterTravelConfirmationPopup;
+            Require(confirmation != null, "Native card click skipped confirmation.");
+            await Until(() => confirmation.PresentationState == UIPresentationState.Visible, 5);
+            Require(!flow.IsTransitioning && loads == 0 && flow.CurrentChapterId == ChapterId.Attic, "Request started travel before confirmation.");
+            Require(confirmation.Destination == ChapterId.Stairs, "Wrong destination.");
+            Button cancel = ChildButton(confirmation, "CancelButton");
+            Button confirm = ChildButton(confirmation, "ConfirmButton");
+            Require(events.currentSelectedGameObject == cancel.gameObject, "Cancel is not the default selection.");
+            string message = confirmation.transform.Find("Panel/Message").GetComponent<TMPro.TMP_Text>().text;
+            Require(message.Contains(GameServices.Data.GetChapter(ChapterId.Stairs).DisplayName), "Destination text missing.");
+            await Capture(camera, "confirmation.png");
+            Button mapClose = new SerializedObject(map).FindProperty("closeButton").objectReferenceValue as Button;
+            Vector2 coveredPoint = Point(mapClose.GetComponent<RectTransform>(), camera);
+            GameObject blockedHit = TopHit(events, coveredPoint);
+            Require(blockedHit != null && blockedHit.GetComponentInParent<ProgressMapPopup>() != map && blockedHit.GetComponentInParent<Button>() == null,
+                "Choose a covered map index outside the modal buttons.");
+            await Click(mouse, coveredPoint);
+            Require(ui.TopPopup == confirmation && loads == 0 && !flow.IsTransitioning, "Modal allowed click through.");
+            await Click(mouse, Point(cancel.GetComponent<RectTransform>(), camera));
+            await Until(() => !confirmation.IsOpen, 5);
+            Require(map.IsOpen && ui.TopPopup == map && loads == 0, "Cancel closed the map or travelled.");
+            await Capture(camera, "cancelled.png");
+
+            await Click(mouse, indexPoint);
+            await Until(() => confirmation.PresentationState == UIPresentationState.Visible, 5);
+            Require(ui.TopPopup == confirmation && !flow.IsTransitioning, "Native index did not request confirmation.");
+            await Escape(keyboard);
+            await Until(() => !confirmation.IsOpen, 5);
+            Require(map.IsOpen && ui.TopPopup == map && loads == 0, "One Escape closed the map too.");
+            await Escape(keyboard);
+            await Until(() => !map.IsOpen, 5);
+            ui.OpenPopup((UIPopupBase)map);
+            await Until(() => map.PresentationState == UIPresentationState.Visible, 5);
+            await Click(mouse, indexPoint);
+            await Until(() => confirmation.PresentationState == UIPresentationState.Visible, 5);
+            flow.ResetChapterProgress();
+            flow.InitializeSceneAudio(SceneId.Chapter01Attic);
+            Require(!flow.CanTravelToChapter(ChapterId.Stairs), "Stale request preparation failed.");
+            await Click(mouse, Point(confirm.GetComponent<RectTransform>(), camera));
+            await Until(() => !confirmation.IsOpen, 5);
+            Require(loads == 0 && !flow.IsTransitioning && map.IsOpen && ui.TopPopup == map, "Stale confirmation travelled.");
+            flow.CompleteChapter(ChapterId.Attic);
+            await Click(mouse, slotPoint);
+            await Until(() => confirmation.PresentationState == UIPresentationState.Visible, 5);
+            await Click(mouse, Point(confirm.GetComponent<RectTransform>(), camera));
+            Require(flow.IsTransitioning || flow.CurrentChapterId == ChapterId.Stairs, "Confirm did not dispatch travel.");
+            await Until(() => !flow.IsTransitioning && flow.CurrentChapterId == ChapterId.Stairs, 35);
+            Require(loads == 1 && loadedRequest == ChapterId.Stairs && noPopupsAtLoad, "Travel dispatch count or popup-close ordering failed.");
+            Require(SceneManager.GetActiveScene().path == GameServices.Data.GetScene(SceneId.Chapter02Stairs).ScenePath, "Wrong real scene loaded.");
+            Require(GameServices.Save != null && !GameServices.Save.enabled, "Save writer became enabled.");
+            object result = new { firstFrame, lastFrame=Time.frameCount, resolution="1920x1080", hoverDestinations=5, hoverZones=10, hoverObservations, pairTransferStable=true, closeAndReopenRestored=true, nativeAtticCardRequest=true, nativeCardRequest=true, nativeIndexRequest=true,
+                noTravelBeforeConfirm=true, destinationMessage=message, modalBlocksMap=true, nativeCancelKeepsMap=true,
+                escapeOnlyClosesConfirmation=true, secondEscapeClosesMap=true, staleUnlockRevalidatedInPlay=true,
+                nativeConfirmTravels=true, loads, noPopupsAtLoad, scene=SceneManager.GetActiveScene().path,
+                currentChapter=flow.CurrentChapterId.ToString(), saveWriterDisabled=true,
+                methodology="Owned fresh Play core with default Title boot disabled and SaveManager disabled before Play. Actual map/confirmation prefabs, original presentation durations and InputSystemUIInputModule default actions; temporary Mouse/Keyboard states queued across real frames. Confirm loaded the actual Chapter02Stairs scene through the unchanged SceneFlowManager. Physical devices, audio quality and Player build were not tested." };
+            File.WriteAllText(Path.Combine(Output, "play-observations.json"), JsonConvert.SerializeObject(result, Formatting.Indented));
+            return result;
+        }
+        catch (Exception error)
+        {
+            File.WriteAllText(Path.Combine(Output, "play-failure.json"), JsonConvert.SerializeObject(new { frame=Time.frameCount, error=error.ToString() }, Formatting.Indented));
+            throw;
+        }
+        finally
+        {
+            EventBus.Unsubscribe<ChapterLoadRequestedEvent>(onLoad);
+            if (mouse != null && mouse.added) { InputSystem.RemoveDevice(mouse); }
+            if (keyboard != null && keyboard.added) { InputSystem.RemoveDevice(keyboard); }
+            if (previousMouse != null && previousMouse.added) { previousMouse.MakeCurrent(); }
+            if (previousKeyboard != null && previousKeyboard.added) { previousKeyboard.MakeCurrent(); }
+            if (camera != null) { camera.targetTexture=null; UnityEngine.Object.Destroy(camera.gameObject); }
+            if (target != null) { target.Release(); UnityEngine.Object.Destroy(target); }
+            Application.runInBackground = previousBackground;
+        }
+    }
+
+    private static Button DestinationButton(ProgressMapPopup map, ChapterId chapter, string field)
+    {
+        SerializedProperty list = new SerializedObject(map).FindProperty("destinations");
+        for (int i=0;i<list.arraySize;i++)
+        {
+            SerializedProperty entry=list.GetArrayElementAtIndex(i);
+            if (entry.FindPropertyRelative("chapterId").enumValueIndex == (int)chapter)
+            {
+                Button button=entry.FindPropertyRelative(field).objectReferenceValue as Button;
+                Require(button != null && button.interactable, "Destination button missing/locked.");
+                return button;
+            }
+        }
+        throw new InvalidOperationException("Destination not found.");
+    }
+    private static Button ChildButton(Component popup, string name) => popup.transform.Find("Panel/"+name).GetComponent<Button>();
+    private static Vector2 Point(RectTransform rect, Camera camera) => RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center));
+    private static GameObject TopHit(EventSystem events, Vector2 point)
+    {
+        List<RaycastResult> hits=new List<RaycastResult>();
+        events.RaycastAll(new PointerEventData(events) { position=point }, hits);
+        return hits.Count>0?hits[0].gameObject:null;
+    }
+    private static async Task HoverMouse(Mouse mouse, Vector2 point)
+    {
+        InputSystem.QueueStateEvent(mouse,new MouseState { position=point });
+        await Frames(2);
+    }
+    private static async Task Click(Mouse mouse, Vector2 point)
+    {
+        InputSystem.QueueStateEvent(mouse, new MouseState {position=point});
+        await Frames(2);
+        InputSystem.QueueStateEvent(mouse, new MouseState {position=point, buttons=1});
+        await Frames(2);
+        InputSystem.QueueStateEvent(mouse, new MouseState {position=point});
+        await Frames(2);
+    }
+    private static async Task Escape(Keyboard keyboard)
+    {
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+        await Frames(2);
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+        await Frames(2);
+    }
+    private static async Task Frames(int count)
+    {
+        int frame=Time.frameCount;
+        await Until(()=>Time.frameCount>=frame+count, 5);
+    }
+    private static async Task Until(Func<bool> done, float seconds)
+    {
+        double deadline=EditorApplication.timeSinceStartup+seconds;
+        while(!done() && EditorApplication.timeSinceStartup<deadline) { EditorApplication.QueuePlayerLoopUpdate(); await Task.Delay(16); }
+        Require(done(), "Timed out waiting for Play state.");
+    }
+    private static async Task Capture(Camera camera, string filename)
+    {
+        Canvas.ForceUpdateCanvases(); await Frames(2);
+        RenderTexture previous=RenderTexture.active;
+        RenderTexture.active=camera.targetTexture;
+        Texture2D texture=new Texture2D(1920,1080,TextureFormat.RGBA32,false);
+        try { texture.ReadPixels(new Rect(0,0,1920,1080),0,0); texture.Apply(); File.WriteAllBytes(Path.Combine(Output,filename),texture.EncodeToPNG()); }
+        finally { RenderTexture.active=previous; UnityEngine.Object.Destroy(texture); }
+    }
+    private static void Require(bool pass, string message) { if(!pass) { throw new InvalidOperationException(message); } }
+}

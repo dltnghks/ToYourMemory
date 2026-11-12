@@ -1,0 +1,174 @@
+{
+  "status": "completed",
+  "duration": 0.35,
+  "summary": {
+    "total": 23,
+    "passed": 23,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "SettingsTests.ApplyAndReload_RestoresAllSupportedCategories",
+      "Status": "Passed",
+      "Duration": 0.0024011,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.BeginEdit_UsesLastAppliedValues",
+      "Status": "Passed",
+      "Duration": 0.0007235,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.Cancel_DiscardsEditsWithoutChangingSavedSettings",
+      "Status": "Passed",
+      "Duration": 0.0008392,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(\"Confirm\")",
+      "Status": "Passed",
+      "Duration": 0.0255855,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(\"Escape\")",
+      "Status": "Passed",
+      "Duration": 0.0183702,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(\"Back\")",
+      "Status": "Passed",
+      "Duration": 0.0185072,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(\"Close\")",
+      "Status": "Passed",
+      "Duration": 0.0178669,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(\"Hide\")",
+      "Status": "Passed",
+      "Duration": 0.0182314,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(\"Disable\")",
+      "Status": "Passed",
+      "Duration": 0.0181193,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.LegacySave_MissingFieldsKeepDefaults",
+      "Status": "Passed",
+      "Duration": 0.0008646,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.Load_ClampsOutOfRangeValuesAndInvalidEnums",
+      "Status": "Passed",
+      "Duration": 0.0006673,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.ResetButton_RestoresDefaultsAndKeepsEditingInTheOpenTab",
+      "Status": "Passed",
+      "Duration": 0.0264444,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsTests.ResetWorkingToDefaults_DoesNotOverwriteAppliedValuesUntilConfirmed",
+      "Status": "Passed",
+      "Duration": 0.0009203,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoundPlaybackSettingsTests.ClipVariants_ResolveTheirOwnRangesAndKeepUnconfiguredVariantsFull",
+      "Status": "Passed",
+      "Duration": 0.0027121,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoundPlaybackSettingsTests.FadeEnvelope_UsesOriginalClipTimeAndMutesOutsideRange",
+      "Status": "Passed",
+      "Duration": 0.0005217,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoundPlaybackSettingsTests.InvalidBounds_StayWithinClipAndRetainAtLeastOneSample(-3.0f,9.0f,0,48000)",
+      "Status": "Passed",
+      "Duration": 0.0004428,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoundPlaybackSettingsTests.InvalidBounds_StayWithinClipAndRetainAtLeastOneSample(9.0f,1.0f,47999,48000)",
+      "Status": "Passed",
+      "Duration": 0.0001482,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoundPlaybackSettingsTests.InvalidBounds_StayWithinClipAndRetainAtLeastOneSample(1.0f,0.5f,24000,24001)",
+      "Status": "Passed",
+      "Duration": 0.0001229,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoundPlaybackSettingsTests.LongFades_ClampToRangeAndMultiplyWhereTheyOverlap",
+      "Status": "Passed",
+      "Duration": 0.0002329,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoundPlaybackSettingsTests.MissingClip_ResolvesSilentEmptySettings",
+      "Status": "Passed",
+      "Duration": 0.0002639,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoundPlaybackSettingsTests.NonFiniteAuthoredValues_UseSafeDefaults",
+      "Status": "Passed",
+      "Duration": 0.0002687,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoundPlaybackSettingsTests.UnconfiguredClip_PreservesFullRangeWithoutFades",
+      "Status": "Passed",
+      "Duration": 0.0004263,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoundPlaybackSettingsTests.ZeroEnd_UsesClipEndAndStereoFramesAreNotMultipliedByChannels",
+      "Status": "Passed",
+      "Duration": 0.0002474,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

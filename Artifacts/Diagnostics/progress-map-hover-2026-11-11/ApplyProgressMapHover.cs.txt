@@ -1,0 +1,58 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplyProgressMapHover
+{
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve user Play."); }
+        const string path = "Assets/Resources/UI/Popup/InGame/ProgressMapPopup.prefab";
+        GameObject root = PrefabUtility.LoadPrefabContents(path);
+        List<string> updated = new List<string>();
+        try
+        {
+            SerializedProperty destinations = new SerializedObject(root.GetComponent<ProgressMapPopup>()).FindProperty("destinations");
+            for (int i = 0; i < destinations.arraySize; i++)
+            {
+                SerializedProperty entry = destinations.GetArrayElementAtIndex(i);
+                UnityEngine.UI.Button card = entry.FindPropertyRelative("slotButton").objectReferenceValue as UnityEngine.UI.Button;
+                UnityEngine.UI.Button index = entry.FindPropertyRelative("indexButton").objectReferenceValue as UnityEngine.UI.Button;
+                if (card == null || index == null || !index.transform.IsChildOf(card.transform))
+                {
+                    throw new InvalidOperationException("Expected existing name below its card.");
+                }
+                UIButtonMotion source = index.GetComponent<UIButtonMotion>();
+                if (source == null || card.GetComponent<UIButtonMotion>() != null)
+                {
+                    throw new InvalidOperationException("Expected the original name-only motion.");
+                }
+                UIButtonMotion motion = card.gameObject.AddComponent<UIButtonMotion>();
+                EditorUtility.CopySerialized(source, motion);
+                SerializedObject settings = new SerializedObject(motion);
+                settings.FindProperty("motionTarget").objectReferenceValue = card.GetComponent<RectTransform>();
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                UnityEngine.Object.DestroyImmediate(source);
+                updated.Add(card.name);
+            }
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            return new { path, updated };
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+    }
+
+    public static object NormalizeGeneratedWhitespace()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve user Play."); }
+        const string path = "Assets/Resources/UI/Popup/InGame/ProgressMapPopup.prefab";
+        string serialized = File.ReadAllText(path);
+        string formatted = Regex.Replace(serialized, @"(?m)^(  m_Name:)[ \t]+(\r?)$", "$1$2");
+        File.WriteAllText(path, formatted, new UTF8Encoding(false));
+        AssetDatabase.ImportAsset(path);
+        return new { formattingOnly = true };
+    }
+}

@@ -18,6 +18,13 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
     private float previousTargetDistance;
     private float returnVelocity;
     private float clearTime;
+    private CameraFocusPresentation focusPresentation;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        focusPresentation = GetComponent<CameraFocusPresentation>();
+    }
 
     protected override void OnEnable()
     {
@@ -44,6 +51,14 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
             return;
         }
 
+        // Extension registration order can differ after prefab instantiation. The focused shot
+        // has its own collision check and must not be pulled back toward the player's orbit.
+        if (focusPresentation != null && focusPresentation.Weight > 0f)
+        {
+            ResetRecovery();
+            return;
+        }
+
         if (deltaTime < 0f || !vcam.PreviousStateIsValid)
         {
             ResetRecovery();
@@ -61,7 +76,7 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
 
         float nativeDistance = Mathf.Clamp(Vector3.Dot(nativePosition - focus, direction), 0f, preferredDistance);
         // Preserve Cinemachine's tracking offset and orientation; smooth only the camera's distance.
-        Vector3 collisionFocus = nativePosition - direction * nativeDistance;
+        Vector3 collisionFocus = ResolveCollisionFocus(nativePosition - direction * nativeDistance);
         float castDistance = Mathf.Max(preferredDistance, hasPreviousDistance ? previousDistance : 0f) +
             controller.CollisionAnticipationDistance;
         float safeDistance = castDistance;
@@ -126,6 +141,21 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
             controller.CollisionReturnDamping, Mathf.Infinity, Mathf.Max(0f, deltaTime));
     }
 
+    private Vector3 ResolveCollisionFocus(Vector3 focus)
+    {
+        // Protect the shoulder offset as well as the camera boom with the same collision filter.
+        Vector3 origin = controller.OrbitTarget.position;
+        Vector3 offset = focus - origin;
+        float distance = offset.magnitude;
+        if (distance > 0.001f &&
+            TryGetBlockingHit(origin, offset / distance, distance, out RaycastHit hit))
+        {
+            return origin + offset / distance * Mathf.Max(0f, hit.distance - ClearanceSkin);
+        }
+
+        return focus;
+    }
+
     private bool TryGetBlockingHit(Vector3 origin, Vector3 direction, float distance, out RaycastHit blockingHit)
     {
         int count;
@@ -172,8 +202,14 @@ public sealed class CameraMinimumDistanceResolver : CinemachineExtension
 
     private bool IsIgnored(Collider collider)
     {
-        return collider == null || collider.CompareTag("Player") ||
-            (controller.PlayerRoot != null && collider.transform.IsChildOf(controller.PlayerRoot));
+        if (collider == null || collider.CompareTag("Player") ||
+            (controller.PlayerRoot != null && collider.transform.IsChildOf(controller.PlayerRoot)))
+        {
+            return true;
+        }
+
+        CameraOccluder occluder = collider.GetComponentInParent<CameraOccluder>();
+        return occluder != null && occluder.isActiveAndEnabled && !occluder.BlocksCamera;
     }
 
     private void ResetRecovery()

@@ -43,6 +43,7 @@ public sealed class PuzzleKeypad : MonoBehaviour
         }
 
         GameServices.Audio?.Play(SoundId.PasswordChange);
+        PlaytestLog.Record(PlaytestEventNames.KeypadInput, this, value: ((Value + 1) % 10).ToString(), reason: PlaytestReasons.Increase);
         SetValue(Value + 1);
     }
 
@@ -54,6 +55,7 @@ public sealed class PuzzleKeypad : MonoBehaviour
         }
 
         GameServices.Audio?.Play(SoundId.PasswordChange);
+        PlaytestLog.Record(PlaytestEventNames.KeypadInput, this, value: ((Value + 9) % 10).ToString(), reason: PlaytestReasons.Decrease);
         SetValue(Value - 1);
     }
 

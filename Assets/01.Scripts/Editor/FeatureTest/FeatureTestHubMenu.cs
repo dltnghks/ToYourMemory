@@ -9,7 +9,7 @@ public static class FeatureTestHubMenu
     private const string ScenePath = "Assets/00.Scenes/Debug/FeatureTestHub.unity";
     private const string CatalogPath = "Assets/08.ScriptableObjects/Debug/FeatureTestHub/FeatureTestCatalog.asset";
 
-    [MenuItem("Tools/ToYourMemory/Feature Test Hub/Open")]
+    [MenuItem("ToYourMemory/Testing/Feature Test Hub/Open", false, 500)]
     private static void Open()
     {
         if (Application.isPlaying)
@@ -32,7 +32,7 @@ public static class FeatureTestHubMenu
         EditorSceneManager.OpenScene(ScenePath);
     }
 
-    [MenuItem("Tools/ToYourMemory/Feature Test Hub/Refresh Custom Setup Catalog")]
+    [MenuItem("ToYourMemory/Testing/Feature Test Hub/Refresh Custom Setup Catalog", false, 501)]
     private static void RefreshCustomSetupCatalog()
     {
         FeatureTestCatalog catalog = AssetDatabase.LoadAssetAtPath<FeatureTestCatalog>(CatalogPath);

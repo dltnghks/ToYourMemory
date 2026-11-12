@@ -21,6 +21,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     [SerializeField] private Image guideImage;
     [SerializeField] private Vector2[] requiredPath;
     [SerializeField] private float segmentTolerance = 0.06f;
+    [SerializeField] private float startToleranceMultiplier = 1.6f;
     [FormerlySerializedAs("sewingLineWidth")]
     [SerializeField] private float guideMaskLineWidth = 16f;
 
@@ -44,12 +45,14 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     private float activeSegmentProgress;
     private bool activeSegmentReversed;
     private bool isDragging;
+    private bool isAcquiringPath;
     private bool isComplete;
     private Sprite initialSprite;
     private float nextCutSoundTime;
 
     public string ProgressId => string.IsNullOrWhiteSpace(progressId) ? name : progressId;
     public bool IsComplete => isComplete;
+    internal bool IsDragging => isDragging;
     public bool HasPlacedFabric => FindPlacedFabric() != null;
     public FabricType AppliedFabricType => FindPlacedFabric()?.FabricType ?? FabricType.None;
     public event Action<RepairCutTarget> CutCompleted;
@@ -99,11 +102,6 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (isComplete)
-        {
-            return;
-        }
-
         popup = popup != null ? popup : GetComponentInParent<RepairPuzzlePopup>();
         if (popup == null)
         {
@@ -113,27 +111,43 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
             return;
         }
 
-        if (!popup.TryBeginCut(this, eventData))
-        {
-            return;
-        }
-
-        activeSegmentIndex = FindNearestUncompletedSegment(eventData);
-        if (activeSegmentIndex < 0)
-        {
-            FailCut("start point is not near an uncompleted path segment");
-            return;
-        }
-
-        isDragging = true;
-        ClearMousePath();
-        activeSegmentReversed = GetSegmentProjection(eventData, activeSegmentIndex) > 0.5f;
-        activeSegmentProgress = 0f;
-        nextCutSoundTime = 0f;
-        AddPoint(eventData);
+        popup.BeginCutInput(eventData, this);
     }
 
     public void OnDrag(PointerEventData eventData)
+    {
+        popup?.DragCutInput(eventData, this);
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        popup?.EndCutInput(eventData);
+    }
+
+    private void OnDisable()
+    {
+        CancelCutInput();
+    }
+
+    internal bool TryStartCut(PointerEventData eventData)
+    {
+        if (eventData == null || eventData.button != PointerEventData.InputButton.Left || isComplete || isDragging ||
+            completedSegments == null || !TryGetNormalizedPoint(eventData, out Vector2 point) ||
+            FindNearestUncompletedSegment(point, Mathf.Max(0f, segmentTolerance * startToleranceMultiplier)) < 0 ||
+            popup == null || !popup.TryBeginCut(this, eventData))
+        {
+            return false;
+        }
+
+        isDragging = true;
+        isAcquiringPath = true;
+        ClearMousePath();
+        nextCutSoundTime = 0f;
+        AddPoint(eventData);
+        return true;
+    }
+
+    internal void ContinueCut(PointerEventData eventData)
     {
         if (isDragging)
         {
@@ -141,7 +155,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         }
     }
 
-    public void OnPointerUp(PointerEventData eventData)
+    internal void ReleaseCut()
     {
         if (!isDragging)
         {
@@ -149,7 +163,30 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         }
 
         isDragging = false;
+        if (isAcquiringPath)
+        {
+            isAcquiringPath = false;
+            return;
+        }
+
         popup?.EndCut(this);
+    }
+
+    internal void CancelCutInput()
+    {
+        if (!isDragging)
+        {
+            return;
+        }
+
+        ResetCut();
+        SetCuttingVisuals(HasPlacedFabric && !IsComplete);
+    }
+
+    internal bool CanUseCutTool(ItemDefinition item)
+    {
+        return item != null && (acceptedTool == null || acceptedTool == item) &&
+            GameServices.Inventory != null && GameServices.Inventory.HasItem(item);
     }
 
     internal bool CanStartCut(ItemDefinition selectedItem)
@@ -249,6 +286,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         }
 
         isDragging = false;
+        isAcquiringPath = false;
         isComplete = true;
         HideCutVisuals();
         Sprite completedSprite = GetCompletedSprite();
@@ -270,6 +308,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     internal void ShowCompleted()
     {
         isDragging = false;
+        isAcquiringPath = false;
         isComplete = true;
         HideCutVisuals();
         Sprite completedSprite = GetCompletedSprite();
@@ -289,6 +328,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     internal void ResetCut()
     {
         isDragging = false;
+        isAcquiringPath = false;
         isComplete = false;
         activeSegmentIndex = -1;
         activeSegmentProgress = 0f;
@@ -415,8 +455,25 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     {
         if (!TryGetNormalizedPoint(eventData, out Vector2 normalizedPoint))
         {
-            FailCut("pointer left the cut target bounds");
+            if (!isAcquiringPath)
+            {
+                FailCut("pointer left the cut target bounds");
+            }
             return;
+        }
+
+        if (isAcquiringPath)
+        {
+            int nearestSegment = FindNearestUncompletedSegment(normalizedPoint);
+            if (nearestSegment < 0)
+            {
+                return;
+            }
+
+            isAcquiringPath = false;
+            activeSegmentIndex = nearestSegment;
+            activeSegmentReversed = GetProjection(normalizedPoint, activeSegmentIndex) > 0.5f;
+            activeSegmentProgress = 0f;
         }
 
         AddMousePathPoint(normalizedPoint);
@@ -612,10 +669,10 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
         return FindNearestUncompletedSegment(normalizedPoint);
     }
 
-    private int FindNearestUncompletedSegment(Vector2 normalizedPoint)
+    private int FindNearestUncompletedSegment(Vector2 normalizedPoint, float? tolerance = null)
     {
         int nearestSegment = -1;
-        float nearestDistance = segmentTolerance;
+        float nearestDistance = tolerance ?? segmentTolerance;
 
         for (int i = 0; i < completedSegments.Length; i++)
         {
@@ -695,6 +752,7 @@ public sealed class RepairCutTarget : MonoBehaviour, IPointerDownHandler, IDragH
     private void FailCut(string reason)
     {
         isDragging = false;
+        isAcquiringPath = false;
         if (popup != null)
         {
             popup.FailCut(this, reason);

@@ -9,6 +9,10 @@ public sealed class ExitConfirmationPopup : UIPopupBase
     private Button cancelButton;
     private Button closeButton;
     private Coroutine selectDefaultButtonRoutine;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private PlaytestLogUploader quitUploader;
+    private bool waitingForLogUpload;
+#endif
 
     protected override void Awake()
     {
@@ -48,6 +52,12 @@ public sealed class ExitConfirmationPopup : UIPopupBase
         }
 
         UnbindButtons();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (quitUploader != null)
+        {
+            quitUploader.QuitStateChanged -= HandleQuitUploadState;
+        }
+#endif
     }
 
     private IEnumerator SelectDefaultButton()
@@ -69,15 +79,15 @@ public sealed class ExitConfirmationPopup : UIPopupBase
         closeButton = closeButton != null ? closeButton : FindButton("CloseButton");
 
         BindButton(confirmButton, ConfirmExit);
-        BindButton(cancelButton, Close);
-        BindButton(closeButton, Close);
+        BindButton(cancelButton, CancelExit);
+        BindButton(closeButton, CancelExit);
     }
 
     private void UnbindButtons()
     {
         UnbindButton(confirmButton, ConfirmExit);
-        UnbindButton(cancelButton, Close);
-        UnbindButton(closeButton, Close);
+        UnbindButton(cancelButton, CancelExit);
+        UnbindButton(closeButton, CancelExit);
     }
 
     private static void BindButton(Button button, UnityEngine.Events.UnityAction listener)
@@ -116,6 +126,25 @@ public sealed class ExitConfirmationPopup : UIPopupBase
 
     private void ConfirmExit()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (waitingForLogUpload)
+        {
+            quitUploader?.RetryQuitUpload();
+            return;
+        }
+        if (PlaytestLogRecorder.SupportsCollection(Application.isEditor, Debug.isDebugBuild))
+        {
+            quitUploader = PlaytestLogRecorder.Uploader;
+            if (quitUploader != null && quitUploader.isActiveAndEnabled)
+            {
+                waitingForLogUpload = true;
+                quitUploader.QuitStateChanged += HandleQuitUploadState;
+                quitUploader.RequestQuitAfterUpload();
+                HandleQuitUploadState(quitUploader.QuitState);
+                return;
+            }
+        }
+#endif
         Close();
 
 #if UNITY_EDITOR
@@ -124,4 +153,79 @@ public sealed class ExitConfirmationPopup : UIPopupBase
         Application.Quit();
 #endif
     }
+
+    public override bool HandleBack()
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (waitingForLogUpload)
+        {
+            return true;
+        }
+#endif
+        return base.HandleBack();
+    }
+
+    private void CancelExit()
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (waitingForLogUpload)
+        {
+            quitUploader?.QuitKeepingLocalLogs();
+            return;
+        }
+#endif
+        Close();
+    }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private void HandleQuitUploadState(PlaytestLogUploader.QuitUploadState state)
+    {
+        bool failed = state == PlaytestLogUploader.QuitUploadState.Failed;
+        bool completed = state == PlaytestLogUploader.QuitUploadState.Completed;
+        TMPro.TMP_Text[] texts = GetComponentsInChildren<TMPro.TMP_Text>(true);
+        foreach (TMPro.TMP_Text text in texts)
+        {
+            if (text.name == "Title")
+            {
+                text.text = failed ? "로그 전송 실패" : completed ? "종료 중" : "로그 전송 중";
+            }
+            else if (text.name == "Message")
+            {
+                text.text = failed ? "재시도하거나 로그를 로컬에 보관하고\n바로 종료할 수 있습니다." : completed ? "로그 전송이 완료되었습니다." : "남은 로그를 전송한 뒤 종료합니다.";
+                text.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 60f);
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 16f;
+                text.fontSizeMax = 22f;
+            }
+        }
+
+        if (confirmButton != null)
+        {
+            confirmButton.interactable = failed;
+            SetButtonLabel(confirmButton, failed ? "재시도" : "전송 중");
+        }
+        if (cancelButton != null)
+        {
+            cancelButton.interactable = failed;
+            SetButtonLabel(cancelButton, "바로 종료");
+        }
+        if (closeButton != null)
+        {
+            closeButton.interactable = false;
+        }
+        if (failed && confirmButton != null)
+        {
+            confirmButton.Select();
+        }
+    }
+
+    private static void SetButtonLabel(UnityEngine.UI.Button button, string value)
+    {
+        TMPro.TMP_Text label = button.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (label != null)
+        {
+            label.text = value;
+        }
+    }
+#endif
 }

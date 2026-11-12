@@ -14,6 +14,7 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
     [SerializeField] private Texture2D[] curtainTextures;
 
     [Header("Tuning")]
+    [Tooltip("Fallback drag distance in puzzle-area units when the curtain frames have no usable opening span.")]
     [Min(1f)]
     [SerializeField] private float dragPixelsToComplete = 320f;
     [SerializeField] private bool requireLowerLeftStart = true;
@@ -23,9 +24,12 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
 
     private Sprite[] curtainSprites;
     private bool isDraggingCurtain;
-    private float dragStartMouseX;
+    private Vector2 dragStartPointerPosition;
+    private Camera dragEventCamera;
+    private RectTransform dragArea;
     private float dragStartProgress;
     private float openProgress;
+    private float closedCurtainWidth;
     private IDisposable curtainMovementSound;
     private float lastCurtainMovementTime;
 
@@ -64,21 +68,40 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
             return;
         }
 
+        dragArea = GetPuzzleArea();
+        dragEventCamera = eventData.pressEventCamera;
+        if (dragArea == null || !RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            dragArea, eventData.position, dragEventCamera, out _))
+        {
+            isDraggingCurtain = false;
+            StopCurtainMovementSound();
+            return;
+        }
         isDraggingCurtain = true;
-        dragStartMouseX = eventData.position.x;
+        dragStartPointerPosition = eventData.position;
         dragStartProgress = openProgress;
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!CanDrag() || !isDraggingCurtain || eventData == null)
+        if (!CanDrag() || !isDraggingCurtain || eventData == null || dragArea == null)
         {
             return;
         }
 
-        float mouseXDelta = eventData.position.x - dragStartMouseX;
+        // Convert both points through the current UI transform so canvas scaling does not change drag speed.
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(dragArea, dragStartPointerPosition,
+            dragEventCamera, out Vector2 startPoint) ||
+            !RectTransformUtility.ScreenPointToLocalPointInRectangle(dragArea, eventData.position,
+                dragEventCamera, out Vector2 currentPoint))
+        {
+            return;
+        }
+        float dragDistance = TryGetOpeningSpan(out float closedLeft, out float openedLeft)
+            ? openedLeft - closedLeft
+            : Mathf.Max(1f, dragPixelsToComplete);
         float previousProgress = openProgress;
-        SetOpenProgress(dragStartProgress + mouseXDelta / dragPixelsToComplete);
+        SetOpenProgress(dragStartProgress + (currentPoint.x - startPoint.x) / dragDistance);
         if (!Mathf.Approximately(previousProgress, openProgress))
         {
             lastCurtainMovementTime = Time.unscaledTime;
@@ -181,6 +204,11 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
         {
             curtainImage = FindChildComponent<Image>("CurtainImage");
         }
+
+        if (curtainImage != null && closedCurtainWidth <= 0f)
+        {
+            closedCurtainWidth = curtainImage.rectTransform.rect.width;
+        }
     }
 
     private void BuildCurtainSprites()
@@ -238,15 +266,96 @@ public sealed class CurtainPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDr
             return;
         }
 
-        int frameIndex = Mathf.RoundToInt(openProgress * (curtainSprites.Length - 1));
+        int frameIndex = GetCurtainFrameIndex();
         frameIndex = Mathf.Clamp(frameIndex, 0, curtainSprites.Length - 1);
         Sprite frame = curtainSprites[frameIndex];
         if (frame != null)
         {
             curtainImage.sprite = frame;
-            curtainImage.preserveAspect = true;
+            if (TryGetFrameWidth(curtainSprites[0], out float closedWidth) &&
+                TryGetFrameWidth(curtainSprites[curtainSprites.Length - 1], out float openedWidth))
+            {
+                // Keep the authored right anchor and height while the grabbed edge follows the pointer continuously.
+                curtainImage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                    Mathf.Lerp(closedWidth, openedWidth, openProgress));
+                curtainImage.preserveAspect = false;
+            }
+            else
+            {
+                curtainImage.preserveAspect = true;
+            }
             curtainImage.color = Color.white;
         }
+    }
+
+    private int GetCurtainFrameIndex()
+    {
+        int lastFrame = curtainSprites.Length - 1;
+        if (openProgress >= 1f)
+        {
+            return lastFrame;
+        }
+        if (!TryGetOpeningSpan(out float closedLeft, out float openedLeft))
+        {
+            return Mathf.Min(Mathf.RoundToInt(openProgress * lastFrame), Mathf.Max(0, lastFrame - 1));
+        }
+
+        float targetLeft = Mathf.Lerp(closedLeft, openedLeft, openProgress);
+        int closestFrame = 0;
+        float closestDistance = float.PositiveInfinity;
+        // The final frame appears only when TryComplete snaps to fully open.
+        for (int i = 0; i < lastFrame; i++)
+        {
+            if (TryGetFrameLeft(curtainSprites[i], out float left))
+            {
+                float distance = Mathf.Abs(targetLeft - left);
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestFrame = i;
+                }
+            }
+        }
+        return closestFrame;
+    }
+
+    private bool TryGetOpeningSpan(out float closedLeft, out float openedLeft)
+    {
+        closedLeft = 0f;
+        openedLeft = 0f;
+        return curtainSprites != null && curtainSprites.Length > 1 &&
+            TryGetFrameLeft(curtainSprites[0], out closedLeft) &&
+            TryGetFrameLeft(curtainSprites[curtainSprites.Length - 1], out openedLeft) &&
+            openedLeft - closedLeft > 0.001f;
+    }
+
+    private bool TryGetFrameLeft(Sprite frame, out float left)
+    {
+        left = 0f;
+        RectTransform area = GetPuzzleArea();
+        if (area == null || !TryGetFrameWidth(frame, out float width))
+        {
+            return false;
+        }
+
+        RectTransform imageTransform = curtainImage.rectTransform;
+        float x = -width * imageTransform.pivot.x;
+        Vector3 worldPoint = imageTransform.TransformPoint(new Vector3(x, imageTransform.rect.center.y, 0f));
+        left = area.InverseTransformPoint(worldPoint).x;
+        return true;
+    }
+
+    private bool TryGetFrameWidth(Sprite frame, out float width)
+    {
+        width = 0f;
+        if (frame == null || curtainImage == null || frame.rect.height <= 0f || closedCurtainWidth <= 0f)
+        {
+            return false;
+        }
+
+        // Use the original closed width so resizing the current frame cannot shorten the next drag's travel.
+        width = Mathf.Min(closedCurtainWidth, curtainImage.rectTransform.rect.height * frame.rect.width / frame.rect.height);
+        return width > 0f;
     }
 
     private void TryComplete()

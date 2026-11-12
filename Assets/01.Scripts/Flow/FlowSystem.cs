@@ -11,6 +11,7 @@ public sealed class FlowSystem : MonoBehaviour
     private readonly HashSet<string> executedRuleIds = new HashSet<string>();
     private readonly Dictionary<FlowFlagKey, bool> flags = new Dictionary<FlowFlagKey, bool>();
     private bool skipSceneStart;
+    private bool deferredSceneStart;
 
     public FlowDefinition Definition => definition;
 
@@ -29,10 +30,22 @@ public sealed class FlowSystem : MonoBehaviour
 
     private void Start()
     {
+        if (GameServices.SceneFlow != null && GameServices.SceneFlow.IsLoading)
+        {
+            deferredSceneStart = true;
+            return;
+        }
         if (!skipSceneStart)
         {
             Evaluate(new FlowEventContext(FlowTriggerType.SceneStarted));
         }
+    }
+
+    public void CompleteChapterEntry(ChapterEntryMode mode)
+    {
+        if (!deferredSceneStart) { return; }
+        deferredSceneStart = false;
+        if (!skipSceneStart && mode != ChapterEntryMode.LoadGame) { Evaluate(new FlowEventContext(FlowTriggerType.SceneStarted)); }
     }
 
     internal void SkipSceneStart()
@@ -325,6 +338,10 @@ public sealed class FlowSystem : MonoBehaviour
                 return condition.ItemDefinition != null &&
                     GameServices.Inventory != null &&
                     GameServices.Inventory.HasItem(condition.ItemDefinition, condition.ItemQuantity);
+            case FlowConditionType.DialogueCompleted:
+                return condition.DialogueGroup != null &&
+                    GameServices.FlowProgress != null &&
+                    GameServices.FlowProgress.WasDialogueCompleted(condition.DialogueGroup);
             case FlowConditionType.Custom:
                 return condition.ConditionKey != null &&
                     Extension != null && Extension.EvaluateCondition(condition.ConditionKey);

@@ -21,6 +21,16 @@ public sealed class DataRegistry : MonoBehaviour
 #if UNITY_EDITOR
         AutoAssignDefinitionsInEditor();
 #endif
+        // A bootstrapped core also needs its definitions in a player build, without AssetDatabase.
+        if (scenes.Count == 0 || chapters.Count == 0)
+        {
+            SaveAssetCatalog catalog = SaveAssetCatalog.GetDefault();
+            if (catalog != null)
+            {
+                if (scenes.Count == 0) { scenes.AddRange(catalog.Scenes); }
+                if (chapters.Count == 0) { chapters.AddRange(catalog.Chapters); }
+            }
+        }
         InitializeScenes();
         InitializeChapters();
     }

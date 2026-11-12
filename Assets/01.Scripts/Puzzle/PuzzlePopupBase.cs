@@ -21,6 +21,13 @@ public abstract class PuzzlePopupBase : UIPopupBase
     private float itemPickupAvailableTime;
 
     protected PuzzleController Controller { get; private set; }
+    protected TMP_Text TitleText => titleText;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    protected void EnableDevelopmentPickup()
+    {
+        itemPickupAvailableTime = Time.unscaledTime;
+    }
+#endif
     public bool IsPuzzleSolved => Controller != null && Controller.IsSolved;
     public bool IsPuzzleCompleted => Controller != null && Controller.State == PuzzleState.Completed;
     public bool IsPuzzleRewarded => Controller != null && Controller.State == PuzzleState.Rewarded;
@@ -30,6 +37,8 @@ public abstract class PuzzlePopupBase : UIPopupBase
     public bool CanClaimReward => IsItemPickupEnabled && PuzzleRewardGrantor.HasRewards(Controller.Definition) &&
         PuzzleRewardGrantor.CanGrantRewards(Controller.Definition, GameServices.Inventory);
     public event Action<PuzzlePopupBase> Hidden;
+
+    internal void SavePickupProgress(string progressId) => Controller?.SaveTargetProgress(progressId);
 
     protected override void Awake()
     {
@@ -50,16 +59,22 @@ public abstract class PuzzlePopupBase : UIPopupBase
         Controller = controller;
         RefreshCommonState();
         OnPuzzleInitialized(controller);
+        foreach (PuzzleItemPickup pickup in GetComponentsInChildren<PuzzleItemPickup>(true))
+        {
+            pickup.RestoreProgress(this, controller);
+        }
     }
 
     protected override void OnShow()
     {
         base.OnShow();
         RefreshCommonState();
+        PlaytestLog.PuzzleOpened(Controller);
     }
 
     protected override void OnHide()
     {
+        PlaytestLog.PuzzleClosed(Controller);
         GetComponent<PuzzleItemUseController>()?.CancelUse();
         base.OnHide();
         Hidden?.Invoke(this);
@@ -123,7 +138,6 @@ public abstract class PuzzlePopupBase : UIPopupBase
 
         if (Controller != null && Controller.SolvePuzzle())
         {
-            GameServices.Audio?.Play(SoundId.BoxOpen);
             RefreshCommonState();
             return true;
         }

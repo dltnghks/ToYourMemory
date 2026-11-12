@@ -1,0 +1,118 @@
+{
+  "status": "completed",
+  "duration": 0.47,
+  "summary": {
+    "total": 15,
+    "passed": 14,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "ChapterOneContentTests.ActionTutorial_HasOneSourceAndAConfirmationGatedFollowup",
+      "Status": "Failed",
+      "Duration": 0.0316993,
+      "Message": "  The action tutorial is requested by both the introduction's line event and Flow. Keep one source so it opens once.\r\n  Expected: 1\r\n  But was:  2\r\n",
+      "StackTrace": "at ChapterOneContentTests.ActionTutorial_HasOneSourceAndAConfirmationGatedFollowup () [0x0012a] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterOneTests\\ChapterOneContentTests.cs:47\r\n"
+    },
+    {
+      "FullName": "ChapterOneContentTests.ChapterDialogueEvents_AreRegisteredAndHaveRequiredPayloads",
+      "Status": "Passed",
+      "Duration": 0.0060839,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.ChapterScene_WiresFlowActorsTutorialBindingsAndRewards",
+      "Status": "Passed",
+      "Duration": 0.1684953,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.LadderCompletion_GrantsTheItemWhosePlacementUnlocksDoorFlow",
+      "Status": "Passed",
+      "Duration": 0.0139649,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.MusicBoxChart_HasNotesInsideItsAssignedSong",
+      "Status": "Passed",
+      "Duration": 0.0036568,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RepairReward_UsesTheSameSuitAssetAsSebastianInspection",
+      "Status": "Passed",
+      "Duration": 0.0160418,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RequiredDialogueGroups_HavePlayableLines(\"ch01.mailo_room.wakeup\")",
+      "Status": "Passed",
+      "Duration": 0.0008715,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RequiredDialogueGroups_HavePlayableLines(\"ch01.room.dark\")",
+      "Status": "Passed",
+      "Duration": 0.000109,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RequiredDialogueGroups_HavePlayableLines(\"ch01.room.curtain\")",
+      "Status": "Passed",
+      "Duration": 9.48E-05,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RequiredDialogueGroups_HavePlayableLines(\"ch01.room.guide_after\")",
+      "Status": "Passed",
+      "Duration": 9.19E-05,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RequiredDialogueGroups_HavePlayableLines(\"ch01.room.hint\")",
+      "Status": "Passed",
+      "Duration": 8.71E-05,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RequiredDialogueGroups_HavePlayableLines(\"ch01.room.repair_suit\")",
+      "Status": "Passed",
+      "Duration": 0.0001039,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RequiredDialogueGroups_HavePlayableLines(\"ch01.room.repair_suit_fail\")",
+      "Status": "Passed",
+      "Duration": 8.92E-05,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RequiredDialogueGroups_HavePlayableLines(\"ch01.room.door\")",
+      "Status": "Passed",
+      "Duration": 8.65E-05,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RequiredDialogueGroups_HavePlayableLines(\"ch01.room.door_miss\")",
+      "Status": "Passed",
+      "Duration": 8.87E-05,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

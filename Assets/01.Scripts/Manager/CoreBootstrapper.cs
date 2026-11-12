@@ -76,6 +76,7 @@ public static class CoreBootstrapper
         EnsureComponent<DialogueManager>(core, "Dialogue");
         EnsureComponent<SequenceRunner>(core, "Sequence");
         EnsureComponent<SettingsManager>(core, "Settings");
+        EnsureComponent<SaveManager>(core, "Save");
     }
 
     private static void RemoveLegacySettingsManagers(GameObject core)

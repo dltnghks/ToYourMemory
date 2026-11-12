@@ -1,0 +1,37 @@
+{
+  "success": true,
+  "command": "command get_console_logs",
+  "data": {
+    "command": "get_console_logs",
+    "parameters": {
+      "severity": "all",
+      "limit": "20"
+    },
+    "result": {
+      "total": 2,
+      "returned": 2,
+      "logs": [
+        {
+          "type": "Log",
+          "message": "There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene",
+          "stackTrace": "",
+          "timestampUtc": "2026-11-10T16:25:44.0425942Z"
+        },
+        {
+          "type": "Log",
+          "message": "There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene",
+          "stackTrace": "",
+          "timestampUtc": "2026-11-10T16:25:44.0270723Z"
+        }
+      ]
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

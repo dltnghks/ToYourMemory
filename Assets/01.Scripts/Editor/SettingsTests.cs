@@ -238,7 +238,8 @@ public sealed class SettingsTests
             Assert.AreEqual(0.2f, manager.Current.Audio.MasterVolume);
             Assert.AreEqual(appliedJson, PlayerPrefs.GetString(PreferencesKey));
             Assert.AreEqual(volumeSiblingIndex, volume.transform.GetSiblingIndex());
-            Assert.AreEqual(0, popupObject.GetComponentsInChildren<UnityEngine.UI.Outline>(true).Count(outline => outline.enabled));
+            Assert.AreEqual(0, popupObject.GetComponentsInChildren<UnityEngine.UI.Image>(true)
+                .Count(image => image.name == "HighlightBorder" && image.gameObject.activeSelf));
 
             volume.SetValue(0.65f);
             Assert.AreEqual(0.65f, manager.Working.Audio.MasterVolume);

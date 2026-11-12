@@ -16,12 +16,13 @@ public sealed class ProgressMapPopup : InGameMenuPopup
         [SerializeField] private GameObject lockedOverlay;
         [SerializeField] private Sprite beforeImage;
         [SerializeField] private Sprite afterImage;
+        [SerializeField] private Sprite currentImage;
 
         public ChapterId ChapterId => chapterId;
         public Button SlotButton => slotButton;
         public Button IndexButton => indexButton;
 
-        public void Refresh(bool unlocked, bool canTravel)
+        public void Refresh(bool unlocked, bool canTravel, bool isCurrent)
         {
             if (slotButton != null)
             {
@@ -33,7 +34,7 @@ public sealed class ProgressMapPopup : InGameMenuPopup
             }
             if (progressImage != null)
             {
-                progressImage.sprite = unlocked ? afterImage : beforeImage;
+                progressImage.sprite = isCurrent && currentImage != null ? currentImage : unlocked ? afterImage : beforeImage;
             }
             if (lockedOverlay != null)
             {
@@ -43,8 +44,14 @@ public sealed class ProgressMapPopup : InGameMenuPopup
     }
 
     [SerializeField] private Destination[] destinations = new Destination[0];
+    [SerializeField] private ChapterTravelConfirmationPopup travelConfirmationPrefab;
 
     private readonly Dictionary<Button, UnityAction> navigationActions = new Dictionary<Button, UnityAction>();
+    private ChapterTravelConfirmationPopup pendingConfirmation;
+    private int confirmationClosedFrame = -1;
+
+    protected override bool CanHandleBackInput => base.CanHandleBackInput && pendingConfirmation == null &&
+        confirmationClosedFrame != Time.frameCount;
 
     protected override void Awake()
     {
@@ -63,12 +70,19 @@ public sealed class ProgressMapPopup : InGameMenuPopup
 
     protected override void OnHide()
     {
+        CancelTravelConfirmation();
         EventBus.Unsubscribe<ChapterCompletedEvent>(HandleChapterCompleted);
         base.OnHide();
     }
 
+    private void OnDisable()
+    {
+        CancelTravelConfirmation();
+    }
+
     private void OnDestroy()
     {
+        CancelTravelConfirmation();
         EventBus.Unsubscribe<ChapterCompletedEvent>(HandleChapterCompleted);
         UnbindDestinations();
     }
@@ -76,13 +90,48 @@ public sealed class ProgressMapPopup : InGameMenuPopup
     public bool TryTravelTo(ChapterId chapterId)
     {
         SceneFlowManager sceneFlow = GameServices.SceneFlow;
-        if (!IsOpen || sceneFlow == null || !sceneFlow.TryTravelToChapter(chapterId))
+        if (!IsOpen || PresentationState != UIPresentationState.Visible || Manager == null || Manager.TopPopup != this ||
+            pendingConfirmation != null || sceneFlow == null || !sceneFlow.CanTravelToChapter(chapterId) ||
+            travelConfirmationPrefab == null)
         {
             return false;
         }
 
-        RefreshDestinations();
+        ChapterTravelConfirmationPopup confirmation = Manager.GetPopup(travelConfirmationPrefab);
+        if (confirmation == null || !confirmation.Prepare(this, chapterId))
+        {
+            return false;
+        }
+
+        pendingConfirmation = confirmation;
+        Manager.OpenPopup((UIPopupBase)confirmation);
         return true;
+    }
+
+    internal bool ConfirmTravelTo(ChapterTravelConfirmationPopup confirmation, ChapterId chapterId)
+    {
+        SceneFlowManager sceneFlow = GameServices.SceneFlow;
+        return IsOpen && PresentationState == UIPresentationState.Visible && pendingConfirmation == confirmation &&
+            Manager != null && Manager.TopPopup == confirmation && sceneFlow != null &&
+            sceneFlow.TryTravelToChapter(chapterId);
+    }
+
+    internal void ReleaseTravelConfirmation(ChapterTravelConfirmationPopup confirmation)
+    {
+        if (pendingConfirmation == confirmation)
+        {
+            pendingConfirmation = null;
+            confirmationClosedFrame = Time.frameCount;
+            RefreshDestinations();
+        }
+    }
+
+    private void CancelTravelConfirmation()
+    {
+        if (pendingConfirmation != null)
+        {
+            pendingConfirmation.CancelFor(this);
+        }
     }
 
     public void RefreshDestinations()
@@ -99,7 +148,8 @@ public sealed class ProgressMapPopup : InGameMenuPopup
                 ? sceneFlow.IsChapterUnlocked(destination.ChapterId)
                 : destination.ChapterId == ChapterId.Attic;
             bool canTravel = sceneFlow != null && sceneFlow.CanTravelToChapter(destination.ChapterId);
-            destination.Refresh(unlocked, canTravel);
+            bool isCurrent = sceneFlow != null && sceneFlow.CurrentChapterId == destination.ChapterId;
+            destination.Refresh(unlocked, canTravel, isCurrent);
         }
     }
 

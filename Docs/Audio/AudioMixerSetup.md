@@ -75,7 +75,9 @@ AudioSource의 볼륨은 `음원 자체 볼륨 × 호출 배율 × 페이드`이
 
 기존 `SetVolume(AudioChannel, float)` API는 `0~1` 값을 보관하고, 믹서에 적용할 때 `20 × log10(volume)`으로 dB를 계산한다. `0`은 `-80 dB`, `0.5`는 약 `-6.02 dB`, `1`은 `0 dB`이며 하한은 `-80 dB`이다. 최초 파라미터 적용은 AudioManager의 `Start`에서 수행한다. `Start` 전에 전달된 값은 저장했다가 적용하므로 SettingsManager의 초기 적용 순서와 관계없이 반영된다.
 
-SettingsManager는 Master·BGM·SFX에는 기존 설정값을 전달하고, UI에는 자체 배율 `1`, Ambience에는 저장된 환경음 배율만 전달한다. UI와 Ambience가 부모 SFX에서 효과음 음량을 받으므로 효과음 배율을 다시 곱하지 않는다. 설정 저장 형식과 설정창 적용·취소 동작은 유지한다.
+SettingsManager는 Master·BGM·SFX에는 기존 설정값을 전달하고, UI에는 자체 배율 `1`, Ambience에는 저장된 환경음 배율만 전달한다. UI와 Ambience가 부모 SFX에서 효과음 음량을 받으므로 효과음 배율을 다시 곱하지 않는다.
+
+설정창의 전체·BGM·효과음 슬라이더는 값이 바뀌는 즉시 `Working.Audio`를 Mixer에 미리 적용한다. 초기화도 기본 음량을 즉시 미리 적용한다. 편집 중에는 확정된 `Current`와 저장 데이터를 유지하고, 확인·Esc·뒤로가기·닫기·비활성화 시 기존 흐름대로 확정·저장한다. SettingsManager의 `Cancel()` API는 확정된 음량으로 복구한다. 미리 적용은 오디오에만 영향을 주며 그래픽 설정은 확정 시 적용한다.
 
 설정 자산이 없거나 그룹 참조가 불완전하면 오류를 기록하고 AudioManager가 관리하는 소스를 무음으로 처리한다. 새 씬의 동적 AudioManager도 Resources 설정을 사용하므로 별도 Inspector 연결은 필요하지 않다.
 

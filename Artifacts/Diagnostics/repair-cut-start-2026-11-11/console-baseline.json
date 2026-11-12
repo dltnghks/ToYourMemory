@@ -1,0 +1,63 @@
+{
+  "entries": [
+    {
+      "seq": 35,
+      "timestampUtc": "2026-11-11T03:30:12.5260971Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=path deviation, segment=19, distance=0.053, tolerance=0.050, progress=0/25, active=P20->P21, activeProgress=0.321, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:443)\nRepairCutTarget:FailCut (string) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:701)\nRepairCutTarget:AdvanceAlongPath (UnityEngine.Vector2) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:471)\nRepairCutTarget:AddPoint (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:424)\nRepairCutTarget:OnDrag (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:141)\nUnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/UGUI/EventSystem/EventSystem.cs:515)\n"
+    },
+    {
+      "seq": 36,
+      "timestampUtc": "2026-11-11T03:30:13.9261881Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=path deviation, segment=19, distance=0.052, tolerance=0.050, progress=0/25, active=P20->P21, activeProgress=0.225, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:443)\nRepairCutTarget:FailCut (string) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:701)\nRepairCutTarget:AdvanceAlongPath (UnityEngine.Vector2) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:471)\nRepairCutTarget:AddPoint (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:424)\nRepairCutTarget:OnDrag (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:141)\nUnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/UGUI/EventSystem/EventSystem.cs:515)\n"
+    },
+    {
+      "seq": 37,
+      "timestampUtc": "2026-11-11T03:30:31.8406099Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=NecktieDropArea, reason=start point is not near an uncompleted path segment, progress=0/13, active=none, activeProgress=0.000, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:443)\nRepairCutTarget:FailCut (string) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:701)\nRepairCutTarget:OnPointerDown (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:125)\nUnityEngine.EventSystems.EventSystem:Update () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/UGUI/EventSystem/EventSystem.cs:515)\n"
+    },
+    {
+      "seq": 38,
+      "timestampUtc": "2026-11-11T03:30:35.9584171Z",
+      "level": "warn",
+      "message": "The character with Unicode value \\u2018 was not found in the [OkDanDan-Bold SDF] font asset or any potential fallbacks. It was replaced by Unicode character \\u0020 in text object [Label].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nTMPro.TextMeshProUGUI:SetArraySizes (TMPro.TMP_Text/TextProcessingElement[]) (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:2012)\nTMPro.TMP_Text:ParseInputText () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TMP_Text.cs:2048)\nTMPro.TextMeshProUGUI:OnPreRenderCanvas () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:2496)\nTMPro.TextMeshProUGUI:Rebuild (UnityEngine.UI.CanvasUpdate) (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:229)\nUnityEngine.Canvas:SendWillRenderCanvases ()\n"
+    },
+    {
+      "seq": 39,
+      "timestampUtc": "2026-11-11T03:30:35.9584171Z",
+      "level": "warn",
+      "message": "The character with Unicode value \\u2019 was not found in the [OkDanDan-Bold SDF] font asset or any potential fallbacks. It was replaced by Unicode character \\u0020 in text object [Label].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nTMPro.TextMeshProUGUI:SetArraySizes (TMPro.TMP_Text/TextProcessingElement[]) (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:2012)\nTMPro.TMP_Text:ParseInputText () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TMP_Text.cs:2048)\nTMPro.TextMeshProUGUI:OnPreRenderCanvas () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:2496)\nTMPro.TextMeshProUGUI:Rebuild (UnityEngine.UI.CanvasUpdate) (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:229)\nUnityEngine.Canvas:SendWillRenderCanvases ()\n"
+    },
+    {
+      "seq": 40,
+      "timestampUtc": "2026-11-11T03:30:38.5773746Z",
+      "level": "warn",
+      "message": "The character with Unicode value \\u2018 was not found in the [OkDanDan-Bold SDF] font asset or any potential fallbacks. It was replaced by Unicode character \\u0020 in text object [Label].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nTMPro.TextMeshProUGUI:SetArraySizes (TMPro.TMP_Text/TextProcessingElement[]) (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:2012)\nTMPro.TMP_Text:ParseInputText () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TMP_Text.cs:2048)\nTMPro.TextMeshProUGUI:OnPreRenderCanvas () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:2496)\nTMPro.TextMeshProUGUI:Rebuild (UnityEngine.UI.CanvasUpdate) (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:229)\nUnityEngine.Canvas:SendWillRenderCanvases ()\n"
+    },
+    {
+      "seq": 41,
+      "timestampUtc": "2026-11-11T03:30:38.5773746Z",
+      "level": "warn",
+      "message": "The character with Unicode value \\u2019 was not found in the [OkDanDan-Bold SDF] font asset or any potential fallbacks. It was replaced by Unicode character \\u0020 in text object [Label].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nTMPro.TextMeshProUGUI:SetArraySizes (TMPro.TMP_Text/TextProcessingElement[]) (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:2012)\nTMPro.TMP_Text:ParseInputText () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TMP_Text.cs:2048)\nTMPro.TextMeshProUGUI:OnPreRenderCanvas () (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:2496)\nTMPro.TextMeshProUGUI:Rebuild (UnityEngine.UI.CanvasUpdate) (at ./Library/PackageCache/com.unity.ugui@d8a2716f3013/Runtime/TMP/TextMeshProUGUI.cs:229)\nUnityEngine.Canvas:SendWillRenderCanvases ()\n"
+    },
+    {
+      "seq": 42,
+      "timestampUtc": "2026-11-11T03:30:40.8004216Z",
+      "level": "error",
+      "message": "MissingReferenceException: The object of type 'ItemAcquiredPopup' has been destroyed but you are still trying to access it.\nYour script should either check if it is null or you should not destroy the object.",
+      "stackTrace": "UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) (at <61dc858e9c064822b944126a40a6078e>:0)\nUnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) (at <61dc858e9c064822b944126a40a6078e>:0)\nUnityEngine.Component.GetComponentFastPath (System.Type type, System.IntPtr oneFurtherThanResultValue) (at <61dc858e9c064822b944126a40a6078e>:0)\nUnityEngine.Component.GetComponent[T] () (at <61dc858e9c064822b944126a40a6078e>:0)\nUIManager.ReleaseItemAcquiredEffects () (at Assets/01.Scripts/UI/UIManager.cs:92)\nUIManager.OnDisable () (at Assets/01.Scripts/UI/UIManager.cs:80)\n"
+    }
+  ],
+  "cursor": 42,
+  "returned": 8,
+  "dropped": false
+}

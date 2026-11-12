@@ -1,0 +1,41 @@
+{
+  "status": "completed",
+  "duration": 0.12,
+  "summary": {
+    "total": 4,
+    "passed": 3,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "HintChecklistTests.AutoHint_MenuReenableUsesLatestSettings_AndDoesNotDuplicateSubscription",
+      "Status": "Passed",
+      "Duration": 0.0083172,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.AutoHint_OffHidesTheEntireChecklist_AndOnRestoresItCollapsed",
+      "Status": "Passed",
+      "Duration": 0.0032344,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.AutoHint_OnDoesNotDisplayChecklistInOtherChapters",
+      "Status": "Passed",
+      "Duration": 0.0024864,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.AutoHint_UsesAppliedValues_AndKeepsChecksPendingWhileHidden",
+      "Status": "Failed",
+      "Duration": 0.0055611,
+      "Message": "  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at HintChecklistTests.AutoHint_UsesAppliedValues_AndKeepsChecksPendingWhileHidden () [0x000c6] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\HintChecklistTests.cs:949\r\n"
+    }
+  ]
+}

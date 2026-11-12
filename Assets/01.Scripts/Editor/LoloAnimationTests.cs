@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -90,6 +91,93 @@ public sealed class LoloAnimationTests
 
         Assert.That(animator.IsInTransition(0), Is.False);
         Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Armature|Walk"), Is.True);
+    }
+
+    [Test]
+    public void Opening_SamplesSitPoseClampsAndOverridesGameplayUntilEnded()
+    {
+        LoloAnimationController controller = CreateController();
+        Assert.That(controller.OpeningStandDuration, Is.EqualTo(1.20833337f).Within(0.001f));
+        Assert.That(controller.BeginOpening(), Is.True);
+        Assert.That(controller.BeginOpening(), Is.False);
+        Assert.That(controller.IsOpening, Is.True);
+        Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Armature|Sit"), Is.True);
+        Transform[] bones = model.GetComponentsInChildren<Transform>(true);
+        Vector3[] seatedPositions = new Vector3[bones.Length];
+        Quaternion[] seatedRotations = new Quaternion[bones.Length];
+        for (int i = 0; i < bones.Length; i++)
+        {
+            seatedPositions[i] = bones[i].localPosition;
+            seatedRotations[i] = bones[i].localRotation;
+        }
+
+        controller.SetOpeningPose(-1f);
+        Assert.That(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, Is.EqualTo(0f).Within(0.001f));
+        bool poseChanged = false;
+        for (int i = 0; i < bones.Length; i++)
+        {
+            poseChanged |= Vector3.Distance(seatedPositions[i], bones[i].localPosition) > 0.0001f ||
+                Quaternion.Angle(seatedRotations[i], bones[i].localRotation) > 0.01f;
+        }
+        Assert.That(poseChanged, Is.True, "Sit endpoint and standing endpoint must differ on the model.");
+
+        controller.SetOpeningPose(2f);
+        Assert.That(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, Is.EqualTo(1f).Within(0.001f));
+        animator.SetBool("iswalking", true);
+        animator.SetBool("ispushing", true);
+        Invoke(controller, "LateUpdate");
+        Assert.That(controller.IsSitting, Is.True);
+        Assert.That(controller.IsPushing, Is.False);
+        Assert.That(animator.GetBool("issitting"), Is.True);
+        Assert.That(animator.GetBool("iswalking"), Is.False);
+        Assert.That(animator.GetBool("ispushing"), Is.False);
+        Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Armature|Sit"), Is.True);
+        Assert.That(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, Is.EqualTo(1f).Within(0.001f));
+
+        controller.EndOpening();
+        Assert.That(controller.IsOpening, Is.False);
+        Assert.That(controller.IsSitting, Is.False);
+        Assert.That(animator.GetBool("issitting"), Is.False);
+        Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Armature|Idle"), Is.True);
+    }
+
+    [Test]
+    public void Opening_DisableRestoresIdleAndAllowsAnotherOpening()
+    {
+        LoloAnimationController controller = CreateController();
+        Assert.That(controller.BeginOpening(), Is.True);
+        controller.enabled = false;
+        Invoke(controller, "OnDisable");
+        Assert.That(controller.IsOpening, Is.False);
+        Assert.That(controller.IsSitting, Is.False);
+        Assert.That(animator.GetBool("issitting"), Is.False);
+        Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Armature|Idle"), Is.True);
+        controller.enabled = true;
+        Assert.That(controller.BeginOpening(), Is.True);
+    }
+
+    [Test]
+    public void Opening_WithoutAnimatorControllerFailsSafely()
+    {
+        animator.runtimeAnimatorController = null;
+        LoloAnimationController controller = CreateController();
+        Assert.That(controller.BeginOpening(), Is.False);
+        Assert.That(controller.IsOpening, Is.False);
+        controller.SetOpeningPose(0.5f);
+        controller.EndOpening();
+    }
+
+    private LoloAnimationController CreateController()
+    {
+        LoloAnimationController controller = model.AddComponent<LoloAnimationController>();
+        Invoke(controller, "Awake");
+        Invoke(controller, "OnEnable");
+        return controller;
+    }
+
+    private static void Invoke(object target, string name)
+    {
+        typeof(LoloAnimationController).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, null);
     }
 
     private void Advance(float seconds)

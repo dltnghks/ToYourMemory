@@ -1,0 +1,114 @@
+{
+  "startFrame": 1,
+  "endFrame": 29,
+  "resolutions": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "openingSpan": 629.0,
+      "closedLeft": -422.500031,
+      "closedRight": 422.500031,
+      "initialHeight": 610.0,
+      "initialPointer": "(637.50, 540.00)",
+      "raycastHit": "LeftCurtain",
+      "beginHandler": "CurtainPuzzlePopup(Clone)",
+      "dragHandler": "CurtainPuzzlePopup(Clone)",
+      "steps": [
+        {
+          "requested": 0.5,
+          "progress": 0.4999993,
+          "frame": 3,
+          "state": "InProgress",
+          "localLeft": -108.000435,
+          "localRight": 422.500031,
+          "actualPointerDelta": 314.5,
+          "actualEdgeDelta": 314.4995,
+          "pointerEdgeOffset": 100.000427,
+          "width": 530.5004,
+          "height": 610.0
+        },
+        {
+          "requested": 0.9,
+          "progress": 0.8999986,
+          "frame": 4,
+          "state": "InProgress",
+          "localLeft": 143.599136,
+          "localRight": 422.500031,
+          "actualPointerDelta": 566.0999,
+          "actualEdgeDelta": 566.0991,
+          "pointerEdgeOffset": 100.000732,
+          "width": 278.900879,
+          "height": 610.0
+        },
+        {
+          "requested": 0.96,
+          "progress": 1.0,
+          "frame": 5,
+          "state": "Solved",
+          "localLeft": 206.5,
+          "localRight": 422.500031,
+          "actualPointerDelta": 603.84,
+          "actualEdgeDelta": 629.0,
+          "pointerEdgeOffset": 74.8399658,
+          "width": 216.0,
+          "height": 610.0
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "openingSpan": 629.0,
+      "closedLeft": -422.500031,
+      "closedRight": 422.500031,
+      "initialHeight": 610.0,
+      "initialPointer": "(425.00, 360.00)",
+      "raycastHit": "LeftCurtain",
+      "beginHandler": "CurtainPuzzlePopup(Clone)",
+      "dragHandler": "CurtainPuzzlePopup(Clone)",
+      "steps": [
+        {
+          "requested": 0.5,
+          "progress": 0.4999993,
+          "frame": 3,
+          "state": "InProgress",
+          "localLeft": -108.000435,
+          "localRight": 422.500031,
+          "actualPointerDelta": 209.666656,
+          "actualEdgeDelta": 209.666382,
+          "pointerEdgeOffset": 66.66693,
+          "width": 530.5004,
+          "height": 610.0
+        },
+        {
+          "requested": 0.9,
+          "progress": 0.8999986,
+          "frame": 4,
+          "state": "InProgress",
+          "localLeft": 143.599136,
+          "localRight": 422.500031,
+          "actualPointerDelta": 377.399933,
+          "actualEdgeDelta": 377.3994,
+          "pointerEdgeOffset": 66.6671753,
+          "width": 278.900879,
+          "height": 610.0
+        },
+        {
+          "requested": 0.96,
+          "progress": 1.0,
+          "frame": 5,
+          "state": "Solved",
+          "localLeft": 206.5,
+          "localRight": 422.500031,
+          "actualPointerDelta": 402.559967,
+          "actualEdgeDelta": 419.3333,
+          "pointerEdgeOffset": 49.89331,
+          "width": 216.0,
+          "height": 610.0
+        }
+      ]
+    }
+  ],
+  "completedEvents": 0,
+  "method": "Actual Play frames, real curtain prefab, cloned puzzle definition, isolated services, GraphicRaycaster and synthetic pointer drag events, camera Canvas and RenderTexture."
+}

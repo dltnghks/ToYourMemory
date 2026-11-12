@@ -21,3 +21,11 @@ FBX 가져오기 설정에서 Idle·Walk·Push의 Loop Time과 Loop Pose를 켰�
 2026-10-05: 앉기·밀기 복귀 전환이 매 프레임 재시작돼 진행률 0에 머무는 문제를 재현했다. 네 복귀 전환의 Ordered Interruption을 켠 뒤 약 0.2초 만에 걷기로 전환이 완료되는 것을 확인했다. `LoloAnimationTests` 5개가 모두 통과했다. Chapter 1 Play Mode에서는 시작 대사가 앉기 타이머를 막으므로 대사를 종료한 뒤 확인했다. 5초 후 앉기 상태에 도달했고, 0.6초 이동 입력 동안 약 0.27m 이동하며 앉기를 해제하고 걷기 상태에 진입했다.
 
 당기기도 Push 클립을 사용하도록 변경한 뒤 격리된 로로 프리팹에서 당기기·물체 이동 신호를 주어 Push 상태 진입을 확인했다. 잡은 채 정지하면 Push를 사용하지 않고, 놓으면 Idle로 복귀한다.
+
+## 새 게임의 시작 연출
+
+`CH01_Player`의 `PlayerLolo/Character`에 `ChapterOpeningPresentation`을 연결했다. SceneFlowManager가 `NewGame`으로 다락방을 로드할 때만 실행한다. 기존 인트로 동영상 이후, 씬 준비와 플레이어 접지가 끝난 검정 화면에서 앉은 마지막 자세를 준비하고 화면을 연다. 0.65초 앉아 있기 → 기존 Sit 클립을 1→0으로 약 1.208초 역샘플링 → 1.35초 동안 원래 커튼 구도로 카메라 회전 순서다. 전용 일어서기 자산이나 Animator 상태를 추가하지 않았다.
+
+`LoloAnimationController.BeginOpening`, `SetOpeningPose`, `EndOpening`이 연출 중의 자세를 소유한다. LateUpdate의 일반 대기·이동 조건보다 먼저 Sit 포즈를 샘플링하므로 Cutscene 상태에서도 자세가 유지된다. 전체 Animator 속도와 Root Motion은 바꾸지 않는다. 종료·취소·비활성화 시 Idle, 대기 타이머와 발소리 위상을 복원한다.
+
+시작 시 카메라 yaw는 기존 구도보다 140도 앞쪽이며 초점은 일시적으로 0.18 낮춘다. 회전하면서 원래 pitch/yaw/거리와 초점 로컬 위치로 돌아오고 플레이어 방향은 바꾸지 않는다. 연출 동안 SceneFlow의 Cutscene/IsLoading 상태를 유지하고, 끝난 뒤 기존 `ch01.mailo_room.wakeup` 대화와 후속 튜토리얼을 이어간다. 불러오기·재방문·일반 Editor 씬 직접 실행에서는 자동 재생하지 않는다. 저장 스키마나 별도 재생 이력은 추가하지 않는다.

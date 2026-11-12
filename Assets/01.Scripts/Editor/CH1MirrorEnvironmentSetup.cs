@@ -10,7 +10,7 @@ public static class CH1MirrorEnvironmentSetup
     private const string EnvironmentPath = "Assets/04.Prefabs/UI/Popup/Puzzle/CH1MirrorEnvironment.prefab";
     private const string PopupPath = "Assets/04.Prefabs/UI/Popup/Puzzle/MirrorPuzzlePopup.prefab";
 
-    [MenuItem("ToYourMemory/Mirror/Sync Visuals From CH01 Map")]
+    [MenuItem("ToYourMemory/Setup/Mirror/Sync Visuals From CH01 Map", false, 620)]
     public static void Synchronize()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -38,7 +38,7 @@ public static class CH1MirrorEnvironmentSetup
         Debug.Log("Mirror visuals synchronized from CH01_Map, including number_187. Adjust the popup cameras and glass markings to compose the hint.");
     }
 
-    [MenuItem("ToYourMemory/Mirror/Sync Visuals From CH01 Map", true)]
+    [MenuItem("ToYourMemory/Setup/Mirror/Sync Visuals From CH01 Map", true, 620)]
     private static bool CanSynchronize()
     {
         return !EditorApplication.isPlayingOrWillChangePlaymode;

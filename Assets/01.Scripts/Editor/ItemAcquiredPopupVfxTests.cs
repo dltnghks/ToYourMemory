@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
@@ -6,6 +8,11 @@ using UnityEngine.TestTools;
 
 public sealed class ItemAcquiredPopupVfxTests
 {
+    private static readonly string[] resourceFields =
+    {
+        "runtimeRoot", "sourceInstance", "renderCamera", "blackTexture", "whiteTexture", "outputImage", "outputMaterial"
+    };
+
     private GameObject root;
     private GameObject sourcePrefab;
     private UIParticleEffect effect;
@@ -55,7 +62,7 @@ public sealed class ItemAcquiredPopupVfxTests
     {
         if (effect != null)
         {
-            effect.Stop();
+            effect.ReleaseResources();
         }
 
         Object.DestroyImmediate(root);
@@ -135,48 +142,143 @@ public sealed class ItemAcquiredPopupVfxTests
     }
 
     [Test]
-    public void Stop_ReleasesOwnedRenderingResourcesAndAllowsASecondActivation()
+    public void Stop_ClearsPlaybackAndRetainsRenderingResourcesForReuse()
     {
         Assert.That(CreateResources(), Is.True);
-        GameObject firstSource = RuntimeField<GameObject>("sourceInstance");
-        Camera firstCamera = RuntimeField<Camera>("renderCamera");
-        RenderTexture firstBlack = RuntimeField<RenderTexture>("blackTexture");
-        RenderTexture firstWhite = RuntimeField<RenderTexture>("whiteTexture");
-        Material firstMaterial = RuntimeField<Material>("outputMaterial");
+        Object[] resources = CaptureResourceReferences();
+        StartParticlesForStopTest();
 
         effect.Stop();
 
-        Assert.That(firstSource == null, Is.True);
-        Assert.That(firstCamera == null, Is.True);
-        Assert.That(firstBlack == null, Is.True);
-        Assert.That(firstWhite == null, Is.True);
-        Assert.That(firstMaterial == null, Is.True);
-        Assert.That(effect.IsPlaying, Is.False);
-        AssertOutputCleared();
+        AssertResourceReferencesUnchanged(resources);
+        AssertStopped();
+        AssertTextureDimensionsAndBindings(256, 256);
+        Assert.DoesNotThrow(effect.Stop);
+        AssertResourceReferencesUnchanged(resources);
 
         Assert.That(CreateResources(), Is.True);
-        Assert.That(RuntimeField<GameObject>("sourceInstance"), Is.Not.SameAs(firstSource));
-        Assert.That(RuntimeField<RenderTexture>("blackTexture").IsCreated(), Is.True);
+        AssertResourceReferencesUnchanged(resources);
         Assert.That(authoredRenderer.sharedMaterial != null, Is.True);
     }
 
     [Test]
-    public void Disable_CleansRenderingResourcesAndRepeatedCleanupIsSafe()
+    public void ReleaseResources_DestroysOwnedResourcesAndAllowsRecreation()
     {
         Assert.That(CreateResources(), Is.True);
-        GameObject runtime = RuntimeField<GameObject>("runtimeRoot");
-        RenderTexture black = RuntimeField<RenderTexture>("blackTexture");
-        RenderTexture white = RuntimeField<RenderTexture>("whiteTexture");
+        Object[] resources = CaptureResourceReferences();
+        StartParticlesForStopTest();
+
+        effect.ReleaseResources();
+
+        AssertResourcesReleased(resources);
+        Assert.DoesNotThrow(effect.ReleaseResources);
+        Assert.That(effect.IsPlaying, Is.False);
+        Assert.That(CreateResources(), Is.True);
+        Object[] recreatedResources = CaptureResourceReferences();
+        for (int i = 0; i < resources.Length; i++)
+        {
+            Assert.That(recreatedResources[i], Is.Not.SameAs(resources[i]), resourceFields[i]);
+        }
+
+        AssertTextureDimensionsAndBindings(256, 256);
+        Assert.That(sourcePrefab != null, Is.True);
+        Assert.That(compositeMaterial != null, Is.True);
+        Assert.That(authoredRenderer.sharedMaterial != null, Is.True);
+    }
+
+    [Test]
+    public void Disable_RetainsRenderingResourcesUntilDestroyReleasesThem()
+    {
+        Assert.That(CreateResources(), Is.True);
+        Object[] resources = CaptureResourceReferences();
+        StartParticlesForStopTest();
 
         Invoke("OnDisable");
         Assert.DoesNotThrow(() => Invoke("OnDisable"));
         Assert.DoesNotThrow(effect.Stop);
 
-        Assert.That(runtime == null, Is.True);
-        Assert.That(black == null, Is.True);
-        Assert.That(white == null, Is.True);
+        AssertResourceReferencesUnchanged(resources);
+        AssertStopped();
+        AssertTextureDimensionsAndBindings(256, 256);
+
+        Invoke("OnDestroy");
+
+        AssertResourcesReleased(resources);
+        Assert.DoesNotThrow(() => Invoke("OnDestroy"));
+        Assert.DoesNotThrow(effect.ReleaseResources);
         Assert.That(effect.IsPlaying, Is.False);
-        AssertOutputCleared();
+    }
+
+    [Test]
+    public void Configure_InvalidatesCachedResourcesBeforeApplyingNewSettings()
+    {
+        Assert.That(CreateResources(), Is.True);
+        Object[] resources = CaptureResourceReferences();
+
+        effect.Configure(sourcePrefab, compositeMaterial, 55f, 0f, 512, padding: 100f);
+
+        AssertResourcesReleased(resources);
+        Assert.That(effect.IsPlaying, Is.False);
+        Assert.That(CreateResources(), Is.True);
+        AssertTextureDimensionsAndBindings(512, 512);
+        Camera camera = RuntimeField<Camera>("renderCamera");
+        RectTransform output = RuntimeField<UnityEngine.UI.RawImage>("outputImage").rectTransform;
+        Assert.That(output.rect.height / (2f * camera.orthographicSize), Is.EqualTo(55f).Within(0.0001f));
+        Assert.That(output.rect.size, Is.EqualTo(((RectTransform)effect.transform).rect.size + Vector2.one * 200f));
+    }
+
+    [Test]
+    public void CreateResources_ReusesExistingResourcesWhenCaptureSizeIsUnchanged()
+    {
+        Assert.That(CreateResources(), Is.True);
+        Object[] resources = CaptureResourceReferences();
+        int outputCount = effect.transform.childCount;
+
+        Assert.That(CreateResources(), Is.True);
+        Assert.That(CreateResources(), Is.True);
+
+        AssertResourceReferencesUnchanged(resources);
+        Assert.That(effect.transform.childCount, Is.EqualTo(outputCount));
+        AssertTextureDimensionsAndBindings(256, 256);
+    }
+
+    [Test]
+    public void CaptureResize_RecreatesTexturesWithTheNewAspectAndBindings()
+    {
+        RectTransform owner = (RectTransform)effect.transform;
+        owner.sizeDelta = new Vector2(640f, 360f);
+        Assert.That(CreateResources(), Is.True);
+        AssertTextureDimensionsAndBindings(256, 144);
+        RenderTexture originalBlack = RuntimeField<RenderTexture>("blackTexture");
+        RenderTexture originalWhite = RuntimeField<RenderTexture>("whiteTexture");
+
+        owner.sizeDelta = new Vector2(360f, 640f);
+
+        Assert.That(CreateResources(), Is.True);
+        AssertTextureDimensionsAndBindings(144, 256);
+        Assert.That(RuntimeField<Camera>("renderCamera").aspect, Is.EqualTo(360f / 640f).Within(0.0001f));
+        AssertReplacedTextureWasReleased(originalBlack, RuntimeField<RenderTexture>("blackTexture"));
+        AssertReplacedTextureWasReleased(originalWhite, RuntimeField<RenderTexture>("whiteTexture"));
+        Assert.That(CreateResources(), Is.True);
+        AssertTextureDimensionsAndBindings(144, 256);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void LostTextureStorage_IsRecreatedBeforeResourceReuse(bool releaseBlack)
+    {
+        Assert.That(CreateResources(), Is.True);
+        RenderTexture originalBlack = RuntimeField<RenderTexture>("blackTexture");
+        RenderTexture originalWhite = RuntimeField<RenderTexture>("whiteTexture");
+        RenderTexture lostTexture = releaseBlack ? originalBlack : originalWhite;
+        lostTexture.Release();
+        Assert.That(lostTexture.IsCreated(), Is.False);
+
+        Assert.That(CreateResources(), Is.True);
+
+        AssertTextureDimensionsAndBindings(256, 256);
+        AssertReplacedTextureWasReleased(originalBlack, RuntimeField<RenderTexture>("blackTexture"));
+        AssertReplacedTextureWasReleased(originalWhite, RuntimeField<RenderTexture>("whiteTexture"));
     }
 
     [TestCase(true)]
@@ -227,9 +329,261 @@ public sealed class ItemAcquiredPopupVfxTests
         Assert.That(RuntimeField<UnityEngine.UI.RawImage>("outputImage") == null, Is.True);
     }
 
+    [Test]
+    public void PublicPrepare_InEditModeDoesNotCreateRuntimeEffects()
+    {
+        Assert.That(Application.isPlaying, Is.False);
+
+        Assert.That(effect.Prepare(), Is.False);
+
+        Assert.That(effect.IsPlaying, Is.False);
+        Assert.That(RuntimeField<GameObject>("runtimeRoot") == null, Is.True);
+        Assert.That(RuntimeField<UnityEngine.UI.RawImage>("outputImage") == null, Is.True);
+    }
+
+    [Test]
+    public void PublicWarmUp_InEditModeDoesNotCreateRuntimeEffects()
+    {
+        Assert.That(Application.isPlaying, Is.False);
+        IEnumerator warmUp = effect.WarmUp();
+
+        Assert.That(warmUp.MoveNext(), Is.False);
+
+        Assert.That(effect.IsPlaying, Is.False);
+        Assert.That(RuntimeField<GameObject>("runtimeRoot") == null, Is.True);
+        Assert.That(RuntimeField<UnityEngine.UI.RawImage>("outputImage") == null, Is.True);
+    }
+
+    [Test]
+    public void PopupWarmUp_ActiveHiddenPopupEndsHiddenWithoutVisibilityEvents()
+    {
+        Assert.That(Application.isPlaying, Is.False);
+        ItemAcquiredPopup popup = CreatePopupWarmUpFixture(out UIManager manager);
+        CanvasGroup group = popup.GetComponent<CanvasGroup>();
+        int visibilityChanges = 0;
+        popup.VisibilityChanged += (view, visible) => visibilityChanges++;
+        Assert.That(popup.PresentationState, Is.EqualTo(UIPresentationState.Hidden));
+        Assert.That(popup.IsOpen, Is.False);
+        Assert.That(popup.gameObject.activeSelf, Is.True);
+        Assert.That(group.alpha, Is.EqualTo(1f));
+        Assert.That(group.interactable, Is.True);
+        Assert.That(group.blocksRaycasts, Is.True);
+
+        CompleteCoroutine(manager.WarmUpItemAcquiredPopup());
+
+        Assert.That(popup.gameObject.activeSelf, Is.False);
+        Assert.That(group.alpha, Is.Zero);
+        Assert.That(group.interactable, Is.False);
+        Assert.That(group.blocksRaycasts, Is.False);
+        Assert.That(popup.PresentationState, Is.EqualTo(UIPresentationState.Hidden));
+        Assert.That(popup.IsOpen, Is.False);
+        Assert.That(visibilityChanges, Is.Zero);
+        Assert.That(manager.HasOpenPopup, Is.False);
+        Assert.That(effect.IsPlaying, Is.False);
+        Assert.That(RuntimeField<GameObject>("runtimeRoot") == null, Is.True);
+    }
+
+    [TestCase(UIPresentationState.Visible, 1f, true)]
+    [TestCase(UIPresentationState.Entering, 0.4f, false)]
+    public void PopupWarmUp_OpenOrEnteringPopupIsUnchanged(UIPresentationState state, float alpha, bool acceptsInput)
+    {
+        ItemAcquiredPopup popup = CreatePopupWarmUpFixture(out UIManager manager);
+        popup.Show();
+        PropertyInfo stateProperty = typeof(UIBase).GetProperty(nameof(UIBase.PresentationState));
+        Assert.That(stateProperty, Is.Not.Null);
+        stateProperty.SetValue(popup, state);
+        CanvasGroup group = popup.GetComponent<CanvasGroup>();
+        group.alpha = alpha;
+        group.interactable = acceptsInput;
+        group.blocksRaycasts = acceptsInput;
+        int visibilityChanges = 0;
+        popup.VisibilityChanged += (view, visible) => visibilityChanges++;
+
+        CompleteCoroutine(manager.WarmUpItemAcquiredPopup());
+
+        Assert.That(popup.gameObject.activeSelf, Is.True);
+        Assert.That(group.alpha, Is.EqualTo(alpha));
+        Assert.That(group.interactable, Is.EqualTo(acceptsInput));
+        Assert.That(group.blocksRaycasts, Is.EqualTo(acceptsInput));
+        Assert.That(popup.PresentationState, Is.EqualTo(state));
+        Assert.That(popup.IsOpen, Is.True);
+        Assert.That(visibilityChanges, Is.Zero);
+        Assert.That(RuntimeField<GameObject>("runtimeRoot") == null, Is.True);
+    }
+
+    private ItemAcquiredPopup CreatePopupWarmUpFixture(out UIManager manager)
+    {
+        UIPrefabCatalog catalog = UIPrefabCatalog.GetDefault();
+        Assert.That(catalog, Is.Not.Null);
+        ItemAcquiredPopup prefab = catalog.GetPrefab<ItemAcquiredPopup>();
+        Assert.That(prefab, Is.Not.Null);
+
+        GameObject managerObject = new GameObject("Inactive Popup WarmUp Manager");
+        managerObject.transform.SetParent(root.transform, false);
+        managerObject.SetActive(false);
+        manager = managerObject.AddComponent<UIManager>();
+        ManagerField("rootCanvas").SetValue(manager, root.GetComponent<Canvas>());
+        ManagerField("popupRoot").SetValue(manager, (RectTransform)root.transform);
+        ManagerField("prefabCatalog").SetValue(manager, catalog);
+
+        GameObject popupObject = new GameObject("Active Hidden ItemAcquiredPopup", typeof(RectTransform), typeof(CanvasGroup));
+        popupObject.transform.SetParent(root.transform, false);
+        popupObject.SetActive(false);
+        ItemAcquiredPopup popup = popupObject.AddComponent<ItemAcquiredPopup>();
+        ItemAcquiredPopupVfx effects = popupObject.AddComponent<ItemAcquiredPopupVfx>();
+        effect.transform.SetParent(popup.transform, false);
+        effects.Configure(effect, null);
+        SerializedObject serializedPopup = new SerializedObject(popup);
+        Assert.That(serializedPopup.FindProperty("hideOnAwake").boolValue, Is.False);
+        CanvasGroup group = popup.GetComponent<CanvasGroup>();
+        group.alpha = 1f;
+        group.interactable = true;
+        group.blocksRaycasts = true;
+        popupObject.SetActive(true);
+
+        // Resolve the actual catalog prefab through the normal cache path without requiring ResourceManager or Awake.
+        Dictionary<UIPopupBase, UIPopupBase> instances =
+            (Dictionary<UIPopupBase, UIPopupBase>)ManagerField("popupInstancesByPrefab").GetValue(manager);
+        instances.Add(prefab, popup);
+        Assert.That(manager.GetPopup<ItemAcquiredPopup>(), Is.SameAs(popup));
+        return popup;
+    }
+
+    private static FieldInfo ManagerField(string field)
+    {
+        FieldInfo target = typeof(UIManager).GetField(field,
+            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+        Assert.That(target, Is.Not.Null, field);
+        return target;
+    }
+
+    private static void CompleteCoroutine(IEnumerator coroutine)
+    {
+        Stack<IEnumerator> pending = new Stack<IEnumerator>();
+        pending.Push(coroutine);
+        int steps = 0;
+        try
+        {
+            while (pending.Count > 0)
+            {
+                Assert.That(++steps, Is.LessThan(100), "The warmup coroutine did not complete.");
+                IEnumerator current = pending.Peek();
+                if (!current.MoveNext())
+                {
+                    pending.Pop();
+                    (current as System.IDisposable)?.Dispose();
+                    continue;
+                }
+
+                if (current.Current is IEnumerator nested)
+                {
+                    pending.Push(nested);
+                }
+                else
+                {
+                    Assert.That(current.Current, Is.Null, "EditMode warmup must not await runtime operations.");
+                }
+            }
+        }
+        finally
+        {
+            while (pending.Count > 0)
+            {
+                (pending.Pop() as System.IDisposable)?.Dispose();
+            }
+        }
+    }
+
     private bool CreateResources()
     {
         return (bool)Invoke("CreateRuntimeResources");
+    }
+
+    private Object[] CaptureResourceReferences()
+    {
+        Object[] resources = new Object[resourceFields.Length];
+        for (int i = 0; i < resourceFields.Length; i++)
+        {
+            resources[i] = RuntimeField<Object>(resourceFields[i]);
+            Assert.That(resources[i] != null, Is.True, resourceFields[i]);
+        }
+
+        return resources;
+    }
+
+    private void AssertResourceReferencesUnchanged(Object[] resources)
+    {
+        for (int i = 0; i < resourceFields.Length; i++)
+        {
+            Assert.That(RuntimeField<Object>(resourceFields[i]), Is.SameAs(resources[i]), resourceFields[i]);
+        }
+    }
+
+    private void AssertResourcesReleased(Object[] resources)
+    {
+        for (int i = 0; i < resourceFields.Length; i++)
+        {
+            Assert.That(resources[i] == null, Is.True, resourceFields[i]);
+            Assert.That(RuntimeField<Object>(resourceFields[i]) == null, Is.True, resourceFields[i]);
+        }
+
+        AssertOutputCleared();
+    }
+
+    private void StartParticlesForStopTest()
+    {
+        // EditMode refuses public Play, so seed active playback before exercising Stop.
+        RuntimeField<GameObject>("runtimeRoot").SetActive(true);
+        RuntimeField<UnityEngine.UI.RawImage>("outputImage").gameObject.SetActive(true);
+        ParticleSystem system = RuntimeField<GameObject>("sourceInstance").GetComponent<ParticleSystem>();
+        system.Play(false);
+        system.Emit(4);
+        Assert.That(system.particleCount, Is.GreaterThan(0));
+        FieldInfo playing = typeof(UIParticleEffect).GetField("isPlaying",
+            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+        Assert.That(playing, Is.Not.Null);
+        playing.SetValue(effect, true);
+        Assert.That(effect.IsPlaying, Is.True);
+    }
+
+    private void AssertStopped()
+    {
+        Assert.That(effect.IsPlaying, Is.False);
+        Assert.That(RuntimeField<GameObject>("runtimeRoot").activeSelf, Is.False);
+        Assert.That(RuntimeField<UnityEngine.UI.RawImage>("outputImage").gameObject.activeSelf, Is.False);
+        ParticleSystem[] systems = RuntimeField<GameObject>("sourceInstance").GetComponentsInChildren<ParticleSystem>(true);
+        for (int i = 0; i < systems.Length; i++)
+        {
+            Assert.That(systems[i].particleCount, Is.Zero);
+            Assert.That(systems[i].isPlaying, Is.False);
+        }
+    }
+
+    private void AssertTextureDimensionsAndBindings(int width, int height)
+    {
+        RenderTexture black = RuntimeField<RenderTexture>("blackTexture");
+        RenderTexture white = RuntimeField<RenderTexture>("whiteTexture");
+        Assert.That(black, Is.Not.Null);
+        Assert.That(white, Is.Not.Null);
+        Assert.That(black.IsCreated(), Is.True);
+        Assert.That(white.IsCreated(), Is.True);
+        Assert.That(black.width, Is.EqualTo(width));
+        Assert.That(black.height, Is.EqualTo(height));
+        Assert.That(white.width, Is.EqualTo(width));
+        Assert.That(white.height, Is.EqualTo(height));
+        UnityEngine.UI.RawImage image = RuntimeField<UnityEngine.UI.RawImage>("outputImage");
+        Material material = RuntimeField<Material>("outputMaterial");
+        Assert.That(image.texture, Is.SameAs(black));
+        Assert.That(image.material, Is.SameAs(material));
+        Assert.That(material.GetTexture("_WhiteTex"), Is.SameAs(white));
+    }
+
+    private static void AssertReplacedTextureWasReleased(RenderTexture original, RenderTexture current)
+    {
+        if (!ReferenceEquals(original, current))
+        {
+            Assert.That(original == null, Is.True);
+        }
     }
 
     private void AssertOutputCleared()

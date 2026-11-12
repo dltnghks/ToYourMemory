@@ -1,0 +1,83 @@
+{
+  "status": "completed",
+  "duration": 0.34,
+  "summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "DoorPuzzleReentryTests.ClosingAfterKnobInstallation_AllowsReentryAndPreservesScrews(False)",
+      "Status": "Passed",
+      "Duration": 0.0314015,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.ClosingAfterKnobInstallation_AllowsReentryAndPreservesScrews(True)",
+      "Status": "Passed",
+      "Duration": 0.0041113,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.FreshDoor_OpensWithoutKnobAndRequiresInstallationInsidePopup",
+      "Status": "Passed",
+      "Duration": 0.0029872,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.InstalledKnob_DoesNotBypassOtherRequiredItems",
+      "Status": "Passed",
+      "Duration": 0.0039862,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.InstalledKnob_DoesNotBypassRequirementsForAnotherPopup",
+      "Status": "Passed",
+      "Duration": 0.0034719,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.InstalledKnob_SatisfiesOnlyOneRequiredKnob",
+      "Status": "Passed",
+      "Duration": 0.004125,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.ResettingProgress_AllowsEntryAndClearsInstalledKnob",
+      "Status": "Passed",
+      "Duration": 0.0039108,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.RestoredInstallation_AllowsReentryAfterJsonRoundTrip",
+      "Status": "Passed",
+      "Duration": 0.004321,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.UnrelatedPlacement_DoesNotSatisfyTheKnobRequirement(\"doorknob\",\"wrong_slot\")",
+      "Status": "Passed",
+      "Duration": 0.0041475,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.UnrelatedPlacement_DoesNotSatisfyTheKnobRequirement(\"another_piece\",\"installed\")",
+      "Status": "Passed",
+      "Duration": 0.0029531,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

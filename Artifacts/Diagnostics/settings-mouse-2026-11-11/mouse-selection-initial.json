@@ -1,0 +1,55 @@
+{
+  "status": "completed",
+  "duration": 0.6,
+  "summary": {
+    "total": 6,
+    "passed": 5,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "SettingsMouseSelectionTests.BlankRowLeftClick_OnlyShowsItsBorder",
+      "Status": "Passed",
+      "Duration": 0.192133,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsMouseSelectionTests.ChildButtonAndSlider_PointerDownShowBorderWithoutChangingValues",
+      "Status": "Passed",
+      "Duration": 0.0764028,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsMouseSelectionTests.OptionChangesPreviewImmediatelyAndTabResetCloseClearFeedback",
+      "Status": "Passed",
+      "Duration": 0.0499972,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsMouseSelectionTests.PopupAndAllOptions_AreMouseOnlyWithoutInitialFocus",
+      "Status": "Passed",
+      "Duration": 0.0421708,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsMouseSelectionTests.RightClickAndDisabledRows_DoNotChangeTheActiveBorderOrValues",
+      "Status": "Passed",
+      "Duration": 0.0591382,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SettingsMouseSelectionTests.SwitchingRows_RestoresPreviousSiblingOrderAndKeepsOneBorder",
+      "Status": "Failed",
+      "Duration": 0.0435053,
+      "Message": "  Expected: 4\r\n  But was:  3\r\n",
+      "StackTrace": "at SettingsMouseSelectionTests.SwitchingRows_RestoresPreviousSiblingOrderAndKeepsOneBorder () [0x00067] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:136\r\n"
+    }
+  ]
+}

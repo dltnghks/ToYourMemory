@@ -1,0 +1,104 @@
+{
+  "status": "completed",
+  "duration": 1.04,
+  "summary": {
+    "total": 13,
+    "passed": 12,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "MirrorWipingTests.AuthoredStainSprite_CanBeCopiedAndWipedWithoutChangingItsAsset",
+      "Status": "Passed",
+      "Duration": 0.3968296,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.CancelToolAndClosePopup_StopTheCurrentStroke",
+      "Status": "Passed",
+      "Duration": 0.0281658,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.CapturedStroke_AllowsPopupBackgroundButRejectsOtherUiAndStains",
+      "Status": "Failed",
+      "Duration": 0.0428498,
+      "Message": "System.NullReferenceException : Object reference not set to an instance of an object",
+      "StackTrace": "  at MirrorWipingTests.CapturedStroke_AllowsPopupBackgroundButRejectsOtherUiAndStains () [0x000b3] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\MirrorWipingTests.cs:175 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+    },
+    {
+      "FullName": "MirrorWipingTests.CompletedStain_FiresOnceAndPersistsWhilePartialStainResets",
+      "Status": "Passed",
+      "Duration": 0.0356635,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.DisableStain_StopsTheStrokeUntilANewPress",
+      "Status": "Passed",
+      "Duration": 0.0317962,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.LongDrag_ErasesBetweenPointerSamplesOnOverlayAndCameraCanvas(False)",
+      "Status": "Passed",
+      "Duration": 0.0323054,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.LongDrag_ErasesBetweenPointerSamplesOnOverlayAndCameraCanvas(True)",
+      "Status": "Passed",
+      "Duration": 0.0346592,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.RaycastFilter_UsesOriginalAlphaEvenAfterTheSpotIsWiped",
+      "Status": "Passed",
+      "Duration": 0.0316522,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.ReinitializePartialStain_RestoresItsOriginalPixels",
+      "Status": "Passed",
+      "Duration": 0.0298371,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.RemovingHandkerchiefFromInventory_PreventsWipingEvenIfStillSelected",
+      "Status": "Passed",
+      "Duration": 0.036288,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.RepeatedWipeOnTheSameSpot_DoesNotIncreaseCleanedFraction",
+      "Status": "Passed",
+      "Duration": 0.0384404,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.Wipe_RemovesPixelsImmediatelyWithoutChangingOriginalSpriteOrTexture",
+      "Status": "Passed",
+      "Duration": 0.0332816,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.WrongItemAndRightMouseButton_DoNotClean",
+      "Status": "Passed",
+      "Duration": 0.0289317,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

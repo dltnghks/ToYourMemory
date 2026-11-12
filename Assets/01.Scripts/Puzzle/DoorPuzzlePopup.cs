@@ -4,6 +4,8 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class DoorPuzzlePopup : PuzzlePopupBase
 {
+    public const string DoorknobPlacementId = "doorknob";
+    public const string DoorknobSlotId = "installed";
     [Header("Door Knob")]
     [SerializeField] private Image doorknobImage;
     [SerializeField] private DoorKnobInstallTarget installTarget;
@@ -15,6 +17,7 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
     private int repairedPointCount;
 
     public bool HasDoorknob => hasDoorknob;
+    internal ItemDefinition DoorknobItem => doorknobItem;
 
     protected override void Awake()
     {
@@ -28,31 +31,28 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
     {
         base.OnPuzzleInitialized(controller);
         RebuildReferences();
-
-        if (controller != null && controller.IsSolved)
-        {
-            hasDoorknob = true;
-            repairedPointCount = repairPoints.Length;
-            SetDoorknobRotation(0f);
-            SetDoorknobVisible(true);
-            installTarget?.SetInteractable(false);
-            SetRepairPointsInteractable(false);
-            return;
-        }
-
-        repairedPointCount = 0;
         ResetRepairPoints();
+        hasDoorknob = controller != null && (controller.IsSolved ||
+            controller.TryGetPlacementProgress(DoorknobPlacementId, out string slotId) && slotId == DoorknobSlotId);
+        for (int i = 0; i < repairPoints.Length; i++)
+        {
+            DoorKnobPoint point = repairPoints[i];
+            if (point != null && hasDoorknob && (controller.IsSolved || controller.IsScrewTightened(point.ProgressId)))
+            {
+                point.MarkRepaired();
+                repairedPointCount++;
+            }
+        }
+        SetDoorknobRotation(0f);
         SetDoorknobVisible(hasDoorknob);
-        installTarget?.SetInteractable(!hasDoorknob);
-        SetRepairPointsInteractable(hasDoorknob && controller != null && controller.State == PuzzleState.Available);
+        RefreshInteraction();
     }
 
     protected override void OnShow()
     {
         base.OnShow();
         SetDoorknobVisible(hasDoorknob);
-        installTarget?.SetInteractable(!hasDoorknob && Controller != null && Controller.State == PuzzleState.Available);
-        SetRepairPointsInteractable(hasDoorknob && Controller != null && Controller.State == PuzzleState.Available);
+        RefreshInteraction();
     }
 
     internal bool CanInstallDoorknob(ItemDefinition item)
@@ -72,6 +72,7 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
         }
 
         hasDoorknob = true;
+        Controller.SavePlacementProgress(DoorknobPlacementId, DoorknobSlotId);
         SetDoorknobVisible(true);
         installTarget?.SetInteractable(false);
         SetRepairPointsInteractable(true);
@@ -98,6 +99,7 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
         }
 
         point.MarkRepaired();
+        Controller.SaveScrewProgress(point.ProgressId);
         GameServices.Audio?.Play(SoundId.ToolUse);
         repairedPointCount++;
         if (repairedPointCount >= repairPoints.Length)
@@ -133,6 +135,13 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
         {
             repairPoints[i]?.SetInteractable(interactable);
         }
+    }
+
+    private void RefreshInteraction()
+    {
+        bool active = Controller != null && (Controller.State == PuzzleState.Available || Controller.State == PuzzleState.InProgress);
+        installTarget?.SetInteractable(active && !hasDoorknob);
+        SetRepairPointsInteractable(active && hasDoorknob);
     }
 
     private void ResetRepairPoints()

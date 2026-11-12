@@ -50,9 +50,9 @@ effect.Configure(prefab, compositeTemplate, scale, prewarm, resolution: 512, pad
 
 현재 저장된 팝업 프리팹은 중앙 효과와 글로우의 `effectScale`이 모두 55로 조정되어 있다. 위 표는 재적용 메뉴의 초기값이다.
 
-메뉴 `ToYourMemory > VFX > Apply Movement and Pickup Effects`로 초기 구성을 다시 적용할 수 있다. 이 메뉴는 전용 프리팹과 설정을 초기값으로 다시 저장하므로, 유지할 튜닝은 `Assets/01.Scripts/Editor/VfxSetup.cs`에도 반영한다.
+메뉴 `ToYourMemory > Setup > VFX > Apply Movement and Pickup Effects`로 초기 구성을 다시 적용할 수 있다. 이 메뉴는 전용 프리팹과 설정을 초기값으로 다시 저장하므로, 유지할 튜닝은 `Assets/01.Scripts/Editor/VfxSetup.cs`에도 반영한다.
 
-UI 효과만 다시 연결할 때는 `ToYourMemory > VFX > Apply Pickup Camera Effects` 메뉴 또는 `VfxSetup.ApplyPickupEffects()`를 사용한다. 이동 연기 설정은 건드리지 않는다.
+UI 효과만 다시 연결할 때는 `ToYourMemory > Setup > VFX > Apply Pickup Camera Effects` 메뉴 또는 `VfxSetup.ApplyPickupEffects()`를 사용한다. 이동 연기 설정은 건드리지 않는다.
 
 새 이동 오브젝트에는 MovementDustVfx와 바닥 위치의 MovementDustAnchor를 추가하고 ObjectMovementDust의 ParticleSystem을 연결한다.
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
+using DG.Tweening;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -71,9 +72,10 @@ public sealed class PuzzlePresentationGateTests
     }
 
     [Test]
-    public void CurtainCompletionAndReset_ToggleControlsAndKeepHeader()
+    public void CurtainCompletionAndReset_KeepControlsAndHeaderVisible()
     {
-        AssertControls(false);
+        Assert.That(gate.IsUnlocked, Is.False);
+        AssertControls(true);
         Assert.That(menu.transform.Find("ChapterHeader").gameObject.activeSelf, Is.True);
         Assert.That(fixture.Puzzle(CurtainId).CanOpenPuzzle(root), Is.True);
 
@@ -84,7 +86,8 @@ public sealed class PuzzlePresentationGateTests
 
         fixture.Puzzle(CurtainId).ResetProgressToAvailable();
 
-        AssertControls(false);
+        Assert.That(gate.IsUnlocked, Is.False);
+        AssertControls(true);
         Assert.That(menu.transform.Find("ChapterHeader").gameObject.activeSelf, Is.True);
     }
 
@@ -101,14 +104,48 @@ public sealed class PuzzlePresentationGateTests
     }
 
     [Test]
-    public void LockedGate_HintAndMenuRefreshCannotReactivateControls()
+    public void LockedGate_HintAndMenuRefreshKeepControlsVisible()
     {
         menu.SetHintChapter(ChapterId.Attic);
         Invoke(menu, "Start");
         Invoke(menu, "OnDisable");
         Invoke(menu, "OnEnable");
 
-        AssertControls(false);
+        AssertControls(true);
+        Assert.That(menu.transform.Find("HintChecklist").gameObject.activeSelf, Is.True);
+    }
+
+    [Test]
+    public void LockedGate_InitialChecklistCanBeClosedWhileMenuControlsStayVisible()
+    {
+        Assert.That(gate.IsUnlocked, Is.False);
+        HintChecklist view = menu.GetComponentInChildren<HintChecklist>(true);
+        Assert.That(view.gameObject.activeInHierarchy, Is.True);
+        if (!Application.isPlaying)
+        {
+            // The menu is shown after its presenter hides it during setup; simulate
+            // the child's runtime re-enable so it rebinds the tab and schedules refresh.
+            Invoke(view, "OnEnable");
+        }
+        int remaining = 12;
+        Tween refresh;
+        while ((refresh = (Tween)typeof(HintChecklist).GetField("presentationRefreshTween", PrivateInstance).GetValue(view)) != null && remaining-- > 0)
+        {
+            refresh.Complete(true);
+        }
+        Assert.That(remaining, Is.GreaterThan(0));
+        Assert.That(view.IsExpanded, Is.True);
+        AssertControls(true);
+
+        UnityEngine.UI.Button tab = (UnityEngine.UI.Button)new SerializedObject(view)
+            .FindProperty("toggleButton").objectReferenceValue;
+        Assert.That(tab.IsInteractable(), Is.True);
+        tab.onClick.Invoke();
+
+        Assert.That(view.IsExpanded, Is.False);
+        Assert.That(view.gameObject.activeInHierarchy, Is.True, "The tab must remain available for reopening.");
+        Assert.That(gate.IsUnlocked, Is.False);
+        AssertControls(true);
     }
 
     [Test]
@@ -122,11 +159,12 @@ public sealed class PuzzlePresentationGateTests
     }
 
     [Test]
-    public void OtherPuzzleCompletion_DoesNotUnlockControls()
+    public void OtherPuzzleCompletion_KeepsControlsVisible()
     {
         fixture.Puzzle("attic_repair").CompletePuzzle();
 
-        AssertControls(false);
+        Assert.That(gate.IsUnlocked, Is.False);
+        AssertControls(true);
     }
 
     [Test]
@@ -182,9 +220,10 @@ public sealed class PuzzlePresentationGateTests
         Assert.That(movable.CanForwardInteract(root), Is.True);
     }
 
-    [TestCase(5f, true)]
-    [TestCase(1f, false)]
-    public void LockedGate_CurtainExceptionStillRequiresRangeAndCollider(float distance, bool colliderEnabled)
+    [TestCase(5f, true, true)]
+    [TestCase(1f, false, false)]
+    [TestCase(5f, false, false)]
+    public void LockedGate_CurtainHighlightIgnoresDistanceButRequiresCollider(float distance, bool colliderEnabled, bool expected)
     {
         GameObject curtain = CreatePuzzleTarget(CurtainId, Vector3.right * distance);
         curtain.GetComponent<Collider>().enabled = colliderEnabled;
@@ -192,7 +231,84 @@ public sealed class PuzzlePresentationGateTests
 
         Invoke(pointer, "RefreshNearbyHighlights");
 
+        AssertHighlight(curtain.GetComponent<Renderer>(), expected);
+        if (distance > 2.5f)
+        {
+            object[] arguments = { curtain.GetComponent<PuzzleInteractable>(), 0f };
+            bool inRange = (bool)typeof(PointerInteractionController).GetMethod("IsTargetInPlayerRange", PrivateInstance)
+                .Invoke(pointer, arguments);
+            Assert.That(inRange, Is.False, "Showing the initial guide must not extend click range.");
+            Assert.That((float)arguments[1], Is.EqualTo(distance).Within(0.001f));
+        }
+    }
+
+    [Test]
+    public void CurtainGuide_DoesNotExtendOtherObjectsRangeWhenGateUnlocks()
+    {
+        GameObject curtain = CreatePuzzleTarget(CurtainId, Vector3.right * 5f);
+        GameObject movableTarget = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        movableTarget.transform.SetParent(root.transform);
+        movableTarget.transform.localPosition = Vector3.left * 5f;
+        MovableObject movable = movableTarget.AddComponent<MovableObject>();
+        Invoke(movable, "Awake");
+        RegisterHighlight(movableTarget);
+        PointerInteractionController pointer = CreatePointer();
+
+        Invoke(pointer, "RefreshNearbyHighlights");
+
+        AssertHighlight(curtain.GetComponent<Renderer>(), true);
+        AssertHighlight(movableTarget.GetComponent<Renderer>(), false);
+
+        fixture.SeedPuzzleState(CurtainId, PuzzleState.Completed);
+        Invoke(pointer, "RefreshNearbyHighlights");
+
         AssertHighlight(curtain.GetComponent<Renderer>(), false);
+        AssertHighlight(movableTarget.GetComponent<Renderer>(), false);
+        movableTarget.transform.localPosition = Vector3.left;
+        Invoke(pointer, "RefreshNearbyHighlights");
+        AssertHighlight(movableTarget.GetComponent<Renderer>(), true);
+    }
+
+    [Test]
+    public void CurtainGuide_StillHidesOutsidePlayingAndDuringDialogue()
+    {
+        GameObject curtain = CreatePuzzleTarget(CurtainId, Vector3.right * 5f);
+        PointerInteractionController pointer = CreatePointer();
+        GameObject managerObject = new GameObject("CurtainGuideTestGameManager");
+        managerObject.transform.SetParent(root.transform);
+        managerObject.SetActive(false);
+        GameManager manager = managerObject.AddComponent<GameManager>();
+        FieldInfo instance = typeof(GameManager).GetField("<Instance>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
+        FieldInfo state = typeof(GameManager).GetField("<CurrentState>k__BackingField", PrivateInstance);
+        FieldInfo currentGroup = typeof(DialogueManager).GetField("currentGroup", PrivateInstance);
+        GameManager previousManager = GameManager.Instance;
+        DialogueGroupAsset group = ScriptableObject.CreateInstance<DialogueGroupAsset>();
+        try
+        {
+            instance.SetValue(null, manager);
+            state.SetValue(manager, GameState.Cutscene);
+            Invoke(pointer, "RefreshNearbyHighlights");
+            AssertHighlight(curtain.GetComponent<Renderer>(), false);
+
+            state.SetValue(manager, GameState.Playing);
+            Invoke(pointer, "RefreshNearbyHighlights");
+            AssertHighlight(curtain.GetComponent<Renderer>(), true);
+
+            currentGroup.SetValue(fixture.Dialogue, group);
+            Invoke(pointer, "RefreshNearbyHighlights");
+            AssertHighlight(curtain.GetComponent<Renderer>(), false);
+
+            currentGroup.SetValue(fixture.Dialogue, null);
+            Invoke(pointer, "RefreshNearbyHighlights");
+            AssertHighlight(curtain.GetComponent<Renderer>(), true);
+        }
+        finally
+        {
+            currentGroup.SetValue(fixture.Dialogue, null);
+            instance.SetValue(null, previousManager);
+            Object.DestroyImmediate(group);
+            Object.DestroyImmediate(managerObject);
+        }
     }
 
     [Test]
@@ -215,6 +331,64 @@ public sealed class PuzzlePresentationGateTests
         finally
         {
             Object.DestroyImmediate(settings);
+        }
+    }
+
+    [Test]
+    public void CurtainGuide_StillRespectsInteractionLayers()
+    {
+        GameObject curtain = CreatePuzzleTarget(CurtainId, Vector3.right * 5f);
+        PointerInteractionController pointer = CreatePointer();
+        PointerInteractionSettings settings = ScriptableObject.CreateInstance<PointerInteractionSettings>();
+        try
+        {
+            SerializedObject settingsData = new SerializedObject(settings);
+            settingsData.FindProperty("interactableLayers").intValue = 1 << 1;
+            settingsData.ApplyModifiedPropertiesWithoutUndo();
+            SetReference(pointer, "settings", settings);
+
+            Invoke(pointer, "RefreshNearbyHighlights");
+            AssertHighlight(curtain.GetComponent<Renderer>(), false);
+        }
+        finally
+        {
+            Object.DestroyImmediate(settings);
+        }
+    }
+
+    [Test]
+    public void CurtainGuide_StillHidesWhilePopupIsOnTheStack()
+    {
+        GameObject curtain = CreatePuzzleTarget(CurtainId, Vector3.right * 5f);
+        PointerInteractionController pointer = CreatePointer();
+        GameObject uiObject = new GameObject("CurtainGuideTestUI", typeof(RectTransform));
+        uiObject.transform.SetParent(root.transform);
+        uiObject.SetActive(false);
+        UIManager ui = uiObject.AddComponent<UIManager>();
+        InventoryPopup popup = uiObject.AddComponent<InventoryPopup>();
+        FieldInfo service = typeof(GameServices).GetField("ui", BindingFlags.Static | BindingFlags.NonPublic);
+        object previousService = service.GetValue(null);
+        List<UIPopupBase> stack = (List<UIPopupBase>)typeof(UIManager).GetField("popupStack", PrivateInstance).GetValue(ui);
+        try
+        {
+            service.SetValue(null, ui);
+            Invoke(pointer, "RefreshNearbyHighlights");
+            AssertHighlight(curtain.GetComponent<Renderer>(), true);
+
+            stack.Add(popup);
+            Assert.That(ui.HasOpenPopup, Is.True);
+            Invoke(pointer, "RefreshNearbyHighlights");
+            AssertHighlight(curtain.GetComponent<Renderer>(), false);
+
+            stack.Clear();
+            Invoke(pointer, "RefreshNearbyHighlights");
+            AssertHighlight(curtain.GetComponent<Renderer>(), true);
+        }
+        finally
+        {
+            stack.Clear();
+            service.SetValue(null, previousService);
+            Object.DestroyImmediate(uiObject);
         }
     }
 
@@ -275,7 +449,7 @@ public sealed class PuzzlePresentationGateTests
     {
         foreach (Transform child in menu.transform)
         {
-            if (child.name != "ChapterHeader")
+            if (child.name != "ChapterHeader" && child.name != "HintChecklist")
             {
                 Assert.That(child.gameObject.activeSelf, Is.EqualTo(expected), child.name);
             }

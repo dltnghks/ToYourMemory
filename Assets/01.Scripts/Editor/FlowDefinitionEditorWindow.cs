@@ -32,7 +32,7 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
     private float zoom = 1f;
     private string filter = string.Empty;
 
-    [MenuItem("ToYourMemory/Flow/Flow Editor")]
+    [MenuItem("ToYourMemory/Content/Flow Editor", false, 130)]
     private static void OpenWindow()
     {
         FlowDefinitionEditorWindow window = GetWindow<FlowDefinitionEditorWindow>("Flow Editor");
@@ -555,6 +555,10 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
         {
             summary = GetReferenceName(first.FindPropertyRelative("flagKey"));
         }
+        else if (type == FlowConditionType.DialogueCompleted)
+        {
+            summary = "Completed " + GetReferenceName(first.FindPropertyRelative("dialogueGroup"));
+        }
 
         if (first.FindPropertyRelative("invert").boolValue)
         {
@@ -690,7 +694,9 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
                 (type == FlowConditionType.Custom &&
                  condition.FindPropertyRelative("conditionKey").objectReferenceValue == null) ||
                 (type == FlowConditionType.FlagValue &&
-                 condition.FindPropertyRelative("flagKey").objectReferenceValue == null))
+                 condition.FindPropertyRelative("flagKey").objectReferenceValue == null) ||
+                (type == FlowConditionType.DialogueCompleted &&
+                 condition.FindPropertyRelative("dialogueGroup").objectReferenceValue == null))
             {
                 warnings.Add("Condition " + (i + 1) + " has a missing reference.");
             }
@@ -826,6 +832,10 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             {
                 EditorGUILayout.PropertyField(condition.FindPropertyRelative("flagKey"), new GUIContent("Flag"));
                 EditorGUILayout.PropertyField(condition.FindPropertyRelative("flagValue"), new GUIContent("Value"));
+            }
+            else if (type == FlowConditionType.DialogueCompleted)
+            {
+                EditorGUILayout.PropertyField(condition.FindPropertyRelative("dialogueGroup"), new GUIContent("Dialogue"));
             }
 
             EditorGUILayout.PropertyField(condition.FindPropertyRelative("invert"), new GUIContent("Invert"));
@@ -979,6 +989,7 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
         condition.FindPropertyRelative("type").enumValueIndex = (int)FlowConditionType.PuzzleState;
         condition.FindPropertyRelative("puzzleDefinition").objectReferenceValue = null;
         condition.FindPropertyRelative("puzzleState").enumValueIndex = (int)PuzzleState.Completed;
+        condition.FindPropertyRelative("dialogueGroup").objectReferenceValue = null;
         condition.FindPropertyRelative("itemDefinition").objectReferenceValue = null;
         condition.FindPropertyRelative("itemQuantity").intValue = 1;
         condition.FindPropertyRelative("conditionKey").objectReferenceValue = null;

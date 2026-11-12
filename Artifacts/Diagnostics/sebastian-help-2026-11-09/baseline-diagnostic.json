@@ -1,0 +1,50 @@
+{
+  "condition": "Diagnostic invocation with the new help rule removed from the loaded asset in memory; no assets saved.",
+  "results": [
+    {
+      "name": "DoorInteraction_MissingPlacedLadderBlocksProgressRegardlessOfKnob",
+      "args": [
+        false
+      ],
+      "reproduced": true,
+      "message": "  Expected string length 19 but was 28. Strings differ at index 1.\r\n  Expected: \"문고리에 닿으려면 사다리가 필요해.\"\r\n  But was:  \"문 앞에서 인벤토리의 사다리를 사용해 설치해야 해.\"\r\n  ------------^\r\n"
+    },
+    {
+      "name": "DoorInteraction_MissingPlacedLadderBlocksProgressRegardlessOfKnob",
+      "args": [
+        true
+      ],
+      "reproduced": true,
+      "message": "  Expected string length 19 but was 28. Strings differ at index 1.\r\n  Expected: \"문고리에 닿으려면 사다리가 필요해.\"\r\n  But was:  \"문 앞에서 인벤토리의 사다리를 사용해 설치해야 해.\"\r\n  ------------^\r\n"
+    },
+    {
+      "name": "DoorInteraction_NoOwnedKnobOpensOnlyWhenLadderIsInstalled",
+      "args": [
+        false,
+        false
+      ],
+      "reproduced": true,
+      "message": "  Expected string length 19 but was 28. Strings differ at index 1.\r\n  Expected: \"문고리에 닿으려면 사다리가 필요해.\"\r\n  But was:  \"문 앞에서 인벤토리의 사다리를 사용해 설치해야 해.\"\r\n  ------------^\r\n"
+    },
+    {
+      "name": "DoorInteraction_NoOwnedKnobOpensOnlyWhenLadderIsInstalled",
+      "args": [
+        true,
+        false
+      ],
+      "reproduced": true,
+      "message": "  Expected string length 19 but was 28. Strings differ at index 1.\r\n  Expected: \"문고리에 닿으려면 사다리가 필요해.\"\r\n  But was:  \"문 앞에서 인벤토리의 사다리를 사용해 설치해야 해.\"\r\n  ------------^\r\n"
+    },
+    {
+      "name": "SceneStartToChapterClear_FollowsRealDialogueRewardsAndAlbumRules",
+      "args": [],
+      "reproduced": true,
+      "message": "  attic_musicbox cannot be opened. State=Available, dialogue=none\r\n  Expected: True\r\n  But was:  False\r\n"
+    },
+    {
+      "name": "ActionTutorial_HasOneSourceAndAConfirmationGatedFollowup",
+      "reproduced": true,
+      "message": "  The action tutorial is requested by both the introduction's line event and Flow. Keep one source so it opens once.\r\n  Expected: 1\r\n  But was:  2\r\n"
+    }
+  ]
+}

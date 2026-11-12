@@ -22,10 +22,10 @@
 | `ObjectSlide` | `CH01_SFX_Slide` | 잡은 오브젝트에 이동 요청과 실제 수평 변위가 있을 때 반복 재생. 정지·이동 종료·대화·팝업·비활성화·파괴 시 정지한다. | `MovableObject.UpdateSlideAudio`, `StopSlideAudio` |
 | `PlayerLand` | `CH01_SFX_Drop` | 착지 애니메이션 이벤트마다 한 번 재생한다. 루트 Animator가 없는 Lolo는 접지 전환으로 보완하고 계속 접지 중인 프레임의 중복을 막는다. | `ThirdPersonController.OnLand`, `GroundedCheck` |
 | `CurtainMove` | `CH01_SFX_Curtain` | 허용된 드래그로 커튼 진행도가 변할 때 반복 재생. 드래그 정지·놓기·완료·닫힘·비활성화·파괴 시 정지한다. | `CurtainPuzzlePopup.OnDrag`, `StopCurtainMovementSound` |
-| `ItemAcquired` | `CH01_SFX_Item_Get` | 인벤토리에 실제로 수량이 증가한 성공적인 획득마다 한 번 재생. 실패·수량이 늘지 않는 요청·기존 아이템 데이터 갱신은 재생하지 않는다. | `InventoryManager.AddItem` |
+| `ItemAcquired` | `CH01_SFX_Item_Get` | 실제 수량 증가 시 재생하되, 같은 획득음이 재생 중이면 추가 요청을 합쳐 중첩·재시작하지 않는다. 소리가 끝난 뒤의 새 획득은 다시 재생한다. 실패·반환·기존 아이템 데이터 갱신은 무음이며 획득 수량과 이벤트는 각각 유지한다. | `InventoryManager.AddItem`, `AudioManager.PlayIfNotPlaying` |
 | `DustClean` | `CH01_SFX_Cleaning` | 올바른 청소 도구와 먼지의 사용이 승인된 뒤 사용 애니메이션 동안 반복 재생. 성공·취소·대상 무효화·닫힘·비활성화·파괴 시 정지한다. 즉시 사용은 성공 시 한 번 재생한다. | `HeightChartDustTarget`, `PuzzleItemUseController` |
 | `PasswordChange` | `CH01_SFX_Password` | 활성 숫자 다이얼의 증가·감소마다 한 번 재생. 초기값 설정과 초기화는 무음이다. 일반 버튼 클릭음은 억제한다. | `PuzzleKeypad.Increase`, `Decrease` |
-| `BoxOpen` | `CH01_SFX_BoxOpen` | 보물상자의 정답 코드가 맞고 실제 퍼즐 완료가 성공했을 때 한 번 재생한다. | `TreasureChestPuzzlePopup.CheckAnswer` |
+| `BoxOpen` | `CH01_SFX_BoxOpen` | 보물상자의 정답 코드가 맞고 실제 퍼즐 완료가 성공했을 때 한 번 재생한다. 공통 퍼즐 완료에서는 재생하지 않는다. | `TreasureChestPuzzlePopup.CheckAnswer` |
 | `ItemPlaced` | `CH01_SFX_Item_Place` | 조각의 올바른 드롭, 문 손잡이 설치, 오르골 손잡이 연결이 성공했을 때 한 번 재생. 초기 배치·저장 복원·같은 드롭의 중복 호출은 무음이다. | `PlacementPuzzlePopup.HandleDrop`, `DoorPuzzlePopup.InstallDoorknob`, `WinderPuzzlePopup.TryConnectHandle` |
 | `GlassClean` | `CH01_SFX_Glass_Clean` | 올바른 손수건과 얼룩의 사용이 승인된 뒤 사용 애니메이션 동안 반복 재생. 청소와 동일한 종료 조건을 적용한다. 즉시 사용은 성공 시 한 번 재생한다. | `MirrorStainTarget`, `PuzzleItemUseController` |
 | `MusicBoxMiss` | `CH01_SFX_Wrong` | 판정 범위를 벗어난 오르골 입력마다 한 번 재생. 입력 없이 지나간 노트의 자동 미스는 이 소리를 재생하지 않는다. | `MusicBoxPuzzlePopup.TryHitNote` |
@@ -42,8 +42,8 @@
 
 | SoundId | 시트 키 | 발생 시점·수명 | 연결 주체 |
 | --- | --- | --- | --- |
-| `UiSliderDecrease` | `TITLE_SFX_UiButton_ScrollDown` | 사용자가 설정 슬라이더 값을 낮춘 실제 변경마다 한 번 재생. 초기화·범위 끝의 변경 없는 입력은 무음이다. | `SettingSliderOption.HandleSliderValueChanged` |
-| `UiSliderIncrease` | `TITLE_SFX_UiButton_ScrollUp` | 사용자가 설정 슬라이더 값을 높인 실제 변경마다 한 번 재생한다. | `SettingSliderOption.HandleSliderValueChanged` |
+| `UiSliderDecrease` | `TITLE_SFX_UiButton_ScrollDown` | 설정 슬라이더 값 감소 또는 가방의 아래 행 이동 시 한 번 재생. 초기화·목록 갱신·범위 끝의 변경 없는 입력은 무음이다. | `SettingSliderOption.HandleSliderValueChanged`, `ScrollRectRowSnap` |
+| `UiSliderIncrease` | `TITLE_SFX_UiButton_ScrollUp` | 설정 슬라이더 값 증가 또는 가방의 위 행 이동 시 한 번 재생한다. | `SettingSliderOption.HandleSliderValueChanged`, `ScrollRectRowSnap` |
 | `UiObjectClick` | `CH01_SFX_Object_Click` | 범위 내 유효한 월드 포인터 상호작용, 허용된 퍼즐 조각 드래그 시작, 퍼즐 인벤토리 아이템 선택마다 한 번 재생한다. | `PointerInteractionController.TryPointerInteract`, `PlacementPuzzlePopup.BeginDrag`, `PuzzleInventoryIndexItem.OnPointerClick` |
 | `UiSelect` | `TITLE_SFX_UiButton_Hover` | 활성 버튼의 호버·선택에 재생. 공통 버튼은 런타임에 연결하고 기존 타이틀 선택 경로의 중복 재생을 억제한다. | `UIButtonSound`, `UITitleScene` |
 | `UiConfirm` | `TITLE_SFX_UiButton_Click` | 일반 버튼의 유효한 클릭에 한 번 재생. 숫자 다이얼·슬라이더·대사 넘김·종이 닫기처럼 자체 소리가 있는 버튼은 공통 클릭음을 억제한다. | `UIBase`, `UIButtonSound`, 각 버튼 바인딩 |

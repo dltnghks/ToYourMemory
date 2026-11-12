@@ -1,0 +1,80 @@
+{
+  "startFrame": 2,
+  "endFrame": 17,
+  "runtime": "{\"game\":{\"language\":\"ko\",\"autoSave\":true,\"autoHint\":true,\"showProgressPath\":true,\"dialogueSpeed\":2},\"graphics\":{\"screenMode\":1,\"resolutionWidth\":1920,\"resolutionHeight\":1080,\"brightness\":1.0,\"frameRateLimit\":30,\"vSync\":true,\"qualityLevel\":0,\"shadowQuality\":2,\"particleQuality\":2},\"audio\":{\"masterVolume\":0.25,\"bgmVolume\":0.3499999940395355,\"sfxVolume\":0.44999998807907107,\"ambienceVolume\":1.0},\"control\":{\"mouseSensitivity\":0.4000000059604645,\"cameraZoomSpeed\":0.6000000238418579,\"controllerSensitivity\":1.0,\"controllerPreset\":\"default\",\"keyBindings\":[{\"actionId\":\"MoveUp\",\"keyboardBinding\":\"<Keyboard>/w\",\"controllerBinding\":\"<Gamepad>/leftStick/up\"},{\"actionId\":\"MoveDown\",\"keyboardBinding\":\"<Keyboard>/s\",\"controllerBinding\":\"<Gamepad>/leftStick/down\"},{\"actionId\":\"MoveLeft\",\"keyboardBinding\":\"<Keyboard>/a\",\"controllerBinding\":\"<Gamepad>/leftStick/left\"},{\"actionId\":\"MoveRight\",\"keyboardBinding\":\"<Keyboard>/d\",\"controllerBinding\":\"<Gamepad>/leftStick/right\"},{\"actionId\":\"Interact\",\"keyboardBinding\":\"<Mouse>/leftButton\",\"controllerBinding\":\"<Gamepad>/buttonSouth\"},{\"actionId\":\"Cancel\",\"keyboardBinding\":\"<Keyboard>/escape\",\"controllerBinding\":\"<Gamepad>/buttonEast\"}]},\"accessibility\":{\"subtitles\":true,\"fontSize\":2,\"soundEffectVisualization\":false,\"screenShake\":1.0,\"reduceFlashingEffects\":false,\"colorVision\":0}}",
+  "currentUnchanged": true,
+  "playerPrefsUnchanged": true,
+  "previewEventCount": 15,
+  "applyEventCount": 0,
+  "operations": [
+    {
+      "option": "DialogueSpeed",
+      "index": 2,
+      "display": "빠름"
+    },
+    {
+      "option": "AutoHint",
+      "value": false
+    },
+    {
+      "option": "MouseSensitivity",
+      "value": 0.4
+    },
+    {
+      "option": "CameraZoomSpeed",
+      "value": 0.6
+    },
+    {
+      "option": "ScreenMode",
+      "index": 1,
+      "display": "전체 창 모드"
+    },
+    {
+      "option": "QualityLevel",
+      "highNative": 3,
+      "lowNative": 1
+    },
+    {
+      "option": "FrameRateLimit",
+      "first": 120,
+      "second": 30,
+      "vSync": 0
+    },
+    {
+      "option": "Brightness",
+      "value": 0.4
+    },
+    {
+      "option": "Brightness",
+      "value": 1.0
+    },
+    {
+      "option": "MasterVolume",
+      "value": 0.25
+    },
+    {
+      "option": "BgmVolume",
+      "value": 0.35
+    },
+    {
+      "option": "SfxVolume",
+      "value": 0.45
+    },
+    {
+      "option": "FontSize",
+      "index": 2,
+      "display": "크게"
+    }
+  ],
+  "brightnessAlpha": 0.36,
+  "brightnessRaycastTarget": false,
+  "audio": {
+    "MasterVolume": 0.25,
+    "BgmVolume": 0.35,
+    "SfxVolume": 0.45
+  },
+  "screenModeIndex": 1,
+  "screenModeNative": "Editor guard: runtime value verified; operating-system display mode was not changed",
+  "screenshotNote": "Brightness screenshot temporarily renders the real overlay through the diagnostic camera; actual overlay mode is Screen Space Overlay.",
+  "method": "Real popup prefab and in-memory settings, actual Play frames, button callbacks and slider events, camera Canvas/RenderTexture; audio channel values only, no listening test."
+}

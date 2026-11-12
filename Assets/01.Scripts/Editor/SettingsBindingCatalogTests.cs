@@ -143,40 +143,57 @@ public sealed class SettingsBindingCatalogTests
             Vector2 mousePosition = ((RectTransform)mouse.transform).anchoredPosition;
             Vector2 qualityPosition = ((RectTransform)quality.transform).anchoredPosition;
             mouse.SetValue(0.35f);
-            UnityEngine.UI.Outline mouseOutline = mouse.transform.Find("Background").GetComponent<UnityEngine.UI.Outline>();
+            UnityEngine.UI.Image mouseBorder = mouse.transform.Find("Background/HighlightBorder").GetComponent<UnityEngine.UI.Image>();
             Assert.AreEqual(0.35f, settings.Control.MouseSensitivity);
-            Assert.IsNotNull(mouseOutline);
-            Assert.IsTrue(mouseOutline.enabled);
+            Assert.IsNotNull(mouseBorder);
+            Assert.IsTrue(mouseBorder.gameObject.activeSelf);
             Assert.AreEqual(mouse.transform.parent.childCount - 1, mouse.transform.GetSiblingIndex());
             Assert.AreEqual(mousePosition, ((RectTransform)mouse.transform).anchoredPosition);
 
+            RectTransform mouseRect = (RectTransform)mouse.transform;
+            Vector2 originalSize = mouseRect.rect.size;
+            mouseRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 600f);
+            mouseRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 110f);
+            Assert.AreEqual(new Vector2(600f, 110f), mouse.transform.Find("Background").GetComponent<RectTransform>().rect.size);
+            Assert.AreEqual(new Vector2(598f, 106f), mouseBorder.rectTransform.rect.size);
+            Assert.IsFalse(mouseBorder.fillCenter);
+            mouseRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, originalSize.x);
+            mouseRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, originalSize.y);
+
             quality.name = "QualityElement";
             quality.SelectNext();
-            UnityEngine.UI.Outline qualityOutline = quality.transform.Find("Background").GetComponent<UnityEngine.UI.Outline>();
+            UnityEngine.UI.Image qualityBorder = quality.transform.Find("Background/HighlightBorder").GetComponent<UnityEngine.UI.Image>();
             Assert.AreEqual(quality.Index, settings.Graphics.QualityLevel);
-            Assert.IsNotNull(qualityOutline);
-            Assert.IsTrue(qualityOutline.enabled);
-            Assert.IsFalse(mouseOutline.enabled);
-            Assert.AreEqual(new Color(1f, 134f / 255f, 0f, 1f), qualityOutline.effectColor);
+            Assert.IsNotNull(qualityBorder);
+            Assert.IsTrue(qualityBorder.gameObject.activeSelf);
+            Assert.IsFalse(mouseBorder.gameObject.activeSelf);
+            Assert.AreEqual(new Color(1f, 134f / 255f, 0f, 1f), qualityBorder.color);
+            Assert.AreSame(mouseBorder.sprite, qualityBorder.sprite);
+            Assert.AreEqual(UnityEngine.UI.Image.Type.Sliced, qualityBorder.type);
+            Assert.IsFalse(qualityBorder.raycastTarget);
             Assert.AreEqual(mouseSiblingIndex, mouse.transform.GetSiblingIndex());
             Assert.AreEqual(quality.transform.parent.childCount - 1, quality.transform.GetSiblingIndex());
             Assert.AreEqual(qualityPosition, ((RectTransform)quality.transform).anchoredPosition);
-            Assert.AreEqual(1, popupObject.GetComponentsInChildren<UnityEngine.UI.Outline>(true).Count(outline => outline.enabled));
+            Assert.AreEqual(1, popupObject.GetComponentsInChildren<UnityEngine.UI.Image>(true)
+                .Count(image => image.name == "HighlightBorder" && image.gameObject.activeSelf));
 
             quality.SelectNext();
             Assert.AreEqual(quality.transform.parent.childCount - 1, quality.transform.GetSiblingIndex());
             popup.HighlightOption(brightness);
             Assert.AreEqual(qualitySiblingIndex, quality.transform.GetSiblingIndex());
             Assert.AreEqual(brightness.transform.parent.childCount - 1, brightness.transform.GetSiblingIndex());
-            Assert.IsFalse(qualityOutline.enabled);
-            Assert.AreEqual(1, popupObject.GetComponentsInChildren<UnityEngine.UI.Outline>(true).Count(outline => outline.enabled));
+            Assert.IsFalse(qualityBorder.gameObject.activeSelf);
+            Assert.AreEqual(1, popupObject.GetComponentsInChildren<UnityEngine.UI.Image>(true)
+                .Count(image => image.name == "HighlightBorder" && image.gameObject.activeSelf));
 
             typeof(UISettingPopup).GetMethod("ClearKeyboardHighlight",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(popup, null);
             Assert.AreEqual(brightnessSiblingIndex, brightness.transform.GetSiblingIndex());
             Assert.AreEqual(qualitySiblingIndex, quality.transform.GetSiblingIndex());
             Assert.AreEqual(mouseSiblingIndex, mouse.transform.GetSiblingIndex());
-            Assert.AreEqual(0, popupObject.GetComponentsInChildren<UnityEngine.UI.Outline>(true).Count(outline => outline.enabled));
+            Assert.AreEqual(0, popupObject.GetComponentsInChildren<UnityEngine.UI.Image>(true)
+                .Count(image => image.name == "HighlightBorder" && image.gameObject.activeSelf));
+            Assert.IsEmpty(popupObject.GetComponentsInChildren<UnityEngine.UI.Outline>(true));
         }
         finally
         {

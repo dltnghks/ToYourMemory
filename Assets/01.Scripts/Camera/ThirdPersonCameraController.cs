@@ -1,10 +1,9 @@
-using StarterAssets;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// Read mouse orbit before locomotion; apply its target before CinemachineBrain evaluates at order 100.
+// Read mouse orbit during Update; apply its target before CinemachineBrain evaluates at order 100.
 [DefaultExecutionOrder(-50)]
 [DisallowMultipleComponent]
 public sealed class ThirdPersonCameraController : MonoBehaviour
@@ -20,6 +19,8 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     [Tooltip("Hold the right mouse button and drag to orbit. Release it to click objects with the cursor.")]
     [SerializeField] private Vector2 orbitSensitivity = new Vector2(0.12f, 0.12f);
     [SerializeField] private float initialPitch;
+    [Tooltip("Starting horizontal camera angle relative to the player's facing direction.")]
+    [SerializeField] private float initialYawOffset;
     [SerializeField] private float minimumPitch = -45f;
     [SerializeField] private float maximumPitch = 30f;
     [SerializeField] private bool invertVerticalLook;
@@ -30,7 +31,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     [SerializeField, Min(0.1f)] private float maximumDistance = 2.5f;
 
     [Header("Obstacle Avoidance")]
-    [Tooltip("Solid collision layers that the camera cannot pass through. Player and interaction triggers are ignored.")]
+    [Tooltip("Solid collision layers that the camera cannot pass through. CameraOccluder groups set to Ignore, Player and interaction triggers are ignored.")]
     [SerializeField] private LayerMask collisionLayers = 1;
     [SerializeField, Min(0.01f)] private float collisionRadius = 0.08f;
     [Tooltip("Begin pulling in before the camera reaches a wall, leaving room for a smooth transition.")]
@@ -67,6 +68,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     private float orbitPitch;
     private float orbitYaw;
     private float zoomDistance;
+    private CameraFocusPresentation focusPresentation;
 
     internal bool IsInitialized => initialized;
     // Collision avoidance can change the rendered view without steering movement.
@@ -79,6 +81,28 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     internal float CollisionReturnDamping => collisionReturnDamping;
     internal float CollisionRepositionSpeed => collisionRepositionSpeed;
     internal float CollisionRecoveryDelay => collisionRecoveryDelay;
+
+    internal Vector3 CaptureOrbit()
+    {
+        return new Vector3(orbitPitch, orbitYaw, zoomDistance);
+    }
+
+    internal void SetPresentationOrbit(Vector3 pose, bool resetCamera = false)
+    {
+        if (!initialized)
+        {
+            return;
+        }
+
+        orbitPitch = Mathf.Clamp(pose.x, minimumPitch, maximumPitch);
+        orbitYaw = Mathf.Repeat(pose.y, 360f);
+        zoomDistance = Mathf.Clamp(pose.z, minimumDistance, maximumDistance);
+        ApplyOrbitPose();
+        if (resetCamera)
+        {
+            thirdPersonCamera.PreviousStateIsValid = false;
+        }
+    }
 
     internal void GetPreferredCameraPose(out Vector3 position, out Vector3 focus)
     {
@@ -107,12 +131,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         }
 
         playerState = GetComponent<PlayerStateController>();
-        ThirdPersonController movement = GetComponent<ThirdPersonController>();
-        if (movement != null)
-        {
-            movement.LockCameraPosition = true;
-        }
-
+        focusPresentation = thirdPersonCamera.GetComponent<CameraFocusPresentation>();
         initialized = true;
     }
 
@@ -124,7 +143,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         }
 
         orbitPitch = Mathf.Clamp(initialPitch, minimumPitch, maximumPitch);
-        orbitYaw = playerRoot.eulerAngles.y;
+        orbitYaw = Mathf.Repeat(playerRoot.eulerAngles.y + initialYawOffset, 360f);
         zoomDistance = Mathf.Clamp(initialDistance, minimumDistance, maximumDistance);
         isOrbitDragging = false;
         wasReadingMouseLook = false;
@@ -180,7 +199,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         Vector2 delta = mouse.delta.ReadValue();
         SettingsManager settings = GameServices.Settings;
         float sensitivity = settings != null
-            ? Mathf.Lerp(0.1f, 1f, settings.Current.Control.MouseSensitivity)
+            ? Mathf.Lerp(0.1f, 1f, settings.Runtime.Control.MouseSensitivity)
             : 1f;
         orbitYaw = Mathf.Repeat(orbitYaw + delta.x * orbitSensitivity.x * sensitivity, 360f);
         float verticalDirection = invertVerticalLook ? 1f : -1f;
@@ -288,7 +307,11 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
             return;
         }
 
-        occlusionFader.Update(cameraTransform, orbitTarget, playerRoot, obstructionRadius,
+        Transform fadeTarget = focusPresentation != null && focusPresentation.Weight > 0f &&
+            focusPresentation.FocusTarget != null ? focusPresentation.FocusTarget : orbitTarget;
+        Transform fadeIgnoredRoot = fadeTarget != orbitTarget && focusPresentation.IgnoreRoot != null
+            ? focusPresentation.IgnoreRoot : playerRoot;
+        occlusionFader.Update(cameraTransform, fadeTarget, fadeIgnoredRoot, obstructionRadius,
             obstructionLayers, fadeAlpha, fadeSpeed, fadeReleaseDelay, Time.deltaTime);
 
         if (!CanFadePlayer(brain))
@@ -308,6 +331,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         GameManager manager = GameServices.Manager;
         DialogueManager dialogue = GameServices.Dialogue;
         return Time.timeScale > 0f && brain.ActiveVirtualCamera == thirdPersonCamera &&
+            (focusPresentation == null || focusPresentation.Weight <= 0f) &&
             (manager == null || (!manager.IsPaused && manager.CurrentState == GameState.Playing)) &&
             (ui == null || !ui.HasOpenPopup) &&
             (dialogue == null || !dialogue.IsPlaying);
@@ -340,7 +364,7 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
         }
 
         SettingsManager settings = GameServices.Settings;
-        float speed = settings != null ? settings.Current.Control.CameraZoomSpeed : 1f;
+        float speed = settings != null ? settings.Runtime.Control.CameraZoomSpeed : 1f;
         zoomDistance = Mathf.Clamp(zoomDistance - steps * Mathf.Lerp(0.05f, 0.25f, speed),
             minimumDistance, maximumDistance);
     }
@@ -349,13 +373,8 @@ public sealed class ThirdPersonCameraController : MonoBehaviour
     {
         orbitTarget.rotation = Quaternion.Euler(orbitPitch, orbitYaw, 0f);
         thirdPersonFollow.CameraDistance = zoomDistance;
-        thirdPersonFollow.AvoidObstacles.Enabled = true;
-        thirdPersonFollow.AvoidObstacles.CollisionFilter = collisionLayers;
-        thirdPersonFollow.AvoidObstacles.IgnoreTag = "Player";
-        thirdPersonFollow.AvoidObstacles.CameraRadius = collisionRadius;
-        thirdPersonFollow.AvoidObstacles.DampingIntoCollision = 0f;
-        // Distance smoothing belongs to CameraMinimumDistanceResolver.
-        thirdPersonFollow.AvoidObstacles.DampingFromCollision = 0f;
+        // The built-in solver cannot filter CameraOccluder groups. The resolver owns collision and smoothing.
+        thirdPersonFollow.AvoidObstacles.Enabled = false;
     }
 
     private bool CanReadInput()

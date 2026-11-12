@@ -12,4 +12,17 @@ public sealed class RepairPuzzleDefinition : PuzzleDefinition
     {
         return suitData != null && suitData.Matches(cardiganAnswer, necktieAnswer, pantsAnswer);
     }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    internal FabricType GetDevelopmentAnswer(string garmentId)
+    {
+        switch (garmentId)
+        {
+            case RepairedSuitFabricData.CardiganId: return cardiganAnswer;
+            case RepairedSuitFabricData.NecktieId: return necktieAnswer;
+            case RepairedSuitFabricData.PantsId: return pantsAnswer;
+            default: return FabricType.None;
+        }
+    }
+#endif
 }

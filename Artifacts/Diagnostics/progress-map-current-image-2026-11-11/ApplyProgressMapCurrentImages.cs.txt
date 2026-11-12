@@ -1,0 +1,58 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplyProgressMapCurrentImages
+{
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve user Play."); }
+        const string folder="Assets/06.UI/MainUI/Map/Current";
+        const string normal="Assets/06.UI/MainUI/Map/AfterClear/Chap_01_image.png";
+        string normalGuid=AssetDatabase.AssetPathToGUID(normal);
+        if (!AssetDatabase.IsValidFolder(folder)) { AssetDatabase.CreateFolder("Assets/06.UI/MainUI/Map","Current"); }
+        File.Copy("Temp/DriveMapImages/Chap_01_image.png",normal,true);
+        AssetDatabase.ImportAsset(normal,ImportAssetOptions.ForceUpdate);
+        TextureImporter template=AssetImporter.GetAtPath("Assets/06.UI/MainUI/Map/AfterClear/Chap_02_image.png") as TextureImporter;
+        foreach (string name in new[]{"Chap_01_Lolo_image.png","Chap_02_Lolo_image.png"})
+        {
+            string path=folder+"/"+name;
+            if (File.Exists(path)) { throw new InvalidOperationException("Preserve existing current image: "+path); }
+            File.Copy("Temp/DriveMapImages/"+name,path);
+            AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceUpdate);
+            TextureImporter importer=AssetImporter.GetAtPath(path) as TextureImporter;
+            TextureImporterSettings settings=new TextureImporterSettings();
+            template.ReadTextureSettings(settings);
+            importer.SetTextureSettings(settings);
+            importer.textureType=TextureImporterType.Sprite;
+            importer.spriteImportMode=SpriteImportMode.Single;
+            importer.SetPlatformTextureSettings(template.GetDefaultPlatformTextureSettings());
+            importer.SaveAndReimport();
+        }
+        if (AssetDatabase.AssetPathToGUID(normal)!=normalGuid) { throw new InvalidOperationException("Normal image GUID changed."); }
+        const string mapPath="Assets/Resources/UI/Popup/InGame/ProgressMapPopup.prefab";
+        GameObject root=PrefabUtility.LoadPrefabContents(mapPath);
+        List<object> connections=new List<object>();
+        try
+        {
+            SerializedObject data=new SerializedObject(root.GetComponent<ProgressMapPopup>());
+            SerializedProperty list=data.FindProperty("destinations");
+            for (int i=0;i<list.arraySize;i++)
+            {
+                SerializedProperty entry=list.GetArrayElementAtIndex(i);
+                int id=entry.FindPropertyRelative("chapterId").enumValueIndex;
+                string path=id==1||id==2?folder+"/Chap_"+id.ToString("00")+"_Lolo_image.png":null;
+                Sprite sprite=path!=null?AssetDatabase.LoadAssetAtPath<Sprite>(path):null;
+                if (path!=null && sprite==null) { throw new InvalidOperationException("Sprite import failed: "+path); }
+                entry.FindPropertyRelative("currentImage").objectReferenceValue=sprite;
+                connections.Add(new{chapter=id,currentImage=path});
+            }
+            data.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(root,mapPath);
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+        return new{normalGuid,connections};
+    }
+}

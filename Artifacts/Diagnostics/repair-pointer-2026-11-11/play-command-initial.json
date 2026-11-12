@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "command": "command run_script",
+  "data": {
+    "command": "run_script",
+    "parameters": {
+      "file": "Temp/VerifyRepairPointer.cs",
+      "entry": "VerifyRepairPointer.Main",
+      "timeout_ms": "30000"
+    },
+    "result": {
+      "diagnostics": [],
+      "compileMs": 1203,
+      "executeMs": 386,
+      "assemblyName": "PipelineRunScript_VerifyRepairPointer_288a27a26cb84e3082184c0091125100",
+      "success": false,
+      "error": "Runtime Error",
+      "errorDetails": "InvalidOperationException: Blocking UI did not suppress sewing center.\n  at VerifyRepairPointer.Main () [0x00da0] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Temp\\VerifyRepairPointer.cs:141 \r\n  at VerifyRepairPointer.Main () [0x015b4] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Temp\\VerifyRepairPointer.cs:200 \r\n  at Unity.Pipeline.Editor.Commands.Scripts.RunScriptCommand.RunEphemeral (System.String file, System.String entry, Newtonsoft.Json.Linq.JArray args, System.String[] references, System.String[] defines, System.Boolean pdb, System.Boolean dryRun, System.Int32 timeoutMs, System.Diagnostics.Stopwatch total) [0x00492] in .\\Library\\PackageCache\\com.unity.pipeline@9bb4172c603c\\Editor\\Commands\\Scripts\\RunScriptCommand.cs:252 "
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

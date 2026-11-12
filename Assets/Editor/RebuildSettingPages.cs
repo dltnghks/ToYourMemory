@@ -12,7 +12,7 @@ public static class RebuildSettingPages
     private const string RowSprite01Path = "Assets/06.UI/MainUI/Setting/Element/GUI_UI_SettingList_01.png";
     private const string RowSprite02Path = "Assets/06.UI/MainUI/Setting/Element/GUI_UI_SettingList_02.png";
 
-    [MenuItem("Tools/ToYourMemory/Rebuild Setting Pages")]
+    [MenuItem("ToYourMemory/Setup/UI/Rebuild Setting Pages", false, 640)]
     public static void Rebuild()
     {
         GameObject selectPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(SelectElementPath);

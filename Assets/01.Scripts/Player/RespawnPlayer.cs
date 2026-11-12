@@ -1,51 +1,33 @@
 using UnityEngine;
-using Unity.Cinemachine;
 
 namespace StarterAssets
 {
     [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(ThirdPersonController))]
     public class RespawnPlayer : MonoBehaviour
     {
         [Tooltip("The Y position threshold at which the player will respawn.")]
-        public float yThreshold = -5f; 
+        public float yThreshold = -5f;
 
-        private Vector3 _startingPosition;
-
-        private Quaternion _startingRotation;
-
-        private CharacterController _characterController;
-
-        public CinemachineCamera vCam;
-
-        private ThirdPersonController _thirdPersonController;
         [SerializeField] private SoundId respawnSoundId = SoundId.PlayerRespawn;
-        [SerializeField] private bool resetCameraOnRespawn;
 
+        private Vector3 startingPosition;
+        private CharacterController characterController;
+        private ThirdPersonController movement;
+
+        private void Awake()
+        {
+            characterController = GetComponent<CharacterController>();
+            movement = GetComponent<ThirdPersonController>();
+        }
 
         private void Start()
-{
-    // Save the starting position and rotation
-    _startingPosition = transform.position;
-    _startingRotation = transform.rotation;
-
-    // Get the CharacterController reference
-    _characterController = GetComponent<CharacterController>();
-    if (_characterController == null)
-    {
-        Debug.LogError("CharacterController component is required for RespawnPlayer script!");
-    }
-
-    // Get ThirdPersonController reference
-    _thirdPersonController = GetComponent<ThirdPersonController>();
-    if (_thirdPersonController == null)
-    {
-        Debug.LogError("ThirdPersonController component is required for RespawnPlayer!");
-    }
-}
+        {
+            startingPosition = transform.position;
+        }
 
         private void Update()
         {
-            // Check if the player's Y position has fallen below the threshold
             if (transform.position.y < yThreshold)
             {
                 Respawn();
@@ -53,42 +35,15 @@ namespace StarterAssets
         }
 
         private void Respawn()
-{
-    // Disable the CharacterController so we can manually adjust position
-    if (_characterController != null)
-    {
-        _characterController.enabled = false; // Disable to reset position/rotation correctly
-    }
-
-    // Reset the player's position and rotation
-    transform.position = _startingPosition;
-    transform.rotation = Quaternion.Euler(0f, 90f, 0f); // Reset player Y rotation to 90 degrees
-
-    // Reset the CharacterController's vertical velocity to ensure the robot doesn't keep falling
-    if (_characterController != null)
-    {
-        _characterController.enabled = true; // Enable it back after resetting position
-        ResetVerticalVelocity();
-    }
-
-    if (resetCameraOnRespawn && _thirdPersonController != null)
-    {
-        _thirdPersonController.ResetCameraRotation(90f);
-    }
-
-    AudioManager audioManager = GameServices.Audio;
-    if (respawnSoundId != SoundId.None && audioManager != null)
-    {
-        audioManager.PlayAt(respawnSoundId, transform.position);
-    }
-
-}
-
-        private void ResetVerticalVelocity()
         {
-            if (_thirdPersonController != null)
+            characterController.enabled = false;
+            transform.SetPositionAndRotation(startingPosition, Quaternion.Euler(0f, 90f, 0f));
+            characterController.enabled = true;
+            movement.ResetVerticalVelocity();
+
+            if (respawnSoundId != SoundId.None)
             {
-                _thirdPersonController.ResetVerticalVelocity();
+                GameServices.Audio?.PlayAt(respawnSoundId, transform.position);
             }
         }
     }

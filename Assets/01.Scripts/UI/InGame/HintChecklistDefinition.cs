@@ -5,10 +5,12 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "ToYourMemory/UI/Hint Checklist", fileName = "HintChecklistDefinition")]
 public sealed class HintChecklistDefinition : ScriptableObject
 {
+    [SerializeField] private string checklistId;
     [SerializeField] private ChapterId chapterId;
     [SerializeField] private List<HintChecklistPage> pages = new List<HintChecklistPage>();
 
     public ChapterId ChapterId => chapterId;
+    public string ChecklistId => checklistId;
     public IReadOnlyList<HintChecklistPage> Pages => pages;
 
     public int GetPresentedPageIndex(FlowProgressManager flow)
@@ -84,6 +86,7 @@ public enum HintChecklistConditionType
 [Serializable]
 public sealed class HintChecklistEntry
 {
+    [SerializeField] private string entryId;
     [SerializeField] private string text;
     [SerializeField] private HintChecklistConditionType conditionType;
     [SerializeField] private PuzzleDefinition puzzle;
@@ -92,6 +95,7 @@ public sealed class HintChecklistEntry
     [SerializeField] private string milestoneId;
 
     public string Text => text;
+    public string EntryId => entryId;
 
     public bool IsCompleted(PuzzleProgressManager puzzles, FlowProgressManager flow, InventoryManager inventory)
     {

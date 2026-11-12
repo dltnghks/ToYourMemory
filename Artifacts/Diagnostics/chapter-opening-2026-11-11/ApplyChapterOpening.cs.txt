@@ -1,0 +1,33 @@
+using System;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplyChapterOpening
+{
+    public static object Main()
+    {
+        if(EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve user Play."); }
+        const string path="Assets/04.Prefabs/Chapter01/CH01_Player.prefab";
+        GameObject root=PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            LoloAnimationController animation=root.GetComponentInChildren<LoloAnimationController>(true);
+            ThirdPersonCameraController camera=root.GetComponentInChildren<ThirdPersonCameraController>(true);
+            if(animation==null || camera==null) { throw new InvalidOperationException("Opening player references missing."); }
+            ChapterOpeningPresentation opening=camera.GetComponent<ChapterOpeningPresentation>();
+            if(opening==null) { opening=camera.gameObject.AddComponent<ChapterOpeningPresentation>(); }
+            SerializedObject settings=new SerializedObject(opening);
+            settings.FindProperty("animationController").objectReferenceValue=animation;
+            settings.FindProperty("cameraController").objectReferenceValue=camera;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(root,path);
+            object result=new { path, animation=animation.name, camera=camera.name, rootPosition=root.transform.position.ToString(), renderers=root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(r=>new { r.name,size=r.bounds.size.ToString() }).ToArray() };
+            File.WriteAllText("Artifacts/Diagnostics/chapter-opening-2026-11-11/apply.json",JsonConvert.SerializeObject(result,Formatting.Indented));
+            return result;
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+    }
+}

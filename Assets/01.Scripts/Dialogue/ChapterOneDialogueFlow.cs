@@ -14,6 +14,8 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
     [SerializeField] private ItemDefinition doorknobItem;
     [SerializeField] private FlowConditionKey repairSuitCorrectCondition;
     [SerializeField] private FlowConditionKey repairSuitIncorrectCondition;
+    [SerializeField] private FlowConditionKey ladderTopCondition;
+    [SerializeField] private ChapterOneLadderPlacement ladderPlacement;
     [SerializeField] private FlowActionKey showSebastianAction;
     [SerializeField] private FlowActionKey unlockPuzzlesAction;
     [SerializeField] private FlowActionKey resetRepairAction;
@@ -64,7 +66,8 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
 
         InventoryManager inventory = GameServices.Inventory;
         hasReceivedDoorknob = inventory != null &&
-            doorknobItem != null && inventory.HasItem(doorknobItem);
+            doorknobItem != null && (inventory.HasItem(doorknobItem) ||
+                (GameServices.FlowProgress != null && GameServices.FlowProgress.WasItemAcquired(doorknobItem)));
 
         PuzzleController curtainPuzzle = FindPuzzle(curtainPuzzleDefinition);
         if (curtainPuzzle != null &&
@@ -104,6 +107,11 @@ public sealed class ChapterOneDialogueFlow : MonoBehaviour, IFlowExtension
         if (conditionKey == repairSuitIncorrectCondition)
         {
             return !IsRepairSuitCorrect();
+        }
+
+        if (conditionKey == ladderTopCondition)
+        {
+            return ladderPlacement != null && ladderPlacement.IsPlayerOnTop;
         }
 
         Debug.LogWarning("[ChapterOneDialogueFlow] Unknown flow condition: " + conditionKey.name, this);

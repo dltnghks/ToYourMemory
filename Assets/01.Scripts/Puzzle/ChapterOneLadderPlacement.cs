@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [DisallowMultipleComponent]
 public sealed class ChapterOneLadderPlacement : MonoBehaviour
@@ -37,6 +38,64 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
                 progress.TryGetPlacement(PlacementProgressId, PlacementPieceId, out string slotId) &&
                 slotId == PlacementSlotId;
         }
+    }
+
+    public bool IsPlayerOnTop
+    {
+        get
+        {
+            ResolvePlayerTransform();
+            return IsStandingOnTop(playerTransform != null ? playerTransform.gameObject : null);
+        }
+    }
+
+    public bool IsStandingOnTop(GameObject actor)
+    {
+        if (!isActiveAndEnabled || !IsPuzzleCompleted || !IsPlaced ||
+            completeLadder == null || !completeLadder.activeInHierarchy ||
+            actor == null || !actor.activeInHierarchy || actor.scene != gameObject.scene)
+        {
+            return false;
+        }
+
+        CharacterController character = actor.GetComponent<CharacterController>();
+        if (character == null || !character.enabled || !character.isGrounded)
+        {
+            return false;
+        }
+
+        Collider[] surfaces = completeLadder.GetComponentsInChildren<Collider>();
+        float top = float.NegativeInfinity;
+        for (int i = 0; i < surfaces.Length; i++)
+        {
+            if (surfaces[i].enabled && !surfaces[i].isTrigger)
+            {
+                top = Mathf.Max(top, surfaces[i].bounds.max.y);
+            }
+        }
+
+        Vector3 scale = character.transform.lossyScale;
+        float radius = character.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+        float lift = Mathf.Max(0.01f, radius * 0.5f);
+        Bounds bounds = character.bounds;
+        Vector3 origin = new Vector3(bounds.center.x, bounds.min.y + lift, bounds.center.z);
+        float distance = lift + Mathf.Max(0.001f, character.skinWidth) + radius * 0.1f;
+        float minimumNormalY = Mathf.Cos(character.slopeLimit * Mathf.Deg2Rad);
+        PhysicsScene physics = gameObject.scene.GetPhysicsScene();
+        for (int i = 0; i < 9; i++)
+        {
+            float angle = i * Mathf.PI * 0.25f;
+            Vector3 offset = i == 8 ? Vector3.zero : new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius * 0.55f;
+            if (physics.Raycast(origin + offset, Vector3.down, out RaycastHit hit, distance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                hit.collider.transform.IsChildOf(completeLadder.transform) &&
+                hit.normal.y >= minimumNormalY && hit.point.y >= top - 0.01f)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void OnEnable()
@@ -138,6 +197,14 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
             return false;
         }
 
+        ResolvePlayerTransform();
+        float range = Mathf.Max(0f, placementRange);
+        return playerTransform != null &&
+            (playerTransform.position - placementAnchor.position).sqrMagnitude <= range * range;
+    }
+
+    private void ResolvePlayerTransform()
+    {
         if (playerTransform == null || !playerTransform.gameObject.activeInHierarchy || playerTransform.gameObject.scene != gameObject.scene)
         {
             playerTransform = null;
@@ -151,9 +218,5 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
                 }
             }
         }
-
-        float range = Mathf.Max(0f, placementRange);
-        return playerTransform != null &&
-            (playerTransform.position - placementAnchor.position).sqrMagnitude <= range * range;
     }
 }

@@ -5,6 +5,13 @@ using UnityEngine.EventSystems;
 [DisallowMultipleComponent]
 public class PlacementPuzzlePopup : PuzzlePopupBase
 {
+    protected enum PlacementDropResult
+    {
+        Accepted,
+        FreePlaced,
+        Returned
+    }
+
     [Header("Placement Puzzle")]
     [SerializeField] protected RectTransform dragRoot;
     [SerializeField] protected PlacementPuzzlePiece[] pieces;
@@ -25,6 +32,9 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     private PlacementPuzzlePiece activePiece;
     private PlacementPuzzleSlot activeOriginSlot;
     private PuzzleItemUseController itemUseController;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private PlacementPuzzleDevelopmentControls developmentControls;
+#endif
 
     private bool IsObjectDragBlocked
     {
@@ -51,6 +61,9 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         bool showCompletedLayout = ShowCompletedPlacementLayout && controller != null &&
             controller.IsSolved;
         ResetLayout(showCompletedLayout);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        developmentControls = PlacementPuzzleDevelopmentControls.Attach(this, TitleText);
+#endif
     }
 
     protected override void OnShow()
@@ -63,16 +76,24 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         }
 
         PrioritizeUnplacedPieces();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        developmentControls?.ResetForPuzzle();
+#endif
     }
 
     protected override void OnHide()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        developmentControls?.ResetForPuzzle();
+#endif
+        StopPlacementFeedback();
         CancelActiveDrag();
         base.OnHide();
     }
 
-    private void OnDisable()
+    protected virtual void OnDisable()
     {
+        StopPlacementFeedback();
         CancelActiveDrag();
     }
 
@@ -86,6 +107,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
     public virtual void ResetPuzzle()
     {
+        PlaytestLog.Record(PlaytestEventNames.PuzzleReset, this);
         Controller?.ClearPlacementProgress();
         ResetLayout(false);
     }
@@ -93,11 +115,14 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     internal bool BeginDrag(PlacementPuzzlePiece piece, PointerEventData eventData)
     {
         if (piece == null || Controller == null || Controller.State != PuzzleState.InProgress ||
-            IsObjectDragBlocked || activePiece != null || !CanPlacePiece(piece))
+            IsObjectDragBlocked || activePiece != null || !CanDragPiece(piece))
         {
+            PlaytestLog.Record(PlaytestEventNames.PlacementDrag, this, result: PlaytestResults.Rejected, targetId: piece != null ? piece.PlacementId : null,
+                reason: IsObjectDragBlocked ? PlaytestReasons.SelectedItemBlocksDrag : PlaytestReasons.StateOrPlacementOrder);
             return false;
         }
 
+        piece.StopPlacementFeedback();
         activePiece = piece;
         GameServices.Audio?.Play(SoundId.UiObjectClick);
         activeOriginSlot = piece.CurrentSlot;
@@ -152,11 +177,13 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             return;
         }
 
-        if (piece != activePiece)
+        if (piece == null || piece != activePiece)
         {
             return;
         }
 
+        Vector3 releasePosition = piece.RectTransform.position;
+        PlacementDropResult result = PlacementDropResult.Accepted;
         if (piece.CurrentSlot == null)
         {
             TryHandleOverlappingDrop(piece, eventData);
@@ -164,32 +191,39 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
         if (piece.CurrentSlot == null)
         {
-            HandleUnacceptedDrop(piece, eventData);
+            PlaytestLog.Record(PlaytestEventNames.PlacementDrop, this, result: PlaytestResults.Unaccepted, targetId: piece.PlacementId, reason: PlaytestReasons.NoAcceptedSlot);
+            result = HandleUnacceptedDrop(piece, eventData);
         }
 
         activePiece = null;
         activeOriginSlot = null;
         SetSlotRaycasts(false);
+        OnDropResolved(piece, result, releasePosition);
         TryComplete();
     }
 
-    protected virtual void HandleUnacceptedDrop(PlacementPuzzlePiece piece, PointerEventData eventData)
+    protected virtual PlacementDropResult HandleUnacceptedDrop(PlacementPuzzlePiece piece, PointerEventData eventData)
     {
         if (IsOutsideBoard(eventData))
         {
             piece.RestoreDragOrigin();
             RestoreOriginSlot(piece);
-            return;
+            return PlacementDropResult.Returned;
         }
 
         if (restoreOnWrongDrop)
         {
             piece.RestoreDragOrigin();
             RestoreOriginSlot(piece);
-            return;
+            return PlacementDropResult.Returned;
         }
 
         piece.RestoreDragRotation();
+        return PlacementDropResult.FreePlaced;
+    }
+
+    protected virtual void OnDropResolved(PlacementPuzzlePiece piece, PlacementDropResult result, Vector3 releasePosition)
+    {
     }
 
     protected virtual bool IsOutsideBoard(PointerEventData eventData)
@@ -236,7 +270,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         }
 
         if (slot == null || piece == null || piece != activePiece || Controller == null ||
-            Controller.State != PuzzleState.InProgress || !CanPlacePiece(piece))
+            Controller.State != PuzzleState.InProgress || !CanPlacePiece(piece, slot))
         {
             return;
         }
@@ -245,6 +279,8 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         bool canUseSlot = slot.CurrentPiece == null || slot.CurrentPiece == piece || allowReplacement;
         if (!isCorrectSlot || !canUseSlot)
         {
+            PlaytestLog.Record(PlaytestEventNames.PlacementDrop, this, result: PlaytestResults.Rejected, targetId: piece.PlacementId,
+                value: slot.AcceptedPlacementId, reason: !isCorrectSlot ? PlaytestReasons.IncompatibleSlot : PlaytestReasons.OccupiedSlot);
             return;
         }
 
@@ -260,6 +296,11 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
             return;
         }
 
+        SnapPieceToSlot(piece, slot);
+    }
+
+    private void SnapPieceToSlot(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
         ClearPieceSlot(piece);
         pieceSlots[piece] = slot;
         piece.SetCurrentSlot(slot);
@@ -267,16 +308,219 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         piece.SnapTo(slot);
         OnPieceSnapped(piece, slot);
         Controller?.SavePlacementProgress(piece.PlacementId, slot.AcceptedPlacementId);
+        PlaytestLog.Record(PlaytestEventNames.PlacementDrop, this, result: PlaytestResults.Accepted, targetId: piece.PlacementId, value: slot.AcceptedPlacementId);
         GameServices.Audio?.Play(SoundId.ItemPlaced);
     }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    public bool CanClearForDevelopment => IsOpen && isActiveAndEnabled && Controller != null &&
+        (Controller.State == PuzzleState.InProgress || Controller.State == PuzzleState.Solved ||
+         Controller.State == PuzzleState.Completed && PuzzleRewardGrantor.HasRewards(Controller.Definition));
+
+    public bool ClearForDevelopment()
+    {
+        if (!CanClearForDevelopment)
+        {
+            return false;
+        }
+
+        PuzzleController controller = Controller;
+        PuzzleState previousState = controller.State;
+        PlaytestLog.Record(PlaytestEventNames.DevelopmentClear, this, result: PlaytestResults.Requested, puzzleId: controller.PuzzleId);
+        CancelActiveDrag();
+        itemUseController?.CancelUse();
+        AutoPlaceForDevelopment();
+        if (this != null && controller.State == PuzzleState.InProgress && AreDevelopmentPlacementsComplete())
+        {
+            CompleteDevelopmentStages();
+        }
+
+        if (this != null && controller.IsSolved)
+        {
+            EnableDevelopmentPickup();
+            foreach (PuzzleItemPickup pickup in GetComponentsInChildren<PuzzleItemPickup>(true))
+            {
+                if (this != null && pickup != null && pickup.isActiveAndEnabled)
+                {
+                    pickup.OnPointerClick(null);
+                }
+            }
+
+            if (this != null && controller.State == PuzzleState.Completed && controller.Definition != null &&
+                (!controller.Definition.AutoGrantRewardsOnComplete || previousState == PuzzleState.Completed) &&
+                PuzzleRewardGrantor.HasRewards(controller.Definition))
+            {
+                ClaimReward();
+            }
+        }
+
+        bool cleared = controller.State == PuzzleState.Completed || controller.State == PuzzleState.Rewarded;
+        PlaytestLog.Record(PlaytestEventNames.DevelopmentClear, this, result: cleared ? PlaytestResults.Completed : PlaytestResults.Incomplete, puzzleId: controller.PuzzleId);
+        return cleared;
+    }
+
+    protected virtual void CompleteDevelopmentStages()
+    {
+        OnPlacementCompleted();
+    }
+
+    private bool AreDevelopmentPlacementsComplete()
+    {
+        bool hasRequiredPiece = false;
+        for (int i = 0; i < pieces.Length; i++)
+        {
+            PlacementPuzzlePiece piece = pieces[i];
+            if (piece == null || !piece.RequiredForCompletion)
+            {
+                continue;
+            }
+
+            hasRequiredPiece = true;
+            if (piece.CurrentSlot == null || !IsDevelopmentPlacementMatch(piece, piece.CurrentSlot))
+            {
+                return false;
+            }
+        }
+
+        return hasRequiredPiece;
+    }
+
+    public bool CanAutoPlaceForDevelopment
+    {
+        get
+        {
+            if (!IsOpen || !isActiveAndEnabled || Controller == null || Controller.State != PuzzleState.InProgress)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                PlacementPuzzlePiece piece = pieces[i];
+                if (piece != null && piece.RequiredForCompletion &&
+                    (piece.CurrentSlot == null || !IsDevelopmentPlacementMatch(piece, piece.CurrentSlot)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    public bool AutoPlaceForDevelopment()
+    {
+        if (!CanAutoPlaceForDevelopment)
+        {
+            return false;
+        }
+
+        CancelActiveDrag();
+        itemUseController?.CancelUse();
+        for (int i = 0; i < pieces.Length; i++)
+        {
+            PlacementPuzzlePiece piece = pieces[i];
+            if (piece == null || !piece.RequiredForCompletion || piece.CurrentSlot == null ||
+                IsDevelopmentPlacementMatch(piece, piece.CurrentSlot))
+            {
+                continue;
+            }
+
+            PlacementPuzzleSlot previousSlot = piece.CurrentSlot;
+            OnDevelopmentPieceMoved(piece, previousSlot);
+            ClearPieceSlot(piece);
+            OnPieceUnsnapped(piece, previousSlot);
+            Controller.RemovePlacementProgress(piece.PlacementId);
+            piece.RestoreInitialLayout();
+        }
+
+        bool placedAny = false;
+        bool placedThisPass;
+        // Later passes handle dependencies even when pieces are ordered screws, brackets, boards.
+        do
+        {
+            placedThisPass = false;
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                PlacementPuzzlePiece piece = pieces[i];
+                if (piece == null || !piece.RequiredForCompletion || piece.CurrentSlot != null || !CanPlacePiece(piece))
+                {
+                    continue;
+                }
+
+                PlacementPuzzleSlot slot = FindDevelopmentSlot(piece);
+                if (slot == null)
+                {
+                    continue;
+                }
+
+                SnapPieceToSlot(piece, slot);
+                piece.SetRaycastsBlocked(false);
+                placedThisPass = true;
+                placedAny = true;
+            }
+        }
+        while (placedThisPass);
+
+        SetSlotRaycasts(false);
+        PrioritizeUnplacedPieces();
+        if (placedAny)
+        {
+            TryComplete();
+        }
+
+        return placedAny;
+    }
+
+    protected virtual bool IsDevelopmentPlacementMatch(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
+        return IsCompatible(piece, slot);
+    }
+
+    protected virtual void OnDevelopmentPieceMoved(PlacementPuzzlePiece piece, PlacementPuzzleSlot previousSlot)
+    {
+    }
+
+    private PlacementPuzzleSlot FindDevelopmentSlot(PlacementPuzzlePiece piece)
+    {
+        PlacementPuzzleSlot compatibleSlot = null;
+        for (int i = 0; i < slots.Length; i++)
+        {
+            PlacementPuzzleSlot slot = slots[i];
+            if (slot == null || slot.CurrentPiece != null || !IsDevelopmentPlacementMatch(piece, slot) || !CanPlacePiece(piece, slot))
+            {
+                continue;
+            }
+
+            if (string.Equals(piece.PlacementId, slot.AcceptedPlacementId, System.StringComparison.Ordinal))
+            {
+                return slot;
+            }
+
+            compatibleSlot = compatibleSlot != null ? compatibleSlot : slot;
+        }
+
+        return compatibleSlot;
+    }
+#endif
 
     protected virtual void OnPieceSnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
     {
     }
 
+    protected virtual bool CanDragPiece(PlacementPuzzlePiece piece)
+    {
+        return CanPlacePiece(piece);
+    }
+
     protected virtual bool CanPlacePiece(PlacementPuzzlePiece piece)
     {
         return true;
+    }
+
+    protected virtual bool CanPlacePiece(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
+        return CanPlacePiece(piece);
     }
 
     protected virtual void OnPieceUnsnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
@@ -301,6 +545,11 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
             PlacementPuzzlePiece piece = initialPlacement.Piece;
             PlacementPuzzleSlot slot = initialPlacement.Slot;
+            if (piece.CurrentSlot != null || Controller != null && Controller.TryGetPlacementProgress(piece.PlacementId, out _))
+            {
+                continue;
+            }
+
             if (!IsCompatible(piece, slot) || slot.CurrentPiece != null)
             {
                 Debug.LogWarning($"Initial placement '{piece.name}' does not match slot '{slot.name}'.", this);
@@ -329,6 +578,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     private void ResetLayout(bool showCompletedLayout)
     {
         RebuildReferences();
+        StopPlacementFeedback();
         CancelActiveDrag();
         SetSlotRaycasts(false);
         pieceSlots.Clear();
@@ -388,6 +638,22 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         }
 
         PrioritizeUnplacedPieces();
+    }
+
+    private void StopPlacementFeedback()
+    {
+        if (pieces == null)
+        {
+            return;
+        }
+
+        foreach (PlacementPuzzlePiece piece in pieces)
+        {
+            if (piece != null)
+            {
+                piece.StopPlacementFeedback();
+            }
+        }
     }
 
     private void CancelActiveDrag()

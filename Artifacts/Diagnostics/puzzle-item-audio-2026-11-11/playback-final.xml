@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="12" result="Passed" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 09:18:29Z" end-time="2026-11-11 09:18:30Z" duration="0.7066765">
+  <test-suite type="TestSuite" id="1000" name="ToYourMemory" fullname="ToYourMemory" runstate="Runnable" testcasecount="860" result="Passed" start-time="2026-11-11 09:18:29Z" end-time="2026-11-11 09:18:30Z" duration="0.706677" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2039" name="Assembly-CSharp-Editor.dll" fullname="P:/Unity/ToYourMemory/ToYourMemory/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="860" result="Passed" start-time="2026-11-11 09:18:30Z" end-time="2026-11-11 09:18:30Z" duration="0.543035" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33748" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1042" name="AudioManagerPlaybackTests" fullname="AudioManagerPlaybackTests" classname="AudioManagerPlaybackTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-11-11 09:18:30Z" end-time="2026-11-11 09:18:30Z" duration="0.514152" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1048" name="ClipFade_MultipliesGainAndDoesNotChangeMixerUserVolume" fullname="AudioManagerPlaybackTests.ClipFade_MultipliesGainAndDoesNotChangeMixerUserVolume" methodname="ClipFade_MultipliesGainAndDoesNotChangeMixerUserVolume" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="554570967" result="Passed" start-time="2026-11-11 09:17:14Z" end-time="2026-11-11 09:17:20Z" duration="5.868681" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1046" name="CustomLoop_RepeatsSelectedRangeAndLateDisposeDoesNotStopReuse" fullname="AudioManagerPlaybackTests.CustomLoop_RepeatsSelectedRangeAndLateDisposeDoesNotStopReuse" methodname="CustomLoop_RepeatsSelectedRangeAndLateDisposeDoesNotStopReuse" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="343030060" result="Passed" start-time="2026-11-11 09:17:20Z" end-time="2026-11-11 09:17:27Z" duration="6.977367" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1043" name="InventoryAcquisitions_CoalesceSoundWithoutDroppingItemsOrEvents" fullname="AudioManagerPlaybackTests.InventoryAcquisitions_CoalesceSoundWithoutDroppingItemsOrEvents" methodname="InventoryAcquisitions_CoalesceSoundWithoutDroppingItemsOrEvents" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="883949034" result="Passed" start-time="2026-11-11 09:17:27Z" end-time="2026-11-11 09:17:33Z" duration="6.755473" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1054" name="LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio" fullname="AudioManagerPlaybackTests.LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio" classname="AudioManagerPlaybackTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-11 09:17:45Z" end-time="2026-11-11 09:17:45Z" duration="0.498459" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1052" name="LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio(Ui,False)" fullname="AudioManagerPlaybackTests.LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio(Ui,False)" methodname="LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="2133311142" result="Passed" start-time="2026-11-11 09:17:33Z" end-time="2026-11-11 09:17:39Z" duration="5.775936" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1053" name="LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio(Sfx,True)" fullname="AudioManagerPlaybackTests.LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio(Sfx,True)" methodname="LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="76206423" result="Passed" start-time="2026-11-11 09:17:39Z" end-time="2026-11-11 09:17:45Z" duration="5.760632" asserts="0">
+            <properties />
+          </test-case>
+        </test-suite>
+        <test-case id="1050" name="ManagerDisable_StopsAllOwnedPlaybackAndReleasesSource" fullname="AudioManagerPlaybackTests.ManagerDisable_StopsAllOwnedPlaybackAndReleasesSource" methodname="ManagerDisable_StopsAllOwnedPlaybackAndReleasesSource" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="309794598" result="Passed" start-time="2026-11-11 09:17:45Z" end-time="2026-11-11 09:17:51Z" duration="5.817320" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1047" name="NativeListenerPause_PreservesPositionAndPoolReservation" fullname="AudioManagerPlaybackTests.NativeListenerPause_PreservesPositionAndPoolReservation" methodname="NativeListenerPause_PreservesPositionAndPoolReservation" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="1066970337" result="Passed" start-time="2026-11-11 09:17:51Z" end-time="2026-11-11 09:17:58Z" duration="6.698878" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1044" name="NonOverlappingOneShot_PreservesPauseAndReleasesOnDisable" fullname="AudioManagerPlaybackTests.NonOverlappingOneShot_PreservesPauseAndReleasesOnDisable" methodname="NonOverlappingOneShot_PreservesPauseAndReleasesOnDisable" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="1900601192" result="Passed" start-time="2026-11-11 09:17:58Z" end-time="2026-11-11 09:18:04Z" duration="6.612032" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1045" name="OneShot_SeeksAndStopsAtSelectedEndWithPitchApplied" fullname="AudioManagerPlaybackTests.OneShot_SeeksAndStopsAtSelectedEndWithPitchApplied" methodname="OneShot_SeeksAndStopsAtSelectedEndWithPitchApplied" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="1434811368" result="Passed" start-time="2026-11-11 09:18:04Z" end-time="2026-11-11 09:18:11Z" duration="6.731964" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1049" name="PersistentChannels_UseSelectedRangeAndStopWithoutLeakingPlayback" fullname="AudioManagerPlaybackTests.PersistentChannels_UseSelectedRangeAndStopWithoutLeakingPlayback" methodname="PersistentChannels_UseSelectedRangeAndStopWithoutLeakingPlayback" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="139375136" result="Passed" start-time="2026-11-11 09:18:11Z" end-time="2026-11-11 09:18:18Z" duration="7.221347" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1055" name="PoolReuse_ResetsUiListenerPauseExceptionForWorldAudio" fullname="AudioManagerPlaybackTests.PoolReuse_ResetsUiListenerPauseExceptionForWorldAudio" methodname="PoolReuse_ResetsUiListenerPauseExceptionForWorldAudio" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="1061423089" result="Passed" start-time="2026-11-11 09:18:18Z" end-time="2026-11-11 09:18:24Z" duration="5.873680" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1051" name="RawClipAndMissingDefinitionLookup_KeepFullClipDefaults" fullname="AudioManagerPlaybackTests.RawClipAndMissingDefinitionLookup_KeepFullClipDefaults" methodname="RawClipAndMissingDefinitionLookup_KeepFullClipDefaults" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="965473762" result="Passed" start-time="2026-11-11 09:18:24Z" end-time="2026-11-11 09:18:30Z" duration="5.981838" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/leeso/AppData/LocalLow/새로고침F5/ToYourMemory\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

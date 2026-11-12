@@ -1,0 +1,69 @@
+{
+  "status": "completed",
+  "duration": 0.42,
+  "summary": {
+    "total": 8,
+    "passed": 0,
+    "failed": 8,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "UITitleSceneTests.BusySave_UsesDisabledNavigationUntilOperationCompleted",
+      "Status": "Failed",
+      "Duration": 0.1710825,
+      "Message": "SetUp : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem <b>Selected:</b>\r\n\r\n\r\nNo module\r\n'. Use UnityEngine.TestTools.LogAssert.Expect\r\nTearDown : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem '. Use UnityEngine.TestTools.LogAssert.Expect",
+      "StackTrace": "UnityEngine.EventSystems.EventSystem:set_current (UnityEngine.EventSystems.EventSystem)\r\nUITitleSceneTests:TearDown () (at Assets/01.Scripts/Editor/UITitleSceneTests.cs:105)\r\nSystem.Reflection.MethodBase:Invoke (object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object)\r\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\r\n\r\n"
+    },
+    {
+      "FullName": "UITitleSceneTests.ForcedDisabledSelection_ReturnsToStartWithoutShowingLoadIcon",
+      "Status": "Failed",
+      "Duration": 0.0061154,
+      "Message": "SetUp : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem <b>Selected:</b>\r\n\r\n\r\nNo module\r\n'. Use UnityEngine.TestTools.LogAssert.Expect\r\nTearDown : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem '. Use UnityEngine.TestTools.LogAssert.Expect",
+      "StackTrace": "UnityEngine.EventSystems.EventSystem:set_current (UnityEngine.EventSystems.EventSystem)\r\nUITitleSceneTests:TearDown () (at Assets/01.Scripts/Editor/UITitleSceneTests.cs:105)\r\nSystem.Reflection.MethodBase:Invoke (object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object)\r\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\r\n\r\n"
+    },
+    {
+      "FullName": "UITitleSceneTests.NoSave_DisablesLoadAndSkipsItForKeyboardAndHover",
+      "Status": "Failed",
+      "Duration": 0.0050623,
+      "Message": "SetUp : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem <b>Selected:</b>\r\n\r\n\r\nNo module\r\n'. Use UnityEngine.TestTools.LogAssert.Expect\r\nTearDown : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem '. Use UnityEngine.TestTools.LogAssert.Expect",
+      "StackTrace": "UnityEngine.EventSystems.EventSystem:set_current (UnityEngine.EventSystems.EventSystem)\r\nUITitleSceneTests:TearDown () (at Assets/01.Scripts/Editor/UITitleSceneTests.cs:105)\r\nSystem.Reflection.MethodBase:Invoke (object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object)\r\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\r\n\r\n"
+    },
+    {
+      "FullName": "UITitleSceneTests.NoSave_PointerSubmitAndDirectClickCannotLoad",
+      "Status": "Failed",
+      "Duration": 0.0046799,
+      "Message": "SetUp : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem <b>Selected:</b>\r\n\r\n\r\nNo module\r\n'. Use UnityEngine.TestTools.LogAssert.Expect\r\nTearDown : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem '. Use UnityEngine.TestTools.LogAssert.Expect",
+      "StackTrace": "UnityEngine.EventSystems.EventSystem:set_current (UnityEngine.EventSystems.EventSystem)\r\nUITitleSceneTests:TearDown () (at Assets/01.Scripts/Editor/UITitleSceneTests.cs:105)\r\nSystem.Reflection.MethodBase:Invoke (object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object)\r\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\r\n\r\n"
+    },
+    {
+      "FullName": "UITitleSceneTests.PopupSelection_IsPreservedWhenLoadAvailabilityChanges",
+      "Status": "Failed",
+      "Duration": 0.0047367,
+      "Message": "SetUp : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem <b>Selected:</b>\r\n\r\n\r\nNo module\r\n'. Use UnityEngine.TestTools.LogAssert.Expect\r\nTearDown : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem '. Use UnityEngine.TestTools.LogAssert.Expect",
+      "StackTrace": "UnityEngine.EventSystems.EventSystem:set_current (UnityEngine.EventSystems.EventSystem)\r\nUITitleSceneTests:TearDown () (at Assets/01.Scripts/Editor/UITitleSceneTests.cs:105)\r\nSystem.Reflection.MethodBase:Invoke (object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object)\r\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\r\n\r\n"
+    },
+    {
+      "FullName": "UITitleSceneTests.SelectedLoadBecomesUnavailable_ImmediatelyReturnsToStart",
+      "Status": "Failed",
+      "Duration": 0.005129,
+      "Message": "SetUp : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem <b>Selected:</b>\r\n\r\n\r\nNo module\r\n'. Use UnityEngine.TestTools.LogAssert.Expect\r\nTearDown : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem '. Use UnityEngine.TestTools.LogAssert.Expect",
+      "StackTrace": "UnityEngine.EventSystems.EventSystem:set_current (UnityEngine.EventSystems.EventSystem)\r\nUITitleSceneTests:TearDown () (at Assets/01.Scripts/Editor/UITitleSceneTests.cs:105)\r\nSystem.Reflection.MethodBase:Invoke (object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object)\r\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\r\n\r\n"
+    },
+    {
+      "FullName": "UITitleSceneTests.StaleEnabledLoad_DoesNotLoadWhileBusyOrAfterSaveDisappears",
+      "Status": "Failed",
+      "Duration": 0.0054593,
+      "Message": "SetUp : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem <b>Selected:</b>\r\n\r\n\r\nNo module\r\n'. Use UnityEngine.TestTools.LogAssert.Expect\r\nTearDown : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem '. Use UnityEngine.TestTools.LogAssert.Expect",
+      "StackTrace": "UnityEngine.EventSystems.EventSystem:set_current (UnityEngine.EventSystems.EventSystem)\r\nUITitleSceneTests:TearDown () (at Assets/01.Scripts/Editor/UITitleSceneTests.cs:105)\r\nSystem.Reflection.MethodBase:Invoke (object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object)\r\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\r\n\r\n"
+    },
+    {
+      "FullName": "UITitleSceneTests.ValidSave_RestoresLoadNavigationAndText",
+      "Status": "Failed",
+      "Duration": 0.0054096,
+      "Message": "SetUp : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem <b>Selected:</b>\r\n\r\n\r\nNo module\r\n'. Use UnityEngine.TestTools.LogAssert.Expect\r\nTearDown : Unhandled log message: '[Error] Failed setting EventSystem.current to unknown EventSystem '. Use UnityEngine.TestTools.LogAssert.Expect",
+      "StackTrace": "UnityEngine.EventSystems.EventSystem:set_current (UnityEngine.EventSystems.EventSystem)\r\nUITitleSceneTests:TearDown () (at Assets/01.Scripts/Editor/UITitleSceneTests.cs:105)\r\nSystem.Reflection.MethodBase:Invoke (object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\r\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object)\r\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\r\n\r\n"
+    }
+  ]
+}

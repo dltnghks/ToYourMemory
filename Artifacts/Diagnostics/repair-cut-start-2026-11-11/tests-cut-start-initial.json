@@ -1,0 +1,76 @@
+{
+  "status": "completed",
+  "duration": 0.94,
+  "summary": {
+    "total": 9,
+    "passed": 4,
+    "failed": 5,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "RepairCutStartTests.BoardPressDraggedOntoLine_BeginsCutting",
+      "Status": "Passed",
+      "Duration": 0.4172571,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairCutStartTests.DisabledPopup_ClearsHeldCutAndDoesNotRestoreItOnReenable",
+      "Status": "Failed",
+      "Duration": 0.0383525,
+      "Message": "  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at RepairCutStartTests.DisabledPopup_ClearsHeldCutAndDoesNotRestoreItOnReenable () [0x0001f] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterOneTests\\RepairCutStartTests.cs:212\r\n"
+    },
+    {
+      "FullName": "RepairCutStartTests.ExpandedStartMargin_WaitsForLineAndReleasingThereDoesNotRecordCut",
+      "Status": "Failed",
+      "Duration": 0.0609069,
+      "Message": "  The start tolerance must exceed the tracing tolerance.\r\n  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at RepairCutStartTests.ExpandedStartMargin_WaitsForLineAndReleasingThereDoesNotRecordCut () [0x0004f] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterOneTests\\RepairCutStartTests.cs:92\r\n"
+    },
+    {
+      "FullName": "RepairCutStartTests.PressOnOtherUi_DoesNotArmCutEvenWhenDraggedOntoLine",
+      "Status": "Passed",
+      "Duration": 0.0308032,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairCutStartTests.PressOutsideLineOnGarment_DoesNotFailAndCanEnterLineWhileHeld",
+      "Status": "Failed",
+      "Duration": 0.0303682,
+      "Message": "  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at RepairCutStartTests.PressOutsideLineOnGarment_DoesNotFailAndCanEnterLineWhileHeld () [0x00098] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterOneTests\\RepairCutStartTests.cs:73\r\n"
+    },
+    {
+      "FullName": "RepairCutStartTests.SelectionChangedDuringCut_CancelsItAndRequiresNewPress",
+      "Status": "Failed",
+      "Duration": 0.0311927,
+      "Message": "  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at RepairCutStartTests.SelectionChangedDuringCut_CancelsItAndRequiresNewPress () [0x0001f] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterOneTests\\RepairCutStartTests.cs:194\r\n"
+    },
+    {
+      "FullName": "RepairCutStartTests.TopmostBlocker_PreventsAcquiringGarmentUntilItIsUncovered",
+      "Status": "Passed",
+      "Duration": 0.0346459,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "RepairCutStartTests.TracingDeviation_FailsAndCannotRestartUntilTheNextPress",
+      "Status": "Failed",
+      "Duration": 0.033457,
+      "Message": "  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at RepairCutStartTests.TracingDeviation_FailsAndCannotRestartUntilTheNextPress () [0x0001f] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterOneTests\\RepairCutStartTests.cs:118\r\n"
+    },
+    {
+      "FullName": "RepairCutStartTests.WrongToolAndRightButton_CannotStartCutting",
+      "Status": "Passed",
+      "Duration": 0.033942,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

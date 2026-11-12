@@ -54,16 +54,38 @@ public sealed class ChapterOneProgressionTests
         fixture.CompletePuzzle("attic_ladder");
         Assert.That(fixture.Inventory.HasItem(LadderItem), Is.True, "Completing the ladder must grant the required ladder item.");
         fixture.PlaceLadder();
+        fixture.StandOnLadder();
         fixture.ClickPuzzle("attic_door");
-        fixture.FinishDialogue("ch01.room.door");
-        Assert.That(fixture.Album.IsAcquired(fixture.Rule("ch01.album.card.sebastian").SuccessActions.Single().AlbumEntry), Is.False);
-        fixture.ConfirmTutorial("CH01_Tutorial_Inventory");
-        Assert.That(fixture.Album.IsAcquired(fixture.Rule("ch01.album.card.sebastian").SuccessActions.Single().AlbumEntry), Is.True);
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        Assert.That(fixture.Tutorial.PendingTutorial, Is.Null);
         fixture.CompletePuzzle("attic_door");
 
         Assert.That(fixture.SceneFlow.IsChapterCompleted(ChapterId.Attic), Is.True);
         Assert.That(fixture.ChapterCompletedCount, Is.EqualTo(1));
         AssertMemoryAcquired("ch01.album.photo.bed");
+    }
+
+    [Test]
+    public void UnlockedTreasureChest_ClutterOpensAndReopensWithoutDoorknob()
+    {
+        fixture.SeedPuzzleState("attic_curtains", PuzzleState.Completed);
+        fixture.SeedPuzzleState("attic_treasurechest", PuzzleState.Completed);
+        fixture.SeedPuzzleState("attic_clutter", PuzzleState.Available);
+        PuzzleController clutter = fixture.Puzzle("attic_clutter");
+        Assert.That(fixture.Inventory.HasItem(fixture.Doorknob), Is.False);
+
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            Assert.That(clutter.CanOpenPuzzle(fixture.Sebastian), Is.True,
+                "Unlocking the chest must allow sorting before the later doorknob reward.");
+            Assert.That(clutter.OpenPuzzle(fixture.Sebastian), Is.True);
+            Assert.That(clutter.IsPuzzleOpen, Is.True);
+            Assert.That(clutter.State, Is.EqualTo(PuzzleState.InProgress));
+            Assert.That(fixture.BlockedMessages, Is.Empty);
+
+            clutter.ClosePuzzle();
+            Assert.That(clutter.IsPuzzleOpen, Is.False);
+        }
     }
 
     [Test]
@@ -75,6 +97,10 @@ public sealed class ChapterOneProgressionTests
         AlbumEntryDefinition lolo = fixture.Rule("ch01.album.card.lolo").SuccessActions.Single().AlbumEntry;
         Assert.That(fixture.Album.IsAcquired(lolo), Is.False);
 
+        fixture.ConfirmTutorial("CH01_Tutorial_Move");
+
+        Assert.That(fixture.Tutorial.PendingPage.name, Is.EqualTo("CH01_Tutorial_Rotation"));
+        Assert.That(fixture.Album.IsAcquired(lolo), Is.False);
         fixture.ConfirmTutorial("CH01_Tutorial_Move");
 
         Assert.That(fixture.Album.IsAcquired(lolo), Is.True);
@@ -268,28 +294,22 @@ public sealed class ChapterOneProgressionTests
         AssertMemoryAcquired(ruleId);
     }
 
-    [TestCase(false, true, true)]
-    [TestCase(true, false, true)]
-    [TestCase(true, true, false)]
-    public void DoorInteraction_MissingAnyPrerequisiteBlocksProgress(bool repairCompleted, bool hasDoorknob, bool hasLadder)
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DoorInteraction_MissingPlacedLadderBlocksProgressRegardlessOfKnob(bool hasDoorknob)
     {
         PrepareLightRoom();
-        fixture.SeedPuzzleState("attic_repair", repairCompleted ? PuzzleState.Completed : PuzzleState.Available);
+        fixture.SeedPuzzleState("attic_repair", PuzzleState.Available);
         if (hasDoorknob)
         {
-            fixture.Inventory.AddItem(DoorItem("attic_doorknob"));
+            fixture.Inventory.AddItem(fixture.Doorknob);
         }
-        if (hasLadder)
-        {
-            fixture.Inventory.AddItem(LadderItem);
-            fixture.PlaceLadder();
-        }
-
         FlowRule door = fixture.Rule("ch01.door.introduction");
         FlowCheckResult result = fixture.Flow.TryCheckInteraction(door.Trigger.ObjectDefinition, FlowInteractionType.OpenPuzzle, null, null);
 
         Assert.That(result, Is.EqualTo(FlowCheckResult.Blocked));
         Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        Assert.That(fixture.BlockedMessages.Last(), Is.EqualTo("문 앞에서 인벤토리의 사다리를 사용해 설치해야 해."));
         Assert.That(fixture.SceneFlow.IsChapterCompleted(ChapterId.Attic), Is.False);
     }
 
@@ -298,16 +318,14 @@ public sealed class ChapterOneProgressionTests
     {
         PrepareLightRoom();
         fixture.SeedPuzzleState("attic_repair", PuzzleState.Completed);
-        fixture.Inventory.AddItem(DoorItem("attic_doorknob"));
+        fixture.Inventory.AddItem(fixture.Doorknob);
         fixture.Inventory.AddItem(LadderItem);
         fixture.PlaceLadder();
+        fixture.StandOnLadder();
         fixture.Puzzle("attic_door").SetAvailable();
         fixture.ClickPuzzle("attic_door");
-        fixture.FinishDialogue("ch01.room.door");
-        AlbumEntryDefinition sebastianCard = fixture.Rule("ch01.album.card.sebastian").SuccessActions.Single().AlbumEntry;
-        Assert.That(fixture.Album.IsAcquired(sebastianCard), Is.False);
-        fixture.ConfirmTutorial("CH01_Tutorial_Inventory");
-        Assert.That(fixture.Album.IsAcquired(sebastianCard), Is.True);
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        Assert.That(fixture.Tutorial.PendingTutorial, Is.Null);
 
         fixture.CompletePuzzle("attic_door");
         fixture.SceneFlow.CompleteChapter(ChapterId.Attic);
@@ -337,6 +355,7 @@ public sealed class ChapterOneProgressionTests
         Assert.That(fixture.Sebastian.activeSelf, Is.True);
         fixture.FinishDialogue(fixture.Rule("ch01.scene.dark").SuccessActions.Single().DialogueGroup.GroupId);
         fixture.ConfirmTutorial("CH01_Tutorial_Move");
+        fixture.ConfirmTutorial("CH01_Tutorial_Move");
     }
 
     private void PrepareLightRoom()
@@ -357,18 +376,23 @@ public sealed class ChapterOneProgressionTests
         fixture.ClickPuzzle("attic_door");
 
         Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False);
+        fixture.FinishDialogue("ch01.room.door");
+        fixture.ConfirmTutorial("CH01_Tutorial_Inventory");
+        Assert.That(fixture.FlowProgress.WasExecuted(fixture.Flow.Definition, "ch01.door.introduction"), Is.True);
+
+        fixture.ClickPuzzle("attic_door");
+
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False);
         Assert.That(fixture.Dialogue.IsPlaying, Is.False);
-        Assert.That(fixture.FlowProgress.WasExecuted(fixture.Flow.Definition, "ch01.door.introduction"), Is.False);
+        Assert.That(fixture.BlockedMessages.Last(), Is.EqualTo("문 앞에서 인벤토리의 사다리를 사용해 설치해야 해."));
 
         fixture.PlaceLadder();
+        fixture.StandOnLadder();
         fixture.ClickPuzzle("attic_door");
 
         Assert.That(fixture.Inventory.HasItem(LadderItem), Is.False);
-        Assert.That(fixture.Dialogue.CurrentGroup, Is.Not.Null, "The installed ladder must unlock the door after its item is consumed.");
-        Assert.That(fixture.Dialogue.CurrentGroup.GroupId, Is.EqualTo("ch01.room.door"));
-        fixture.FinishDialogue("ch01.room.door");
-        fixture.ConfirmTutorial("CH01_Tutorial_Inventory");
-        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        Assert.That(fixture.Tutorial.PendingTutorial, Is.Null);
         Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.True);
     }
 
@@ -388,6 +412,109 @@ public sealed class ChapterOneProgressionTests
         Assert.That(fixture.Dialogue.IsPlaying, Is.False);
     }
 
+    [Test]
+    public void DoorInteraction_RequiresThePlayerToRemainOnTheLadderTop()
+    {
+        fixture.SeedPuzzleState("attic_curtains", PuzzleState.Completed);
+        fixture.Puzzle("attic_door").SetAvailable();
+        fixture.PlaceLadder();
+        fixture.FlowProgress.MarkExecuted(fixture.Flow.Definition, "ch01.door.introduction");
+
+        fixture.StandOnFloor();
+        Assert.That(fixture.LadderPlacement.IsPlayerOnTop, Is.False);
+        Assert.That(fixture.CanClickPuzzle("attic_door"), Is.True);
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False);
+        Assert.That(fixture.BlockedMessages, Is.Empty, "The climb gate must not add a new message.");
+
+        fixture.StandOnLowerRung();
+        Assert.That(fixture.LadderPlacement.IsPlayerOnTop, Is.False, "A lower rung cannot reach the doorknob.");
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False);
+
+        fixture.StandOnOtherSupport();
+        Assert.That(fixture.LadderPlacement.IsPlayerOnTop, Is.False, "Equal height on another object is not ladder support.");
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False);
+
+        fixture.StandOnLadder();
+        Assert.That(fixture.LadderPlacement.IsPlayerOnTop, Is.True);
+        fixture.JumpFromSupport();
+        Assert.That(fixture.LadderPlacement.IsPlayerOnTop, Is.False, "An airborne player is not standing on the ladder.");
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False);
+
+        fixture.StandOnLadder();
+        Assert.That(fixture.LadderPlacement.IsPlayerOnTop, Is.True);
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.True);
+        fixture.Puzzle("attic_door").ClosePuzzle();
+        if (fixture.Dialogue.IsPlaying)
+        {
+            fixture.FinishDialogue("ch01.room.door_miss");
+        }
+
+        fixture.StandOnFloor();
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False, "Leaving the ladder must immediately block re-entry.");
+        Assert.That(fixture.BlockedMessages, Is.Empty, "The climb gate must not add a new message.");
+        Assert.That(fixture.Inventory.GetQuantity(LadderItem), Is.Zero);
+    }
+
+    [Test]
+    public void DoorInteraction_RestoredLadderStillRequiresCurrentTopSupport()
+    {
+        fixture.SeedPuzzleState("attic_curtains", PuzzleState.Completed);
+        fixture.Puzzle("attic_door").SetAvailable();
+        fixture.PlaceLadder();
+        fixture.StandOnLadder();
+        fixture.FlowProgress.MarkExecuted(fixture.Flow.Definition, "ch01.door.introduction");
+        GameSaveData saved = new GameSaveData { puzzles = fixture.PuzzleProgress.CaptureState() };
+        fixture.FlowProgress.CaptureState(saved);
+        string json = JsonUtility.ToJson(saved);
+
+        fixture.StandOnFloor();
+        fixture.PuzzleProgress.ClearAll();
+        fixture.FlowProgress.ClearAll();
+        fixture.LadderPlacement.RefreshState();
+        GameSaveData restored = JsonUtility.FromJson<GameSaveData>(json);
+        SaveAssetCatalog catalog = ScriptableObject.CreateInstance<SaveAssetCatalog>();
+        try
+        {
+            SerializedObject settings = new SerializedObject(catalog);
+            SerializedProperty flows = settings.FindProperty("flows");
+            flows.arraySize = 1;
+            flows.GetArrayElementAtIndex(0).objectReferenceValue = fixture.Flow.Definition;
+            SerializedProperty flags = settings.FindProperty("flags");
+            flags.arraySize = 1;
+            flags.GetArrayElementAtIndex(0).objectReferenceValue = ChapterOneFlowTestFixture.ReadReference(fixture.LadderPlacement, "ladderPlacedFlag");
+            SerializedProperty items = settings.FindProperty("items");
+            items.arraySize = 1;
+            items.GetArrayElementAtIndex(0).objectReferenceValue = LadderItem;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            fixture.PuzzleProgress.RestoreState(restored.puzzles);
+            fixture.FlowProgress.RestoreState(restored, catalog);
+        }
+        finally
+        {
+            Object.DestroyImmediate(catalog);
+        }
+
+        fixture.LadderPlacement.RefreshState();
+        Assert.That(fixture.LadderPlacement.IsPlaced, Is.True);
+        Assert.That(fixture.FlowProgress.WasExecuted(fixture.Flow.Definition, "ch01.door.introduction"), Is.True);
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False);
+        Assert.That(fixture.BlockedMessages, Is.Empty, "The climb gate must not add a new message.");
+        fixture.StandOnLadder();
+        Assert.That(fixture.LadderPlacement.IsPlayerOnTop, Is.True);
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.True);
+        Assert.That(fixture.Inventory.GetQuantity(LadderItem), Is.Zero);
+    }
+
     private void AssertSebastianAttire(bool formal)
     {
         Assert.That(fixture.SebastianCasualAttire.activeSelf, Is.EqualTo(!formal));
@@ -396,12 +523,180 @@ public sealed class ChapterOneProgressionTests
 
     private ItemDefinition LadderItem => ChapterOneFlowTestFixture.ReadReference(fixture.LadderPlacement, "ladderItem") as ItemDefinition;
 
-    private ItemDefinition DoorItem(string name)
+    [TestCase(false, false)]
+    [TestCase(false, true)]
+    [TestCase(true, false)]
+    [TestCase(true, true)]
+    public void DoorInteraction_NoOwnedKnobOpensOnlyWhenLadderIsInstalled(bool repairCompleted, bool ladderPlaced)
     {
-        ItemDefinition item = fixture.Rule("ch01.door.introduction").Conditions
-            .Where(c => c.Type == FlowConditionType.ItemOwned).Select(c => c.ItemDefinition).SingleOrDefault(i => i != null && i.name == name);
-        Assert.That(item, Is.Not.Null, "Missing door prerequisite: " + name);
-        return item;
+        fixture.SeedPuzzleState("attic_curtains", PuzzleState.Completed);
+        fixture.Puzzle("attic_door").SetAvailable();
+        fixture.SeedPuzzleState("attic_repair", repairCompleted ? PuzzleState.Completed : PuzzleState.Available);
+        if (ladderPlaced)
+        {
+            fixture.PlaceLadder();
+            fixture.StandOnLadder();
+        }
+
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            Assert.That(fixture.CanClickPuzzle("attic_door"), Is.True, "An absent knob must not disable the click target.");
+            fixture.ClickPuzzle("attic_door");
+
+            Assert.That(fixture.Inventory.HasItem(fixture.Doorknob), Is.False);
+            Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.EqualTo(ladderPlaced));
+            Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+            Assert.That(fixture.Tutorial.PendingTutorial, Is.Null);
+            if (ladderPlaced)
+            {
+                Assert.That(fixture.BlockedMessages, Is.Empty);
+                fixture.Puzzle("attic_door").ClosePuzzle();
+                if (fixture.Dialogue.IsPlaying)
+                {
+                    fixture.FinishDialogue("ch01.room.door_miss");
+                }
+            }
+            else
+            {
+                Assert.That(fixture.BlockedMessages.Count, Is.EqualTo(attempt + 1));
+                Assert.That(fixture.BlockedMessages.Last(), Is.EqualTo("문 앞에서 인벤토리의 사다리를 사용해 설치해야 해."));
+            }
+            Assert.That(fixture.FlowProgress.WasExecuted(fixture.Flow.Definition, "ch01.door.introduction"), Is.False);
+        }
+    }
+
+    [TestCase(false, false)]
+    [TestCase(false, true)]
+    [TestCase(true, false)]
+    [TestCase(true, true)]
+    public void DoorTutorial_OwnedLadderShowsOnceRegardlessOfKnobAndRepair(bool repairCompleted, bool hasDoorknob)
+    {
+        fixture.SeedPuzzleState("attic_curtains", PuzzleState.Completed);
+        fixture.Puzzle("attic_door").SetAvailable();
+        fixture.SeedPuzzleState("attic_repair", repairCompleted ? PuzzleState.Completed : PuzzleState.Available);
+        fixture.Inventory.AddItem(LadderItem);
+        if (hasDoorknob)
+        {
+            fixture.Inventory.AddItem(fixture.Doorknob);
+        }
+
+        fixture.ClickPuzzle("attic_door");
+
+        fixture.FinishDialogue("ch01.room.door");
+        fixture.ConfirmTutorial("CH01_Tutorial_Inventory");
+        Assert.That(fixture.FlowProgress.WasExecuted(fixture.Flow.Definition, "ch01.door.introduction"), Is.True);
+
+        fixture.ClickPuzzle("attic_door");
+
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False, "The owned ladder must be installed before entry.");
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        Assert.That(fixture.Tutorial.PendingTutorial, Is.Null);
+        Assert.That(fixture.BlockedMessages.Last(), Is.EqualTo("문 앞에서 인벤토리의 사다리를 사용해 설치해야 해."));
+        Assert.That(fixture.Tutorial.Requests.Count, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void DoorInteraction_PastKnobAcquisitionDoesNotGateEntry()
+    {
+        fixture.SeedPuzzleState("attic_curtains", PuzzleState.Completed);
+        fixture.SeedPuzzleState("attic_repair", PuzzleState.Completed);
+        fixture.Puzzle("attic_door").SetAvailable();
+        fixture.PlaceLadder();
+        fixture.StandOnLadder();
+        fixture.Inventory.AddItem(fixture.Doorknob);
+        fixture.Inventory.UseItem(fixture.Doorknob);
+
+        fixture.ClickPuzzle("attic_door");
+
+        Assert.That(fixture.FlowProgress.WasItemAcquired(fixture.Doorknob), Is.True);
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.True);
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        Assert.That(fixture.Tutorial.PendingTutorial, Is.Null);
+        Assert.That(fixture.BlockedMessages, Is.Empty);
+    }
+
+    [Test]
+    public void DoorTutorial_LadderOnlyGuidesInstallationThenDoorOpensWithoutKnob()
+    {
+        fixture.SeedPuzzleState("attic_curtains", PuzzleState.Completed);
+        fixture.Puzzle("attic_door").SetAvailable();
+        fixture.Inventory.AddItem(LadderItem);
+
+        fixture.ClickPuzzle("attic_door");
+        fixture.FinishDialogue("ch01.room.door");
+        fixture.ConfirmTutorial("CH01_Tutorial_Inventory");
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.BlockedMessages.Last(), Is.EqualTo("문 앞에서 인벤토리의 사다리를 사용해 설치해야 해."));
+
+        fixture.PlaceLadder();
+        fixture.StandOnLadder();
+        Assert.That(fixture.CanClickPuzzle("attic_door"), Is.True);
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        Assert.That(fixture.Inventory.HasItem(fixture.Doorknob), Is.False);
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.True);
+        Assert.That(fixture.Tutorial.Requests.Count, Is.EqualTo(1));
+        Assert.That(fixture.Tutorial.PendingTutorial, Is.Null);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DoorTutorial_ConsumedKnobAllowsReentryWithoutGuideIncludingRestoredHistory(bool restoreHistory)
+    {
+        fixture.SeedPuzzleState("attic_curtains", PuzzleState.Completed);
+        fixture.Puzzle("attic_door").SetAvailable();
+        fixture.Inventory.AddItem(fixture.Doorknob);
+        Assert.That(fixture.Inventory.UseItem(fixture.Doorknob), Is.True);
+        fixture.PuzzleProgress.SavePlacement("attic_door", DoorPuzzlePopup.DoorknobPlacementId, DoorPuzzlePopup.DoorknobSlotId);
+        Assert.That(fixture.FlowProgress.WasItemAcquired(fixture.Doorknob), Is.True);
+        if (restoreHistory)
+        {
+            GameSaveData saved = new GameSaveData();
+            fixture.FlowProgress.CaptureState(saved);
+            string json = JsonUtility.ToJson(saved);
+            fixture.FlowProgress.ClearAll();
+            Assert.That(fixture.FlowProgress.WasItemAcquired(fixture.Doorknob), Is.False);
+            SaveAssetCatalog catalog = ScriptableObject.CreateInstance<SaveAssetCatalog>();
+            try
+            {
+                // Resolve saved IDs back to this fixture's isolated Flow and its referenced assets.
+                SerializedObject settings = new SerializedObject(catalog);
+                SerializedProperty flows = settings.FindProperty("flows");
+                flows.arraySize = 1;
+                flows.GetArrayElementAtIndex(0).objectReferenceValue = fixture.Flow.Definition;
+                SerializedProperty items = settings.FindProperty("items");
+                items.arraySize = 1;
+                items.GetArrayElementAtIndex(0).objectReferenceValue = fixture.Doorknob;
+                SerializedProperty flags = settings.FindProperty("flags");
+                flags.arraySize = 1;
+                flags.GetArrayElementAtIndex(0).objectReferenceValue = ChapterOneFlowTestFixture.ReadReference(fixture.LadderPlacement, "ladderPlacedFlag");
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                fixture.FlowProgress.RestoreState(JsonUtility.FromJson<GameSaveData>(json), catalog);
+            }
+            finally
+            {
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
+        fixture.SeedPuzzleState("attic_repair", PuzzleState.Available);
+        fixture.PlaceLadder();
+        fixture.StandOnLadder();
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            fixture.ClickPuzzle("attic_door");
+
+            Assert.That(fixture.Inventory.HasItem(fixture.Doorknob), Is.False);
+            Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+            Assert.That(fixture.Tutorial.PendingTutorial, Is.Null);
+            Assert.That(fixture.BlockedMessages, Is.Empty, "An installed knob must not produce missing-ladder feedback.");
+            Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.True);
+            fixture.Puzzle("attic_door").ClosePuzzle();
+            if (fixture.Dialogue.IsPlaying)
+            {
+                fixture.FinishDialogue("ch01.room.door_miss");
+            }
+        }
     }
 
     private void AssertMemoryAcquired(string ruleId)

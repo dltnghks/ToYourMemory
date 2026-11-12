@@ -123,15 +123,20 @@ public sealed class PointerInteractionController : MonoBehaviour
         RefreshTarget();
         if (!CanProcessPointerInteraction() || IsPointerOverUi() || currentTarget == null)
         {
+            PlaytestLog.Record(PlaytestEventNames.WorldClick, hasLastHit ? lastHit.collider : null, result: PlaytestResults.Ignored,
+                reason: !CanProcessPointerInteraction() ? PlaytestReasons.InputOrGameState : IsPointerOverUi() ? PlaytestReasons.PointerOverUi : PlaytestReasons.NoInteractableTarget,
+                distance: currentTargetDistance);
             return;
         }
 
         if (!IsCurrentTargetInPlayerRange())
         {
+            PlaytestLog.Record(PlaytestEventNames.WorldClick, currentTarget.InteractionTransform, result: PlaytestResults.Blocked, reason: PlaytestReasons.OutOfRange, distance: currentTargetDistance);
             PublishTooFarFeedback(currentTarget);
             return;
         }
 
+        PlaytestLog.Record(PlaytestEventNames.WorldClick, currentTarget.InteractionTransform, result: PlaytestResults.Dispatched, distance: currentTargetDistance);
         currentTarget.PointerInteract(InteractionActor);
         GameServices.Audio?.Play(SoundId.UiObjectClick);
         RefreshTarget();
@@ -206,9 +211,12 @@ public sealed class PointerInteractionController : MonoBehaviour
                 continue;
             }
 
+            bool isOpeningGuide = !gateUnlocked && highlight.IsForPuzzle(presentationGate.UnlockPuzzle);
+            // Guide the first interaction even before Lolo enters clicking range.
+            float highlightRange = isOpeningGuide ? float.PositiveInfinity : PlayerInteractionRange;
             highlight.SetHighlighted(canHighlight &&
-                (gateUnlocked || highlight.IsForPuzzle(presentationGate.UnlockPuzzle)) &&
-                highlight.CanHighlight(InteractionActor, playerTransform.position, PlayerInteractionRange, InteractableLayers));
+                (gateUnlocked || isOpeningGuide) &&
+                highlight.CanHighlight(InteractionActor, playerTransform.position, highlightRange, InteractableLayers));
         }
     }
 

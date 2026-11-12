@@ -29,6 +29,7 @@ public sealed class TutorialPopupView : MonoBehaviour
     private float holdElapsedSeconds;
     private bool pointerHoldingCloseButton;
     private bool canClose;
+    private bool waitForCloseRelease;
     private IDisposable closeHoldSound;
 
     private void Awake()
@@ -87,6 +88,17 @@ public sealed class TutorialPopupView : MonoBehaviour
         }
 
         bool keyboardHolding = Keyboard.current != null && Keyboard.current.cKey.isPressed;
+        if (waitForCloseRelease)
+        {
+            if (keyboardHolding)
+            {
+                ResetHoldProgress();
+                return;
+            }
+
+            waitForCloseRelease = false;
+        }
+
         if (!keyboardHolding && !pointerHoldingCloseButton)
         {
             ResetHoldProgress();
@@ -126,6 +138,7 @@ public sealed class TutorialPopupView : MonoBehaviour
 
         closedCallback = onClosed;
         canClose = false;
+        waitForCloseRelease = Keyboard.current != null && Keyboard.current.cKey.isPressed;
         pointerHoldingCloseButton = false;
         ResetHoldProgress();
         GameServices.Audio?.Play(SoundId.UiPaperOpen);

@@ -23,11 +23,16 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
     private readonly Dictionary<string, PuzzleController> puzzles = new Dictionary<string, PuzzleController>();
     private readonly Dictionary<string, PuzzleInteractable> interactions = new Dictionary<string, PuzzleInteractable>();
     private readonly List<string> startedDialogues = new List<string>();
+    private readonly List<string> blockedMessages = new List<string>();
     private Scene scene;
     private Scene previousActiveScene;
     private bool ownsScene;
     private GameObject root;
     private GameObject actor;
+    private BoxCollider ladderSupport;
+    private BoxCollider lowerRungSupport;
+    private BoxCollider floorSupport;
+    private BoxCollider otherSupport;
     private PlayerInput inputGuard;
     private bool disposed;
 
@@ -48,6 +53,7 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
     public ItemDefinition Doorknob { get; private set; }
     public ChapterOneLadderPlacement LadderPlacement { get; private set; }
     public IReadOnlyList<string> StartedDialogues => startedDialogues;
+    public IReadOnlyList<string> BlockedMessages => blockedMessages;
     public int ChapterCompletedCount { get; private set; }
 
     public ChapterOneFlowTestFixture()
@@ -115,11 +121,14 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
             EventBus.Subscribe<DialogueEndedEvent>(HandleDialogueEnded);
             EventBus.Subscribe<DialogueStartedEvent>(HandleDialogueStarted);
             EventBus.Subscribe<ChapterCompletedEvent>(HandleChapterCompleted);
+            EventBus.Subscribe<InteractionBlockedEvent>(HandleInteractionBlocked);
 
             setupStep = "map and flow configuration";
             BuildFlowAndMap();
             setupStep = "event listeners";
+            ActivateListener(FlowProgress);
             ActivateListener(Dialogue);
+            PrimeInputGuard();
             ActivateListener(ChapterFlow);
             ActivateListener(Flow);
             ActivateListener(root.AddComponent<DialogueItemRewardReceiver>());
@@ -161,6 +170,11 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
         interactions[puzzleId].PointerInteract(actor);
     }
 
+    public bool CanClickPuzzle(string puzzleId)
+    {
+        return interactions[puzzleId].CanPointerInteract(actor);
+    }
+
     public void PlaceLadder()
     {
         SeedPuzzleState("attic_ladder", PuzzleState.Rewarded);
@@ -172,6 +186,59 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
         Assert.That(request.Handled, Is.True, "The rewarded ladder must be usable at the door.");
         Assert.That(LadderPlacement.IsPlaced, Is.True);
         Assert.That(Inventory.GetQuantity(ladderItem), Is.Zero, "The installed ladder must leave the inventory.");
+    }
+
+    public void StandOnLadder()
+    {
+        Assert.That(LadderPlacement.IsPlaced, Is.True);
+        StandOnSupport(ladderSupport);
+    }
+
+    public void StandOnFloor()
+    {
+        StandOnSupport(floorSupport);
+    }
+
+    public void StandOnLowerRung()
+    {
+        StandOnSupport(lowerRungSupport);
+    }
+
+    public void StandOnOtherSupport()
+    {
+        StandOnSupport(otherSupport);
+    }
+
+    public void JumpFromSupport()
+    {
+        CharacterController controller = actor.GetComponent<CharacterController>();
+        Assert.That(controller, Is.Not.Null);
+        controller.Move(Vector3.up * 0.3f);
+        Physics.SyncTransforms();
+        Assert.That(controller.isGrounded, Is.False);
+    }
+
+    private void StandOnSupport(BoxCollider support)
+    {
+        Assert.That(support.gameObject.activeInHierarchy, Is.True);
+        CharacterController controller = actor.GetComponent<CharacterController>();
+        if (controller == null)
+        {
+            controller = actor.AddComponent<CharacterController>();
+            controller.radius = 0.2f;
+            controller.height = 1.8f;
+            controller.center = new Vector3(0f, 0.9f, 0f);
+            controller.skinWidth = 0.02f;
+        }
+
+        controller.enabled = false;
+        Bounds bounds = support.bounds;
+        actor.transform.position = new Vector3(bounds.center.x, bounds.max.y + 0.1f, bounds.center.z);
+        controller.enabled = true;
+        Physics.SyncTransforms();
+        controller.Move(Vector3.down * 0.2f);
+        Physics.SyncTransforms();
+        Assert.That(controller.isGrounded, Is.True, "The test player must land on the synthetic support.");
     }
 
     public void CompletePuzzle(string puzzleId)
@@ -296,6 +363,7 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
             EventBus.Unsubscribe<DialogueEndedEvent>(HandleDialogueEnded);
             EventBus.Unsubscribe<DialogueStartedEvent>(HandleDialogueStarted);
             EventBus.Unsubscribe<ChapterCompletedEvent>(HandleChapterCompleted);
+            EventBus.Unsubscribe<InteractionBlockedEvent>(HandleInteractionBlocked);
             for (int i = listeners.Count - 1; i >= 0; i--)
             {
                 if (listeners[i] != null)
@@ -392,7 +460,26 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
         EditorUtility.CopySerialized(sourcePlacement, LadderPlacement);
         SetReference(LadderPlacement, "ladderPuzzle", puzzles["attic_ladder"]);
         SetReference(LadderPlacement, "brokenParts", CreateChild("LadderDebris"));
-        SetReference(LadderPlacement, "completeLadder", CreateChild("PlacedLadder"));
+        GameObject placedLadder = CreateChild("PlacedLadder");
+        placedLadder.transform.position = new Vector3(100f, 1f, 100f);
+        ladderSupport = placedLadder.AddComponent<BoxCollider>();
+        ladderSupport.size = Vector3.one;
+        GameObject lowerRung = new GameObject("LowerRung");
+        lowerRung.transform.SetParent(placedLadder.transform, false);
+        lowerRung.transform.localPosition = new Vector3(1.5f, -0.5f, 0f);
+        lowerRungSupport = lowerRung.AddComponent<BoxCollider>();
+        lowerRungSupport.size = new Vector3(1f, 0.2f, 1f);
+        GameObject floor = CreateChild("LadderTestFloor");
+        floor.transform.position = new Vector3(103f, -0.05f, 100f);
+        floorSupport = floor.AddComponent<BoxCollider>();
+        floorSupport.size = new Vector3(2f, 0.1f, 2f);
+        GameObject other = CreateChild("UnrelatedSupport");
+        other.transform.position = new Vector3(106f, 1f, 100f);
+        otherSupport = other.AddComponent<BoxCollider>();
+        otherSupport.size = Vector3.one;
+        SetReference(LadderPlacement, "completeLadder", placedLadder);
+        // Flow tests use synthetic geometry; never retain a guard from the prefab asset's scene.
+        SetReference(LadderPlacement, "placementGuard", null);
         SetReference(LadderPlacement, "placementAnchor", interactions["attic_door"].transform);
         SetReference(LadderPlacement, "flowDefinition", flowDefinition);
         SetField(LadderPlacement, "playerTransform", actor.transform);
@@ -414,6 +501,7 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
         PuzzleDefinition originalRepair = ReadReference(ChapterFlow, "repairPuzzleDefinition") as PuzzleDefinition;
         SetReference(ChapterFlow, "curtainPuzzleDefinition", definitions[originalCurtain]);
         SetReference(ChapterFlow, "repairPuzzleDefinition", definitions[originalRepair]);
+        SetReference(ChapterFlow, "ladderPlacement", LadderPlacement);
         SetReference(ChapterFlow, "sebastian", Sebastian);
         SetReference(ChapterFlow, "sebastianCasualAttire", SebastianCasualAttire);
         SetReference(ChapterFlow, "sebastianFormalAttire", SebastianFormalAttire);
@@ -478,6 +566,11 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
         {
             ChapterCompletedCount++;
         }
+    }
+
+    private void HandleInteractionBlocked(InteractionBlockedEvent eventData)
+    {
+        blockedMessages.Add(eventData.Message);
     }
 
     private static void SetReference(Object target, string name, Object value)

@@ -41,7 +41,8 @@ public enum FlowConditionType
     PuzzleCompleted,
     ItemOwned,
     Custom,
-    PuzzleSolved
+    PuzzleSolved,
+    DialogueCompleted
 }
 
 public enum FlowActionType
@@ -67,8 +68,10 @@ public enum FlowExecutionPolicy
 [CreateAssetMenu(menuName = "ToYourMemory/Flow/Flow Definition", fileName = "FlowDefinition")]
 public sealed class FlowDefinition : ScriptableObject
 {
+    [SerializeField] private string flowId;
     [SerializeField] private List<FlowRule> rules = new List<FlowRule>();
 
+    public string FlowId => flowId;
     public IReadOnlyList<FlowRule> Rules => rules;
 }
 
@@ -129,6 +132,7 @@ public sealed class FlowCondition
     [SerializeField] private FlowConditionType type;
     [SerializeField] private PuzzleDefinition puzzleDefinition;
     [SerializeField] private PuzzleState puzzleState = PuzzleState.Completed;
+    [SerializeField] private DialogueGroupAsset dialogueGroup;
     [SerializeField] private ItemDefinition itemDefinition;
     [Min(1)] [SerializeField] private int itemQuantity = 1;
     [SerializeField] private FlowConditionKey conditionKey;
@@ -139,6 +143,7 @@ public sealed class FlowCondition
     public FlowConditionType Type => type;
     public PuzzleDefinition PuzzleDefinition => puzzleDefinition;
     public PuzzleState PuzzleState => puzzleState;
+    public DialogueGroupAsset DialogueGroup => dialogueGroup;
     public ItemDefinition ItemDefinition => itemDefinition;
     public int ItemQuantity => Mathf.Max(1, itemQuantity);
     public FlowConditionKey ConditionKey => conditionKey;

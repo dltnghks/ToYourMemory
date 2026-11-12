@@ -1,0 +1,43 @@
+{
+  "success": true,
+  "command": "command run_script",
+  "data": {
+    "command": "run_script",
+    "parameters": {
+      "file": "Temp/VerifyRepairPointer.cs",
+      "entry": "VerifyRepairPointer.Main",
+      "timeout_ms": "30000"
+    },
+    "result": {
+      "diagnostics": [],
+      "compileMs": 111,
+      "executeMs": 563,
+      "assemblyName": "PipelineRunScript_VerifyRepairPointer_ee96ccc03d1e4e77b71cbb7683534e47",
+      "success": true,
+      "result": {
+        "firstFrame": 10747,
+        "lastFrame": 10800,
+        "resolution": "1920x1080",
+        "mixedState": true,
+        "sewingCenter": true,
+        "cuttingRing": true,
+        "topmostBlockerRespected": true,
+        "animationTargetRetained": true,
+        "actualAnimationCompletedGarment": true,
+        "otherPuzzleRing": true,
+        "outsideAreaHidden": true,
+        "systemCursorRestored": true,
+        "cancelAndCloseReset": true,
+        "methodology": "Isolated real prefabs and services; actual cut path via synthetic handler events; real EventSystem.RaycastAll through normal UpdatePreviewPosition at deterministic screen positions; actual sewing animation clip and completion callback. Physical mouse input was not exercised."
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

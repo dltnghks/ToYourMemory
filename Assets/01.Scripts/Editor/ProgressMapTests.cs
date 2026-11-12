@@ -112,25 +112,49 @@ public sealed class ProgressMapTests
         ProgressMapPopup popup = CreatePopup();
         popup.Show();
         Transform slot = popupObject.transform.Find("MapPanel/" + slotName);
+        Assert.That(slot, Is.Not.Null);
+        SerializedProperty destinations = new SerializedObject(popup).FindProperty("destinations");
+        Button indexButton = null;
+        for (int i = 0; i < destinations.arraySize; i++)
+        {
+            SerializedProperty destination = destinations.GetArrayElementAtIndex(i);
+            Button slotButton = destination.FindPropertyRelative("slotButton").objectReferenceValue as Button;
+            if (slotButton != null && slotButton.transform == slot)
+            {
+                indexButton = destination.FindPropertyRelative("indexButton").objectReferenceValue as Button;
+                break;
+            }
+        }
+        Assert.That(indexButton, Is.Not.Null);
+        Assert.That(indexButton.transform.IsChildOf(slot), Is.True);
         UIButtonMotion motion = slot.GetComponent<UIButtonMotion>();
         Assert.That(motion, Is.Not.Null);
         Vector3 original = slot.localScale;
+        Vector3 labelLocalScale = indexButton.transform.localScale;
+        Vector3 labelLossyScale = indexButton.transform.lossyScale;
         typeof(UIButtonMotion).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(motion, null);
 
         motion.OnPointerEnter(new PointerEventData(null));
         DOTween.Complete(slot);
         Assert.That(Vector3.Distance(slot.localScale, original * 1.05f), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.localScale, labelLocalScale), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale * 1.05f), Is.LessThan(0.0001f));
 
         motion.OnPointerExit(new PointerEventData(null));
         DOTween.Complete(slot);
         Assert.That(Vector3.Distance(slot.localScale, original), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.localScale, labelLocalScale), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale), Is.LessThan(0.0001f));
 
         motion.OnPointerEnter(new PointerEventData(null));
         DOTween.Complete(slot);
+        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale * 1.05f), Is.LessThan(0.0001f));
         popup.Hide();
         // Edit Mode does not dispatch MonoBehaviour.OnDisable on the instantiated UI.
         typeof(UIButtonMotion).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(motion, null);
         Assert.That(Vector3.Distance(slot.localScale, original), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.localScale, labelLocalScale), Is.LessThan(0.0001f));
+        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale), Is.LessThan(0.0001f));
     }
 
     private ProgressMapPopup CreatePopup()
@@ -158,12 +182,22 @@ public sealed class ProgressMapTests
             GameObject overlay = destination.FindPropertyRelative("lockedOverlay").objectReferenceValue as GameObject;
             Sprite before = destination.FindPropertyRelative("beforeImage").objectReferenceValue as Sprite;
             Sprite after = destination.FindPropertyRelative("afterImage").objectReferenceValue as Sprite;
+            Sprite current = destination.FindPropertyRelative("currentImage").objectReferenceValue as Sprite;
             Assert.That(image, Is.Not.Null);
             Assert.That(overlay, Is.Not.Null);
             Assert.That(before, Is.Not.Null);
             Assert.That(after, Is.Not.Null);
             Assert.That(AssetDatabase.GetAssetPath(after), Is.EqualTo(ArtPath("AfterClear", chapter)));
             Assert.That(AssetDatabase.GetAssetPath(before), Is.EqualTo(ArtPath(chapter == ChapterId.Attic ? "AfterClear" : "BeforeClear", chapter)));
+            if (chapter == ChapterId.Attic || chapter == ChapterId.Stairs)
+            {
+                Assert.That(current, Is.Not.Null);
+                Assert.That(AssetDatabase.GetAssetPath(current), Is.EqualTo(CurrentArtPath(chapter)));
+            }
+            else
+            {
+                Assert.That(current, Is.Null);
+            }
             Assert.That(image.raycastTarget, Is.False);
             Assert.That(image.preserveAspect, Is.True);
             Assert.That(overlay.activeSelf, Is.EqualTo(chapter != ChapterId.Attic));
@@ -241,6 +275,51 @@ public sealed class ProgressMapTests
         AssertCard(popup, ChapterId.Stairs, false);
     }
 
+    [Test]
+    public void CurrentChapter_RefreshMovesImageBetweenAtticAndStairs()
+    {
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter01Attic);
+        ProgressMapPopup popup = CreatePopup();
+        popup.Show();
+        AssertCard(popup, ChapterId.Attic, true);
+
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter02Stairs);
+        popup.RefreshDestinations();
+        AssertCard(popup, ChapterId.Attic, true);
+        AssertCard(popup, ChapterId.Stairs, true);
+
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter01Attic);
+        popup.RefreshDestinations();
+        AssertCard(popup, ChapterId.Attic, true);
+        AssertCard(popup, ChapterId.Stairs, true);
+    }
+
+    [Test]
+    public void ReopeningMap_RestoresCurrentChapterImage()
+    {
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter02Stairs);
+        ProgressMapPopup popup = CreatePopup();
+        popup.Show();
+        AssertCard(popup, ChapterId.Stairs, true);
+        popup.Close();
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter01Attic);
+        popup.Show();
+        AssertCard(popup, ChapterId.Attic, true);
+        AssertCard(popup, ChapterId.Stairs, true);
+    }
+
+    [TestCase(SceneId.Chapter03LivingRoom, ChapterId.LivingRoom)]
+    [TestCase(SceneId.Chapter04Hallway, ChapterId.Hallway)]
+    [TestCase(SceneId.Chapter05OwnerRoom, ChapterId.OwnerRoom)]
+    public void CurrentChapterWithoutSpecificImage_UsesUnlockedImage(SceneId scene, ChapterId chapter)
+    {
+        fixture.SceneFlow.InitializeSceneAudio(scene);
+        Assert.That(fixture.SceneFlow.CurrentChapterId, Is.EqualTo(chapter));
+        ProgressMapPopup popup = CreatePopup();
+        popup.Show();
+        AssertCard(popup, chapter, true);
+    }
+
     private static SerializedProperty GetDestination(ProgressMapPopup popup, ChapterId chapter)
     {
         SerializedProperty destinations = new SerializedObject(popup).FindProperty("destinations");
@@ -256,13 +335,22 @@ public sealed class ProgressMapTests
         return null;
     }
 
-    private static void AssertCard(ProgressMapPopup popup, ChapterId chapter, bool unlocked)
+    private void AssertCard(ProgressMapPopup popup, ChapterId chapter, bool unlocked)
     {
         SerializedProperty destination = GetDestination(popup, chapter);
         UnityEngine.UI.Image image = (UnityEngine.UI.Image)destination.FindPropertyRelative("progressImage").objectReferenceValue;
         GameObject overlay = (GameObject)destination.FindPropertyRelative("lockedOverlay").objectReferenceValue;
         Assert.That(overlay.activeSelf, Is.EqualTo(!unlocked));
-        Assert.That(AssetDatabase.GetAssetPath(image.sprite), Is.EqualTo(ArtPath(unlocked ? "AfterClear" : "BeforeClear", chapter)));
+        bool hasCurrentArt = chapter == ChapterId.Attic || chapter == ChapterId.Stairs;
+        string expectedPath = fixture.SceneFlow.CurrentChapterId == chapter && hasCurrentArt
+            ? CurrentArtPath(chapter)
+            : ArtPath(unlocked ? "AfterClear" : "BeforeClear", chapter);
+        Assert.That(AssetDatabase.GetAssetPath(image.sprite), Is.EqualTo(expectedPath));
+    }
+
+    private static string CurrentArtPath(ChapterId chapter)
+    {
+        return "Assets/06.UI/MainUI/Map/Current/Chap_" + ((int)chapter).ToString("00") + "_Lolo_image.png";
     }
 
     private static string ArtPath(string state, ChapterId chapter)

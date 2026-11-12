@@ -273,7 +273,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
     {
         SettingsManager settingsManager = GameServices.Settings;
         DialogueSpeed speed = settingsManager != null
-            ? settingsManager.Current.Game.DialogueSpeed
+            ? settingsManager.Runtime.Game.DialogueSpeed
             : DialogueSpeed.Normal;
 
         switch (speed)
@@ -290,7 +290,7 @@ public abstract class DialoguePresenterBase : MonoBehaviour
     private void ApplyFontSize()
     {
         SettingsManager settings = GameServices.Settings;
-        FontSizeLevel level = settings != null ? settings.Current.Accessibility.FontSize : FontSizeLevel.Normal;
+        FontSizeLevel level = settings != null ? settings.Runtime.Accessibility.FontSize : FontSizeLevel.Normal;
         if (dialogueText == null || level == appliedFontSize)
         {
             return;

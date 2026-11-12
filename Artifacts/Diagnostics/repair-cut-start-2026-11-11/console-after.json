@@ -1,0 +1,287 @@
+{
+  "entries": [
+    {
+      "seq": 57,
+      "timestampUtc": "2026-11-11T03:46:56.6685624Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairPuzzlePopup:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:151)\nUnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerUpHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerUpHandler>)\nRepairCutStartTests:BoardPressDraggedOntoLine_BeginsCutting () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:59)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 58,
+      "timestampUtc": "2026-11-11T03:46:56.9088828Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairPuzzlePopup:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:151)\nUnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerUpHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerUpHandler>)\nRepairCutStartTests:TopmostBlocker_PreventsAcquiringGarmentUntilItIsUncovered () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:143)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 63,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Camera\\ThirdPersonCameraController.cs(311,39): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 64,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Dialogue\\ChapterOneDialogueFlow.cs(269,78): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 65,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Dialogue\\ChapterOneDialogueFlow.cs(269,42): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 66,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Dialogue\\ChapterOneDialogueFlow.cs(288,17): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 67,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Dialogue\\ChapterOneDialogueFlow.cs(286,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 68,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Dialogue\\ChapterOneTutorialPresenter.cs(283,9): warning CS0618: 'TMP_Text.enableWordWrapping' is obsolete: 'The enabledWordWrapping property is now obsolete. Please use the textWrappingMode property instead.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 69,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Dialogue\\DialogueManager.cs(422,35): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 70,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Puzzle\\ChapterOneLadderPlacement.cs(211,102): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 71,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Puzzle\\ChapterOneLadderPlacement.cs(211,54): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 72,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Manager\\Save\\SaveManager.cs(331,35): warning CS0618: 'SceneHandle.implicit operator int(SceneHandle)' is obsolete: 'Implicit conversion from SceneHandle to int is deprecated. Use SceneHandle.GetRawData() instead'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 73,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Manager\\Save\\SaveManager.cs(356,57): warning CS0618: 'SceneHandle.implicit operator SceneHandle(int)' is obsolete: 'Implicit conversion from int to SceneHandle is deprecated. Use SceneHandle.FromRawData(ulong) instead'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 74,
+      "timestampUtc": "2026-11-11T03:47:52.5174522Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\UI\\Popup\\UISettingPopup.cs(21,38): warning CS0414: The field 'UISettingPopup.selectSoundId' is assigned but its value is never used",
+      "stackTrace": ""
+    },
+    {
+      "seq": 79,
+      "timestampUtc": "2026-11-11T03:48:10.76599Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairPuzzlePopup:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:151)\nUnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerUpHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerUpHandler>)\nRepairCutStartTests:BoardPressDraggedOntoLine_BeginsCutting () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:59)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 80,
+      "timestampUtc": "2026-11-11T03:48:10.8673506Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.007, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairCutTarget:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:124)\nRepairCutStartTests:ExpandedStartMargin_WaitsForLineAndReleasingThereDoesNotRecordCut () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:110)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 81,
+      "timestampUtc": "2026-11-11T03:48:10.9468231Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairCutTarget:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:124)\nRepairCutStartTests:PressOutsideLineOnGarment_DoesNotFailAndCanEnterLineWhileHeld () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:75)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 82,
+      "timestampUtc": "2026-11-11T03:48:10.9786735Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairCutTarget:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:124)\nRepairCutStartTests:SelectionChangedDuringCut_CancelsItAndRequiresNewPress () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:204)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 83,
+      "timestampUtc": "2026-11-11T03:48:11.010635Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairPuzzlePopup:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:151)\nUnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerUpHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerUpHandler>)\nRepairCutStartTests:TopmostBlocker_PreventsAcquiringGarmentUntilItIsUncovered () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:143)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 84,
+      "timestampUtc": "2026-11-11T03:48:11.0411844Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=path deviation, segment=0, distance=0.129, tolerance=0.050, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairCutTarget:FailCut (string) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:758)\nRepairCutTarget:AdvanceAlongPath (UnityEngine.Vector2) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:527)\nRepairCutTarget:AddPoint (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:480)\nRepairCutTarget:ContinueCut (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:154)\nRepairPuzzlePopup:DragCutInput (UnityEngine.EventSystems.PointerEventData,RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:202)\nRepairCutTarget:OnDrag (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:119)\nRepairCutStartTests:TracingDeviation_FailsAndCannotRestartUntilTheNextPress () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:120)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 85,
+      "timestampUtc": "2026-11-11T03:48:11.0422015Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairCutTarget:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:124)\nRepairCutStartTests:TracingDeviation_FailsAndCannotRestartUntilTheNextPress () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:127)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 103,
+      "timestampUtc": "2026-11-11T03:49:12.3847906Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=NecktieDropArea, reason=pointer released before the required path was complete, progress=0/13, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairCutTarget:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:124)\nRepairPointerTests:ActiveCutDrag_HidesCenterEvenOverAnotherReadyGarment () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairPointerTests.cs:123)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 110,
+      "timestampUtc": "2026-11-11T03:49:34.3235213Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Editor\\AlbumMemoryPresentationTests.cs(90,40): warning CS0618: 'SerializedProperty.objectReferenceInstanceIDValue' is obsolete: 'objectReferenceInstanceIDValue is obsolete. Use objectReferenceEntityIdValue instead'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 111,
+      "timestampUtc": "2026-11-11T03:49:34.324546Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Editor\\Save\\SaveRuntimeProbe.cs(97,133): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 112,
+      "timestampUtc": "2026-11-11T03:49:34.324546Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Editor\\Save\\SaveRuntimeProbe.cs(97,49): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 113,
+      "timestampUtc": "2026-11-11T03:49:34.324546Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Editor\\MusicBoxRhythmTimingWindow.cs(480,42): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 114,
+      "timestampUtc": "2026-11-11T03:49:34.324546Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Editor\\MusicBoxRhythmTimingWindow.cs(479,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 115,
+      "timestampUtc": "2026-11-11T03:49:34.324546Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Editor\\Save\\SaveRuntimeProbe.cs(111,133): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 116,
+      "timestampUtc": "2026-11-11T03:49:34.324546Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Editor\\Save\\SaveRuntimeProbe.cs(111,49): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 117,
+      "timestampUtc": "2026-11-11T03:49:34.324546Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Editor\\SoundEditorWindow.cs(71,13): warning CS0618: 'EditorUtility.InstanceIDToObject(int)' is obsolete: 'InstanceIDToObject(int) is obsolete. Use EditorUtility.EntityIdToObject instead.'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 118,
+      "timestampUtc": "2026-11-11T03:49:34.324546Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Editor\\HintChecklistTests.cs(875,104): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 119,
+      "timestampUtc": "2026-11-11T03:49:34.324546Z",
+      "level": "warn",
+      "message": "Assets\\01.Scripts\\Editor\\HintChecklistTests.cs(876,103): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'",
+      "stackTrace": ""
+    },
+    {
+      "seq": 124,
+      "timestampUtc": "2026-11-11T03:49:51.6307612Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairPuzzlePopup:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:151)\nUnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerUpHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerUpHandler>)\nRepairCutStartTests:BoardPressDraggedOntoLine_BeginsCutting () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:59)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 125,
+      "timestampUtc": "2026-11-11T03:49:51.7107571Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairCutTarget:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:124)\nRepairCutStartTests:DisabledPopupComponent_ClearsHeldCutAndRequiresNewPress () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:240)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 126,
+      "timestampUtc": "2026-11-11T03:49:51.7467999Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.007, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairCutTarget:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:124)\nRepairCutStartTests:ExpandedStartMargin_WaitsForLineAndReleasingThereDoesNotRecordCut () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:110)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 127,
+      "timestampUtc": "2026-11-11T03:49:51.8504219Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairCutTarget:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:124)\nRepairCutStartTests:PressOutsideLineOnGarment_DoesNotFailAndCanEnterLineWhileHeld () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:75)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 128,
+      "timestampUtc": "2026-11-11T03:49:51.8842381Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairCutTarget:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:124)\nRepairCutStartTests:SelectionChangedDuringCut_CancelsItAndRequiresNewPress () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:204)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 129,
+      "timestampUtc": "2026-11-11T03:49:51.917002Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairPuzzlePopup:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:151)\nUnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerUpHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerUpHandler>)\nRepairCutStartTests:TopmostBlocker_PreventsAcquiringGarmentUntilItIsUncovered () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:143)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 130,
+      "timestampUtc": "2026-11-11T03:49:51.9493143Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=path deviation, segment=0, distance=0.129, tolerance=0.050, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairCutTarget:FailCut (string) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:758)\nRepairCutTarget:AdvanceAlongPath (UnityEngine.Vector2) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:527)\nRepairCutTarget:AddPoint (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:480)\nRepairCutTarget:ContinueCut (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:154)\nRepairPuzzlePopup:DragCutInput (UnityEngine.EventSystems.PointerEventData,RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:202)\nRepairCutTarget:OnDrag (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:119)\nRepairCutStartTests:TracingDeviation_FailsAndCannotRestartUntilTheNextPress () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:120)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    },
+    {
+      "seq": 131,
+      "timestampUtc": "2026-11-11T03:49:51.9513197Z",
+      "level": "warn",
+      "message": "[RepairPuzzlePopup] Cut failed. target=CardiganDropArea, reason=pointer released before the required path was complete, progress=0/25, active=P1->P2, activeProgress=0.100, uncompleted=[P1->P2, P2->P3, P3->P4, P4->P5, P5->P6, P6->P7, P7->P8, P8->P9, P9->P10, P10->P11, P11->P12, P12->P13, P13->P14, P14->P15, P15->P16, P16->P17, P17->P18, P18->P19, P19->P20, P20->P21, P21->P22, P22->P23, P23->P24, P24->P25, P25->P1].",
+      "stackTrace": "UnityEngine.Debug:LogWarning (object,UnityEngine.Object)\nGameDebugger:LogWarning (string,UnityEngine.Object) (at Assets/01.Scripts/Utils/GameDebugger.cs:17)\nRepairPuzzlePopup:FailCut (RepairCutTarget,string) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:606)\nRepairPuzzlePopup:EndCut (RepairCutTarget) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:417)\nRepairCutTarget:ReleaseCut () (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:172)\nRepairPuzzlePopup:EndCutInput (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairPuzzlePopup.cs:228)\nRepairCutTarget:OnPointerUp (UnityEngine.EventSystems.PointerEventData) (at Assets/01.Scripts/Puzzle/RepairCutTarget.cs:124)\nRepairCutStartTests:TracingDeviation_FailsAndCannotRestartUntilTheNextPress () (at Assets/01.Scripts/Editor/ChapterOneTests/RepairCutStartTests.cs:127)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n"
+    }
+  ],
+  "cursor": 155,
+  "returned": 40,
+  "dropped": false
+}

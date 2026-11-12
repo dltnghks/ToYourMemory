@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="12" result="Failed(Child)" total="12" passed="7" failed="5" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 09:05:46Z" end-time="2026-11-11 09:05:47Z" duration="0.7474134">
+  <test-suite type="TestSuite" id="1000" name="ToYourMemory" fullname="ToYourMemory" runstate="Runnable" testcasecount="860" result="Failed" site="Child" start-time="2026-11-11 09:05:46Z" end-time="2026-11-11 09:05:47Z" duration="0.747413" total="12" passed="7" failed="5" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2039" name="Assembly-CSharp-Editor.dll" fullname="P:/Unity/ToYourMemory/ToYourMemory/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="860" result="Failed" site="Child" start-time="2026-11-11 09:05:46Z" end-time="2026-11-11 09:05:47Z" duration="0.657279" total="12" passed="7" failed="5" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33748" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1042" name="AudioManagerPlaybackTests" fullname="AudioManagerPlaybackTests" classname="AudioManagerPlaybackTests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-11-11 09:05:46Z" end-time="2026-11-11 09:05:47Z" duration="0.653883" total="12" passed="7" failed="5" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1048" name="ClipFade_MultipliesGainAndDoesNotChangeMixerUserVolume" fullname="AudioManagerPlaybackTests.ClipFade_MultipliesGainAndDoesNotChangeMixerUserVolume" methodname="ClipFade_MultipliesGainAndDoesNotChangeMixerUserVolume" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="971041175" result="Failed" start-time="2026-11-11 09:04:38Z" end-time="2026-11-11 09:04:44Z" duration="5.633969" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: in range (0.08,0.32)
+  But was:  0.0f
+]]></message>
+            <stack-trace><![CDATA[at AudioManagerPlaybackTests+<ClipFade_MultipliesGainAndDoesNotChangeMixerUserVolume>d__14.MoveNext () [0x000bb] in P:\Unity\ToYourMemory\ToYourMemory\Assets\01.Scripts\Editor\AudioManagerPlaybackTests.cs:255
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@76560ee600cb\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1046" name="CustomLoop_RepeatsSelectedRangeAndLateDisposeDoesNotStopReuse" fullname="AudioManagerPlaybackTests.CustomLoop_RepeatsSelectedRangeAndLateDisposeDoesNotStopReuse" methodname="CustomLoop_RepeatsSelectedRangeAndLateDisposeDoesNotStopReuse" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="7477855" result="Passed" start-time="2026-11-11 09:04:44Z" end-time="2026-11-11 09:04:50Z" duration="6.229021" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1043" name="InventoryAcquisitions_CoalesceSoundWithoutDroppingItemsOrEvents" fullname="AudioManagerPlaybackTests.InventoryAcquisitions_CoalesceSoundWithoutDroppingItemsOrEvents" methodname="InventoryAcquisitions_CoalesceSoundWithoutDroppingItemsOrEvents" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="1989062114" result="Failed" start-time="2026-11-11 09:04:50Z" end-time="2026-11-11 09:04:56Z" duration="5.919890" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: 0
+  But was:  1
+
+TearDown : Unhandled log message: '[Exception] MissingReferenceException: The object of type 'ItemAcquiredPopup' has been destroyed but you are still trying to access it.
+Your script should either check if it is null or you should not destroy the object.'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+            <stack-trace><![CDATA[UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) (at <61dc858e9c064822b944126a40a6078e>:0)
+UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) (at <61dc858e9c064822b944126a40a6078e>:0)
+UnityEngine.Component.GetComponentFastPath (System.Type type, System.IntPtr oneFurtherThanResultValue) (at <61dc858e9c064822b944126a40a6078e>:0)
+UnityEngine.Component.GetComponent[T] () (at <61dc858e9c064822b944126a40a6078e>:0)
+UIManager.ReleaseItemAcquiredEffects () (at Assets/01.Scripts/UI/UIManager.cs:92)
+UIManager.OnDisable () (at Assets/01.Scripts/UI/UIManager.cs:80)
+
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[MissingReferenceException: The object of type 'ItemAcquiredPopup' has been destroyed but you are still trying to access it.
+Your script should either check if it is null or you should not destroy the object.
+UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) (at <61dc858e9c064822b944126a40a6078e>:0)
+UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) (at <61dc858e9c064822b944126a40a6078e>:0)
+UnityEngine.Component.GetComponentFastPath (System.Type type, System.IntPtr oneFurtherThanResultValue) (at <61dc858e9c064822b944126a40a6078e>:0)
+UnityEngine.Component.GetComponent[T] () (at <61dc858e9c064822b944126a40a6078e>:0)
+UIManager.ReleaseItemAcquiredEffects () (at Assets/01.Scripts/UI/UIManager.cs:92)
+UIManager.OnDisable () (at Assets/01.Scripts/UI/UIManager.cs:80)
+
+]]></output>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1054" name="LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio" fullname="AudioManagerPlaybackTests.LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio" classname="AudioManagerPlaybackTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-11 09:05:06Z" end-time="2026-11-11 09:05:07Z" duration="0.551641" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1052" name="LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio(Ui,False)" fullname="AudioManagerPlaybackTests.LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio(Ui,False)" methodname="LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="43297951" result="Passed" start-time="2026-11-11 09:04:56Z" end-time="2026-11-11 09:05:01Z" duration="5.419871" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1053" name="LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio(Sfx,True)" fullname="AudioManagerPlaybackTests.LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio(Sfx,True)" methodname="LoopPausePolicy_KeepsUiActiveAndPausesWorldAudio" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="616394644" result="Passed" start-time="2026-11-11 09:05:01Z" end-time="2026-11-11 09:05:07Z" duration="5.346336" asserts="0">
+            <properties />
+          </test-case>
+        </test-suite>
+        <test-case id="1050" name="ManagerDisable_StopsAllOwnedPlaybackAndReleasesSource" fullname="AudioManagerPlaybackTests.ManagerDisable_StopsAllOwnedPlaybackAndReleasesSource" methodname="ManagerDisable_StopsAllOwnedPlaybackAndReleasesSource" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="1554471442" result="Passed" start-time="2026-11-11 09:05:07Z" end-time="2026-11-11 09:05:12Z" duration="5.340369" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1047" name="NativeListenerPause_PreservesPositionAndPoolReservation" fullname="AudioManagerPlaybackTests.NativeListenerPause_PreservesPositionAndPoolReservation" methodname="NativeListenerPause_PreservesPositionAndPoolReservation" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="384877658" result="Failed" start-time="2026-11-11 09:05:12Z" end-time="2026-11-11 09:05:18Z" duration="5.845467" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: greater than 12000
+  But was:  12000
+]]></message>
+            <stack-trace><![CDATA[at AudioManagerPlaybackTests+<NativeListenerPause_PreservesPositionAndPoolReservation>d__13.MoveNext () [0x0014e] in P:\Unity\ToYourMemory\ToYourMemory\Assets\01.Scripts\Editor\AudioManagerPlaybackTests.cs:239
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@76560ee600cb\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1044" name="NonOverlappingOneShot_PreservesPauseAndReleasesOnDisable" fullname="AudioManagerPlaybackTests.NonOverlappingOneShot_PreservesPauseAndReleasesOnDisable" methodname="NonOverlappingOneShot_PreservesPauseAndReleasesOnDisable" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="799846930" result="Passed" start-time="2026-11-11 09:05:18Z" end-time="2026-11-11 09:05:24Z" duration="5.731538" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1045" name="OneShot_SeeksAndStopsAtSelectedEndWithPitchApplied" fullname="AudioManagerPlaybackTests.OneShot_SeeksAndStopsAtSelectedEndWithPitchApplied" methodname="OneShot_SeeksAndStopsAtSelectedEndWithPitchApplied" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="205903120" result="Failed" start-time="2026-11-11 09:05:24Z" end-time="2026-11-11 09:05:30Z" duration="5.929848" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+            <stack-trace><![CDATA[at AudioManagerPlaybackTests+<OneShot_SeeksAndStopsAtSelectedEndWithPitchApplied>d__11.MoveNext () [0x000fb] in P:\Unity\ToYourMemory\ToYourMemory\Assets\01.Scripts\Editor\AudioManagerPlaybackTests.cs:200
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@76560ee600cb\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1049" name="PersistentChannels_UseSelectedRangeAndStopWithoutLeakingPlayback" fullname="AudioManagerPlaybackTests.PersistentChannels_UseSelectedRangeAndStopWithoutLeakingPlayback" methodname="PersistentChannels_UseSelectedRangeAndStopWithoutLeakingPlayback" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="1289684004" result="Failed" start-time="2026-11-11 09:05:30Z" end-time="2026-11-11 09:05:36Z" duration="6.336437" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: null
+  But was:  <AudioManagerPlaybackTests (UnityEngine.AudioClip)>
+]]></message>
+            <stack-trace><![CDATA[at AudioManagerPlaybackTests+<PersistentChannels_UseSelectedRangeAndStopWithoutLeakingPlayback>d__15.MoveNext () [0x00191] in P:\Unity\ToYourMemory\ToYourMemory\Assets\01.Scripts\Editor\AudioManagerPlaybackTests.cs:282
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@76560ee600cb\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1055" name="PoolReuse_ResetsUiListenerPauseExceptionForWorldAudio" fullname="AudioManagerPlaybackTests.PoolReuse_ResetsUiListenerPauseExceptionForWorldAudio" methodname="PoolReuse_ResetsUiListenerPauseExceptionForWorldAudio" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="1792732451" result="Passed" start-time="2026-11-11 09:05:36Z" end-time="2026-11-11 09:05:41Z" duration="5.446637" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1051" name="RawClipAndMissingDefinitionLookup_KeepFullClipDefaults" fullname="AudioManagerPlaybackTests.RawClipAndMissingDefinitionLookup_KeepFullClipDefaults" methodname="RawClipAndMissingDefinitionLookup_KeepFullClipDefaults" classname="AudioManagerPlaybackTests" runstate="Runnable" seed="2068836821" result="Passed" start-time="2026-11-11 09:05:41Z" end-time="2026-11-11 09:05:47Z" duration="5.510137" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/leeso/AppData/LocalLow/새로고침F5/ToYourMemory\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

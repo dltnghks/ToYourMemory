@@ -24,6 +24,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
     private Button confirmButton;
     private TutorialPopupView activePopup;
     private TutorialDefinition activeTutorialDefinition;
+    private int nextPageIndex;
     private GameState stateBeforePause;
     private bool pausedGame;
     private Action tutorialClosedCallback;
@@ -79,6 +80,7 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
 
         tutorialClosedCallback = onClosed;
         activeTutorialDefinition = definition;
+        nextPageIndex = 0;
         PauseGameIfNeeded();
         overlay.SetActive(true);
         overlay.transform.SetAsLastSibling();
@@ -348,8 +350,14 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
 
         if (activePopup != null)
         {
+            activePopup.gameObject.SetActive(false);
             Destroy(activePopup.gameObject);
             activePopup = null;
+        }
+
+        if (TryPresentNextPage())
+        {
+            return;
         }
 
         if (overlay != null)
@@ -374,6 +382,35 @@ public sealed class ChapterOneTutorialPresenter : MonoBehaviour, IDialogueEffect
         }
 
         closed?.Invoke();
+    }
+
+    private bool TryPresentNextPage()
+    {
+        if (activeTutorialDefinition == null)
+        {
+            return false;
+        }
+
+        while (nextPageIndex < activeTutorialDefinition.AdditionalPages.Count)
+        {
+            TutorialPopupView page = activeTutorialDefinition.AdditionalPages[nextPageIndex++];
+            if (page == null)
+            {
+                continue;
+            }
+
+            if (tutorialPanel != null)
+            {
+                tutorialPanel.gameObject.SetActive(false);
+            }
+
+            activePopup = Instantiate(page, overlay.transform, false);
+            activePopup.transform.SetAsLastSibling();
+            activePopup.Present(CloseTutorial);
+            return true;
+        }
+
+        return false;
     }
 
     private void RestoreGameState()

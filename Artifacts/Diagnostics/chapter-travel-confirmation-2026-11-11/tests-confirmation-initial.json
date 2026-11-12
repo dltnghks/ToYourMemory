@@ -1,0 +1,104 @@
+{
+  "status": "completed",
+  "duration": 1.41,
+  "summary": {
+    "total": 13,
+    "passed": 12,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "ChapterTravelConfirmationTests.Back_CancelsConfirmationAndKeepsMapOpen",
+      "Status": "Passed",
+      "Duration": 0.4938921,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.CancelButton_LeavesMapOpenWithoutTravel",
+      "Status": "Passed",
+      "Duration": 0.051706,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.CancelThenRequestAnotherDestination_UpdatesCachedPopup",
+      "Status": "Failed",
+      "Duration": 0.0628557,
+      "Message": "  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at ChapterTravelConfirmationTests.CancelThenRequestAnotherDestination_UpdatesCachedPopup () [0x00033] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterTravelConfirmationTests.cs:197\r\n"
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.CloseButton_LeavesMapOpenWithoutTravel",
+      "Status": "Passed",
+      "Duration": 0.0534239,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.Confirm_ClosesOnceEvenWhenEditModeTravelFails",
+      "Status": "Passed",
+      "Duration": 0.050682,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.DestinationButton_OpensConfirmationWithoutStartingTravel(\"slotButton\")",
+      "Status": "Passed",
+      "Duration": 0.0548217,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.DestinationButton_OpensConfirmationWithoutStartingTravel(\"indexButton\")",
+      "Status": "Passed",
+      "Duration": 0.0528007,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.DuplicateRequest_DoesNotReplacePendingConfirmation",
+      "Status": "Passed",
+      "Duration": 0.0565001,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.HiddenMap_CancelsPendingConfirmation",
+      "Status": "Passed",
+      "Duration": 0.0630762,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.LockedAndCurrentDestinations_DoNotOpenConfirmation",
+      "Status": "Passed",
+      "Duration": 0.0555949,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.Prefabs_ReferenceConfirmationAndWireControls",
+      "Status": "Passed",
+      "Duration": 0.0691939,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.ResetBeforeConfirm_RejectsStaleDestination",
+      "Status": "Passed",
+      "Duration": 0.0562193,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTravelConfirmationTests.TransitionBeforeConfirm_RejectsRequest",
+      "Status": "Passed",
+      "Duration": 0.0523567,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+using System;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplyChapterTravelPrompt
+{
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve user Play."); }
+        const string path="Assets/Resources/UI/Popup/InGame/ChapterTravelConfirmationPopup.prefab";
+        GameObject root=PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            TMPro.TMP_Text title=root.transform.Find("Panel/Title").GetComponent<TMPro.TMP_Text>();
+            title.text="[다락방]으로 이동하시겠습니까?";
+            SerializedObject settings=new SerializedObject(root.GetComponent<ChapterTravelConfirmationPopup>());
+            settings.FindProperty("destinationText").objectReferenceValue=title;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            root.transform.Find("Panel/Message").gameObject.SetActive(false);
+            root.transform.Find("Panel/ExitHighlighter").gameObject.SetActive(false);
+            PrefabUtility.SaveAsPrefabAsset(root,path);
+            return new { path, question=title.text, size=title.rectTransform.rect.size.ToString() };
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+    }
+}

@@ -1,0 +1,37 @@
+{
+  "diagnostics": [],
+  "compileMs": 91,
+  "executeMs": 6132,
+  "assemblyName": "PipelineRunScript_VerifyMirrorWipe_80c0c733ddef4246bad9db78e29ca8cb",
+  "success": true,
+  "result": {
+    "firstFrame": 13077,
+    "lastFrame": 13765,
+    "resolution": "1920x1080",
+    "nativeInventorySelection": true,
+    "meanColorDelta": 0,
+    "maxColorDelta": 0,
+    "partialFraction": 0.22812365,
+    "outsidePressEntry": true,
+    "releaseStopsWiping": true,
+    "inventoryOriginBlocked": true,
+    "mirrorExitAndReentry": true,
+    "bothStainsInOneHeldPress": true,
+    "blankPosition": {
+      "x": 640.9833,
+      "y": 380.491638
+    },
+    "immediatePartialWipe": true,
+    "oldAnimationBypassed": true,
+    "disabledGestureCancelled": true,
+    "incompleteReentryRestored": true,
+    "bothStainsCompleted": true,
+    "cleanEvents": 2,
+    "targetProgressSaved": true,
+    "checklistMilestone": true,
+    "rotationUnlocked": true,
+    "handkerchiefPreserved": true,
+    "completedReentryHidden": true,
+    "methodology": "Actual imported non-readable sprites and real cleaning prefab, isolated memory services; InputSystemUIInputModule default actions and queued temporary Mouse input. EnsureSurface was invoked once without erasing only to compare before/copy colors. Wiping and completion used native pointer events; physical mouse, audio output and Player build were not exercised."
+  }
+}
