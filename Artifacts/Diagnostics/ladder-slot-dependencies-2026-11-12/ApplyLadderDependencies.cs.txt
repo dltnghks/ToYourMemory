@@ -1,0 +1,49 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplyLadderDependencies
+{
+    public static object Main()
+    {
+        if(EditorApplication.isPlaying){throw new InvalidOperationException("Preserve user Play.");}
+        const string path="Assets/04.Prefabs/UI/Popup/Puzzle/LadderPuzzlePopup.prefab";
+        GameObject root=PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            Dictionary<string,PlacementPuzzleSlot> slots=root.GetComponentsInChildren<PlacementPuzzleSlot>(true).ToDictionary(s=>s.AcceptedPlacementId);
+            int[] boards={1,3,4,2,5};
+            List<string[]> dependencies=new List<string[]>();
+            for(int joint=0;joint<4;joint++)for(int side=0;side<2;side++)
+            {
+                string bracket="LadderBracket"+(joint*2+side+1).ToString("00");
+                dependencies.Add(new[]{bracket,"LadderBoard"+boards[joint].ToString("00"),"LadderBoard"+boards[joint+1].ToString("00")});
+                for(int hole=0;hole<2;hole++)
+                {
+                    string screw="LadderScrew"+(side*8+joint*2+hole+1).ToString("00");
+                    dependencies.Add(new[]{screw,"LadderBoard"+boards[joint+hole].ToString("00"),bracket});
+                }
+            }
+            SerializedObject serialized=new SerializedObject(root.GetComponent<LadderPuzzlePopup>());
+            SerializedProperty entries=serialized.FindProperty("placementDependencies");entries.arraySize=dependencies.Count;
+            for(int i=0;i<dependencies.Count;i++)
+            {
+                SerializedProperty entry=entries.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("slot").objectReferenceValue=slots[dependencies[i][0]];
+                SerializedProperty required=entry.FindPropertyRelative("requiredSlots");required.arraySize=2;
+                required.GetArrayElementAtIndex(0).objectReferenceValue=slots[dependencies[i][1]];
+                required.GetArrayElementAtIndex(1).objectReferenceValue=slots[dependencies[i][2]];
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(root,path,out bool success);
+            if(!success){throw new InvalidOperationException("Prefab save failed.");}
+            object result=new {success,dependencies=dependencies.Select(d=>new {slot=d[0],requiredSlots=d.Skip(1).ToArray()}).ToArray()};
+            File.WriteAllText("Artifacts/Diagnostics/ladder-slot-dependencies-2026-11-12/dependencies.json",JsonConvert.SerializeObject(result,Formatting.Indented));return result;
+        }
+        finally{PrefabUtility.UnloadPrefabContents(root);}
+    }
+}

@@ -115,7 +115,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     internal bool BeginDrag(PlacementPuzzlePiece piece, PointerEventData eventData)
     {
         if (piece == null || Controller == null || Controller.State != PuzzleState.InProgress ||
-            IsObjectDragBlocked || activePiece != null || !CanPlacePiece(piece))
+            IsObjectDragBlocked || activePiece != null || !CanDragPiece(piece))
         {
             PlaytestLog.Record(PlaytestEventNames.PlacementDrag, this, result: PlaytestResults.Rejected, targetId: piece != null ? piece.PlacementId : null,
                 reason: IsObjectDragBlocked ? PlaytestReasons.SelectedItemBlocksDrag : PlaytestReasons.StateOrPlacementOrder);
@@ -270,7 +270,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         }
 
         if (slot == null || piece == null || piece != activePiece || Controller == null ||
-            Controller.State != PuzzleState.InProgress || !CanPlacePiece(piece))
+            Controller.State != PuzzleState.InProgress || !CanPlacePiece(piece, slot))
         {
             return;
         }
@@ -487,7 +487,7 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
         for (int i = 0; i < slots.Length; i++)
         {
             PlacementPuzzleSlot slot = slots[i];
-            if (slot == null || slot.CurrentPiece != null || !IsDevelopmentPlacementMatch(piece, slot))
+            if (slot == null || slot.CurrentPiece != null || !IsDevelopmentPlacementMatch(piece, slot) || !CanPlacePiece(piece, slot))
             {
                 continue;
             }
@@ -508,9 +508,19 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
     {
     }
 
+    protected virtual bool CanDragPiece(PlacementPuzzlePiece piece)
+    {
+        return CanPlacePiece(piece);
+    }
+
     protected virtual bool CanPlacePiece(PlacementPuzzlePiece piece)
     {
         return true;
+    }
+
+    protected virtual bool CanPlacePiece(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
+        return CanPlacePiece(piece);
     }
 
     protected virtual void OnPieceUnsnapped(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)

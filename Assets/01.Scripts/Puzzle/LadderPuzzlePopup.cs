@@ -11,6 +11,7 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
     private readonly HashSet<LadderScrewTarget> tightenedScrews = new HashSet<LadderScrewTarget>();
     private LadderScrewTarget[] screwTargets = new LadderScrewTarget[0];
     [SerializeField] private LadderScrewTarget[] initiallyTightenedScrews = new LadderScrewTarget[0];
+    [SerializeField] private LadderPlacementDependency[] placementDependencies = new LadderPlacementDependency[0];
 
     protected override void Awake()
     {
@@ -58,19 +59,14 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
     }
 #endif
 
-    protected override bool CanPlacePiece(PlacementPuzzlePiece piece)
+    protected override bool CanDragPiece(PlacementPuzzlePiece piece)
     {
-        if (BelongsToGroup(piece, BracketPlacementPrefix))
-        {
-            return ArePartsPlaced(BoardPlacementPrefix);
-        }
+        return true;
+    }
 
-        if (BelongsToGroup(piece, ScrewPlacementPrefix))
-        {
-            return ArePartsPlaced(BoardPlacementPrefix) && ArePartsPlaced(BracketPlacementPrefix);
-        }
-
-        return base.CanPlacePiece(piece);
+    protected override bool CanPlacePiece(PlacementPuzzlePiece piece, PlacementPuzzleSlot slot)
+    {
+        return base.CanPlacePiece(piece, slot) && AreSlotSupportsPlaced(slot);
     }
 
     public override void ResetPuzzle()
@@ -93,8 +89,7 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
     {
         return target != null &&
             target.IsPlaced &&
-            ArePartsPlaced(BoardPlacementPrefix) &&
-            ArePartsPlaced(BracketPlacementPrefix) &&
+            AreSlotSupportsPlaced(target.CurrentSlot) &&
             Controller != null &&
             Controller.State == PuzzleState.InProgress;
     }
@@ -200,6 +195,50 @@ public sealed class LadderPuzzlePopup : PlacementPuzzlePopup
         {
             CompletePuzzle();
         }
+    }
+
+    private bool AreSlotSupportsPlaced(PlacementPuzzleSlot slot)
+    {
+        if (slot == null)
+        {
+            return false;
+        }
+
+        string placementId = slot.AcceptedPlacementId;
+        if (placementId == null || !placementId.StartsWith(BracketPlacementPrefix, System.StringComparison.Ordinal) &&
+            !placementId.StartsWith(ScrewPlacementPrefix, System.StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        if (placementDependencies != null)
+        {
+            foreach (LadderPlacementDependency dependency in placementDependencies)
+            {
+                if (dependency == null || dependency.Slot != slot)
+                {
+                    continue;
+                }
+
+                IReadOnlyList<PlacementPuzzleSlot> requiredSlots = dependency.RequiredSlots;
+                if (requiredSlots == null || requiredSlots.Count == 0)
+                {
+                    return false;
+                }
+
+                foreach (PlacementPuzzleSlot requiredSlot in requiredSlots)
+                {
+                    if (requiredSlot == null || requiredSlot.CurrentPiece == null)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool ArePartsPlaced(string placementIdPrefix)

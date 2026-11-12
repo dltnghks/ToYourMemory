@@ -1,0 +1,176 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering.Universal;
+
+public static class VerifyLadderLocalSupports
+{
+    private const string Output="Artifacts/Diagnostics/ladder-slot-dependencies-2026-11-12";
+    public static async Task<object> Main()
+    {
+        string marker=SessionState.GetString("ToYourMemory.ChapterTravelVerification","");
+        Require(EditorApplication.isPlaying && marker.Length>0 && GameObject.Find(marker)!=null,"Owned Play required.");
+        Require(GameServices.Save!=null && !GameServices.Save.enabled,"Save writer must be disabled.");
+        bool background=Application.runInBackground;
+        Mouse previous=Mouse.current;
+        Mouse mouse=null;
+        Camera camera=null;
+        RenderTexture texture=null;
+        int firstFrame=Time.frameCount;
+        List<object> steps=new List<object>();
+        try
+        {
+            Application.runInBackground=true;
+            EditorWindow.GetWindow(Type.GetType("UnityEditor.GameView,UnityEditor")).Focus();
+            GameManager.Instance.SetState(GameState.Playing);
+            camera=new GameObject("LadderPickupOrderCamera",typeof(Camera),typeof(AudioListener),typeof(UniversalAdditionalCameraData)).GetComponent<Camera>();
+            camera.transform.position=new Vector3(0,0,-10);camera.cullingMask=1<<5;
+            camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.12f,.15f,.18f);
+            texture=new RenderTexture(1920,1080,24);texture.Create();camera.targetTexture=texture;
+            UIManager ui=GameServices.UI;
+            ui.RootCanvas.renderMode=RenderMode.ScreenSpaceCamera;ui.RootCanvas.worldCamera=camera;ui.RootCanvas.planeDistance=1;
+            InputSystemUIInputModule input=EventSystem.current.GetComponent<InputSystemUIInputModule>();
+            Require(input!=null,"Actual input module missing.");
+            if(input.actionsAsset==null){input.AssignDefaultActions();}
+            mouse=InputSystem.AddDevice<Mouse>();mouse.MakeCurrent();
+            PuzzleDefinition definition=AssetDatabase.LoadAssetAtPath<PuzzleDefinition>("Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Puzzle/Attic_Ladder.asset");
+            GameObject host=new GameObject("LadderPickupOrderController");host.SetActive(false);
+            PuzzleController controller=host.AddComponent<PuzzleController>();
+            SerializedObject serialized=new SerializedObject(controller);
+            serialized.FindProperty("definition").objectReferenceValue=definition;serialized.ApplyModifiedPropertiesWithoutUndo();
+            GameServices.PuzzleProgress.SetState(definition.PuzzleId,PuzzleState.Available);host.SetActive(true);
+            Require(controller.OpenPuzzle(host),"Actual controller failed to open ladder.");
+            LadderPuzzlePopup popup=ui.PopupRoot.GetComponentInChildren<LadderPuzzlePopup>(true);
+            await Until(()=>popup!=null && popup.PresentationState==UIPresentationState.Visible);
+            foreach(Transform t in ui.RootCanvas.GetComponentsInChildren<Transform>(true)){t.gameObject.layer=5;}
+            await Frames(4);
+            await Capture(camera,"initial");
+            PlacementPuzzlePiece[] pieces=popup.GetComponentsInChildren<PlacementPuzzlePiece>(true);
+            PlacementPuzzleSlot[] slots=popup.GetComponentsInChildren<PlacementPuzzleSlot>(true);
+            PlacementPuzzlePiece bracket=pieces.First(p=>p.PlacementId.StartsWith("LadderBracket")&&p.CurrentSlot==null);
+            PlacementPuzzlePiece screw=pieces.First(p=>p.PlacementId.StartsWith("LadderScrew")&&p.CurrentSlot==null);
+            await RejectedDrag(bracket,"bracket-missing-local-board",slots,mouse,camera,controller,steps,"LadderBracket03");
+            await RejectedDrag(screw,"screw-missing-local-support",slots,mouse,camera,controller,steps,"LadderScrew05");
+            await PlaceAt(screw,slots.Single(s=>s.AcceptedPlacementId=="LadderScrew01"),mouse,camera,controller,steps);
+            Require(pieces.Any(p=>p.PlacementId.StartsWith("LadderBoard")&&p.CurrentSlot==null),"Early screw check must leave other areas unfinished.");
+            ItemDefinition driver=AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/08.ScriptableObjects/Core/ChapterContent/Attic/Inventory/Attic_Driver.asset");
+            Require(GameServices.Inventory.ReturnItem(driver),"Unable to seed diagnostic tool without acquisition popup.");
+            PuzzleItemUseController itemUse=popup.GetComponent<PuzzleItemUseController>();
+            Require(itemUse.BeginUse(driver),"Early local tool selection failed.");
+            LadderScrewTarget earlyScrew=screw.GetComponent<LadderScrewTarget>();
+            await Click(mouse,Reachable(screw,camera));await Until(()=>earlyScrew.IsTightened);
+            Require(GameServices.PuzzleProgress.IsScrewTightened(controller.PuzzleId,earlyScrew.ScrewId),"Early local screw did not save tightening.");
+            steps.Add(new {name="local-screw-tightened-with-other-boards-missing",piece=screw.PlacementId,slot=screw.CurrentSlot.AcceptedPlacementId});
+            await Capture(camera,"local-screw-before-other-areas");itemUse.CancelUse();
+            PlacementPuzzlePiece localBoard=pieces.Single(p=>p.PlacementId=="LadderBoard04");
+            await PlaceAt(localBoard,slots.Single(s=>s.AcceptedPlacementId=="LadderBoard04"),mouse,camera,controller,steps);
+            await PlaceAt(bracket,slots.Single(s=>s.AcceptedPlacementId=="LadderBracket03"),mouse,camera,controller,steps);
+            Require(slots.Single(s=>s.AcceptedPlacementId=="LadderBoard02").CurrentPiece==null&&slots.Single(s=>s.AcceptedPlacementId=="LadderBoard05").CurrentPiece==null,"Local bracket check filled unrelated boards.");
+            steps.Add(new {name="local-bracket-with-unrelated-boards-missing",piece=bracket.PlacementId,slot=bracket.CurrentSlot.AcceptedPlacementId});
+            await Capture(camera,"local-bracket-before-other-areas");
+            await PlaceStage("LadderBoard",pieces,slots,mouse,camera,controller,steps);
+            await PlaceStage("LadderBracket",pieces,slots,mouse,camera,controller,steps);
+            await PlaceStage("LadderScrew",pieces,slots,mouse,camera,controller,steps);
+            Require(controller.State==PuzzleState.InProgress,"Placement alone completed ladder before tightening.");
+            await Capture(camera,"placed-before-tightening");
+            controller.ClosePuzzle();await Until(()=>!controller.IsPuzzleOpen);
+            Require(controller.OpenPuzzle(host),"Ladder reopen failed.");
+            popup=ui.PopupRoot.GetComponentInChildren<LadderPuzzlePopup>(true);
+            await Until(()=>popup!=null&&popup.PresentationState==UIPresentationState.Visible);await Frames(3);
+            Require(popup.GetComponentsInChildren<PlacementPuzzlePiece>(true).All(p=>!p.RequiredForCompletion||p.CurrentSlot!=null),"Reopen lost assembled parts.");
+            steps.Add(new {name="native-placement-reopen",state=controller.State.ToString()});
+            itemUse=popup.GetComponent<PuzzleItemUseController>();
+            Require(itemUse.BeginUse(driver),"Tool selection failed.");
+            foreach(LadderScrewTarget target in popup.GetComponentsInChildren<LadderScrewTarget>(true).Where(t=>!t.IsTightened).ToArray())
+            {
+                PlacementPuzzlePiece piece=target.GetComponent<PlacementPuzzlePiece>();
+                await Click(mouse,Reachable(piece,camera));
+                await Until(()=>target.IsTightened);
+                Require(GameServices.PuzzleProgress.IsScrewTightened(controller.PuzzleId,target.ScrewId),"Tightening was not saved.");
+                steps.Add(new {name="native-tighten",id=target.ScrewId});
+            }
+            Require(controller.IsSolved,"Complete assembly/tightening did not solve ladder.");
+            ItemDefinition reward=definition.Rewards.Single().Item;
+            Require(GameServices.Inventory.HasItem(reward),"Completed ladder reward missing.");
+            await Capture(camera,"complete");
+            await Until(()=>!controller.IsPuzzleOpen);
+            object result=new {success=true,firstFrame,lastFrame=Time.frameCount,allPlacementNativeMouse=true,toolSelection="BeginUse diagnostic preparation; screw clicks use actual input and animation",reward=reward.ItemId,state=controller.State.ToString(),steps};
+            File.WriteAllText(Output+"/native-play.json",JsonConvert.SerializeObject(result,Formatting.Indented));return result;
+        }
+        catch(Exception error){File.WriteAllText(Output+"/native-failure.json",JsonConvert.SerializeObject(new {error=error.ToString(),frame=Time.frameCount,steps},Formatting.Indented));throw;}
+        finally
+        {
+            if(mouse!=null&&mouse.added){InputSystem.RemoveDevice(mouse);}
+            if(previous!=null&&previous.added){previous.MakeCurrent();}
+            if(camera!=null){camera.targetTexture=null;UnityEngine.Object.Destroy(camera.gameObject);}
+            if(texture!=null){texture.Release();UnityEngine.Object.Destroy(texture);}
+            Application.runInBackground=background;
+        }
+    }
+    private static async Task RejectedDrag(PlacementPuzzlePiece piece,string name,PlacementPuzzleSlot[] slots,Mouse mouse,Camera camera,PuzzleController controller,List<object> steps,string targetId=null)
+    {
+        Transform parent=piece.transform.parent;Vector3 origin=piece.RectTransform.position;Quaternion rotation=piece.RectTransform.rotation;
+        Vector2 start=Reachable(piece,camera);await Set(mouse,start,false);await Set(mouse,start,true);await Set(mouse,start+new Vector2(95,55),true);
+        Require(Vector3.Distance(piece.RectTransform.position,origin)>.005f,"Out-of-order part did not move: "+piece.PlacementId);
+        await Capture(camera,name+"-held");
+        PlacementPuzzleSlot slot=targetId!=null?slots.Single(s=>s.AcceptedPlacementId==targetId):FindSlotFor(piece,slots);
+        await MoveHeld(mouse,start+new Vector2(95,55),Point((RectTransform)slot.transform,camera));
+        await Set(mouse,Point((RectTransform)slot.transform,camera),false);
+        Require(piece.CurrentSlot==null && slot.CurrentPiece==null,"Out-of-order drop accepted: "+piece.PlacementId);
+        Require(piece.transform.parent==parent&&Vector3.Distance(piece.RectTransform.position,origin)<.001f&&Quaternion.Angle(piece.RectTransform.rotation,rotation)<.01f,"Rejected part did not restore.");
+        Require(!GameServices.PuzzleProgress.TryGetPlacement(controller.PuzzleId,piece.PlacementId,out _),"Rejected placement saved.");
+        steps.Add(new {name,piece=piece.PlacementId,pickedUp=true,returned=true,saved=false});
+    }
+    private static async Task PlaceAt(PlacementPuzzlePiece piece,PlacementPuzzleSlot slot,Mouse mouse,Camera camera,PuzzleController controller,List<object> steps)
+    {
+        Vector2 start=Reachable(piece,camera);Vector2 end=Point((RectTransform)slot.transform,camera);
+        await Set(mouse,start,false);await Set(mouse,start,true);await MoveHeld(mouse,start,end);await Set(mouse,end,false);
+        Require(piece.CurrentSlot==slot,"Native local drop rejected or picked a different target: "+piece.PlacementId+" -> "+slot.AcceptedPlacementId);
+        Require(GameServices.PuzzleProgress.TryGetPlacement(controller.PuzzleId,piece.PlacementId,out string saved)&&saved==slot.AcceptedPlacementId,"Native placement not saved.");
+        steps.Add(new {name="native-local-place",piece=piece.PlacementId,slot=saved});
+    }
+    private static async Task PlaceStage(string prefix,PlacementPuzzlePiece[] pieces,PlacementPuzzleSlot[] slots,Mouse mouse,Camera camera,PuzzleController controller,List<object> steps)
+    {
+        foreach(PlacementPuzzlePiece piece in pieces.Where(p=>p.PlacementId.StartsWith(prefix)&&p.CurrentSlot==null).Reverse().ToArray())
+        {
+            Vector2 start=Reachable(piece,camera);PlacementPuzzleSlot slot=FindSlotFor(piece,slots);
+            Vector2 end=Point((RectTransform)slot.transform,camera);
+            await Set(mouse,start,false);await Set(mouse,start,true);await MoveHeld(mouse,start,end);await Set(mouse,end,false);
+            Require(piece.CurrentSlot!=null,"Native valid drop rejected: "+piece.PlacementId);
+            Require(GameServices.PuzzleProgress.TryGetPlacement(controller.PuzzleId,piece.PlacementId,out string saved)&&saved==piece.CurrentSlot.AcceptedPlacementId,"Native placement not saved.");
+            steps.Add(new {name="native-place",piece=piece.PlacementId,slot=saved});
+        }
+    }
+    private static PlacementPuzzleSlot FindSlotFor(PlacementPuzzlePiece piece,PlacementPuzzleSlot[] slots)
+    {
+        return slots.Where(s=>s.CurrentPiece==null&&(s.AcceptedPlacementId==piece.PlacementId||!string.IsNullOrEmpty(piece.PlacementGroupId)&&piece.PlacementGroupId==s.AcceptedGroupId)).OrderByDescending(s=>s.AcceptedPlacementId==piece.PlacementId).First();
+    }
+    private static Vector2 Reachable(PlacementPuzzlePiece piece,Camera camera)
+    {
+        RectTransform rect=piece.RectTransform;
+        foreach(float y in new[]{.5f,.2f,.8f,.05f,.95f})foreach(float x in new[]{.5f,.2f,.8f,.05f,.95f})
+        {
+            Vector2 local=Rect.NormalizedToPoint(rect.rect,new Vector2(x,y));Vector2 screen=RectTransformUtility.WorldToScreenPoint(camera,rect.TransformPoint(local));
+            List<RaycastResult> hits=new List<RaycastResult>();EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current){position=screen},hits);
+            if(hits.Count>0&&hits[0].gameObject.GetComponentInParent<PlacementPuzzlePiece>()==piece){return screen;}
+        }
+        throw new InvalidOperationException("No visible raycast point: "+piece.PlacementId);
+    }
+    private static Vector2 Point(RectTransform rect,Camera camera)=>RectTransformUtility.WorldToScreenPoint(camera,rect.TransformPoint(rect.rect.center));
+    private static async Task Set(Mouse mouse,Vector2 point,bool held){InputSystem.QueueStateEvent(mouse,new MouseState{position=point,buttons=(ushort)(held?1:0)});await Frames(3);}
+    private static async Task Click(Mouse mouse,Vector2 point){await Set(mouse,point,false);await Set(mouse,point,true);await Set(mouse,point,false);}
+    private static async Task MoveHeld(Mouse mouse,Vector2 start,Vector2 end){for(int i=1;i<=6;i++){await Set(mouse,Vector2.Lerp(start,end,i/6f),true);}}
+    private static async Task Frames(int count){int end=Time.frameCount+count;await Until(()=>Time.frameCount>=end);}
+    private static async Task Until(Func<bool> condition){double end=EditorApplication.timeSinceStartup+7;while(!condition()){if(EditorApplication.timeSinceStartup>end){throw new TimeoutException("State wait timed out.");}EditorApplication.QueuePlayerLoopUpdate();await Task.Delay(16);}}
+    private static async Task Capture(Camera camera,string name){await Frames(3);camera.Render();RenderTexture previous=RenderTexture.active;RenderTexture.active=camera.targetTexture;Texture2D image=new Texture2D(1920,1080,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,1920,1080),0,0);image.Apply();File.WriteAllBytes(Output+"/"+name+".png",image.EncodeToPNG());UnityEngine.Object.Destroy(image);RenderTexture.active=previous;}
+    private static void Require(bool condition,string message){if(!condition){throw new InvalidOperationException(message);}}
+}

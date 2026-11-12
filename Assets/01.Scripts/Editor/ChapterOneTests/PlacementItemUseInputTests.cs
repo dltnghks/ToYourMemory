@@ -219,88 +219,139 @@ public sealed class PlacementItemUseInputTests
     }
 
     [Test]
-    public void Assembly_RequiresAllBoardsThenAllBracketsBeforeScrews()
+    public void Bracket_RequiresAdjacentBoardsRatherThanEveryBoard()
     {
         popup.ResetPuzzle();
-        PlacementPuzzlePiece bracket = UnplacedParts("LadderBracket").First();
-        AssertPlacementBlocked(bracket);
-        AssertPlacementBlocked(piece);
-
-        PlacementPuzzlePiece[] boards = UnplacedParts("LadderBoard").Reverse().ToArray();
-        TryPlacePart(boards[0]);
-        AssertPlacementBlocked(bracket);
-        AssertPlacementBlocked(piece);
-
-        PlaceSupportingParts("LadderBoard");
-        TryPlacePart(bracket);
-        Assert.That(bracket.CurrentSlot, Is.Not.Null);
-        AssertPlacementBlocked(piece);
-
-        PlaceSupportingParts("LadderBracket");
-        PlacePiece();
-        Assert.That(piece.GetComponent<LadderScrewTarget>().CanUseItem(driver), Is.True);
-        Assert.That(controller.State, Is.EqualTo(PuzzleState.InProgress));
+        PlacementPuzzlePiece bracket = UnplacedParts("LadderBracket").First(candidate => candidate.PlacementId != "LadderBracket03");
+        PlacementPuzzleSlot target = Slot("LadderBracket03");
+        Assert.That(Slot("LadderBoard03").CurrentPiece, Is.Not.Null);
+        Assert.That(Slot("LadderBoard04").CurrentPiece, Is.Null);
+        DropOn(bracket, target, true);
+        Assert.That(bracket.CurrentSlot, Is.Null);
+        Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, bracket.PlacementId, out _), Is.False);
+        TryPlacePart(UnplacedParts("LadderBoard04").Single());
+        Assert.That(Slot("LadderBoard02").CurrentPiece, Is.Null);
+        DropOn(bracket, target, false);
+        Assert.That(bracket.CurrentSlot, Is.SameAs(target));
+        Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, bracket.PlacementId, out string saved), Is.True);
+        Assert.That(saved, Is.EqualTo("LadderBracket03"));
     }
 
-    [TestCase("LadderBoard")]
-    [TestCase("LadderBracket")]
-    [TestCase("LadderScrew")]
-    public void Reopening_RestoresPlacementAndTheCurrentAssemblyStage(string stage)
+    [Test]
+    public void Screw_UsesDestinationSupportsEvenForInterchangeablePieces()
     {
         popup.ResetPuzzle();
-        if (stage != "LadderBoard")
-        {
-            PlaceSupportingParts("LadderBoard");
-        }
+        PlacementPuzzleSlot supported = Slot("LadderScrew01");
+        PlacementPuzzleSlot unsupported = Slot("LadderScrew05");
+        Assert.That(supported.CurrentPiece, Is.Null);
+        Assert.That(Slot("LadderBoard01").CurrentPiece, Is.Not.Null);
+        Assert.That(Slot("LadderBracket01").CurrentPiece, Is.Not.Null);
+        PlacementPuzzlePiece screw = UnplacedParts("LadderScrew").First(candidate => candidate.PlacementId != "LadderScrew01" && candidate.PlacementId != "LadderScrew05");
+        DropOn(screw, unsupported, true);
+        Assert.That(screw.CurrentSlot, Is.Null);
+        Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, screw.PlacementId, out _), Is.False);
+        DropOn(screw, supported, true);
+        Assert.That(screw.CurrentSlot, Is.SameAs(supported));
+        Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, screw.PlacementId, out string saved), Is.True);
+        Assert.That(saved, Is.EqualTo("LadderScrew01"));
+        Assert.That(screw.GetComponent<LadderScrewTarget>().CanUseItem(driver), Is.True);
+    }
 
-        if (stage == "LadderScrew")
+    [TestCase("LadderBracket", true)]
+    [TestCase("LadderBracket", false)]
+    [TestCase("LadderScrew", true)]
+    [TestCase("LadderScrew", false)]
+    public void LaterPart_CanBeDraggedButReturnsUntilItsSupportsArePlaced(string prefix, bool directDrop)
+    {
+        popup.ResetPuzzle();
+        PlacementPuzzlePiece part = UnplacedParts(prefix).First();
+        PlacementPuzzleSlot target = Slot(prefix == "LadderBracket" ? "LadderBracket03" : "LadderScrew05");
+        Assert.That(target.CurrentPiece, Is.Null);
+        Transform originalParent = part.transform.parent;
+        Vector2 originalPosition = part.RectTransform.anchoredPosition;
+        part.gameObject.AddComponent<CanvasGroup>();
+        PointerEventData drag = new PointerEventData(null)
+        {
+            button = PointerEventData.InputButton.Left,
+            pointerDrag = part.gameObject,
+            position = RectTransformUtility.WorldToScreenPoint(null, part.RectTransform.position)
+        };
+
+        part.OnBeginDrag(drag);
+        Assert.That(part.GetComponent<CanvasGroup>().blocksRaycasts, Is.False, "The part must actually be held.");
+        Vector3 heldPosition = part.RectTransform.position;
+        drag.position += new Vector2(80f, 40f);
+        part.OnDrag(drag);
+        Assert.That(Vector3.Distance(part.RectTransform.position, heldPosition), Is.GreaterThan(1f), "The held part must follow the pointer.");
+        drag.position = RectTransformUtility.WorldToScreenPoint(null, ((RectTransform)target.transform).TransformPoint(((RectTransform)target.transform).rect.center));
+        part.OnDrag(drag);
+        if (directDrop)
+        {
+            target.OnDrop(drag);
+        }
+        part.OnEndDrag(drag);
+
+        Assert.That(part.CurrentSlot, Is.Null);
+        Assert.That(target.CurrentPiece, Is.Null);
+        Assert.That(part.transform.parent, Is.SameAs(originalParent));
+        Assert.That(Vector2.Distance(part.RectTransform.anchoredPosition, originalPosition), Is.LessThan(0.001f));
+        Assert.That(part.GetComponent<CanvasGroup>().blocksRaycasts, Is.True);
+        Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, part.PlacementId, out _), Is.False);
+
+        PlaceSupportingParts("LadderBoard");
+        if (prefix == "LadderScrew")
         {
             PlaceSupportingParts("LadderBracket");
         }
+        DropOn(part, target, directDrop);
+        Assert.That(part.CurrentSlot, Is.SameAs(target));
+        Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, part.PlacementId, out string savedSlot), Is.True);
+        Assert.That(savedSlot, Is.EqualTo(part.CurrentSlot.AcceptedPlacementId));
+    }
 
-        PlacementPuzzlePiece placedPart = UnplacedParts(stage).First();
-        TryPlacePart(placedPart);
-        Assert.That(placedPart.CurrentSlot, Is.Not.Null);
+    [Test]
+    public void Reopening_RestoresLocalPlacementAndKeepsOtherAreasIndependent()
+    {
+        popup.ResetPuzzle();
+        TryPlacePart(UnplacedParts("LadderBoard04").Single());
+        PlacementPuzzlePiece placedPart = UnplacedParts("LadderBracket").First();
+        DropOn(placedPart, Slot("LadderBracket03"), true);
+        Assert.That(placedPart.CurrentSlot, Is.SameAs(Slot("LadderBracket03")));
         popup.Hide();
         popup.InitializePuzzle(controller);
         popup.Show();
 
-        Assert.That(placedPart.CurrentSlot, Is.Not.Null);
-        Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, placedPart.PlacementId, out _), Is.True);
-        if (stage == "LadderBoard")
-        {
-            AssertPlacementBlocked(UnplacedParts("LadderBracket").First());
-        }
-
-        if (stage != "LadderScrew")
-        {
-            AssertPlacementBlocked(UnplacedParts("LadderScrew").First());
-        }
-
-        PlacementPuzzlePiece nextPart = UnplacedParts(stage).Last();
-        TryPlacePart(nextPart);
-        Assert.That(nextPart.CurrentSlot, Is.Not.Null);
+        Assert.That(placedPart.CurrentSlot, Is.SameAs(Slot("LadderBracket03")));
+        Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, placedPart.PlacementId, out string saved), Is.True);
+        Assert.That(saved, Is.EqualTo("LadderBracket03"));
+        Assert.That(Slot("LadderBoard02").CurrentPiece, Is.Null);
+        PlacementPuzzlePiece screw = UnplacedParts("LadderScrew").First();
+        DropOn(screw, Slot("LadderScrew05"), true);
+        Assert.That(screw.CurrentSlot, Is.Null);
+        DropOn(screw, Slot("LadderScrew01"), true);
+        Assert.That(screw.CurrentSlot, Is.SameAs(Slot("LadderScrew01")));
     }
 
-    [TestCase("LadderBoard")]
-    [TestCase("LadderBracket")]
-    public void MissingSupport_BlocksPlacedScrewUseUntilRestored(string placementIdPrefix)
+    [TestCase("LadderBoard01")]
+    [TestCase("LadderBracket01")]
+    public void MissingLocalSupport_BlocksPlacedScrewUseUntilRestored(string supportId)
     {
-        PlacePiece();
-        PlacementPuzzlePiece support = popup.GetComponentsInChildren<PlacementPuzzlePiece>(true)
-            .First(candidate => candidate.PlacementId.StartsWith(placementIdPrefix) &&
-                candidate.CurrentSlot != null && !IsInitialPlacement(candidate));
-        fixture.PuzzleProgress.RemovePlacement(controller.PuzzleId, support.PlacementId);
-        popup.InitializePuzzle(controller);
-
+        popup.ResetPuzzle();
+        PlacementPuzzlePiece screw = UnplacedParts("LadderScrew").First();
+        DropOn(screw, Slot("LadderScrew01"), true);
+        Assert.That(screw.CurrentSlot, Is.SameAs(Slot("LadderScrew01")));
+        Assert.That(screw.GetComponent<LadderScrewTarget>().CanUseItem(driver), Is.True);
+        PlacementPuzzlePiece support = Slot(supportId).CurrentPiece;
+        Assert.That(support, Is.Not.Null);
+        // Remove the support by dragging it away; this also clears its saved placement.
+        PointerEventData drag = new PointerEventData(null) { pointerDrag = support.gameObject };
+        support.OnBeginDrag(drag);
         Assert.That(support.CurrentSlot, Is.Null);
-        Assert.That(piece.CurrentSlot, Is.SameAs(slot));
-        Assert.That(piece.GetComponent<LadderScrewTarget>().CanUseItem(driver), Is.False);
-
-        TryPlacePart(support);
-
-        Assert.That(support.CurrentSlot, Is.Not.Null);
-        Assert.That(piece.GetComponent<LadderScrewTarget>().CanUseItem(driver), Is.True);
+        Assert.That(screw.GetComponent<LadderScrewTarget>().CanUseItem(driver), Is.False);
+        Slot(supportId).OnDrop(drag);
+        support.OnEndDrag(drag);
+        Assert.That(support.CurrentSlot, Is.SameAs(Slot(supportId)));
+        Assert.That(screw.GetComponent<LadderScrewTarget>().CanUseItem(driver), Is.True);
     }
 
     [Test]
@@ -329,6 +380,29 @@ public sealed class PlacementItemUseInputTests
         slot.OnDrop(pointer);
         piece.OnEndDrag(pointer);
         Assert.That(piece.CurrentSlot, Is.SameAs(slot));
+    }
+
+    private PlacementPuzzleSlot Slot(string id)
+    {
+        return popup.GetComponentsInChildren<PlacementPuzzleSlot>(true)
+            .Single(candidate => candidate.AcceptedPlacementId == id);
+    }
+
+    private static void DropOn(PlacementPuzzlePiece part, PlacementPuzzleSlot target, bool directDrop)
+    {
+        RectTransform area = (RectTransform)target.transform;
+        PointerEventData drag = new PointerEventData(null)
+        {
+            button = PointerEventData.InputButton.Left,
+            pointerDrag = part.gameObject,
+            position = RectTransformUtility.WorldToScreenPoint(null, area.TransformPoint(area.rect.center))
+        };
+        part.OnBeginDrag(drag);
+        if (directDrop)
+        {
+            target.OnDrop(drag);
+        }
+        part.OnEndDrag(drag);
     }
 
     private void PlaceSupportingParts(string placementIdPrefix)

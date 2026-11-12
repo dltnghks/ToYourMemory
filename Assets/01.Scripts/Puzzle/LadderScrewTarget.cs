@@ -26,6 +26,7 @@ public sealed class LadderScrewTarget : MonoBehaviour, IPointerClickHandler, IPu
     public bool ConsumeItem => false;
     public bool IsTightened => isTightened;
     public bool IsPlaced => placementPiece != null && placementPiece.CurrentSlot != null;
+    internal PlacementPuzzleSlot CurrentSlot => placementPiece != null ? placementPiece.CurrentSlot : null;
     public string ScrewId => placementPiece != null ? placementPiece.PlacementId : string.Empty;
 
     private void Awake()
