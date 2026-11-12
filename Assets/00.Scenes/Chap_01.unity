@@ -384,8 +384,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleVignetteState
   puzzleController: {fileID: 115520910}
   targetVolume: {fileID: 1359732886}
+  beforeColor: {r: 0, g: 0, b: 0, a: 1}
+  afterColor: {r: 0.2075472, g: 0.1915815, b: 0.1556604, a: 1}
   beforeIntensity: 0.74
   afterIntensity: 0
+  beforePostExposure: -0.5
+  afterPostExposure: 1
+  beforeContrast: -5
+  afterContrast: -12
+  beforeSaturation: -12
+  afterSaturation: -3
 --- !u!114 &1359732888
 MonoBehaviour:
   m_ObjectHideFlags: 0
