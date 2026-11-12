@@ -444,3 +444,11 @@ PlacementPuzzlePopup의 집기/배치 판정을 분리하고 슬롯을 받는 �
 최종 좌표·의존성·검사·Play·화면·진단 소스·Console·씬 복원·보존 해시는 `Artifacts/Diagnostics/ladder-slot-dependencies-2026-11-12/`에 보관한다. `Artifacts/Diagnostics/ladder-pickup-order-2026-11-12/`는 정정 전 전역 단계 판정의 검사와 Play 기록이며 최종 위치별 동작의 증거로 사용하지 않는다.
 
 2026-11-12 사용자 요청으로 남겨 두었던 거울 닦기 정의와 챕터 이동 확인 팝업 설정도 함께 커밋한다. 거울 완료 후 0.5초 자동 닫기·닫은 뒤 아이템 팝업 설정, 확인 팝업 Canvas의 AdditionalShaderChannelsFlag=25 변경이다. 프리팹의 직렬화 과정에서 생긴 줄 끝 공백만 정리했고 설정값은 유지했다. 이번 커밋에서는 Unity 동작 검사를 다시 실행하지 않았으며 git diff --check로 공백을 확인했다.
+
+## 다락방 밤 스카이박스 — 2026-11-12
+
+사용자 요청으로 Chap_01의 RenderSettings.skybox를 기존 Default-Skybox에서 프로젝트의 `Assets/02.Art/Common/Skyboxes/SkyNight.mat`으로 교체했다. 기존 Skybox/Cubemap 셰이더와 SkyNight.png Cubemap을 사용한다. 카메라의 Skybox 배경, 조명·환경광·반사·커튼·다른 씬은 변경하지 않았다. 씬 저장 시 생긴 빈 m_Name 필드의 줄 끝 공백만 원래대로 정리해 최종 씬 diff는 Skybox 참조 1줄이다.
+
+확인 중 사용자가 시작한 Play에는 먼저 밤 스카이박스를 실시간 적용했다. 사용자 직접 종료 후 깨끗한 Chap_01에서 Unity API로 적용·저장했으며 현재 씬은 미저장 변경이 없다. 1600×900 Editor 카메라 렌더로 기존/밤 창문 화면과 실제 PlayerCamera 구도를 비교했다. 창문 비교에만 커튼 Renderer의 forceRenderingOff를 잠시 사용하고 원래 값으로 복원한 뒤 저장했다. 창밖이 기존 기본 하늘에서 보라색 밤하늘로 바뀌는 것을 확인했다. 실제 커튼 퍼즐 입력과 Player 빌드는 이번 검증 범위에 포함하지 않는다. 이번 변경은 씬 참조 교체여서 별도 게임 검사·빌드는 실행하지 않았고 git diff --check를 확인했다.
+
+최초 임시 진단 스크립트의 변수명 컴파일 오류를 고쳤고, 후속 실행은 새로 시작된 사용자 Play를 발견해 적용 없이 보호 가드에서 중단했다. 영구 적용은 사용자 Play 종료 후 최종 실행에서 완료했다. Console의 기존 RoundStool concave MeshCollider와 ItemAcquiredPopup 오류는 이번 변경과 분리해 기록한다. 적용 결과·진단 소스·전후 화면·Console 원본은 `Artifacts/Diagnostics/chapter-night-skybox-2026-11-12/`에 보관한다. 사용자 요청에 따라 밤 스카이박스 적용과 검증 기록을 함께 커밋한다. 별도로 추가된 정리 퍼즐 DriverBit01 높이 17→20 변경은 이번 커밋에서 제외한다.

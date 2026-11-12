@@ -1,0 +1,68 @@
+using System;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+
+public static class ApplyChapterNightSkybox
+{
+    private const string Output="Artifacts/Diagnostics/chapter-night-skybox-2026-11-12";
+    public static object Main()
+    {
+        Scene scene=SceneManager.GetActiveScene();
+        if(EditorApplication.isPlaying || scene.path!="Assets/00.Scenes/Chap_01.unity" || scene.isDirty)
+        {
+            throw new InvalidOperationException("Expected stopped, clean Chap_01; preserve user session.");
+        }
+        Directory.CreateDirectory(Output);
+        File.Copy(scene.path,"Temp/Chap_01.before-night-skybox.unity.txt",true);
+        Material night=AssetDatabase.LoadAssetAtPath<Material>("Assets/02.Art/Common/Skyboxes/SkyNight.mat");
+        if(night==null || night.shader.name!="Skybox/Cubemap" || !(night.GetTexture("_Tex") is Cubemap))
+        {
+            throw new InvalidOperationException("Night cubemap material missing.");
+        }
+        string previousSkybox=RenderSettings.skybox!=null?RenderSettings.skybox.name:null;
+        Camera source=UnityEngine.Object.FindObjectsByType<Camera>().Single(c=>c.name=="PlayerCamera");
+        Renderer window=UnityEngine.Object.FindObjectsByType<Renderer>().Single(r=>r.name=="CH01_BG_WindowFrame_01");
+        Renderer[] curtains=UnityEngine.Object.FindObjectsByType<Renderer>().Where(r=>AnimationUtility.CalculateTransformPath(r.transform,null).IndexOf("curtain",StringComparison.OrdinalIgnoreCase)>=0).ToArray();
+        bool[] originalSuppression=curtains.Select(r=>r.forceRenderingOff).ToArray();
+        GameObject host=new GameObject("NightSkyboxDiagnosticCamera");host.hideFlags=HideFlags.HideAndDontSave;
+        Camera camera=host.AddComponent<Camera>();camera.CopyFrom(source);camera.enabled=false;
+        camera.GetUniversalAdditionalCameraData().renderPostProcessing=source.GetUniversalAdditionalCameraData().renderPostProcessing;
+        RenderTexture target=new RenderTexture(1600,900,24);target.Create();camera.targetTexture=target;
+        try
+        {
+            camera.transform.SetPositionAndRotation(source.transform.position,source.transform.rotation);
+            Capture(camera,"before-player-camera");
+            for(int i=0;i<curtains.Length;i++){curtains[i].forceRenderingOff=true;}
+            camera.transform.position=window.bounds.center+Vector3.left*1.1f;
+            camera.transform.LookAt(window.bounds.center,Vector3.up);
+            Capture(camera,"before-window-preview");
+            RenderSettings.skybox=night;
+            Capture(camera,"night-window-preview");
+            for(int i=0;i<curtains.Length;i++){curtains[i].forceRenderingOff=originalSuppression[i];}
+            camera.transform.SetPositionAndRotation(source.transform.position,source.transform.rotation);
+            Capture(camera,"night-player-camera");
+        }
+        finally
+        {
+            for(int i=0;i<curtains.Length;i++){curtains[i].forceRenderingOff=originalSuppression[i];}
+            camera.targetTexture=null;target.Release();UnityEngine.Object.DestroyImmediate(target);UnityEngine.Object.DestroyImmediate(host);
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        if(!EditorSceneManager.SaveScene(scene)){throw new InvalidOperationException("Scene save failed.");}
+        object result=new {scene=scene.path,scene.isDirty,previousSkybox,skybox=AssetDatabase.GetAssetPath(RenderSettings.skybox),shader=night.shader.name,texture=AssetDatabase.GetAssetPath(night.GetTexture("_Tex")),sourceCamera=source.name,clearFlags=source.clearFlags.ToString(),ambientMode=RenderSettings.ambientMode.ToString(),RenderSettings.ambientIntensity,RenderSettings.reflectionIntensity,windowPreview="Editor camera render with curtain renderers temporarily suppressed; all flags restored before save",suppressedRendererNames=curtains.Select(r=>r.name).ToArray()};
+        File.WriteAllText(Output+"/application.json",JsonConvert.SerializeObject(result,Formatting.Indented));return result;
+    }
+    private static void Capture(Camera camera,string name)
+    {
+        RenderTexture previous=RenderTexture.active;camera.Render();RenderTexture.active=camera.targetTexture;
+        Texture2D image=new Texture2D(1600,900,TextureFormat.RGB24,false);
+        try{image.ReadPixels(new Rect(0,0,1600,900),0,0);image.Apply();File.WriteAllBytes(Output+"/"+name+".png",image.EncodeToPNG());}
+        finally{RenderTexture.active=previous;UnityEngine.Object.DestroyImmediate(image);}
+    }
+}
