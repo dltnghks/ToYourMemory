@@ -34,5 +34,15 @@ public sealed class ClutterPuzzlePopup : PlacementPuzzlePopup
         }
     }
 
+    protected override void OnPuzzleInitialized(PuzzleController controller)
+    {
+        base.OnPuzzleInitialized(controller);
+        if (controller != null && !controller.IsSolved && controller.HasPlacementProgress)
+        {
+            // Older saves contain only player placements, so retain them and fill the authored starting pieces.
+            ApplyConfiguredInitialPlacements();
+        }
+    }
+
     // Driver is an optional movable piece. It is acquired after the required pieces are placed.
 }

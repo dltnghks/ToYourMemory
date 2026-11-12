@@ -535,6 +535,11 @@ public class PlacementPuzzlePopup : PuzzlePopupBase
 
             PlacementPuzzlePiece piece = initialPlacement.Piece;
             PlacementPuzzleSlot slot = initialPlacement.Slot;
+            if (piece.CurrentSlot != null || Controller != null && Controller.TryGetPlacementProgress(piece.PlacementId, out _))
+            {
+                continue;
+            }
+
             if (!IsCompatible(piece, slot) || slot.CurrentPiece != null)
             {
                 Debug.LogWarning($"Initial placement '{piece.name}' does not match slot '{slot.name}'.", this);

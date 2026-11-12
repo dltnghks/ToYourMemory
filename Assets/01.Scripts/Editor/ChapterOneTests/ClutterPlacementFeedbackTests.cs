@@ -206,6 +206,47 @@ public sealed class ClutterPlacementFeedbackTests
         Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, piece.PlacementId, out _), Is.False);
     }
 
+    [Test]
+    public void InitialLayout_RegistersTheSevenOrganizedPiecesAndKeepsDriverLocked()
+    {
+        string[] organizedIds = { "BluePencil", "GreenPencil", "Eraser02", "Clips02", "Clips03", "Clips08", "Clips13" };
+        PlacementPuzzlePiece[] allPieces = popup.GetComponentsInChildren<PlacementPuzzlePiece>(true);
+
+        Assert.That(allPieces.Where(candidate => candidate.CurrentSlot != null).Select(candidate => candidate.PlacementId),
+            Is.EquivalentTo(organizedIds));
+        foreach (PlacementPuzzlePiece organized in allPieces.Where(candidate => candidate.CurrentSlot != null))
+        {
+            Assert.That(organized.CurrentSlot.AcceptedPlacementId, Is.EqualTo(organized.PlacementId));
+            Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, organized.PlacementId, out string savedSlot), Is.True);
+            Assert.That(savedSlot, Is.EqualTo(organized.PlacementId));
+        }
+        Assert.That(allPieces.Single(candidate => candidate.PlacementId == "Driver").RequiredForCompletion, Is.False);
+        Assert.That(popup.IsItemPickupEnabled, Is.False);
+    }
+
+    [TestCase("Nipper", 8)]
+    [TestCase("BluePencil", 7)]
+    public void OlderPartialSave_PreservesPlacementAndAddsMissingStartingPieces(string savedPieceId, int expectedPlaced)
+    {
+        fixture.PuzzleProgress.ClearPlacementProgress(controller.PuzzleId);
+        fixture.PuzzleProgress.SavePlacement(controller.PuzzleId, savedPieceId, savedPieceId);
+
+        popup.InitializePuzzle(controller);
+
+        PlacementPuzzlePiece[] allPieces = popup.GetComponentsInChildren<PlacementPuzzlePiece>(true);
+        Assert.That(allPieces.Count(candidate => candidate.CurrentSlot != null), Is.EqualTo(expectedPlaced));
+        PlacementPuzzlePiece restored = allPieces.Single(candidate => candidate.PlacementId == savedPieceId);
+        Assert.That(restored.CurrentSlot.AcceptedPlacementId, Is.EqualTo(savedPieceId));
+        Assert.That(fixture.PuzzleProgress.TryGetPlacement(controller.PuzzleId, savedPieceId, out string savedSlot), Is.True);
+        Assert.That(savedSlot, Is.EqualTo(savedPieceId));
+        Assert.That(piece.CurrentSlot, Is.Null);
+        Assert.That(controller.State, Is.EqualTo(PuzzleState.InProgress));
+
+        popup.InitializePuzzle(controller);
+
+        Assert.That(allPieces.Count(candidate => candidate.CurrentSlot != null), Is.EqualTo(expectedPlaced));
+    }
+
     private void BeginDrag()
     {
         pointer.position = ScreenPosition(piece.RectTransform.position);
