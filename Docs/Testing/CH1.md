@@ -442,3 +442,5 @@ PlacementPuzzlePopup의 집기/배치 판정을 분리하고 슬롯을 받는 �
 - 최종 Play 구간과 종료·복원 이후 새 Console 오류는 0개다. 시작 전 존재하던 RoundStool concave MeshCollider 및 UIManager ItemAcquiredPopup 종료 참조 오류는 이번 변경과 분리한다. 사용자가 직접 Play를 종료한 뒤 적용했으며 검증 소유 Play만 종료해 Chap_01 씬을 미저장 변경 없이 복원했다. SAVE 2개, 기존 사용자 변경인 거울 정의·챕터 이동 확인 프리팹, 정리 프리팹의 길이·SHA-256은 전후 동일하다. 사다리 프리팹은 의도한 의존성 참조 24개만 추가됐다. 변경 파일의 git diff --check 통과. 사용자 요청에 따라 사다리 수정과 검증 기록을 함께 커밋한다.
 
 최종 좌표·의존성·검사·Play·화면·진단 소스·Console·씬 복원·보존 해시는 `Artifacts/Diagnostics/ladder-slot-dependencies-2026-11-12/`에 보관한다. `Artifacts/Diagnostics/ladder-pickup-order-2026-11-12/`는 정정 전 전역 단계 판정의 검사와 Play 기록이며 최종 위치별 동작의 증거로 사용하지 않는다.
+
+2026-11-12 사용자 요청으로 남겨 두었던 거울 닦기 정의와 챕터 이동 확인 팝업 설정도 함께 커밋한다. 거울 완료 후 0.5초 자동 닫기·닫은 뒤 아이템 팝업 설정, 확인 팝업 Canvas의 AdditionalShaderChannelsFlag=25 변경이다. 프리팹의 직렬화 과정에서 생긴 줄 끝 공백만 정리했고 설정값은 유지했다. 이번 커밋에서는 Unity 동작 검사를 다시 실행하지 않았으며 git diff --check로 공백을 확인했다.
