@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Newtonsoft.Json;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+public static class ValidateSettingsBackgroundContour
+{
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying || EditorApplication.isCompiling)
+        {
+            throw new InvalidOperationException("Run in the stopped, compiled Editor.");
+        }
+
+        List<object> results = new List<object>();
+        int failed = 0;
+        Type[] fixtures = { typeof(SettingsMouseSelectionTests), typeof(SettingsBindingCatalogTests) };
+        foreach (Type type in fixtures)
+        {
+            MethodInfo[] tests = type.GetMethods().Where(method => method.IsDefined(typeof(TestAttribute), true))
+                .OrderBy(method => method.Name).ToArray();
+            foreach (MethodInfo test in tests)
+            {
+                object fixture = Activator.CreateInstance(type);
+                List<string> errors = new List<string>();
+                Stopwatch watch = Stopwatch.StartNew();
+                try
+                {
+                    foreach (MethodInfo setup in type.GetMethods().Where(method => method.IsDefined(typeof(SetUpAttribute), true)))
+                    {
+                        setup.Invoke(fixture, null);
+                    }
+                    test.Invoke(fixture, null);
+                }
+                catch (Exception exception)
+                {
+                    errors.Add(Unwrap(exception).ToString());
+                }
+                finally
+                {
+                    foreach (MethodInfo teardown in type.GetMethods().Where(method => method.IsDefined(typeof(TearDownAttribute), true)))
+                    {
+                        try { teardown.Invoke(fixture, null); }
+                        catch (Exception exception) { errors.Add("TearDown: " + Unwrap(exception)); }
+                    }
+                }
+                watch.Stop();
+                if (errors.Count > 0) { failed++; }
+                results.Add(new { test = type.Name + "." + test.Name, passed = errors.Count == 0, milliseconds = watch.ElapsedMilliseconds, errors });
+            }
+        }
+        object result = new { mode = "Editor-invoked existing NUnit fixture methods with SetUp/TearDown; not a Test Runner or Play run", total = results.Count, passed = results.Count - failed, failed, results };
+        Directory.CreateDirectory("Artifacts/Diagnostics/settings-highlight-contour-2026-11-13");
+        File.WriteAllText("Artifacts/Diagnostics/settings-highlight-contour-2026-11-13/editor-fixture-validation.json", JsonConvert.SerializeObject(result, Formatting.Indented));
+        return result;
+    }
+
+    private static Exception Unwrap(Exception exception)
+    {
+        while (exception is TargetInvocationException && exception.InnerException != null)
+        {
+            exception = exception.InnerException;
+        }
+        return exception;
+    }
+}

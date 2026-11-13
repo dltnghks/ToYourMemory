@@ -1,0 +1,37 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplySettingsBackgroundContour
+{
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve user Play."); }
+        const string output = "Artifacts/Diagnostics/settings-highlight-contour-2026-11-13";
+        const string folder = "Assets/04.Prefabs/UI/Popup/UISetting/Elements/";
+        List<object> results = new List<object>();
+        foreach (string name in new[] { "SettingChoiceElement", "SettingSliderElement", "SettingToggleElement" })
+        {
+            string path = folder + name + ".prefab";
+            File.Copy(path, "Temp/" + name + ".before-background-contour.prefab.txt", true);
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                UnityEngine.UI.Image background = root.transform.Find("Background").GetComponent<UnityEngine.UI.Image>();
+                float before = background.pixelsPerUnitMultiplier;
+                background.pixelsPerUnitMultiplier = .89f;
+                PrefabUtility.SaveAsPrefabAsset(root, path, out bool saved);
+                if (!saved) { throw new InvalidOperationException("Save failed: " + path); }
+                results.Add(new { path, before, after = background.pixelsPerUnitMultiplier });
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+        object result = new { success = true, changes = results, highlightImageUnchanged = true };
+        Directory.CreateDirectory(output);
+        File.WriteAllText(output + "/application.json", JsonConvert.SerializeObject(result, Formatting.Indented));
+        return result;
+    }
+}

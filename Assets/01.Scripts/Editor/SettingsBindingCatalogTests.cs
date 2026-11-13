@@ -114,7 +114,7 @@ public sealed class SettingsBindingCatalogTests
     }
 
     [Test]
-    public void ChangingOptions_BringsActiveRowToFrontAndRestoresOrder()
+    public void ChangingOptions_KeepsLayoutOrderAndHighlightsOneRow()
     {
         GameObject popupObject = PrefabUtility.LoadPrefabContents(PopupPrefabPath);
         try
@@ -142,12 +142,27 @@ public sealed class SettingsBindingCatalogTests
             int brightnessSiblingIndex = brightness.transform.GetSiblingIndex();
             Vector2 mousePosition = ((RectTransform)mouse.transform).anchoredPosition;
             Vector2 qualityPosition = ((RectTransform)quality.transform).anchoredPosition;
+            Assert.That(mouse.transform.parent.GetComponent<UnityEngine.UI.VerticalLayoutGroup>().enabled, Is.True);
+            Assert.That(quality.transform.parent.GetComponent<UnityEngine.UI.VerticalLayoutGroup>().enabled, Is.True);
+            UnityEngine.UI.VerticalLayoutGroup graphicsLayout = quality.transform.parent.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            Assert.That(graphicsLayout.padding.left, Is.EqualTo(218));
+            Assert.That(graphicsLayout.padding.top, Is.EqualTo(241));
+            Assert.That(graphicsLayout.spacing, Is.Zero);
+            Assert.That(graphicsLayout.childControlWidth || graphicsLayout.childControlHeight ||
+                graphicsLayout.childForceExpandWidth || graphicsLayout.childForceExpandHeight, Is.False);
+            SettingChoiceOption screenMode = popupObject.GetComponentsInChildren<SettingChoiceOption>(true)
+                .Single(option => option.OptionId == SettingOptionId.ScreenMode);
+            SettingChoiceOption frameRate = popupObject.GetComponentsInChildren<SettingChoiceOption>(true)
+                .Single(option => option.OptionId == SettingOptionId.FrameRateLimit);
+            Assert.That(screenMode.transform.GetSiblingIndex(), Is.LessThan(qualitySiblingIndex));
+            Assert.That(qualitySiblingIndex, Is.LessThan(brightnessSiblingIndex));
+            Assert.That(brightnessSiblingIndex, Is.LessThan(frameRate.transform.GetSiblingIndex()));
             mouse.SetValue(0.35f);
             UnityEngine.UI.Image mouseBorder = mouse.transform.Find("Background/HighlightBorder").GetComponent<UnityEngine.UI.Image>();
             Assert.AreEqual(0.35f, settings.Control.MouseSensitivity);
             Assert.IsNotNull(mouseBorder);
             Assert.IsTrue(mouseBorder.gameObject.activeSelf);
-            Assert.AreEqual(mouse.transform.parent.childCount - 1, mouse.transform.GetSiblingIndex());
+            Assert.AreEqual(mouseSiblingIndex, mouse.transform.GetSiblingIndex());
             Assert.AreEqual(mousePosition, ((RectTransform)mouse.transform).anchoredPosition);
 
             RectTransform mouseRect = (RectTransform)mouse.transform;
@@ -155,7 +170,7 @@ public sealed class SettingsBindingCatalogTests
             mouseRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 600f);
             mouseRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 110f);
             Assert.AreEqual(new Vector2(600f, 110f), mouse.transform.Find("Background").GetComponent<RectTransform>().rect.size);
-            Assert.AreEqual(new Vector2(598f, 106f), mouseBorder.rectTransform.rect.size);
+            Assert.AreEqual(new Vector2(592f, 110f), mouseBorder.rectTransform.rect.size);
             Assert.IsFalse(mouseBorder.fillCenter);
             mouseRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, originalSize.x);
             mouseRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, originalSize.y);
@@ -172,16 +187,16 @@ public sealed class SettingsBindingCatalogTests
             Assert.AreEqual(UnityEngine.UI.Image.Type.Sliced, qualityBorder.type);
             Assert.IsFalse(qualityBorder.raycastTarget);
             Assert.AreEqual(mouseSiblingIndex, mouse.transform.GetSiblingIndex());
-            Assert.AreEqual(quality.transform.parent.childCount - 1, quality.transform.GetSiblingIndex());
+            Assert.AreEqual(qualitySiblingIndex, quality.transform.GetSiblingIndex());
             Assert.AreEqual(qualityPosition, ((RectTransform)quality.transform).anchoredPosition);
             Assert.AreEqual(1, popupObject.GetComponentsInChildren<UnityEngine.UI.Image>(true)
                 .Count(image => image.name == "HighlightBorder" && image.gameObject.activeSelf));
 
             quality.SelectNext();
-            Assert.AreEqual(quality.transform.parent.childCount - 1, quality.transform.GetSiblingIndex());
+            Assert.AreEqual(qualitySiblingIndex, quality.transform.GetSiblingIndex());
             popup.HighlightOption(brightness);
             Assert.AreEqual(qualitySiblingIndex, quality.transform.GetSiblingIndex());
-            Assert.AreEqual(brightness.transform.parent.childCount - 1, brightness.transform.GetSiblingIndex());
+            Assert.AreEqual(brightnessSiblingIndex, brightness.transform.GetSiblingIndex());
             Assert.IsFalse(qualityBorder.gameObject.activeSelf);
             Assert.AreEqual(1, popupObject.GetComponentsInChildren<UnityEngine.UI.Image>(true)
                 .Count(image => image.name == "HighlightBorder" && image.gameObject.activeSelf));

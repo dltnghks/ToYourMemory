@@ -1,0 +1,38 @@
+using System;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplySettingsRowSpacing
+{
+    private const string Path="Assets/04.Prefabs/UI/Popup/UISetting/UISetting.prefab";
+    private const string Output="Artifacts/Diagnostics/settings-row-spacing-2026-11-13";
+    public static object Main()
+    {
+        if(EditorApplication.isPlaying){throw new InvalidOperationException("Preserve user Play.");}
+        Directory.CreateDirectory(Output);
+        File.Copy(Path,"Temp/UISetting.before-row-spacing.prefab.txt",true);
+        GameObject root=PrefabUtility.LoadPrefabContents(Path);
+        try
+        {
+            int moved=0;System.Collections.Generic.List<object> pages=new System.Collections.Generic.List<object>();
+            foreach(SettingPageView page in root.GetComponentsInChildren<SettingPageView>(true))
+            {
+                RectTransform[] rows=page.transform.Cast<Transform>().Where(t=>t.gameObject.activeSelf&&t.Find("Background")!=null).Select(t=>(RectTransform)t).OrderByDescending(t=>t.anchoredPosition.y).ToArray();
+                float firstY=rows.Length>0?rows[0].anchoredPosition.y:0;
+                for(int i=0;i<rows.Length;i++)
+                {
+                    RectTransform row=rows[i];Vector2 position=new Vector2(row.anchoredPosition.x,firstY-i*90);
+                    if(row.anchoredPosition!=position){row.anchoredPosition=position;PrefabUtility.RecordPrefabInstancePropertyModifications(row);moved++;}
+                }
+                pages.Add(new {page=page.name,rows=rows.Select(r=>new {name=r.name,y=r.anchoredPosition.y,backgroundHeight=r.Find("Background").GetComponent<RectTransform>().rect.height}).ToArray()});
+            }
+            PrefabUtility.SaveAsPrefabAsset(root,Path,out bool saved);if(!saved){throw new InvalidOperationException("Prefab save failed.");}
+            object result=new {saved,movedRows=moved,oldStep=66,newStep=90,backgroundHeight=77,backgroundGap=13,pages};
+            File.WriteAllText(Output+"/application.json",JsonConvert.SerializeObject(result,Formatting.Indented));return result;
+        }
+        finally{PrefabUtility.UnloadPrefabContents(root);}
+    }
+}

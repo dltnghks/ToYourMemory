@@ -25,6 +25,7 @@ public sealed class UISettingPopup : UIPopupBase
     private SettingCategory currentCategory;
     private bool initialized;
     private UnityEngine.UI.Image currentKeyboardHighlight;
+    private Selectable[] highlightedOptionControls;
     private Transform highlightedOptionRoot;
     private Transform highlightedOptionParent;
     private int highlightedOptionSiblingIndex = -1;
@@ -68,6 +69,12 @@ public sealed class UISettingPopup : UIPopupBase
         if (!IsOpen)
         {
             return;
+        }
+
+        if (currentKeyboardHighlight != null &&
+            (!currentKeyboardHighlight.gameObject.activeInHierarchy || !HasInteractableControl(highlightedOptionControls)))
+        {
+            ClearKeyboardHighlight();
         }
 
         MaintainMouseInputTarget();
@@ -278,10 +285,14 @@ public sealed class UISettingPopup : UIPopupBase
 
     public void HighlightOption(Component option)
     {
-        ClearKeyboardHighlight();
-
         Transform optionRoot = option != null ? FindOptionRoot(option.transform) : null;
-        if (optionRoot == null || !optionRoot.gameObject.activeInHierarchy)
+        if (optionRoot == null || !optionRoot.IsChildOf(transform) || !optionRoot.gameObject.activeInHierarchy)
+        {
+            return;
+        }
+
+        Selectable[] controls = optionRoot.GetComponentsInChildren<Selectable>(true);
+        if (!HasInteractableControl(controls))
         {
             return;
         }
@@ -289,11 +300,30 @@ public sealed class UISettingPopup : UIPopupBase
         Graphic highlightGraphic = FindChildGraphic(optionRoot, "Background");
         if (highlightGraphic != null)
         {
-            SetOptionHighlight(highlightGraphic);
+            ClearKeyboardHighlight();
+            SetOptionHighlight(highlightGraphic, controls);
         }
     }
 
-    private void SetOptionHighlight(Graphic highlightGraphic)
+    private static bool HasInteractableControl(Selectable[] controls)
+    {
+        if (controls == null)
+        {
+            return false;
+        }
+
+        foreach (Selectable control in controls)
+        {
+            if (control != null && control.isActiveAndEnabled && control.IsInteractable())
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void SetOptionHighlight(Graphic highlightGraphic, Selectable[] controls)
     {
         Transform border = highlightGraphic.transform.Find("HighlightBorder");
         if (border == null || !border.TryGetComponent(out UnityEngine.UI.Image highlightImage))
@@ -304,22 +334,30 @@ public sealed class UISettingPopup : UIPopupBase
         Transform optionRoot = FindOptionRoot(highlightGraphic.transform);
         if (optionRoot != null && optionRoot.parent != null)
         {
-            highlightedOptionRoot = optionRoot;
-            highlightedOptionParent = optionRoot.parent;
-            highlightedOptionSiblingIndex = optionRoot.GetSiblingIndex();
-            optionRoot.SetAsLastSibling();
+            UnityEngine.UI.LayoutGroup layout = optionRoot.parent.GetComponent<UnityEngine.UI.LayoutGroup>();
+            if (layout == null || !layout.isActiveAndEnabled)
+            {
+                highlightedOptionRoot = optionRoot;
+                highlightedOptionParent = optionRoot.parent;
+                highlightedOptionSiblingIndex = optionRoot.GetSiblingIndex();
+                optionRoot.SetAsLastSibling();
+            }
         }
 
         currentKeyboardHighlight = highlightImage;
+        highlightedOptionControls = controls;
         currentKeyboardHighlight.color = keyboardHighlightColor;
         currentKeyboardHighlight.gameObject.SetActive(true);
     }
 
     private void ClearKeyboardHighlight()
     {
-        if (currentKeyboardHighlight != null)
+        foreach (UnityEngine.UI.Image border in GetComponentsInChildren<UnityEngine.UI.Image>(true))
         {
-            currentKeyboardHighlight.gameObject.SetActive(false);
+            if (border.name == "HighlightBorder" && border.gameObject.activeSelf)
+            {
+                border.gameObject.SetActive(false);
+            }
         }
 
         if (highlightedOptionRoot != null && highlightedOptionRoot.parent == highlightedOptionParent &&
@@ -332,6 +370,7 @@ public sealed class UISettingPopup : UIPopupBase
         highlightedOptionParent = null;
         highlightedOptionSiblingIndex = -1;
         currentKeyboardHighlight = null;
+        highlightedOptionControls = null;
     }
 
     private void ClearPopupSelection()

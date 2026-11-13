@@ -1,0 +1,177 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public static class MeasureSettingsHighlightContour
+{
+    private const string Folder = "Assets/06.UI/MainUI/Setting_Album_Inventory/Setting/Element/";
+    private const string Output = "Artifacts/Diagnostics/settings-highlight-contour-2026-11-13";
+    private const int Width = 1024;
+    private const int Height = 128;
+
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve user Play."); }
+        Directory.CreateDirectory(Output);
+        Scene scene = EditorSceneManager.NewPreviewScene();
+        RenderTexture target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32);
+        Texture2D readback = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
+        RenderTexture previous = RenderTexture.active;
+        try
+        {
+            GameObject cameraObject = new GameObject("ContourCamera", typeof(Camera));
+            SceneManager.MoveGameObjectToScene(cameraObject, scene);
+            Camera camera = cameraObject.GetComponent<Camera>();
+            camera.scene = scene;
+            camera.enabled = false;
+            camera.transform.position = new Vector3(0, 0, -10);
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.clear;
+            camera.cullingMask = 1 << 5;
+            target.Create();
+            camera.targetTexture = target;
+            GameObject canvasObject = new GameObject("ContourCanvas", typeof(RectTransform), typeof(Canvas));
+            canvasObject.layer = 5;
+            SceneManager.MoveGameObjectToScene(canvasObject, scene);
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = camera;
+            canvas.planeDistance = 1;
+            UnityEngine.UI.Image background = CreateImage(canvas.transform, "Background", 798);
+            UnityEngine.UI.Image border = CreateImage(canvas.transform, "Border", 790);
+            border.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Folder + "GUI_UI_SettingList_Highlight.png");
+            border.fillCenter = false;
+            background.gameObject.SetActive(false);
+            Color32[] outline = Read(camera, target, readback);
+            border.gameObject.SetActive(false);
+            background.gameObject.SetActive(true);
+            List<object> candidates = new List<object>();
+            float best = 0;
+            foreach (int index in Enumerable.Range(0, 26))
+            {
+                float multiplier = (100 - index) / 100f;
+                background.pixelsPerUnitMultiplier = multiplier;
+                List<object> metrics = new List<object>();
+                bool fits = true;
+                foreach (string name in new[] { "01", "02" })
+                {
+                    background.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Folder + "GUI_UI_SettingList_" + name + ".png");
+                    metrics.Add(new { sprite = name, metrics = Compare(Read(camera, target, readback), outline, out int spill, out int maxGap) });
+                    fits &= spill == 0 && maxGap <= 3;
+                }
+                candidates.Add(new { multiplier, metrics });
+                if (fits && best == 0) { best = multiplier; }
+            }
+            List<object> confirmed = new List<object>();
+            best = 0.89f;
+            foreach (string name in new[] { "01", "02" })
+            {
+                background.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Folder + "GUI_UI_SettingList_" + name + ".png");
+                foreach (float multiplier in new[] { 1f, best })
+                {
+                    if (multiplier == 0) { continue; }
+                    background.pixelsPerUnitMultiplier = multiplier;
+                    confirmed.Add(new { sprite = name, multiplier, metrics = Compare(Read(camera, target, readback), outline, out int spill, out int maxGap) });
+                    border.gameObject.SetActive(true);
+                    border.color = new Color(1, 134f / 255f, 0);
+                    background.color = name == "01" ? new Color(.8f, .67f, .59f) : new Color(1, .97f, .94f);
+                    Read(camera, target, readback);
+                    File.WriteAllBytes(Output + "/" + name + "-" + (multiplier == 1 ? "before" : "candidate") + ".png", readback.EncodeToPNG());
+                    border.gameObject.SetActive(false);
+                    border.color = Color.white;
+                    background.color = Color.white;
+                }
+            }
+            List<object> scaleChecks = new List<object>();
+            foreach (float scale in new[] { .75f, 1f, 1.25f })
+            {
+                background.rectTransform.sizeDelta = new Vector2(798 * scale, 77 * scale);
+                background.pixelsPerUnitMultiplier = best / scale;
+                border.rectTransform.sizeDelta = new Vector2(790 * scale, 77 * scale);
+                border.pixelsPerUnitMultiplier = 1 / scale;
+                background.gameObject.SetActive(false);
+                border.gameObject.SetActive(true);
+                Color32[] scaledOutline = Read(camera, target, readback);
+                border.gameObject.SetActive(false);
+                background.gameObject.SetActive(true);
+                foreach (string name in new[] { "01", "02" })
+                {
+                    background.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Folder + "GUI_UI_SettingList_" + name + ".png");
+                    Color32[] fill = Read(camera, target, readback);
+                    foreach (int threshold in new[] { 32, 128, 240 })
+                    {
+                        scaleChecks.Add(new { scale, sprite = name, alphaThreshold = threshold, metrics = Compare(fill, scaledOutline, out int spill, out int maxGap, threshold) });
+                    }
+                }
+            }
+            object result = new { mode = "Isolated uGUI rendering; rendered alpha channel contour per scanline; margin includes fractional scaling antialiasing", resolution = new[] { Width, Height }, row = new[] { 798, 77 }, highlight = new[] { 790, 77 }, selectedMultiplier = best, candidates, confirmed, scaleChecks };
+            File.WriteAllText(Output + "/contour-measurement.json", JsonConvert.SerializeObject(result, Formatting.Indented));
+            return result;
+        }
+        finally
+        {
+            RenderTexture.active = previous;
+            EditorSceneManager.ClosePreviewScene(scene);
+            target.Release();
+            UnityEngine.Object.DestroyImmediate(target);
+            UnityEngine.Object.DestroyImmediate(readback);
+        }
+    }
+
+    private static UnityEngine.UI.Image CreateImage(Transform parent, string name, float width)
+    {
+        GameObject node = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        node.layer = 5;
+        SceneManager.MoveGameObjectToScene(node, parent.gameObject.scene);
+        node.transform.SetParent(parent, false);
+        UnityEngine.UI.Image image = node.GetComponent<UnityEngine.UI.Image>();
+        image.type = UnityEngine.UI.Image.Type.Sliced;
+        image.raycastTarget = false;
+        image.rectTransform.sizeDelta = new Vector2(width, 77);
+        image.rectTransform.anchoredPosition = new Vector2(0, .5f);
+        return image;
+    }
+
+    private static Color32[] Read(Camera camera, RenderTexture target, Texture2D readback)
+    {
+        Canvas.ForceUpdateCanvases();
+        camera.Render();
+        RenderTexture.active = target;
+        readback.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+        readback.Apply();
+        return readback.GetPixels32();
+    }
+
+    private static object Compare(Color32[] fill, Color32[] outline, out int spill, out int maxGap, int threshold = 128)
+    {
+        spill = 0;
+        maxGap = 0;
+        int maxOutside = 0;
+        int rows = 0;
+        for (int y = 0; y < Height; y++)
+        {
+            int left = Width, right = -1, borderLeft = Width, borderRight = -1;
+            for (int x = 0; x < Width; x++)
+            {
+                if (fill[y * Width + x].a >= threshold) { left = Math.Min(left, x); right = Math.Max(right, x); }
+                if (outline[y * Width + x].a >= threshold) { borderLeft = Math.Min(borderLeft, x); borderRight = Math.Max(borderRight, x); }
+            }
+            if (right < left) { continue; }
+            rows++;
+            if (borderRight < borderLeft) { spill += right - left + 1; continue; }
+            int outside = Math.Max(0, borderLeft - left) + Math.Max(0, right - borderRight);
+            spill += outside;
+            maxOutside = Math.Max(maxOutside, Math.Max(borderLeft - left, right - borderRight));
+            maxGap = Math.Max(maxGap, Math.Max(left - borderLeft, borderRight - right));
+        }
+        if (rows == 0) { throw new InvalidOperationException("No fill was rendered."); }
+        return new { spillPixels = spill, maxOutside, maxGap, scanlines = rows };
+    }
+}

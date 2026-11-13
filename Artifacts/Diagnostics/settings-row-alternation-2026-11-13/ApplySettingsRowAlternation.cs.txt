@@ -1,0 +1,67 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplySettingsRowAlternation
+{
+    private const string Path="Assets/04.Prefabs/UI/Popup/UISetting/UISetting.prefab";
+    private const string TogglePath="Assets/04.Prefabs/UI/Popup/UISetting/Elements/SettingToggleElement.prefab";
+    private const string Output="Artifacts/Diagnostics/settings-row-alternation-2026-11-13";
+    public static object Main()
+    {
+        if(EditorApplication.isPlaying){throw new InvalidOperationException("Preserve user Play.");}
+        Directory.CreateDirectory(Output);
+        File.Copy(Path,"Temp/UISetting.before-row-alternation.prefab.txt",true);
+        string toggleHash=Hash(TogglePath);
+        GameObject root=PrefabUtility.LoadPrefabContents(Path);
+        try
+        {
+            File.WriteAllText(Output+"/rows-before.json",JsonConvert.SerializeObject(Snapshot(root),Formatting.Indented));
+            Sprite[] sprites={AssetDatabase.LoadAssetAtPath<Sprite>("Assets/06.UI/MainUI/Setting_Album_Inventory/Setting/Element/GUI_UI_SettingList_01.png"),AssetDatabase.LoadAssetAtPath<Sprite>("Assets/06.UI/MainUI/Setting_Album_Inventory/Setting/Element/GUI_UI_SettingList_02.png")};
+            if(sprites.Any(s=>s==null)){throw new InvalidOperationException("Existing row backgrounds missing.");}
+            int total=0,changedSprites=0,changedPositions=0;
+            foreach(SettingPageView page in root.GetComponentsInChildren<SettingPageView>(true))
+            {
+                RectTransform[] rows=Rows(page);
+                for(int i=0;i<rows.Length;i++)
+                {
+                    RectTransform row=rows[i];
+                    UnityEngine.UI.Image background=row.Find("Background").GetComponent<UnityEngine.UI.Image>();
+                    Vector2 expected=new Vector2(218,-241-i*66);
+                    if(row.anchoredPosition!=expected)
+                    {
+                        row.anchoredPosition=expected;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(row);
+                        changedPositions++;
+                    }
+                    if(background.sprite!=sprites[i%2])
+                    {
+                        background.sprite=sprites[i%2];
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(background);
+                        changedSprites++;
+                    }
+                    total++;
+                }
+            }
+            PrefabUtility.SaveAsPrefabAsset(root,Path,out bool saved);
+            if(!saved||Hash(TogglePath)!=toggleHash){throw new InvalidOperationException("Save failed or shared toggle prefab changed.");}
+            File.WriteAllText(Output+"/rows-after.json",JsonConvert.SerializeObject(Snapshot(root),Formatting.Indented));
+            object result=new {saved,pages=5,visibleRows=total,changedSprites,changedPositions,firstPosition=new[]{218,-241},rowStep=66,sharedTogglePrefabPreserved=true,userScene=UnityEngine.SceneManagement.SceneManager.GetActiveScene().path,userSceneStillDirty=UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty};
+            File.WriteAllText(Output+"/application.json",JsonConvert.SerializeObject(result,Formatting.Indented));return result;
+        }
+        finally{PrefabUtility.UnloadPrefabContents(root);}
+    }
+    public static RectTransform[] Rows(SettingPageView page)
+    {
+        return page.transform.Cast<Transform>().Where(t=>t.gameObject.activeSelf&&t.Find("Background")!=null).Select(t=>(RectTransform)t).OrderByDescending(t=>t.anchoredPosition.y).ThenBy(t=>t.GetSiblingIndex()).ToArray();
+    }
+    private static object Snapshot(GameObject root)
+    {
+        return root.GetComponentsInChildren<SettingPageView>(true).Select(p=>new {page=p.name,active=p.gameObject.activeSelf,rows=p.transform.Cast<Transform>().Where(t=>t.Find("Background")!=null).Select(t=>new {name=t.name,active=t.gameObject.activeSelf,x=((RectTransform)t).anchoredPosition.x,y=((RectTransform)t).anchoredPosition.y,sprite=AssetDatabase.GetAssetPath(t.Find("Background").GetComponent<UnityEngine.UI.Image>().sprite)}).ToArray()}).ToArray();
+    }
+    private static string Hash(string path){using(SHA256 hash=SHA256.Create()){return Convert.ToBase64String(hash.ComputeHash(File.ReadAllBytes(path)));}}
+}

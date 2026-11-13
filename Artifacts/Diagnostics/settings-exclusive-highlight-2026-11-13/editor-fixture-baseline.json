@@ -1,0 +1,114 @@
+{
+  "mode": "Editor-invoked existing NUnit fixture methods with SetUp/TearDown; not a Test Runner or Play run",
+  "total": 14,
+  "passed": 3,
+  "failed": 11,
+  "results": [
+    {
+      "test": "SettingsMouseSelectionTests.BlankRowLeftClick_OnlyShowsItsBorder",
+      "passed": false,
+      "milliseconds": 132,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: property Length equal to 1\r\n  But was:  5\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at SettingsMouseSelectionTests.AssertBorder (UnityEngine.Transform row) [0x00035] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:371 \r\n  at SettingsMouseSelectionTests.BlankRowLeftClick_OnlyShowsItsBorder () [0x0008a] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:94 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "SettingsMouseSelectionTests.ChildButtonAndSlider_PointerDownShowBorderWithoutChangingValues",
+      "passed": false,
+      "milliseconds": 44,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: property Length equal to 1\r\n  But was:  5\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at SettingsMouseSelectionTests.AssertBorder (UnityEngine.Transform row) [0x00035] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:371 \r\n  at SettingsMouseSelectionTests.ChildButtonAndSlider_PointerDownShowBorderWithoutChangingValues () [0x00084] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:107 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "SettingsMouseSelectionTests.DisabledGroupAndInactiveRows_DoNotReplaceSelectedHighlight",
+      "passed": false,
+      "milliseconds": 43,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: property Length equal to 1\r\n  But was:  5\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at SettingsMouseSelectionTests.AssertBorder (UnityEngine.Transform row) [0x00035] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:371 \r\n  at SettingsMouseSelectionTests.DisabledGroupAndInactiveRows_DoNotReplaceSelectedHighlight () [0x00044] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:278 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "SettingsMouseSelectionTests.OptionChangesPreviewImmediatelyAndTabResetCloseClearFeedback",
+      "passed": false,
+      "milliseconds": 45,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: property Length equal to 1\r\n  But was:  4\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at SettingsMouseSelectionTests.AssertBorder (UnityEngine.Transform row) [0x00035] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:371 \r\n  at SettingsMouseSelectionTests.OptionChangesPreviewImmediatelyAndTabResetCloseClearFeedback () [0x0006a] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:314 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "SettingsMouseSelectionTests.PopupAndAllOptions_AreMouseOnlyWithoutInitialFocus",
+      "passed": false,
+      "milliseconds": 42,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: 0\r\n  But was:  4\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at SettingsMouseSelectionTests.AssertNoBorders () [0x00000] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:377 \r\n  at SettingsMouseSelectionTests.PopupAndAllOptions_AreMouseOnlyWithoutInitialFocus () [0x00006] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:70 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "SettingsMouseSelectionTests.RightClickAndDisabledRows_DoNotChangeTheActiveBorderOrValues",
+      "passed": false,
+      "milliseconds": 42,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: property Length equal to 1\r\n  But was:  5\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at SettingsMouseSelectionTests.AssertBorder (UnityEngine.Transform row) [0x00035] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:371 \r\n  at SettingsMouseSelectionTests.RightClickAndDisabledRows_DoNotChangeTheActiveBorderOrValues () [0x00038] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:230 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "SettingsMouseSelectionTests.SelectedRowBecomingUnavailable_ClearsItsHighlight",
+      "passed": false,
+      "milliseconds": 46,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: property Length equal to 1\r\n  But was:  5\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at SettingsMouseSelectionTests.AssertBorder (UnityEngine.Transform row) [0x00035] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:371 \r\n  at SettingsMouseSelectionTests.SelectedRowBecomingUnavailable_ClearsItsHighlight () [0x00018] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:294 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "SettingsMouseSelectionTests.SelectingRow_ClearsPreEnabledBordersAcrossHiddenPages",
+      "passed": false,
+      "milliseconds": 41,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: property Length equal to 1\r\n  But was:  16\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at SettingsMouseSelectionTests.AssertBorder (UnityEngine.Transform row) [0x00035] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:371 \r\n  at SettingsMouseSelectionTests.SelectingRow_ClearsPreEnabledBordersAcrossHiddenPages () [0x00075] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:260 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "SettingsMouseSelectionTests.SwitchingRows_RestoresPreviousSiblingOrderAndKeepsOneBorder",
+      "passed": false,
+      "milliseconds": 42,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: property Length equal to 1\r\n  But was:  5\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at SettingsMouseSelectionTests.AssertBorder (UnityEngine.Transform row) [0x00035] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:371 \r\n  at SettingsMouseSelectionTests.SwitchingRows_RestoresPreviousSiblingOrderAndKeepsOneBorder () [0x00050] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:135 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "SettingsMouseSelectionTests.VerticalLayout_SelectionTabsAndCloseKeepRowOrderAndSpacing",
+      "passed": false,
+      "milliseconds": 51,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: property Length equal to 1\r\n  But was:  5\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at SettingsMouseSelectionTests.AssertBorder (UnityEngine.Transform row) [0x00035] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:371 \r\n  at SettingsMouseSelectionTests.VerticalLayout_SelectionTabsAndCloseKeepRowOrderAndSpacing () [0x00112] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsMouseSelectionTests.cs:178 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "SettingsBindingCatalogTests.AutoHintToggle_IsAvailable_AndUpdatesOnlyTheWorkingSettings",
+      "passed": true,
+      "milliseconds": 34,
+      "errors": []
+    },
+    {
+      "test": "SettingsBindingCatalogTests.ChangingOptions_KeepsLayoutOrderAndHighlightsOneRow",
+      "passed": false,
+      "milliseconds": 41,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: 1\r\n  But was:  5\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.AreEqual (System.Object expected, System.Object actual) [0x00007] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at SettingsBindingCatalogTests.ChangingOptions_KeepsLayoutOrderAndHighlightsOneRow () [0x00543] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\SettingsBindingCatalogTests.cs:192 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "SettingsBindingCatalogTests.SettingsBindingCatalog_MapsSupportedValuesAndQualityChoices",
+      "passed": true,
+      "milliseconds": 2,
+      "errors": []
+    },
+    {
+      "test": "SettingsBindingCatalogTests.UISettingPopup_AllRowsReferenceMatchingDefinitions",
+      "passed": true,
+      "milliseconds": 35,
+      "errors": []
+    }
+  ]
+}

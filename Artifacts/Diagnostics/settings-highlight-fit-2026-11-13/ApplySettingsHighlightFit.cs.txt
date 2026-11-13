@@ -1,0 +1,50 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplySettingsHighlightFit
+{
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying)
+        {
+            throw new InvalidOperationException("Preserve user Play.");
+        }
+
+        const string output = "Artifacts/Diagnostics/settings-highlight-fit-2026-11-13";
+        const string folder = "Assets/04.Prefabs/UI/Popup/UISetting/Elements/";
+        string[] names = { "SettingChoiceElement", "SettingSliderElement", "SettingToggleElement" };
+        Directory.CreateDirectory(output);
+        List<object> changes = new List<object>();
+        foreach (string name in names)
+        {
+            string path = folder + name + ".prefab";
+            File.Copy(path, "Temp/" + name + ".before-highlight-fit.prefab.txt", true);
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                RectTransform border = root.transform.Find("Background/HighlightBorder") as RectTransform;
+                if (border == null || border.anchorMin != Vector2.zero || border.anchorMax != Vector2.one)
+                {
+                    throw new InvalidOperationException("Missing stretched highlight: " + path);
+                }
+                float[] before = { border.offsetMin.x, border.offsetMin.y, border.offsetMax.x, border.offsetMax.y };
+                border.offsetMin = new Vector2(4f, 0f);
+                border.offsetMax = new Vector2(-4f, 0f);
+                PrefabUtility.SaveAsPrefabAsset(root, path, out bool saved);
+                if (!saved) { throw new InvalidOperationException("Save failed: " + path); }
+                changes.Add(new { path, before, after = new[] { border.offsetMin.x, border.offsetMin.y, border.offsetMax.x, border.offsetMax.y } });
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+        object result = new { saved = true, changes, spriteAndThicknessUnchanged = true };
+        File.WriteAllText(output + "/application.json", JsonConvert.SerializeObject(result, Formatting.Indented));
+        return result;
+    }
+}

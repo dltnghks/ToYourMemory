@@ -1,0 +1,60 @@
+using System;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplySettingsVerticalLayout
+{
+    private const string Path="Assets/04.Prefabs/UI/Popup/UISetting/UISetting.prefab";
+    private const string Output="Artifacts/Diagnostics/settings-vertical-layout-2026-11-13";
+    public static object Main()
+    {
+        if(EditorApplication.isPlaying){throw new InvalidOperationException("Preserve user Play.");}
+        Directory.CreateDirectory(Output);
+        File.Copy(Path,"Temp/UISetting.before-vertical-layout.prefab.txt",true);
+        UnityEditor.SceneManagement.PrefabStage stage=UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage();
+        bool useOpenStage=stage!=null && stage.assetPath==Path;
+        GameObject root=useOpenStage?stage.prefabContentsRoot:PrefabUtility.LoadPrefabContents(Path);
+        try
+        {
+            System.Collections.Generic.List<object> results=new System.Collections.Generic.List<object>();
+            foreach(SettingPageView page in root.GetComponentsInChildren<SettingPageView>(true))
+            {
+                Transform[] children=page.transform.Cast<Transform>().ToArray();
+                Transform[] visible=children.Where(t=>t.gameObject.activeSelf&&t.Find("Background")!=null).OrderByDescending(t=>((RectTransform)t).anchoredPosition.y).ToArray();
+                if(visible.Length==0){continue;}
+                int first=0;Transform[] ordered=children.Select(t=>visible.Contains(t)?visible[first++]:t).ToArray();
+                for(int i=0;i<ordered.Length;i++){if(ordered[i].GetSiblingIndex()!=i){ordered[i].SetSiblingIndex(i);PrefabUtility.RecordPrefabInstancePropertyModifications(ordered[i]);}}
+                RectTransform firstRow=(RectTransform)visible[0];
+                UnityEngine.UI.VerticalLayoutGroup layout=page.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+                if(layout==null){throw new InvalidOperationException("Existing page layout missing: "+page.name);}
+                layout.padding=new RectOffset(Mathf.RoundToInt(firstRow.anchoredPosition.x),0,Mathf.RoundToInt(-firstRow.anchoredPosition.y),0);
+                layout.childAlignment=TextAnchor.UpperLeft;layout.spacing=0;
+                layout.childControlWidth=false;layout.childControlHeight=false;
+                layout.childForceExpandWidth=false;layout.childForceExpandHeight=false;
+                layout.childScaleWidth=false;layout.childScaleHeight=false;layout.reverseArrangement=false;
+                layout.enabled=true;
+                bool active=page.gameObject.activeSelf;page.gameObject.SetActive(true);
+                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)page.transform);
+                page.gameObject.SetActive(active);
+                results.Add(new {page=page.name,layout=layout.enabled,spacing=layout.spacing,layout.padding.left,layout.padding.top,rows=visible.Select(t=>new {name=t.name,y=((RectTransform)t).anchoredPosition.y,height=((RectTransform)t).rect.height}).ToArray()});
+            }
+            bool saved;
+            if(useOpenStage)
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(stage.scene);
+                saved=(bool)stage.GetType().GetMethod("SavePrefab",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic).Invoke(stage,null);
+            }
+            else
+            {
+                PrefabUtility.SaveAsPrefabAsset(root,Path,out saved);
+            }
+            if(!saved){throw new InvalidOperationException("Prefab save failed.");}
+            object result=new {saved,pages=results,childSize="Existing row RectTransform size; no force expansion",firstRowPadding=new[]{218,241}};
+            File.WriteAllText(Output+"/application.json",JsonConvert.SerializeObject(result,Formatting.Indented));return result;
+        }
+        finally{if(!useOpenStage){PrefabUtility.UnloadPrefabContents(root);}}
+    }
+}

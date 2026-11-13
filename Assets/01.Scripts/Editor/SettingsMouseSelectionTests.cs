@@ -125,6 +125,9 @@ public sealed class SettingsMouseSelectionTests
         Show(SettingCategory.Graphics);
         Transform first = Row(SettingOptionId.ScreenMode);
         Transform second = Row(SettingOptionId.QualityLevel);
+        VerticalLayoutGroup layout = first.parent.GetComponent<VerticalLayoutGroup>();
+        Assert.That(layout, Is.Not.Null);
+        layout.enabled = false;
         int firstIndex = first.GetSiblingIndex();
         int secondIndex = second.GetSiblingIndex();
 
@@ -144,6 +147,79 @@ public sealed class SettingsMouseSelectionTests
     }
 
     [Test]
+    public void VerticalLayout_SelectionTabsAndCloseKeepRowOrderAndSpacing()
+    {
+        Show(SettingCategory.Graphics);
+        Transform[] rows =
+        {
+            Row(SettingOptionId.ScreenMode), Row(SettingOptionId.QualityLevel),
+            Row(SettingOptionId.Brightness), Row(SettingOptionId.FrameRateLimit)
+        };
+        Transform page = rows[0].parent;
+        VerticalLayoutGroup layout = page.GetComponent<VerticalLayoutGroup>();
+        Assert.That(layout, Is.Not.Null);
+        for (int i = 0; i < rows.Length; i++)
+        {
+            Assert.That(rows[i].parent, Is.SameAs(page));
+            rows[i].SetSiblingIndex(i);
+        }
+        layout.padding = new RectOffset(218, 0, 241, 0);
+        layout.spacing = 0f;
+        layout.childControlWidth = false;
+        layout.childControlHeight = false;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = false;
+        layout.enabled = true;
+        Rebuild(page);
+        Vector2[] positions = rows.Select(row => ((RectTransform)row).anchoredPosition).ToArray();
+        AssertLayout(rows, positions);
+
+        ClickBackground(rows[0], PointerEventData.InputButton.Left);
+        AssertBorder(rows[0]);
+        AssertLayout(rows, positions);
+        ClickBackground(rows[1], PointerEventData.InputButton.Left);
+        AssertBorder(rows[1]);
+        AssertLayout(rows, positions);
+        ClickBackground(rows[1], PointerEventData.InputButton.Left);
+        AssertBorder(rows[1]);
+        AssertLayout(rows, positions);
+
+        Show(SettingCategory.Audio);
+        AssertNoBorders();
+        AssertLayout(rows, positions);
+        Show(SettingCategory.Graphics);
+        AssertLayout(rows, positions);
+        ClickBackground(rows[2], PointerEventData.InputButton.Left);
+        AssertBorder(rows[2]);
+        AssertLayout(rows, positions);
+        popup.Close();
+        AssertNoBorders();
+        AssertLayout(rows, positions);
+    }
+
+    private static void AssertLayout(Transform[] rows, Vector2[] positions)
+    {
+        Rebuild(rows[0].parent);
+        for (int i = 0; i < rows.Length; i++)
+        {
+            RectTransform row = (RectTransform)rows[i];
+            Assert.That(row.GetSiblingIndex(), Is.EqualTo(i), row.name);
+            Assert.That(Vector2.Distance(row.anchoredPosition, positions[i]), Is.LessThan(0.01f), row.name);
+            Assert.That(row.rect.width, Is.EqualTo(798f).Within(0.01f), row.name);
+            Assert.That(row.rect.height, Is.EqualTo(77f).Within(0.01f), row.name);
+            if (i > 0)
+            {
+                Assert.That(positions[i - 1].y - row.anchoredPosition.y, Is.EqualTo(77f).Within(0.01f), row.name);
+            }
+        }
+    }
+
+    private static void Rebuild(Transform page)
+    {
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)page);
+    }
+
+    [Test]
     public void RightClickAndDisabledRows_DoNotChangeTheActiveBorderOrValues()
     {
         Show(SettingCategory.Graphics);
@@ -159,11 +235,72 @@ public sealed class SettingsMouseSelectionTests
         Transform hint = Row(SettingOptionId.AutoHint);
         ClickBackground(hint, PointerEventData.InputButton.Left);
         Transform language = Row(SettingOptionId.Language);
+        language.gameObject.SetActive(true);
         Assert.That(language.GetComponentsInChildren<Selectable>(true).All(control => !control.interactable), Is.True);
         ClickBackground(language, PointerEventData.InputButton.Left);
         AssertBorder(hint);
+        popup.HighlightOption(language.GetComponent<SettingChoiceOption>());
+        AssertBorder(hint);
         Assert.That(JsonUtility.ToJson(settings.Runtime), Is.EqualTo(before));
         AssertMouseInputTarget();
+    }
+
+    [Test]
+    public void SelectingRow_ClearsPreEnabledBordersAcrossHiddenPages()
+    {
+        Show(SettingCategory.Graphics);
+        foreach (Image border in popupObject.GetComponentsInChildren<Image>(true)
+            .Where(image => image.name == "HighlightBorder"))
+        {
+            border.gameObject.SetActive(true);
+        }
+
+        Transform row = Row(SettingOptionId.QualityLevel);
+        ClickBackground(row, PointerEventData.InputButton.Left);
+        AssertBorder(row);
+        Show(SettingCategory.Audio);
+        AssertNoBorders();
+        popup.Close();
+        popup.Show();
+        AssertNoBorders();
+    }
+
+    [Test]
+    public void DisabledGroupAndInactiveRows_DoNotReplaceSelectedHighlight()
+    {
+        Show(SettingCategory.Graphics);
+        Transform selected = Row(SettingOptionId.ScreenMode);
+        ClickBackground(selected, PointerEventData.InputButton.Left);
+        Transform unavailable = Row(SettingOptionId.QualityLevel);
+        CanvasGroup group = unavailable.gameObject.AddComponent<CanvasGroup>();
+        group.interactable = false;
+        popup.HighlightOption(unavailable.GetComponent<SettingChoiceOption>());
+        AssertBorder(selected);
+        ClickBackground(unavailable, PointerEventData.InputButton.Left);
+        AssertBorder(selected);
+
+        group.interactable = true;
+        unavailable.gameObject.SetActive(false);
+        popup.HighlightOption(unavailable.GetComponent<SettingChoiceOption>());
+        AssertBorder(selected);
+    }
+
+    [Test]
+    public void SelectedRowBecomingUnavailable_ClearsItsHighlight()
+    {
+        Show(SettingCategory.Graphics);
+        Transform row = Row(SettingOptionId.QualityLevel);
+        ClickBackground(row, PointerEventData.InputButton.Left);
+        AssertBorder(row);
+        foreach (Selectable control in row.GetComponentsInChildren<Selectable>(true))
+        {
+            control.interactable = false;
+        }
+
+        Invoke(popup, "Update");
+        AssertNoBorders();
+        popup.HighlightOption(row.GetComponent<SettingChoiceOption>());
+        AssertNoBorders();
     }
 
     [Test]
@@ -230,7 +367,7 @@ public sealed class SettingsMouseSelectionTests
     private void AssertBorder(Transform row)
     {
         Image[] borders = popupObject.GetComponentsInChildren<Image>(true)
-            .Where(image => image.name == "HighlightBorder" && image.gameObject.activeInHierarchy).ToArray();
+            .Where(image => image.name == "HighlightBorder" && image.gameObject.activeSelf).ToArray();
         Assert.That(borders, Has.Length.EqualTo(1));
         Assert.That(borders[0].transform.IsChildOf(row), Is.True);
     }
@@ -238,7 +375,7 @@ public sealed class SettingsMouseSelectionTests
     private void AssertNoBorders()
     {
         Assert.That(popupObject.GetComponentsInChildren<Image>(true)
-            .Count(image => image.name == "HighlightBorder" && image.gameObject.activeInHierarchy), Is.Zero);
+            .Count(image => image.name == "HighlightBorder" && image.gameObject.activeSelf), Is.Zero);
     }
 
     private Transform Row(SettingOptionId id)

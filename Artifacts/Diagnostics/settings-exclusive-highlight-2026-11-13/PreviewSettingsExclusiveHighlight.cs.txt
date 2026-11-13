@@ -1,0 +1,129 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Reflection;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+
+public static class PreviewSettingsExclusiveHighlight
+{
+    private const string Path="Assets/04.Prefabs/UI/Popup/UISetting/UISetting.prefab";
+    private const string Output="Artifacts/Diagnostics/settings-exclusive-highlight-2026-11-13";
+    public static object Main()
+    {
+        if(EditorApplication.isPlaying){throw new InvalidOperationException("Preserve user Play.");}
+        Directory.CreateDirectory(Output); GameObject root=PrefabUtility.LoadPrefabContents(Path);
+        GameObject canvasHost=null,cameraHost=null;
+        RenderTexture target=null;
+        List<object> checks=new List<object>();
+        try
+        {
+            canvasHost=new GameObject("SettingsRowPreviewCanvas",typeof(RectTransform),typeof(Canvas),typeof(UnityEngine.UI.CanvasScaler),typeof(UnityEngine.UI.GraphicRaycaster));
+            SceneManager.MoveGameObjectToScene(canvasHost,root.scene);
+            cameraHost=new GameObject("SettingsRowPreviewCamera",typeof(Camera));SceneManager.MoveGameObjectToScene(cameraHost,root.scene);
+            Camera camera=cameraHost.GetComponent<Camera>();camera.enabled=false;camera.scene=root.scene;
+            camera.transform.position=new Vector3(0,0,-10);camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.12f,.15f,.18f);camera.cullingMask=1<<5;
+            target=new RenderTexture(1920,1080,24);target.Create();camera.targetTexture=target;
+            Canvas canvas=canvasHost.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;
+            UnityEngine.UI.CanvasScaler scaler=canvasHost.GetComponent<UnityEngine.UI.CanvasScaler>();scaler.uiScaleMode=UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
+            root.transform.SetParent(canvasHost.transform,false);root.SetActive(true);
+            RectTransform rect=(RectTransform)root.transform;rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=Vector2.zero;rect.offsetMax=Vector2.zero;rect.localScale=Vector3.one;
+            foreach(CanvasGroup group in root.GetComponentsInChildren<CanvasGroup>(true)){group.alpha=1;group.interactable=true;group.blocksRaycasts=true;}
+            foreach(Transform transform in canvasHost.GetComponentsInChildren<Transform>(true)){transform.gameObject.layer=5;}
+            SettingPageView[] pages=root.GetComponentsInChildren<SettingPageView>(true);
+            UISettingPopup popup=root.GetComponent<UISettingPopup>();
+            Require(root.GetComponentsInChildren<UnityEngine.UI.Image>(true).Count(image=>image.name=="HighlightBorder"&&image.gameObject.activeSelf)==0,"Prefab must start with no selected border");
+            typeof(UISettingPopup).GetMethod("Awake",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(popup,null);
+            root.SetActive(true);
+            foreach(CanvasGroup group in root.GetComponentsInChildren<CanvasGroup>(true)){group.alpha=1;group.interactable=true;group.blocksRaycasts=true;}
+            SettingsPopupBindings.Bind(popup,SettingsData.CreateDefault());
+            TMPro.TMP_Text title=(TMPro.TMP_Text)new SerializedObject(popup).FindProperty("titleText").objectReferenceValue;
+            UnityEngine.UI.GraphicRaycaster raycaster=canvasHost.GetComponent<UnityEngine.UI.GraphicRaycaster>();
+            foreach(SettingPageView page in pages)
+            {
+                UnityEngine.UI.VerticalLayoutGroup layout=page.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+                Require(layout!=null && layout.enabled,"VerticalLayoutGroup must be enabled: "+page.name);
+                Require(layout.spacing==0 && layout.padding.left==218 && layout.padding.top==241,"Layout spacing or padding mismatch: "+page.name);
+                Require(!layout.childControlWidth && !layout.childControlHeight && !layout.childForceExpandWidth && !layout.childForceExpandHeight,"Keep existing row dimensions: "+page.name);
+                typeof(UISettingPopup).GetMethod("ShowCategory",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(popup,new object[]{page.Category});
+                if(title!=null){title.text=(string)typeof(UISettingPopup).GetMethod("GetTitle",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(popup,new object[]{page.Category});}
+                SettingTabButton selected=root.GetComponentsInChildren<SettingTabButton>(true).Single(t=>t.Category==page.Category);
+                selected.GetComponent<PopupTabButton>().Select();
+                Canvas.ForceUpdateCanvases();
+                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvasHost.transform);
+                Canvas.ForceUpdateCanvases();camera.Render();
+                RectTransform[] rows=page.transform.Cast<Transform>().Where(t=>t.gameObject.activeSelf&&t.Find("Background")!=null).Select(t=>(RectTransform)t).OrderByDescending(t=>t.anchoredPosition.y).ToArray();
+                int hittableControls=0;
+                for(int i=0;i<rows.Length;i++)
+                {
+                    RectTransform row=rows[i];UnityEngine.UI.Image background=row.Find("Background").GetComponent<UnityEngine.UI.Image>();
+                    UnityEngine.UI.Image border=background.transform.Find("HighlightBorder").GetComponent<UnityEngine.UI.Image>();
+                    Require(border.rectTransform.offsetMin==new Vector2(4,0) && border.rectTransform.offsetMax==new Vector2(-4,0),"Highlight offsets mismatch: "+row.name);
+                    Require(Mathf.Abs(border.rectTransform.rect.width-(background.rectTransform.rect.width-8))<.01f && Mathf.Abs(border.rectTransform.rect.height-background.rectTransform.rect.height)<.01f,"Highlight visible bounds mismatch: "+row.name);
+                    Require(border.pixelsPerUnitMultiplier==1 && border.type==UnityEngine.UI.Image.Type.Sliced && !border.raycastTarget,"Highlight rendering changed: "+row.name);
+                    Require(background.gameObject.activeInHierarchy && background.enabled,"Row background hidden: "+row.name);
+                    Require(background.sprite.name=="GUI_UI_SettingList_0"+(i%2+1),"Background alternation mismatch: "+page.name);
+                    Require(Vector2.Distance(row.anchoredPosition,new Vector2(218,-241-i*77))<.01f,"Row position mismatch: "+page.name);
+                    Vector3[] corners=new Vector3[4];background.rectTransform.GetWorldCorners(corners);
+                    RectTransform pageRect=(RectTransform)page.transform;
+                    Require(corners.All(c=>pageRect.rect.Contains(pageRect.InverseTransformPoint(c))),"Row exceeds page bounds: "+row.name);
+                    if(i>0)
+                    {
+                        RectTransform upper=rows[i-1].Find("Background").GetComponent<RectTransform>();
+                        Vector3[] upperCorners=new Vector3[4];upper.GetWorldCorners(upperCorners);
+                        float upperBottom=upperCorners.Min(c=>pageRect.InverseTransformPoint(c).y);
+                        float lowerTop=corners.Max(c=>pageRect.InverseTransformPoint(c).y);
+                        Require(Mathf.Abs(upperBottom-lowerTop)<.01f,"Row backgrounds must touch without overlap: "+page.name);
+                    }
+                    foreach(UnityEngine.UI.Selectable control in row.GetComponentsInChildren<UnityEngine.UI.Selectable>().Where(s=>s.IsInteractable()))
+                    {
+                        RectTransform controlRect=(RectTransform)control.transform;
+                        Vector2 point=RectTransformUtility.WorldToScreenPoint(camera,controlRect.TransformPoint(controlRect.rect.center));
+                        List<RaycastResult> hits=new List<RaycastResult>();raycaster.Raycast(new PointerEventData(null){position=point},hits);
+                        Require(hits.Any(h=>h.gameObject.transform==control.transform||h.gameObject.transform.IsChildOf(control.transform)),"Control raycast missing: "+row.name+"/"+control.name);
+                        hittableControls++;
+                    }
+                }
+                RectTransform expectedSelected=null;
+                int selectableRows=0;
+                foreach(RectTransform row in rows)
+                {
+                    SettingChoiceOption choice=row.GetComponent<SettingChoiceOption>();
+                    SettingSliderOption slider=row.GetComponent<SettingSliderOption>();
+                    SettingToggleOption toggle=row.GetComponent<SettingToggleOption>();
+                    bool available=choice!=null?choice.Definition.IsAvailable:slider!=null?slider.Definition.IsAvailable:toggle.Definition.IsAvailable;
+                    popup.HighlightOption(row.GetComponent<MonoBehaviour>());
+                    if(available){expectedSelected=row;selectableRows++;}
+                    UnityEngine.UI.Image[] borders=root.GetComponentsInChildren<UnityEngine.UI.Image>(true).Where(image=>image.name=="HighlightBorder"&&image.gameObject.activeSelf).ToArray();
+                    Require(borders.Length==(expectedSelected!=null?1:0),"Only selected row may be highlighted: "+row.name);
+                    if(expectedSelected!=null){Require(borders[0].transform.IsChildOf(expectedSelected),"Unavailable row replaced selection: "+row.name);}
+                }
+                Canvas.ForceUpdateCanvases();camera.Render();Capture(camera,page.name);
+                checks.Add(new {page=page.name,visibleRows=rows.Length,selectableRows,blockedRows=rows.Length-selectableRows,selected=expectedSelected?.name,rowStep=77,backgroundGap=0,allRowsWithinPage=true,sprites=rows.Select(r=>r.Find("Background").GetComponent<UnityEngine.UI.Image>().sprite.name).ToArray(),hittableControls});
+            }
+            object result=new {success=true,mode="Isolated Editor prefab preview with real option definitions and programmatic selection; no Play",highlightWidth=790,highlightHeight=77,resolution=new[]{1920,1080},pages=checks,userScene=SceneManager.GetActiveScene().path,userSceneStillDirty=SceneManager.GetActiveScene().isDirty};
+            File.WriteAllText(Output+"/preview-validation.json",JsonConvert.SerializeObject(result,Formatting.Indented));return result;
+        }
+        finally
+        {
+            if(cameraHost!=null){cameraHost.GetComponent<Camera>().targetTexture=null;UnityEngine.Object.DestroyImmediate(cameraHost);}
+            if(target!=null){target.Release();UnityEngine.Object.DestroyImmediate(target);}
+            root.transform.SetParent(null,false);
+            if(canvasHost!=null){UnityEngine.Object.DestroyImmediate(canvasHost);}
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+    private static void Capture(Camera camera,string name)
+    {
+        RenderTexture previous=RenderTexture.active;RenderTexture.active=camera.targetTexture;Texture2D image=new Texture2D(1920,1080,TextureFormat.RGB24,false);
+        try{image.ReadPixels(new Rect(0,0,1920,1080),0,0);image.Apply();File.WriteAllBytes(Output+"/"+name+".png",image.EncodeToPNG());}
+        finally{RenderTexture.active=previous;UnityEngine.Object.DestroyImmediate(image);}
+    }
+    private static void Require(bool condition,string message){if(!condition){throw new InvalidOperationException(message);}}
+}
+
+
