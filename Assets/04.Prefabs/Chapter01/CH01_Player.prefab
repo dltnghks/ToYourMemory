@@ -137,6 +137,89 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.3564242, y: 0.492901, z: 0.31515384}
   m_Center: {x: -0.011682212, y: 0.007863387, z: 0.014311671}
+--- !u!1 &1078244119150075406
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4602124239704152552}
+  - component: {fileID: 6665477468963411329}
+  m_Layer: 0
+  m_Name: DialogueCamera
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4602124239704152552
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1078244119150075406}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.060726013, y: -0.8344829, z: 0.09391798, w: 0.5395647}
+  m_LocalPosition: {x: 0.86644965, y: 0.32202476, z: 2.7702875}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 823639903949190242}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!20 &6665477468963411329
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1078244119150075406}
+  m_Enabled: 0
+  serializedVersion: 2
+  m_ClearFlags: 1
+  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.05
+  far clip plane: 100
+  field of view: 48
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
 --- !u!1 &2405772595509380121
 GameObject:
   m_ObjectHideFlags: 0
@@ -545,6 +628,7 @@ Transform:
   m_Children:
   - {fileID: 4155063612432811096}
   - {fileID: 906182437215322307}
+  - {fileID: 4602124239704152552}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5626370921686441013
@@ -569,6 +653,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 669e211a07dd7b640a6b638e2e01a175, type: 2}
   blendInDuration: 0.45
   blendOutDuration: 0.35
+  dialogueCameraPose: {fileID: 4602124239704152552}
+  dialogueFocusTarget: {fileID: 0}
+  dialogueFieldOfView: 48
 --- !u!1001 &612152639570371842
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -843,7 +930,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5b96ca7c630d76543a4d417981248374, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChapterOpeningPresentation
   animationController: {fileID: 5681656821629057084}
   cameraController: {fileID: 5147573825856478160}
@@ -867,7 +954,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4552b7daf6d7d7f4a8232ff3416a431f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCameraController
 --- !u!114 &5681656821629057084 stripped
 MonoBehaviour:
@@ -878,7 +965,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6e177217c04a0f74b8f41b1e725e6d5f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LoloAnimationController
 --- !u!4 &7409080369412244734 stripped
 Transform:

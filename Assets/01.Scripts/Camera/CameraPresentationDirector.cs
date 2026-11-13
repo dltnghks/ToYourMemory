@@ -12,6 +12,14 @@ public sealed class CameraPresentationDirector : MonoBehaviour
     [SerializeField, Min(0.05f)] private float blendInDuration = 0.45f;
     [SerializeField, Min(0.05f)] private float blendOutDuration = 0.35f;
 
+    [Header("Sebastian Dialogue Camera")]
+    [Tooltip("Optional camera or pose Transform. Uses its position and rotation instead of automatic dialogue framing. A Camera component also supplies its field of view; keep that Camera disabled.")]
+    [SerializeField] private Transform dialogueCameraPose;
+    [Tooltip("Optional look-at target for the dialogue camera pose. Leave empty to use the pose's forward direction.")]
+    [SerializeField] private Transform dialogueFocusTarget;
+    [Tooltip("Field of view for automatic framing or a pose without a Camera component.")]
+    [SerializeField, Range(1f, 179f)] private float dialogueFieldOfView = 48f;
+
     private readonly HashSet<DialogueGroupAsset> seenDialogues = new HashSet<DialogueGroupAsset>();
     private UnityEngine.Object owner;
     private Action onFocused;
@@ -66,7 +74,7 @@ public sealed class CameraPresentationDirector : MonoBehaviour
     }
 
     public bool TryFocus(UnityEngine.Object requester, Vector3 position, Transform target, float fieldOfView,
-        float holdSeconds = -1f, Action whenFocused = null, Transform ignoreRoot = null)
+        float holdSeconds = -1f, Action whenFocused = null, Transform ignoreRoot = null, Vector3? cameraUp = null)
     {
         if (!isActiveAndEnabled || requester == null || focusCamera == null || !focusCamera.isActiveAndEnabled ||
             target == null || IsPresenting || (position - target.position).sqrMagnitude < 0.0001f)
@@ -83,8 +91,9 @@ public sealed class CameraPresentationDirector : MonoBehaviour
         returning = false;
         focusCamera.Position = position;
         focusCamera.FocusTarget = target;
+        focusCamera.UpDirection = cameraUp ?? Vector3.up;
         focusCamera.IgnoreRoot = ignoreRoot;
-        focusCamera.FieldOfView = Mathf.Clamp(fieldOfView, 20f, 75f);
+        focusCamera.FieldOfView = Mathf.Clamp(fieldOfView, 1f, 179f);
         focusCamera.Weight = 0f;
         LockGameplay();
         return true;
@@ -206,10 +215,27 @@ public sealed class CameraPresentationDirector : MonoBehaviour
             return;
         }
 
-        if (dialogueTarget == null)
+        if (dialogueCameraPose != null)
         {
-            dialogueTarget = new GameObject("DialogueCameraFocus").transform;
-            dialogueTarget.SetParent(transform, false);
+            Transform target = dialogueFocusTarget;
+            if (target == null)
+            {
+                target = GetDialogueTarget();
+                // Keep obstruction checks long enough to cover the dialogue subject.
+                float focusDistance = Mathf.Max(1f, Vector3.Distance(dialogueCameraPose.position,
+                    sebastian.position + Vector3.up * 0.12f));
+                target.position = dialogueCameraPose.position + dialogueCameraPose.forward * focusDistance;
+            }
+
+            Camera authoredCamera = dialogueCameraPose.GetComponent<Camera>();
+            float fieldOfView = authoredCamera != null ? authoredCamera.fieldOfView : dialogueFieldOfView;
+            if (TryFocus(this, dialogueCameraPose.position, target, fieldOfView,
+                ignoreRoot: transform, cameraUp: dialogueCameraPose.up))
+            {
+                dialogueSession = eventData.SessionId;
+                seenDialogues.Add(eventData.Group);
+            }
+            return;
         }
 
         Vector3 focus = sebastian.position + Vector3.up * 0.12f;
@@ -220,14 +246,25 @@ public sealed class CameraPresentationDirector : MonoBehaviour
             focus = Vector3.Lerp(focus, playerFocus, 0.4f);
             distance = Mathf.Max(distance, Vector3.Distance(playerFocus, sebastian.position) * 1.5f);
         }
-        dialogueTarget.position = focus;
+        Transform automaticTarget = GetDialogueTarget();
+        automaticTarget.position = focus;
         // This side of Sebastian faces the room, rather than the wall behind him.
         Vector3 position = focus + transform.TransformDirection(new Vector3(1f, 0.25f, 0.45f).normalized) * distance;
-        if (TryFocus(this, position, dialogueTarget, 48f, ignoreRoot: transform))
+        if (TryFocus(this, position, automaticTarget, dialogueFieldOfView, ignoreRoot: transform))
         {
             dialogueSession = eventData.SessionId;
             seenDialogues.Add(eventData.Group);
         }
+    }
+
+    private Transform GetDialogueTarget()
+    {
+        if (dialogueTarget == null)
+        {
+            dialogueTarget = new GameObject("DialogueCameraFocus").transform;
+            dialogueTarget.SetParent(transform, false);
+        }
+        return dialogueTarget;
     }
 
     private void HandleDialogueEnded(DialogueEndedEvent eventData)

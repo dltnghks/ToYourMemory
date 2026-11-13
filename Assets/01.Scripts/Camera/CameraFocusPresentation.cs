@@ -12,6 +12,7 @@ public sealed class CameraFocusPresentation : CinemachineExtension
     public float Weight { get; set; }
     public Transform FocusTarget { get; set; }
     public Transform IgnoreRoot { get; set; }
+    public Vector3 UpDirection { get; set; } = Vector3.up;
     public Vector3 Position { get; set; }
     public float FieldOfView { get; set; } = 45f;
 
@@ -32,7 +33,7 @@ public sealed class CameraFocusPresentation : CinemachineExtension
         float blend = Mathf.Clamp01(Weight);
         Vector3 position = Vector3.Lerp(state.GetFinalPosition(), Position, blend);
         position = ResolveObstruction(position);
-        Quaternion rotation = Quaternion.Slerp(state.GetFinalOrientation(), Quaternion.LookRotation(direction), blend);
+        Quaternion rotation = Quaternion.Slerp(state.GetFinalOrientation(), Quaternion.LookRotation(direction, UpDirection), blend);
         state.PositionCorrection += position - state.GetFinalPosition();
         state.RawOrientation = rotation;
         state.OrientationCorrection = Quaternion.identity;

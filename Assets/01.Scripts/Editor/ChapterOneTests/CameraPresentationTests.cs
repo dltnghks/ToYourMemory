@@ -378,6 +378,99 @@ public sealed class CameraPresentationTests
         Assert.That(director.IsPresenting, Is.False);
     }
 
+    [Test]
+    public void FeaturedDialogue_UsesAuthoredCameraPoseAndLensEvenWithNearbyPlayer()
+    {
+        Transform player = Child("NearbyPlayer").transform;
+        player.position = sebastian.position + new Vector3(0.2f, 0f, 0.1f);
+        Set(director, "player", player);
+        pose.position = root.transform.position + new Vector3(3f, 2f, -4f);
+        pose.rotation = Quaternion.Euler(12f, 37f, 24f);
+        Camera authoredCamera = pose.gameObject.AddComponent<Camera>();
+        authoredCamera.fieldOfView = 83f;
+        authoredCamera.enabled = false;
+        Set(director, "dialogueCameraPose", pose);
+
+        EventBus.Publish(new DialogueStartedEvent(11, dialogue));
+        Tick(0.5f);
+
+        Assert.That(director.IsOwnedBy(director), Is.True);
+        Assert.That(authoredCamera.enabled, Is.False, "The authored camera is a pose and lens reference.");
+        Assert.That(Vector3.Distance(focus.Position, pose.position), Is.LessThan(0.001f));
+        Assert.That(focus.FocusTarget, Is.Not.Null);
+        Vector3 focusOffset = focus.FocusTarget.position - pose.position;
+        Assert.That(Vector3.Angle(focusOffset, pose.forward), Is.LessThan(0.1f));
+        Assert.That(focusOffset.magnitude, Is.GreaterThanOrEqualTo(Vector3.Distance(pose.position, sebastian.position) - 0.13f),
+            "The focus segment must reach the subject so it can detect intervening walls.");
+        Assert.That(Vector3.Distance(focus.UpDirection, pose.up), Is.LessThan(0.001f));
+        Assert.That(focus.FieldOfView, Is.EqualTo(83f).Within(0.001f));
+
+        CameraState state = CameraState.Default;
+        state.RawPosition = root.transform.position + Vector3.back * 2f;
+        CameraState shot = Evaluate(state);
+        Assert.That(Vector3.Distance(shot.GetFinalPosition(), pose.position), Is.LessThan(0.002f));
+        Assert.That(Quaternion.Angle(shot.GetFinalOrientation(), pose.rotation), Is.LessThan(0.1f));
+        Assert.That(shot.Lens.FieldOfView, Is.EqualTo(83f).Within(0.001f));
+    }
+
+    [Test]
+    public void FeaturedDialogue_AuthoredPoseAvoidsWallBetweenCameraAndSubject()
+    {
+        pose.position = root.transform.position + Vector3.back * 4f;
+        pose.rotation = Quaternion.identity;
+        Set(director, "dialogueCameraPose", pose);
+        GameObject wallObject = new GameObject("DialogueWall");
+        try
+        {
+            BoxCollider wall = wallObject.AddComponent<BoxCollider>();
+            wall.transform.position = pose.position + Vector3.forward * 2.5f;
+            wall.size = new Vector3(2f, 2f, 0.1f);
+            Physics.SyncTransforms();
+
+            EventBus.Publish(new DialogueStartedEvent(13, dialogue));
+            Tick(0.5f);
+
+            CameraState state = CameraState.Default;
+            state.RawPosition = pose.position;
+            CameraState shot = Evaluate(state);
+            Assert.That(shot.GetFinalPosition().z, Is.GreaterThan(wall.bounds.max.z + 0.03f),
+                "The wall must remain behind the focused camera, even when it is more than one metre from the authored pose.");
+            Assert.That(Vector3.Angle(shot.GetFinalOrientation() * Vector3.forward, pose.forward), Is.LessThan(0.1f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(wallObject);
+        }
+    }
+
+    [Test]
+    public void FeaturedDialogue_UsesExplicitTargetAndFallbackLensForTransformPose()
+    {
+        pose.position = root.transform.position + new Vector3(2f, 1f, -3f);
+        pose.rotation = Quaternion.Euler(5f, 25f, 15f);
+        target.position = root.transform.position + new Vector3(-1f, 1.5f, 2f);
+        Assert.That(pose.GetComponent<Camera>(), Is.Null);
+        Set(director, "dialogueCameraPose", pose);
+        Set(director, "dialogueFocusTarget", target);
+        Set(director, "dialogueFieldOfView", 53f);
+
+        EventBus.Publish(new DialogueStartedEvent(12, dialogue));
+        Tick(0.5f);
+
+        Assert.That(director.IsOwnedBy(director), Is.True);
+        Assert.That(focus.FocusTarget, Is.SameAs(target));
+        Assert.That(Vector3.Distance(focus.Position, pose.position), Is.LessThan(0.001f));
+        Assert.That(Vector3.Distance(focus.UpDirection, pose.up), Is.LessThan(0.001f));
+        Assert.That(focus.FieldOfView, Is.EqualTo(53f).Within(0.001f));
+
+        CameraState state = CameraState.Default;
+        state.RawPosition = root.transform.position + Vector3.back * 2f;
+        CameraState shot = Evaluate(state);
+        Vector3 expectedDirection = (target.position - pose.position).normalized;
+        Assert.That(Vector3.Angle(shot.GetFinalOrientation() * Vector3.forward, expectedDirection), Is.LessThan(0.1f));
+        Assert.That(shot.Lens.FieldOfView, Is.EqualTo(53f).Within(0.001f));
+    }
+
     [TestCase(DialogueEndReason.Interrupted)]
     [TestCase(DialogueEndReason.Cancelled)]
     public void InterruptedDialogue_ImmediatelyReleasesItsCameraAndInput(DialogueEndReason reason)

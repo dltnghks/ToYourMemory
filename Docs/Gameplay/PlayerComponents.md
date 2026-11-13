@@ -23,6 +23,21 @@
 
 `ThirdPersonController`에는 프로필과 중복되는 이동 설정을 두지 않는다. 카메라 Transform 회전과 Animator 제어는 각각 전용 컴포넌트가 처리한다.
 
+## 세바스찬 대화 카메라 구도
+
+`CH01_Player`의 `CameraPresentationDirector > Sebastian Dialogue Camera`에서 설정한다.
+
+- `Dialogue Camera Pose`: 직접 배치한 원근 Camera 또는 Transform을 연결한다. 지정하면 플레이어 거리에 따른 자동 구도 대신 이 위치와 회전을 사용한다. Camera 컴포넌트가 있으면 해당 Camera의 Field of View도 사용한다.
+- 기본 연결은 `CH01_Player/DialogueCamera`이다. 이 오브젝트를 이동·회전하고 Camera의 Field of View를 조정한다. Scene View에서 구도를 잡고 Align With View를 사용할 수도 있다. Camera 컴포넌트는 꺼둔다. 실제 화면은 기존 게임 카메라가 렌더링한다.
+- `Dialogue Focus Target`: 필요할 때만 바라볼 Transform을 지정한다. 비워두면 `Dialogue Camera Pose`의 회전 방향을 사용한다. 지정하면 위치는 Pose에서, 바라보는 방향은 Target에서 결정한다.
+- `Dialogue Field Of View`: Camera 컴포넌트 없는 Transform을 사용하거나 Pose를 비웠을 때 적용된다. Pose를 비우면 기존 세바스찬·플레이어 상대 위치 기반 자동 구도를 사용한다.
+
+구도는 지정된 대화 그룹의 씬 세션 첫 실행에 적용되며, 기존 진입·복귀 시간과 장애물 회피를 유지한다. 재시도 시 이미 본 대화 그룹은 구도를 다시 실행하지 않는 기존 규칙도 유지한다.
+
+2026-11-13: Unity 6000.4.2f1 컴파일 오류 없음. `CameraPresentationTests` 36개가 Edit Mode에서 통과했다. 직접 지정한 위치·회전(roll 포함)과 83° FOV, 별도 Target, 피사체 사이의 벽 회피와 기존 중단·복귀를 확인했다. `CH01_Player` 원본과 현재 씬 인스턴스의 Camera 연결·비활성 상태도 확인했다. 실제 대화 플레이 및 새 구도의 시각 검수는 수행하지 않았으며 씬을 저장하지 않았다. 기본 카메라는 기존 자동 구도를 초기값으로 배치했으므로 최종 구도는 Scene View에서 조정한다.
+
+이후 사용자가 조정한 최종 위치·회전은 `Chap_01.unity`의 `CH01_Player/DialogueCamera` 인스턴스 override로 저장했다. 프리팹 원본에는 초기 구도를 유지한다.
+
 `PlayerInput`에서 사용하지 않던 UnityEvent 연결과 `RespawnPlayer`의 미사용 카메라 참조·복귀 옵션을 제거했다. 입력은 기존 `SendMessages` 방식을 유지한다.
 
 `CapsuleCollider`는 유지한다. 제거하려면 벽·계단·박스 밀기·트리거 진입을 별도로 비교 검증한다.
