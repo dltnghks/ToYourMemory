@@ -797,7 +797,8 @@ public sealed class SceneFlowManager : MonoBehaviour
                     // Let the authored spawn settle on the floor before revealing the seated pose.
                     StarterAssets.ThirdPersonController movement = bindings.Player.GetComponent<StarterAssets.ThirdPersonController>();
                     float groundedDeadline = Time.realtimeSinceStartup + 0.75f;
-                    while (movement != null && !bindings.Player.isGrounded && Time.realtimeSinceStartup < groundedDeadline)
+                    while (movement != null && !(bindings.PlayerMotor != null && bindings.PlayerMotor.Controlled
+                        ? bindings.PlayerMotor.Grounded : bindings.Player.isGrounded) && Time.realtimeSinceStartup < groundedDeadline)
                     {
                         yield return null;
                     }

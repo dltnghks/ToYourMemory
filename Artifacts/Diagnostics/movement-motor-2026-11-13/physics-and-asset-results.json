@@ -1,0 +1,171 @@
+{
+  "runner": "Direct NUnit assertions in isolated preview PhysicsScenes",
+  "utc": "2026-11-13T03:17:34.7004802Z",
+  "results": [
+    {
+      "name": "PlayerGroundingTests.Character_ScaledFeetRecognizeFloor(1)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.Character_ScaledFeetRecognizeFloor(0.25)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.Character_UnsupportedFeetDoNotCountAsGrounded()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.Character_JumpLeavesSupportThenLands()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.Character_CeilingStopsJump()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.Character_SteepSlopeSlidesInsteadOfGrounding()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.Character_OnlyBodyTouchesSlope_DoesNotGainFootSupport()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.Motor_ClimbsLowStep(False)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.Motor_ClimbsLowStep(True)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.Prop_HighStepBlocksForwardMotion()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.Prop_LowCeilingPreventsStepUp()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.PairedMotors_StopTogetherWhenOneIsBlocked()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.PairedMotors_UseIndependentSupportHeights()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.ReleasedProp_RestoresDynamicPhysics()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.RotatedProp_DoesNotStandOnEmptyBoundsCorner()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.InactiveChildCollider_DoesNotChangeSupportOrBounds()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.TippedProp_UsesWorldDownFaceForSupportAndStep(90)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerGroundingTests.TippedProp_UsesWorldDownFaceForSupportAndStep(180)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerJumpTimingTests.BufferedJumpBeforeLanding_StartsWhenGrounded()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerJumpTimingTests.JumpBufferExpiresBeforeLateLanding()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerJumpTimingTests.CoyoteTime_AllowsJumpShortlyAfterLeavingSupport()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerJumpTimingTests.CoyoteTime_ExpiresBeforeLateJump()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerJumpTimingTests.CooldownAndBlockedInput_RejectRepeatUntilAllowed()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "PlayerJumpTimingTests.MovementAndJump_AwaitFixedUpdate()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "MovementMotorAssetTests.ActualProp_EntersRugFromOutside(CH01_Box01,1,0)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "MovementMotorAssetTests.ActualProp_EntersRugFromOutside(CH01_Box02,-1,0)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "MovementMotorAssetTests.ActualProp_EntersRugFromOutside(CH01_Box03,0,1)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "MovementMotorAssetTests.ActualProp_EntersRugFromOutside(CH01_MovableBox,0,-1)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "MovementMotorAssetTests.MapProp_EntersRugUsingItsActualCompoundColliders(RoundStool)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "MovementMotorAssetTests.MapProp_EntersRugUsingItsActualCompoundColliders(CH01_PROP_Ladder_Parts)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "MovementMotorAssetTests.ActualProp_LeavesRugAndSettlesOnFloor()",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "MovementMotorAssetTests.ActualProp_PairedPlayerMaintainsHorizontalOffsetAtRugEdge(False)",
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "MovementMotorAssetTests.ActualProp_PairedPlayerMaintainsHorizontalOffsetAtRugEdge(True)",
+      "passed": true,
+      "error": null
+    }
+  ]
+}

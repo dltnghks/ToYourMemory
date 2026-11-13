@@ -45,14 +45,12 @@ public sealed class PlayerControllerPlaybackTests
         try
         {
             ThirdPersonController movement = player.GetComponentInChildren<ThirdPersonController>();
-            CharacterController character = movement.GetComponent<CharacterController>();
+            MovementMotor motor = movement.Motor;
             StarterAssetsInputs input = movement.GetComponent<StarterAssetsInputs>();
             UnityEngine.InputSystem.PlayerInput playerInput = movement.GetComponent<UnityEngine.InputSystem.PlayerInput>();
             playerInput.enabled = false;
             input.MoveInput(Vector2.zero);
-            character.enabled = false;
-            movement.transform.position = new Vector3(7100f, 7101.4f, 7100f);
-            character.enabled = true;
+            motor.Teleport(new Vector3(7100f, 7101.4f, 7100f), movement.transform.rotation);
             movement.ResetVerticalVelocity();
             slope.transform.position = new Vector3(7100f, 7100.8f, 7100.11f);
             slope.transform.rotation = Quaternion.Euler(0f, 0f, 35f);
@@ -70,7 +68,7 @@ public sealed class PlayerControllerPlaybackTests
                     sawSliding = true;
                     Assert.IsFalse(movement.Grounded);
                 }
-                if (sawSliding && movement.Grounded && character.bounds.min.y < 7100.04f)
+                if (sawSliding && movement.Grounded && motor.Bounds.min.y < 7100.04f)
                 {
                     break;
                 }
@@ -78,10 +76,10 @@ public sealed class PlayerControllerPlaybackTests
             }
 
             Assert.IsTrue(sawSliding, "The real Lolo prefab must slide when only its body reaches the slope.");
-            Assert.IsTrue(movement.Grounded, $"The player must land after leaving the slope. Position={movement.transform.position}, feetY={character.bounds.min.y:F4}, sliding={movement.IsSliding}, slideVelocity={movement.SlideVelocity}, collisions={character.collisionFlags}");
+            Assert.IsTrue(movement.Grounded, $"The player must land after leaving the slope. Position={movement.transform.position}, feetY={motor.Bounds.min.y:F4}, sliding={movement.IsSliding}, slideVelocity={movement.SlideVelocity}");
             Assert.IsFalse(movement.IsSliding);
             Assert.AreEqual(Vector3.zero, movement.SlideVelocity);
-            Assert.That(character.bounds.min.y, Is.InRange(7099.98f, 7100.04f));
+            Assert.That(motor.Bounds.min.y, Is.InRange(7099.98f, 7100.04f));
         }
         finally
         {
@@ -133,14 +131,13 @@ public sealed class PlayerControllerPlaybackTests
         {
             Vector3 origin = new Vector3(720f, 720f, 720f);
             ThirdPersonController movement = player.GetComponentInChildren<ThirdPersonController>();
-            CharacterController character = movement.GetComponent<CharacterController>();
+            MovementMotor motor = movement.Motor;
+            Collider character = movement.GetComponent<CapsuleCollider>();
             ForwardInteractionController interaction = movement.GetComponent<ForwardInteractionController>();
             StarterAssetsInputs input = movement.GetComponent<StarterAssetsInputs>();
             movement.GetComponent<UnityEngine.InputSystem.PlayerInput>().enabled = false;
             input.MoveInput(Vector2.zero);
-            character.enabled = false;
-            movement.transform.SetPositionAndRotation(origin + Vector3.up * 0.05f, Quaternion.identity);
-            character.enabled = true;
+            motor.Teleport(origin + Vector3.up * 0.05f, Quaternion.identity);
             movement.ResetVerticalVelocity();
             floor.transform.position = origin - Vector3.up * 0.1f;
             floor.transform.localScale = new Vector3(10f, 0.2f, 10f);
@@ -200,18 +197,16 @@ public sealed class PlayerControllerPlaybackTests
         try
         {
             ThirdPersonController movement = player.GetComponentInChildren<ThirdPersonController>();
-            CharacterController character = movement.GetComponent<CharacterController>();
+            MovementMotor motor = movement.Motor;
             StarterAssetsInputs input = movement.GetComponent<StarterAssetsInputs>();
             RespawnPlayer respawn = movement.GetComponent<RespawnPlayer>();
             Animator animator = movement.GetComponentInChildren<Animator>();
             UnityEngine.InputSystem.PlayerInput playerInput = movement.GetComponent<UnityEngine.InputSystem.PlayerInput>();
             Assert.That(playerInput.notificationBehavior, Is.EqualTo(UnityEngine.InputSystem.PlayerNotifications.SendMessages));
             Assert.That(new SerializedObject(playerInput).FindProperty("m_ActionEvents").arraySize, Is.Zero);
-            character.enabled = false;
-            movement.transform.position = new Vector3(7000f, 7000f, 7000f);
-            character.enabled = true;
+            motor.Teleport(new Vector3(7000f, 7000f, 7000f), movement.transform.rotation);
             Physics.SyncTransforms();
-            floor.transform.position = new Vector3(7000f, character.bounds.min.y - 0.1f, 7000f);
+            floor.transform.position = new Vector3(7000f, motor.Bounds.min.y - 0.1f, 7000f);
             floor.AddComponent<BoxCollider>().size = new Vector3(20f, 0.2f, 20f);
             respawn.yThreshold = 6990f;
             Physics.SyncTransforms();
@@ -240,13 +235,13 @@ public sealed class PlayerControllerPlaybackTests
             int interpolatedFrames = 0;
             while (Time.time < moveStarted + 0.5f)
             {
-                Vector3 physicsPosition = movement.transform.position;
+                Vector3 physicsPosition = motor.Position;
                 Vector3 visualPosition = animator.transform.position;
                 yield return null;
                 if (!usesStarterAnimation && Time.time > moveStarted + 0.2f)
                 {
                     Assert.IsTrue(animator.GetBool("iswalking"), "Walking must stay active on frames without a physics tick.");
-                    if (movement.transform.position == physicsPosition &&
+                    if (motor.Position == physicsPosition &&
                         (animator.transform.position - visualPosition).sqrMagnitude > 0.000001f)
                     {
                         interpolatedFrames++;
@@ -292,12 +287,17 @@ public sealed class PlayerControllerPlaybackTests
                 Assert.That(animator.GetBool("iswalking"), Is.False);
             }
 
-            character.enabled = false;
-            movement.transform.position = new Vector3(7000f, 6980f, 7000f);
-            character.enabled = true;
+            player.SetActive(false);
+            player.SetActive(true);
+            yield return Advance(0.1f);
+            Assert.IsTrue(motor.Controlled, "Reactivating the player must restore motor control.");
+            Assert.IsFalse(motor.Suspended);
+            Assert.IsFalse(movement.GetComponent<CharacterController>().enabled);
+
+            motor.Teleport(new Vector3(7000f, 6980f, 7000f), movement.transform.rotation);
             yield return Advance(0.05f);
             Assert.That(Vector3.Distance(movement.transform.position, spawn), Is.LessThan(0.1f));
-            Assert.That(character.enabled, Is.True);
+            Assert.That(motor.Controlled, Is.True);
             Assert.That(movement.IsJumping, Is.False);
             yield return Advance(0.3f);
             Assert.That(movement.Grounded, Is.True);

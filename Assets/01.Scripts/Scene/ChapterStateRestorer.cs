@@ -82,19 +82,29 @@ public sealed class ChapterStateRestorer : MonoBehaviour
             }
         }
 
-        bool enabled = bindings.Player.enabled;
-        bindings.Player.enabled = false;
-        bindings.Player.transform.SetPositionAndRotation(position, rotation);
-        bindings.Player.enabled = enabled;
+        MovementMotor motor = bindings.PlayerMotor;
+        if (motor != null && motor.Controlled)
+        {
+            motor.Teleport(position, rotation);
+        }
+        else
+        {
+            bool enabled = bindings.Player.enabled;
+            bindings.Player.enabled = false;
+            bindings.Player.transform.SetPositionAndRotation(position, rotation);
+            bindings.Player.enabled = enabled;
+        }
         Physics.SyncTransforms();
     }
 
     private bool IsSafe(CharacterController player, Vector3 position, Quaternion rotation)
     {
         Vector3 scale = player.transform.lossyScale;
-        float radius = player.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
-        float height = Mathf.Max(player.height * Mathf.Abs(scale.y), radius * 2f);
-        Vector3 center = position + rotation * Vector3.Scale(player.center, scale);
+        MovementMotor motor = player.GetComponent<StarterAssets.ThirdPersonController>()?.Motor;
+        bool controlled = motor != null && motor.Controlled;
+        float radius = (controlled ? motor.CapsuleRadius : player.radius) * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+        float height = Mathf.Max((controlled ? motor.CapsuleHeight : player.height) * Mathf.Abs(scale.y), radius * 2f);
+        Vector3 center = position + rotation * Vector3.Scale(controlled ? motor.CapsuleCenter : player.center, scale);
         Vector3 bottom = center - Vector3.up * (height * 0.5f - radius);
         Vector3 top = center + Vector3.up * (height * 0.5f - radius);
         int count = Physics.OverlapCapsuleNonAlloc(bottom, top, Mathf.Max(0.01f, radius - 0.025f), overlaps, ~0, QueryTriggerInteraction.Ignore);
@@ -119,7 +129,7 @@ public sealed class ChapterStateRestorer : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            if (!groundHits[i].transform.IsChildOf(player.transform) && groundHits[i].normal.y >= Mathf.Cos(player.slopeLimit * Mathf.Deg2Rad))
+            if (!groundHits[i].transform.IsChildOf(player.transform) && groundHits[i].normal.y >= Mathf.Cos((controlled ? motor.SlopeLimit : player.slopeLimit) * Mathf.Deg2Rad))
             {
                 return true;
             }

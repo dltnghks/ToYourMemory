@@ -24,6 +24,7 @@ public sealed class ChapterSceneBindings : MonoBehaviour
     public ChapterId ChapterId => chapterId;
     public SceneId SceneId => sceneId;
     public CharacterController Player => player;
+    public MovementMotor PlayerMotor => player != null ? player.GetComponent<ThirdPersonController>()?.Motor : null;
     public Transform FallbackSpawn => fallbackSpawn;
     public IReadOnlyList<SaveableWorldTransform> MovableObjects => movableObjects;
     public bool IsReady { get; internal set; }
@@ -75,6 +76,12 @@ public sealed class ChapterSceneBindings : MonoBehaviour
         }
 
         frozen = value;
+        if (value && player != null)
+        {
+            // Release a held object before recording its rigidbody state for freezing.
+            Freeze(player.GetComponent<ForwardInteractionController>());
+        }
+
         foreach (SaveableWorldTransform target in movableObjects)
         {
             target?.SetFrozen(value);
@@ -87,10 +94,10 @@ public sealed class ChapterSceneBindings : MonoBehaviour
 
         if (value)
         {
+            PlayerMotor?.SetSuspended(true);
             playerWasEnabled = player.enabled;
             player.enabled = false;
             Freeze(player.GetComponent<ThirdPersonController>());
-            Freeze(player.GetComponent<ForwardInteractionController>());
         }
         else
         {
@@ -103,7 +110,7 @@ public sealed class ChapterSceneBindings : MonoBehaviour
                 inputs.SprintInput(false);
             }
 
-            player.enabled = playerWasEnabled;
+            player.enabled = PlayerMotor != null && PlayerMotor.Controlled ? false : playerWasEnabled;
             foreach (KeyValuePair<Behaviour, bool> pair in frozenBehaviours)
             {
                 if (pair.Key != null)
@@ -113,6 +120,8 @@ public sealed class ChapterSceneBindings : MonoBehaviour
             }
 
             frozenBehaviours.Clear();
+            ThirdPersonController movement = player.GetComponent<ThirdPersonController>();
+            PlayerMotor?.SetSuspended(movement == null || !movement.isActiveAndEnabled);
         }
     }
 

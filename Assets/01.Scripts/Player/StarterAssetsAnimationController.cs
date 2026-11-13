@@ -69,7 +69,9 @@ public sealed class StarterAssetsAnimationController : MonoBehaviour
     {
         if (animationEvent.animatorClipInfo.weight > 0.5f && soundId != SoundId.None)
         {
-            GameServices.Audio?.PlayAt(soundId, transform.TransformPoint(character.center), volume);
+            MovementMotor motor = movement.Motor;
+            Vector3 center = motor != null && motor.Controlled ? motor.CapsuleCenter : character.center;
+            GameServices.Audio?.PlayAt(soundId, transform.TransformPoint(center), volume);
         }
     }
 }

@@ -38,7 +38,8 @@ public sealed class PlayerMovementDebugOverlay : MonoBehaviour
             return;
         }
 
-        Vector3 velocity = characterController.velocity;
+        MovementMotor motor = movementController.Motor;
+        Vector3 velocity = motor != null && motor.Controlled ? motor.Velocity : characterController.velocity;
         float horizontalSpeed = new Vector3(velocity.x, 0.0f, velocity.z).magnitude;
         Vector2 moveInput = inputs != null ? inputs.move : Vector2.zero;
 

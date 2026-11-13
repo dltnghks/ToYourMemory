@@ -36,9 +36,17 @@ namespace StarterAssets
 
         private void Respawn()
         {
-            characterController.enabled = false;
-            transform.SetPositionAndRotation(startingPosition, Quaternion.Euler(0f, 90f, 0f));
-            characterController.enabled = true;
+            MovementMotor motor = movement.Motor;
+            if (motor != null && motor.Controlled)
+            {
+                motor.Teleport(startingPosition, Quaternion.Euler(0f, 90f, 0f));
+            }
+            else
+            {
+                characterController.enabled = false;
+                transform.SetPositionAndRotation(startingPosition, Quaternion.Euler(0f, 90f, 0f));
+                characterController.enabled = true;
+            }
             movement.ResetVerticalVelocity();
 
             if (respawnSoundId != SoundId.None)

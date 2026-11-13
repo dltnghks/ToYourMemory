@@ -16,7 +16,7 @@ public sealed class ForwardInteractionSettings : ScriptableObject
     [SerializeField] private LayerMask movableLayers = ~0;
     [Tooltip("When enabled, the object is only moved while a movement key is pressed. This prevents instant movement on grab.")]
     [SerializeField] private bool requireMoveInputToMove = true;
-    [Tooltip("Minimum camera-relative input alignment with the player-object axis required while grabbing. Sideways input below this value is blocked.")]
+    [Tooltip("Minimum backward input alignment with the grab axis used to label movement as pulling. Movement is allowed in every horizontal direction.")]
     [SerializeField] private float moveAxisInputThreshold = 0.25f;
     [Tooltip("Forward sphere-cast distance used to find a movable object in front of the player.")]
     [SerializeField] private float forwardProbeDistance = 0.9f;

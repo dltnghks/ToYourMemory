@@ -1,4 +1,5 @@
 using System;
+using StarterAssets;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -19,6 +20,7 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     [SerializeField] private bool blockInteractionFromAbove;
 
     private Rigidbody grabRigidbody;
+    private MovementMotor movementMotor;
     private Collider[] grabColliders;
     private GameObject currentActor;
     private ForwardInteractionMode currentMode;
@@ -36,11 +38,18 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     public Transform InteractionTransform => transform;
     public Rigidbody ForwardInteractionRigidbody => grabRigidbody;
 
-    private bool CanMove => canGrab && grabRigidbody != null && !grabRigidbody.isKinematic;
+    private bool CanMove => canGrab && grabRigidbody != null &&
+        (!grabRigidbody.isKinematic || (movementMotor != null && movementMotor.Controlled && !movementMotor.Suspended));
 
     private void Awake()
     {
         grabRigidbody = GetComponent<Rigidbody>();
+        movementMotor = GetComponent<MovementMotor>();
+        if (movementMotor == null)
+        {
+            movementMotor = gameObject.AddComponent<MovementMotor>();
+        }
+        movementMotor.InitializeBody();
         grabColliders = interactionColliders != null && interactionColliders.Length > 0
             ? interactionColliders
             : GetComponentsInChildren<Collider>(true);
@@ -65,22 +74,24 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
             return;
         }
 
-        if (!hasMoveRequest)
+        if (movementMotor != null && movementMotor.Controlled)
         {
-            DampHorizontalVelocity();
+            // A paired player motor advances both bodies once per physics step.
+            if (movementMotor.Partner == null)
+            {
+                Vector3 velocity = Vector3.zero;
+                if (hasMoveRequest && Time.fixedDeltaTime > 0f)
+                {
+                    Vector3 direction = pendingDirection.normalized;
+                    velocity = direction * (GetMoveDistance(direction) / Time.fixedDeltaTime);
+                }
+
+                movementMotor.Step(velocity, Time.fixedDeltaTime);
+            }
             return;
         }
 
-        Vector3 direction = pendingDirection.normalized;
-        float moveDistance = GetMoveDistance(direction);
-
-        if (moveDistance > 0.0001f)
-        {
-            grabRigidbody.MovePosition(grabRigidbody.position + direction * moveDistance);
-        }
-
         DampHorizontalVelocity();
-        ClearMoveRequest();
     }
 
     private void Update()
@@ -99,6 +110,11 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
 
     private void OnDisable()
     {
+        if (movementMotor != null)
+        {
+            movementMotor.ClearPartner();
+            movementMotor.EndControl();
+        }
         StopSlideAudio();
         movementDust?.StopAndClear();
         actorMovementDust?.StopAndClear();
@@ -158,10 +174,14 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
             return false;
         }
 
+        ThirdPersonController actorMovement = actor.GetComponent<ThirdPersonController>();
+        MovementMotor actorMotor = actorMovement != null ? actorMovement.Motor : null;
         CharacterController actorController = actor.GetComponent<CharacterController>();
-        float actorHeight = actorController != null && actorController.enabled
-            ? actorController.bounds.center.y
-            : actor.transform.position.y;
+        float actorHeight = actorMotor != null && actorMotor.Controlled
+            ? actorMotor.Bounds.center.y
+            : actorController != null && actorController.enabled
+                ? actorController.bounds.center.y
+                : actor.transform.position.y;
 
         for (int i = 0; i < grabColliders.Length; i++)
         {
@@ -188,6 +208,13 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
         actorMovementDust = actor != null ? actor.GetComponent<MovementDustVfx>() : null;
         currentMode = mode;
         CaptureGrabOffset();
+        movementMotor.MaxControlledSpeed = grabMoveSpeed > 0f ? grabMoveSpeed : float.PositiveInfinity;
+        movementMotor.BeginControl();
+        ThirdPersonController actorMovement = actor != null ? actor.GetComponent<ThirdPersonController>() : null;
+        if (actorMovement != null && actorMovement.Motor != null)
+        {
+            movementMotor.SetPartner(actorMovement.Motor);
+        }
     }
 
     public void MoveDuringForwardInteraction(Vector3 direction, float speed, ForwardInteractionMode mode)
@@ -200,12 +227,18 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
         Vector3 horizontalDirection = new Vector3(direction.x, 0f, direction.z);
         if (horizontalDirection.sqrMagnitude <= 0.0001f)
         {
+            ClearMoveRequest();
             return;
         }
 
         currentMode = mode;
         pendingSpeed = Mathf.Max(0f, speed);
+        if (pendingSpeed > 0f)
+        {
+            movementMotor.MaxControlledSpeed = pendingSpeed;
+        }
         pendingDirection = horizontalDirection.normalized;
+        // Keep held input across physics steps until the controller sends a stop or releases the grab.
         hasMoveRequest = true;
     }
 
@@ -213,6 +246,8 @@ public sealed class MovableObject : MonoBehaviour, IForwardInteractable
     {
         if (currentActor == actor)
         {
+            movementMotor.ClearPartner();
+            movementMotor.EndControl();
             currentActor = null;
         }
 

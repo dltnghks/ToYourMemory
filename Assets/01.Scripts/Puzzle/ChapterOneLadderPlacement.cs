@@ -59,7 +59,9 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
         }
 
         CharacterController character = actor.GetComponent<CharacterController>();
-        if (character == null || !character.enabled || !character.isGrounded)
+        MovementMotor motor = actor.GetComponent<StarterAssets.ThirdPersonController>()?.Motor;
+        bool controlled = motor != null && motor.Controlled;
+        if (character == null || !(controlled ? !motor.Suspended && motor.Grounded : character.enabled && character.isGrounded))
         {
             return false;
         }
@@ -75,12 +77,12 @@ public sealed class ChapterOneLadderPlacement : MonoBehaviour
         }
 
         Vector3 scale = character.transform.lossyScale;
-        float radius = character.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+        float radius = (controlled ? motor.CapsuleRadius : character.radius) * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
         float lift = Mathf.Max(0.01f, radius * 0.5f);
-        Bounds bounds = character.bounds;
+        Bounds bounds = controlled ? motor.Bounds : character.bounds;
         Vector3 origin = new Vector3(bounds.center.x, bounds.min.y + lift, bounds.center.z);
-        float distance = lift + Mathf.Max(0.001f, character.skinWidth) + radius * 0.1f;
-        float minimumNormalY = Mathf.Cos(character.slopeLimit * Mathf.Deg2Rad);
+        float distance = lift + Mathf.Max(0.001f, controlled ? motor.SkinWidth : character.skinWidth) + radius * 0.1f;
+        float minimumNormalY = Mathf.Cos((controlled ? motor.SlopeLimit : character.slopeLimit) * Mathf.Deg2Rad);
         PhysicsScene physics = gameObject.scene.GetPhysicsScene();
         for (int i = 0; i < 9; i++)
         {

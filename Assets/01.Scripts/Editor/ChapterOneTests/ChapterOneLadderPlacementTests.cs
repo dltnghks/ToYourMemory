@@ -308,22 +308,43 @@ public sealed class ChapterOneLadderPlacementTests
             CharacterController controller = player.AddComponent<CharacterController>();
             EditorUtility.CopySerialized(sourceController, controller);
             player.transform.position = new Vector3(origin.x, 0.02f, origin.z + 0.52f);
+            ThirdPersonController movement = player.AddComponent<ThirdPersonController>();
+            SerializedObject movementSettings = new SerializedObject(movement);
+            movementSettings.FindProperty("movementProfile").objectReferenceValue = sourceMovement.MovementProfile;
+            movementSettings.ApplyModifiedPropertiesWithoutUndo();
+            if (movement.Motor == null)
+            {
+                typeof(ThirdPersonController).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(movement, null);
+            }
+
+            MovementMotor motor = movement.Motor;
+            PlayerMovementProfile profile = sourceMovement.MovementProfile;
+            motor.Gravity = sourceMovement.CurrentGravity;
+            motor.TerminalVelocity = profile != null ? profile.TerminalVelocity : 53f;
+            motor.GroundLayers = profile != null ? profile.GroundLayers : 1;
+            float footRadius = profile != null ? Mathf.Min(controller.radius, Mathf.Max(0.01f, profile.GroundedRadius)) : controller.radius;
+            Vector3 playerScale = player.transform.lossyScale;
+            motor.FootSupportRadius = footRadius * Mathf.Max(Mathf.Abs(playerScale.x), Mathf.Abs(playerScale.z)) *
+                (profile != null ? Mathf.Clamp(profile.FootSupportRadiusRatio, 0.1f, 1f) : 0.55f);
+            motor.MaxStepHeight = 0.06f;
+            motor.SlopeLimit = 45f;
+            PhysicsScene physics = physicsScene.GetPhysicsScene();
             Physics.SyncTransforms();
             for (int i = 0; i < 30; i++)
             {
-                controller.Move(Vector3.down * 0.02f);
+                motor.Step(Vector3.zero, 1f / 120f);
+                physics.Simulate(1f / 120f);
             }
             Assert.That(placement.IsStandingOnTop(player), Is.False, "The floor must not grant door access.");
 
-            PhysicsScene physics = physicsScene.GetPhysicsScene();
             float previousSurface = 0f;
             // Land on the lower tread, middle tread, then the top using Lolo's current jump settings.
             float[] landingOffsets = { 0.33f, 0.275f, 0f };
             for (int i = 0; i < landingOffsets.Length; i++)
             {
-                Assert.That(JumpToward(controller, sourceMovement, origin.z + landingOffsets[i]), Is.True,
+                Assert.That(JumpToward(physics, motor, sourceMovement, origin.z + landingOffsets[i]), Is.True,
                     "Lolo must land after jump " + (i + 1));
-                Assert.That(TryGetLadderSupport(physics, controller, installedLadder.transform, out float surface), Is.True,
+                Assert.That(TryGetLadderSupport(physics, motor, installedLadder.transform, out float surface), Is.True,
                     "The ladder must provide walkable support after jump " + (i + 1));
                 Assert.That(surface, Is.GreaterThan(previousSurface + 0.1f));
                 Assert.That(placement.IsStandingOnTop(player), Is.EqualTo(i == landingOffsets.Length - 1),
@@ -335,7 +356,8 @@ public sealed class ChapterOneLadderPlacementTests
             Vector3 landingPosition = player.transform.position;
             for (int i = 0; i < 120; i++)
             {
-                controller.Move(Vector3.down * 0.01f);
+                motor.Step(Vector3.zero, 1f / 120f);
+                physics.Simulate(1f / 120f);
             }
 
             Assert.That(player.transform.position.y, Is.EqualTo(landingPosition.y).Within(0.01f),
@@ -361,40 +383,33 @@ public sealed class ChapterOneLadderPlacementTests
         }
     }
 
-    private static bool JumpToward(CharacterController controller, ThirdPersonController movement, float targetZ)
+    private static bool JumpToward(PhysicsScene physics, MovementMotor motor, ThirdPersonController movement, float targetZ)
     {
         const float deltaTime = 1f / 120f;
-        float velocity = Mathf.Sqrt(movement.CurrentJumpHeight * -2f * movement.CurrentGravity);
-        float stepOffset = controller.stepOffset;
+        motor.Launch(Mathf.Sqrt(movement.CurrentJumpHeight * -2f * movement.CurrentGravity));
         for (int i = 0; i < 180; i++)
         {
-            velocity += movement.CurrentGravity * deltaTime;
             float horizontalStep = movement.CurrentMoveSpeed * deltaTime;
-            float displacementZ = Mathf.Clamp(targetZ - controller.transform.position.z, -horizontalStep, horizontalStep);
-            controller.stepOffset = velocity > 0f ? 0f : stepOffset;
-            CollisionFlags collisions = controller.Move(new Vector3(0f, velocity * deltaTime, displacementZ));
-            if ((collisions & CollisionFlags.Above) != 0 && velocity > 0f)
+            float displacementZ = Mathf.Clamp(targetZ - motor.Position.z, -horizontalStep, horizontalStep);
+            motor.Step(new Vector3(0f, 0f, displacementZ / deltaTime), deltaTime);
+            physics.Simulate(deltaTime);
+            if (motor.Grounded)
             {
-                velocity = 0f;
-            }
-            if (velocity < 0f && (collisions & CollisionFlags.Below) != 0)
-            {
-                controller.stepOffset = stepOffset;
                 return true;
             }
         }
 
-        controller.stepOffset = stepOffset;
         return false;
     }
 
-    private static bool TryGetLadderSupport(PhysicsScene physics, CharacterController controller, Transform ladder, out float surface)
+    private static bool TryGetLadderSupport(PhysicsScene physics, MovementMotor motor, Transform ladder, out float surface)
     {
-        float radius = controller.radius * Mathf.Max(Mathf.Abs(controller.transform.lossyScale.x), Mathf.Abs(controller.transform.lossyScale.z));
+        float radius = motor.CapsuleRadius * Mathf.Max(Mathf.Abs(motor.transform.lossyScale.x), Mathf.Abs(motor.transform.lossyScale.z));
         float lift = Mathf.Max(0.01f, radius * 0.5f);
-        Vector3 origin = new Vector3(controller.bounds.center.x, controller.bounds.min.y + lift, controller.bounds.center.z);
-        float probeDistance = lift + controller.skinWidth + radius * 0.1f;
-        float minimumNormalY = Mathf.Cos(controller.slopeLimit * Mathf.Deg2Rad);
+        Bounds bounds = motor.Bounds;
+        Vector3 origin = new Vector3(bounds.center.x, bounds.min.y + lift, bounds.center.z);
+        float probeDistance = lift + motor.SkinWidth + radius * 0.1f;
+        float minimumNormalY = Mathf.Cos(motor.SlopeLimit * Mathf.Deg2Rad);
         for (int i = 0; i < 9; i++)
         {
             float angle = i * Mathf.PI * 0.25f;

@@ -32,7 +32,7 @@ public sealed class WorldObjectActivationGuard : MonoBehaviour
         }
 
         player = player != null ? player : ResolvePlayer();
-        if (player == null || !player.enabled || !player.gameObject.activeInHierarchy ||
+        if (player == null || !IsPlayerControlled(player) || !player.gameObject.activeInHierarchy ||
             player.gameObject.scene != gameObject.scene || !OverlapsOccupiedBounds(player, player.transform.position))
         {
             return true;
@@ -66,21 +66,29 @@ public sealed class WorldObjectActivationGuard : MonoBehaviour
             return false;
         }
 
-        player.enabled = false;
-        player.transform.position = destination;
         ThirdPersonController movement = player.GetComponent<ThirdPersonController>();
+        MovementMotor motor = movement != null ? movement.Motor : null;
+        if (motor != null && motor.Controlled)
+        {
+            motor.Teleport(destination, player.transform.rotation);
+        }
+        else
+        {
+            player.enabled = false;
+            player.transform.position = destination;
+            player.enabled = true;
+        }
         if (movement != null)
         {
             movement.ResetVerticalVelocity();
         }
 
-        player.enabled = true;
         return true;
     }
 
     private CharacterController ResolvePlayer()
     {
-        if (cachedPlayer != null && cachedPlayer.enabled && cachedPlayer.gameObject.activeInHierarchy &&
+        if (cachedPlayer != null && IsPlayerControlled(cachedPlayer) && cachedPlayer.gameObject.activeInHierarchy &&
             cachedPlayer.gameObject.scene == gameObject.scene)
         {
             return cachedPlayer;
@@ -91,7 +99,7 @@ public sealed class WorldObjectActivationGuard : MonoBehaviour
         {
             foreach (CharacterController controller in sceneRoot.GetComponentsInChildren<CharacterController>())
             {
-                if (controller.enabled && controller.gameObject.activeInHierarchy &&
+                if (IsPlayerControlled(controller) && controller.gameObject.activeInHierarchy &&
                     (controller.CompareTag("Player") || controller.GetComponent<ForwardInteractionController>() != null))
                 {
                     cachedPlayer = controller;
@@ -124,7 +132,9 @@ public sealed class WorldObjectActivationGuard : MonoBehaviour
             }
         }
 
-        if (nearest < 0 || groundHits[nearest].normal.y < Mathf.Cos(player.slopeLimit * Mathf.Deg2Rad) ||
+        MovementMotor motor = player.GetComponent<ThirdPersonController>()?.Motor;
+        float slopeLimit = motor != null && motor.Controlled ? motor.SlopeLimit : player.slopeLimit;
+        if (nearest < 0 || groundHits[nearest].normal.y < Mathf.Cos(slopeLimit * Mathf.Deg2Rad) ||
             groundHits[nearest].point.y > point.y + maximumGroundRise)
         {
             return false;
@@ -204,11 +214,19 @@ public sealed class WorldObjectActivationGuard : MonoBehaviour
         out Vector3 bottom, out Vector3 top, out float radius)
     {
         Vector3 scale = player.transform.lossyScale;
-        radius = player.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
-        float halfSegment = Mathf.Max(0f, player.height * Mathf.Abs(scale.y) * 0.5f - radius);
-        Vector3 center = player.transform.TransformPoint(player.center) + position - player.transform.position;
+        MovementMotor motor = player.GetComponent<ThirdPersonController>()?.Motor;
+        bool controlled = motor != null && motor.Controlled;
+        radius = (controlled ? motor.CapsuleRadius : player.radius) * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+        float halfSegment = Mathf.Max(0f, (controlled ? motor.CapsuleHeight : player.height) * Mathf.Abs(scale.y) * 0.5f - radius);
+        Vector3 center = player.transform.TransformPoint(controlled ? motor.CapsuleCenter : player.center) + position - player.transform.position;
         bottom = center - player.transform.up * halfSegment;
         top = center + player.transform.up * halfSegment;
+    }
+
+    private static bool IsPlayerControlled(CharacterController player)
+    {
+        MovementMotor motor = player.GetComponent<ThirdPersonController>()?.Motor;
+        return motor != null && motor.Controlled ? !motor.Suspended : player.enabled;
     }
 
     private void OnDrawGizmosSelected()

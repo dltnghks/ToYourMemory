@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 #endif
 
-[RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(ThirdPersonController))]
 [RequireComponent(typeof(PlayerStateController))]
 [RequireComponent(typeof(StarterAssetsInputs))]
@@ -105,17 +104,17 @@ public sealed class ForwardInteractionController : MonoBehaviour
         }
 
         ConfigureGrabMovement();
-        UpdatePlayerStateOverride();
 
         if (!hasRecentContact)
         {
             ClearMovableTarget();
         }
 
+        UpdateGrabMoveState(hasMoveInput);
+        UpdatePlayerStateOverride();
         UpdateDebugState(grabInputPressed, hasRecentContact, hasMovableTarget);
         LogDebugStateIfNeeded();
         UpdateDebugTint(hasRecentContact && hasMovableTarget);
-        UpdateGrabMoveState(hasMoveInput);
     }
 
     private void OnDisable()
@@ -328,7 +327,14 @@ public sealed class ForwardInteractionController : MonoBehaviour
 
     private Vector3 GetForwardProbeOrigin()
     {
-        if (characterController != null)
+        MovementMotor motor = movementController != null ? movementController.Motor : null;
+        if (motor != null && motor.Controlled)
+        {
+            Bounds bounds = motor.Bounds;
+            return new Vector3(bounds.center.x, transform.position.y + ForwardProbeHeight, bounds.center.z);
+        }
+
+        if (characterController != null && characterController.enabled)
         {
             Bounds bounds = characterController.bounds;
             return new Vector3(bounds.center.x, transform.position.y + ForwardProbeHeight, bounds.center.z);
@@ -371,17 +377,19 @@ public sealed class ForwardInteractionController : MonoBehaviour
 
             if (LogGrabEvents)
             {
-                GameDebugger.Log($"Grab start ({currentGrabMode}): {debugContactTarget}", this);
+                GameDebugger.Log($"Grab start ({currentGrabMode}): {contactedRigidbody.name}", this);
             }
         }
 
         if (RequireMoveInputToMove && !hasMoveInput)
         {
+            contactedMovable.MoveDuringForwardInteraction(Vector3.zero, 0f, currentGrabMode);
             return;
         }
 
         if (!TryGetGrabMoveDirection(out Vector3 moveDirection))
         {
+            contactedMovable.MoveDuringForwardInteraction(Vector3.zero, 0f, currentGrabMode);
             return;
         }
 
@@ -403,10 +411,8 @@ public sealed class ForwardInteractionController : MonoBehaviour
             return;
         }
 
-        movementController.ApplyGrabMovementConstraint(
-            GrabbedMoveSpeedMultiplier,
-            GetGrabAxisDirection(),
-            MoveAxisInputThreshold);
+        // Keep the grab pose and speed while accepting any horizontal move direction.
+        movementController.ApplyGrabMovementConstraint(GrabbedMoveSpeedMultiplier, Vector3.zero, 0f);
     }
 
     private void LockGrabDirectionToTarget()
@@ -500,10 +506,6 @@ public sealed class ForwardInteractionController : MonoBehaviour
         else if (!hasMovableTarget)
         {
             debugBlockReason = "No valid movable target";
-        }
-        else if (HasMoveInput() && !IsMoveInputAlongGrabAxis())
-        {
-            debugBlockReason = "Move input is not aligned with grab axis";
         }
         else
         {
@@ -625,19 +627,9 @@ public sealed class ForwardInteractionController : MonoBehaviour
         }
 
         float alignment = Vector3.Dot(inputDirection, grabAxis);
-        if (Mathf.Abs(alignment) < MoveAxisInputThreshold)
-        {
-            return false;
-        }
-
-        moveDirection = alignment < 0.0f ? -grabAxis : grabAxis;
-        currentGrabMode = alignment < 0.0f ? ForwardInteractionMode.Pull : ForwardInteractionMode.Push;
+        moveDirection = inputDirection;
+        currentGrabMode = alignment < -MoveAxisInputThreshold ? ForwardInteractionMode.Pull : ForwardInteractionMode.Push;
         return true;
-    }
-
-    private bool IsMoveInputAlongGrabAxis()
-    {
-        return TryGetGrabMoveDirection(out _);
     }
 
     private Vector3 GetWorldMoveInputDirection()
@@ -721,7 +713,13 @@ public sealed class ForwardInteractionController : MonoBehaviour
         }
 
         float actualSpeed = 0f;
-        if (characterController != null)
+        MovementMotor motor = movementController != null ? movementController.Motor : null;
+        if (motor != null && motor.Controlled)
+        {
+            Vector3 velocity = motor.Velocity;
+            actualSpeed = new Vector3(velocity.x, 0f, velocity.z).magnitude;
+        }
+        else if (characterController != null && characterController.enabled)
         {
             Vector3 velocity = characterController.velocity;
             actualSpeed = new Vector3(velocity.x, 0f, velocity.z).magnitude;

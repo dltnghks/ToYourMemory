@@ -23,6 +23,8 @@ public sealed class PlayerMovementProfile : ScriptableObject
     [SerializeField] private float groundedOffset = -0.14f;
     [SerializeField] private float groundedRadius = 0.28f;
     [SerializeField] private LayerMask groundLayers = 1;
+    [Tooltip("Maximum climbable step height in world meters for the shared movement motor.")]
+    [SerializeField, Min(0f)] private float maxStepHeight = 0.06f;
     [Tooltip("Foot support radius as a fraction of the smaller of Grounded Radius and the character capsule radius.")]
     [SerializeField, Range(0.1f, 1f)] private float footSupportRadiusRatio = 0.55f;
 
@@ -43,6 +45,7 @@ public sealed class PlayerMovementProfile : ScriptableObject
     public float GroundedOffset => groundedOffset;
     public float GroundedRadius => groundedRadius;
     public LayerMask GroundLayers => groundLayers;
+    public float MaxStepHeight => maxStepHeight;
     public float FootSupportRadiusRatio => footSupportRadiusRatio;
     public float SlideGravityMultiplier => slideGravityMultiplier;
     public float MaxSlideSpeed => maxSlideSpeed;

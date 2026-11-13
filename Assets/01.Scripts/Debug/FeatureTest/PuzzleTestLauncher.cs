@@ -273,17 +273,25 @@ public sealed class PuzzleTestLauncher : MonoBehaviour
         Transform actor = movementController.transform;
         Vector3 delta = position - actor.position;
         CharacterController characterController = movementController.GetComponent<CharacterController>();
-        bool wasEnabled = characterController != null && characterController.enabled;
-        if (wasEnabled)
+        MovementMotor motor = movementController.Motor;
+        if (motor != null && motor.Controlled)
         {
-            characterController.enabled = false;
+            motor.Teleport(position, actor.rotation);
         }
-        actor.position = position;
+        else
+        {
+            bool wasEnabled = characterController != null && characterController.enabled;
+            if (wasEnabled)
+            {
+                characterController.enabled = false;
+            }
+            actor.position = position;
+            if (wasEnabled)
+            {
+                characterController.enabled = true;
+            }
+        }
         movementController.ResetVerticalVelocity();
-        if (wasEnabled)
-        {
-            characterController.enabled = true;
-        }
 
         // Move the follow history with the actor instead of blending from the old location.
         CinemachineCamera[] cameras = puzzleTestPlayer.GetComponentsInChildren<CinemachineCamera>(true);

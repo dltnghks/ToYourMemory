@@ -1,0 +1,55 @@
+{
+  "unity": "6000.4.2f1",
+  "platform": "Windows Editor; API-driven input; no target player build",
+  "testReports": [
+    {
+      "source": "physics-and-asset-results.json",
+      "runner": "Direct NUnit assertions in isolated preview PhysicsScenes",
+      "cases": 33,
+      "passed": 33,
+      "failed": 0
+    },
+    {
+      "source": "ladder-results.json",
+      "runner": "Direct NUnit assertion in preview PhysicsScene",
+      "cases": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "source": "playback-results.json",
+      "runner": "Live Play Mode IEnumerator assertions",
+      "cases": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "source": "live-rug-regression-results.json",
+      "runner": "Live Play Mode IEnumerator assertions",
+      "cases": 2,
+      "passed": 2,
+      "failed": 0
+    }
+  ],
+  "compile": {
+    "errors": 0,
+    "warnings": 59
+  },
+  "sourceSha256": {
+    "Assets/01.Scripts/Player/MovementMotor.cs": "282c54463666e6fa8418fd9c0f6df0234faaeca4db27282cca153de0ce220384",
+    "Assets/01.Scripts/Player/ThirdPersonController.cs": "948bd2dc2ba1c1d7904a9e4b8971765a255d0b8ea597272d51e9de8abbf6b5dc",
+    "Assets/01.Scripts/Interaction/MovableObject.cs": "c1eccb87fbc1056e37fbba8b6e991139d8ce9a12ae783f142404d3de7cdc8fc1",
+    "Assets/01.Scripts/Interaction/ForwardInteractionController.cs": "f6e2e84494545f1b2b2df8e36f1e20c54b3bc242cdfe493afb6cc6ad9414d1d9",
+    "Assets/01.Scripts/Editor/GrabDirectionPlaybackTests.cs": "1ef2487c28512fc96ab46d2171affecdffeb730a0b23517e51b76e12206e5a5b",
+    "Assets/01.Scripts/Editor/MovementMotorAssetTests.cs": "56ef878a03a580bb863989976a8e09836b38926ffa96a94731490bbc8465d070",
+    "Assets/01.Scripts/Editor/PlayerGroundingTests.cs": "55e76a2969edcd8388dcb7f147a7882c35e582469b7a9c3c2c7177969686b77f",
+    "Assets/01.Scripts/Editor/PlayerJumpTimingTests.cs": "ad6efdaa269ef1b9b50b86d59899bbb2d8ee24659134e6cdc000b9a3dea2a557",
+    "Assets/01.Scripts/Editor/PlayerControllerPlaybackTests.cs": "7e933574e389d60293c0f504f4185311beb5588b3ea927b3cba031a0b9bb7342",
+    "Assets/01.Scripts/Editor/ChapterOneTests/ChapterOneLadderPlacementTests.cs": "be21313d9dfeaf15a288410832b07200ddf10d26ae79fa3b99b5a29116c8c580"
+  },
+  "limitations": [
+    "Direct NUnit and live IEnumerator runners, not a standard Unity TestRunner result",
+    "Scene gameplay disabled at runtime for fixture isolation; original unsaved Edit scene preserved",
+    "Existing RoundStool decorative non-convex MeshCollider error remains"
+  ]
+}

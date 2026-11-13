@@ -22,7 +22,8 @@ namespace StarterAssets
         public bool Grounded = true;
         public bool IsJumping { get; private set; }
         public bool IsSliding { get; private set; }
-        public Vector3 SlideVelocity => slideVelocity;
+        public Vector3 SlideVelocity => Motor != null ? Motor.SlideVelocity : Vector3.zero;
+        public MovementMotor Motor { get; private set; }
         public Vector3 Velocity { get; private set; }
         public float RequestedMoveSpeed { get; private set; }
         public float InputMagnitude { get; private set; }
@@ -47,15 +48,10 @@ namespace StarterAssets
         private float _speed;
         private float _targetRotation;
         private float _rotationVelocity;
-        private float _verticalVelocity;
         private float _jumpTimeoutDelta;
         private float _jumpBufferDelta;
         private float _coyoteTimeDelta;
         private CharacterController _controller;
-        private float groundedStepOffset;
-        private Vector3 slideVelocity;
-        private Vector3 slideNormal = Vector3.up;
-        private Vector3 slideContactNormal;
         private StarterAssetsInputs _input;
         private PlayerStateController stateController;
         private GameObject _mainCamera;
@@ -70,7 +66,6 @@ namespace StarterAssets
         private float ResolvedCoyoteTime => movementProfile != null ? movementProfile.CoyoteTime : 0f;
         private float ResolvedJumpBufferTime => movementProfile != null ? movementProfile.JumpBufferTime : 0f;
         private float ResolvedTerminalVelocity => movementProfile != null ? movementProfile.TerminalVelocity : 53f;
-        private float ResolvedGroundedOffset => movementProfile != null ? movementProfile.GroundedOffset : -0.14f;
         private LayerMask ResolvedGroundLayers => movementProfile != null ? movementProfile.GroundLayers : 1;
         private float ResolvedFootSupportRadiusRatio => movementProfile != null ? Mathf.Clamp(movementProfile.FootSupportRadiusRatio, 0.1f, 1f) : 0.55f;
         private float ResolvedSlideGravityMultiplier => movementProfile != null ? Mathf.Max(0f, movementProfile.SlideGravityMultiplier) : 1f;
@@ -79,25 +74,47 @@ namespace StarterAssets
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
-            groundedStepOffset = _controller.stepOffset;
-            thirdPersonCameraController = GetComponent<ThirdPersonCameraController>();
             _input = GetComponent<StarterAssetsInputs>();
             stateController = GetComponent<PlayerStateController>();
+            thirdPersonCameraController = GetComponent<ThirdPersonCameraController>();
             usesAnimationLanding = GetComponent<StarterAssetsAnimationController>() != null;
+            Motor = GetComponent<MovementMotor>();
+            if (Motor == null)
+            {
+                Motor = gameObject.AddComponent<MovementMotor>();
+            }
+            Motor.InitializeCharacter(_controller);
+            ConfigureMotor();
+            Motor.SetSuspended(!isActiveAndEnabled);
+            // Rigidbody interpolation now presents both player and prop consistently.
             movementPresentation = GetComponent<PlayerMovementPresentation>();
-            if (movementPresentation == null)
+            if (movementPresentation != null)
             {
-                movementPresentation = gameObject.AddComponent<PlayerMovementPresentation>();
+                movementPresentation.ResetPresentation();
+                movementPresentation.enabled = false;
             }
-            QuarterViewCameraController quarterViewCamera = GetComponent<QuarterViewCameraController>();
-            movementPresentation.Initialize(this, thirdPersonCameraController != null ? thirdPersonCameraController.OrbitTarget : null,
-                quarterViewCamera != null ? quarterViewCamera.FollowTarget : null);
+            _mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
+        }
 
-            // get a reference to our main camera
-            if (_mainCamera == null)
+        private void ConfigureMotor()
+        {
+            if (Motor == null)
             {
-                _mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
+                return;
             }
+            Motor.Gravity = ResolvedGravity;
+            Motor.TerminalVelocity = ResolvedTerminalVelocity;
+            Motor.GroundLayers = ResolvedGroundLayers;
+            Motor.FootSupportRadius = GetFootSupportRadius();
+            Motor.SlideGravityMultiplier = ResolvedSlideGravityMultiplier;
+            Motor.MaxSlideSpeed = ResolvedMaxSlideSpeed;
+            Motor.MaxStepHeight = movementProfile != null ? movementProfile.MaxStepHeight : 0.06f;
+        }
+
+        private void OnEnable()
+        {
+            Motor?.BeginControl();
+            Motor?.SetSuspended(false);
         }
 
         private void Start()
@@ -117,74 +134,30 @@ namespace StarterAssets
 
         private void FixedUpdate()
         {
-            if (!_controller.enabled)
+            if (Motor == null || Motor.Suspended)
             {
                 return;
             }
-
             float deltaTime = Time.fixedDeltaTime;
-            movementPresentation.BeginPhysicsStep();
-            GroundedCheck();
-            UpdateJumpAssistance(deltaTime);
-            JumpAndGravity(deltaTime);
-
-            Vector3 displacement = CalculateHorizontalMovement(deltaTime, out bool hasMoveInput) * deltaTime;
-
-            Vector3 before = transform.position;
-            MoveCharacter(displacement + GetGravityVelocity() * deltaTime);
-            Velocity = (transform.position - before) / deltaTime;
-            movementPresentation.EndPhysicsStep();
-            stateController?.SetBaseState(Grounded, hasMoveInput);
-        }
-
-        private void GroundedCheck()
-        {
             bool wasGrounded = Grounded;
-            bool wasSliding = IsSliding;
-            GetGroundProbe(out Vector3 probeOrigin, out float probeDistance);
-            float minimumGroundNormalY = Mathf.Cos(GetGroundedSlopeLimit() * Mathf.Deg2Rad);
-            float supportRadius = GetFootSupportRadius();
-
-            Grounded = false;
-            if (_verticalVelocity <= 0f)
-            {
-                Grounded = HasWalkableSupport(probeOrigin, probeDistance, minimumGroundNormalY);
-                for (int ring = 1; ring <= 2 && !Grounded; ring++)
-                {
-                    float sampleRadius = supportRadius * ring * 0.5f;
-                    for (int i = 0; i < 8 && !Grounded; i++)
-                    {
-                        float angle = i * Mathf.PI * 0.25f;
-                        Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * sampleRadius;
-                        Grounded = HasWalkableSupport(probeOrigin + offset, probeDistance, minimumGroundNormalY);
-                    }
-                }
-            }
-
-            IsSliding = !Grounded && _verticalVelocity <= 0f &&
-                TryGetSlideNormal(probeOrigin, probeDistance, out slideNormal);
-            if (Grounded)
-            {
-                IsJumping = false;
-                slideVelocity = Vector3.zero;
-            }
-            else if (IsSliding && !wasSliding)
-            {
-                slideVelocity = Vector3.zero;
-                _verticalVelocity = 0f;
-            }
-            else if (!IsSliding && wasSliding)
-            {
-                _verticalVelocity = Mathf.Min(_verticalVelocity, slideVelocity.y);
-                slideVelocity = Vector3.zero;
-            }
-
-            if (!usesAnimationLanding && !wasGrounded && Grounded && _verticalVelocity < -0.5f &&
-                Time.deltaTime > 0f &&
+            float previousFallSpeed = Motor.VerticalVelocity;
+            Motor.RefreshGround();
+            Grounded = Motor.Grounded;
+            UpdateJumpAssistance(deltaTime);
+            UpdateJumpCooldown(deltaTime);
+            TryStartJump(IsMovementInputBlocked());
+            Vector3 horizontalVelocity = CalculateHorizontalMovement(deltaTime, out bool hasMoveInput);
+            Motor.Step(horizontalVelocity, deltaTime);
+            Grounded = Motor.Grounded;
+            IsJumping = Motor.IsJumping;
+            IsSliding = Motor.IsSliding;
+            Velocity = Motor.Velocity;
+            if (!usesAnimationLanding && !wasGrounded && Grounded && previousFallSpeed < -0.5f &&
                 (GameServices.Manager == null || GameServices.Manager.CurrentState == GameState.Playing))
             {
                 PlayLandingSound();
             }
+            stateController?.SetBaseState(Grounded, hasMoveInput);
         }
 
         private float GetFootSupportRadius()
@@ -197,86 +170,13 @@ namespace StarterAssets
             return radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z)) * ResolvedFootSupportRadiusRatio;
         }
 
-        private bool TryGetSlideNormal(Vector3 probeOrigin, float probeDistance, out Vector3 normal)
-        {
-            normal = Vector3.up;
-            // Tangential motion can have no collision flags while the body still touches the slope.
-            if (!IsSliding && (_controller.collisionFlags & (CollisionFlags.Below | CollisionFlags.Sides)) == 0)
-            {
-                return false;
-            }
-
-            // Physical contacts cover narrow edges that the body sweep can miss.
-            if (slideContactNormal.y > 0.01f && slideContactNormal.y < 0.999f)
-            {
-                normal = slideContactNormal;
-                return true;
-            }
-
-            Vector3 scale = transform.lossyScale;
-            float radius = _controller.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
-            // The body sweep only finds a slide surface; it never grants foot support.
-            if (!Physics.SphereCast(probeOrigin + Vector3.up * radius, radius, Vector3.down,
-                out RaycastHit hit, probeDistance, ResolvedGroundLayers, QueryTriggerInteraction.Ignore) ||
-                hit.transform.IsChildOf(transform) || hit.normal.y <= 0.01f || hit.normal.y >= 0.999f)
-            {
-                return false;
-            }
-
-            normal = hit.normal;
-            return true;
-        }
-
-        private bool HasWalkableSupport(Vector3 origin, float distance, float minimumNormalY)
-        {
-            return Physics.Raycast(origin, Vector3.down, out RaycastHit hit, distance,
-                ResolvedGroundLayers, QueryTriggerInteraction.Ignore) &&
-                !hit.transform.IsChildOf(transform) && hit.normal.y >= minimumNormalY;
-        }
-
         private void GetGroundProbe(out Vector3 origin, out float distance)
         {
             CharacterController controller = _controller != null ? _controller : GetComponent<CharacterController>();
-            Vector3 scale = transform.lossyScale;
-            float verticalScale = Mathf.Abs(scale.y);
-            float radius = controller.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
-            float lift = Mathf.Max(0.01f, radius * 0.5f);
-            // CharacterController keeps its skin gap even on scaled characters.
-            // Scale only the extra probe allowance, not the contact skin.
-            float tolerance = Mathf.Max(0.001f, controller.skinWidth)
-                + Mathf.Min(Mathf.Abs(ResolvedGroundedOffset) * verticalScale, radius * 0.1f);
-            Bounds bounds = controller.bounds;
+            Bounds bounds = Motor != null ? Motor.Bounds : controller.bounds;
+            float lift = 0.03f;
             origin = new Vector3(bounds.center.x, bounds.min.y + lift, bounds.center.z);
-            distance = lift + tolerance;
-        }
-
-        private void OnControllerColliderHit(ControllerColliderHit hit)
-        {
-            if ((ResolvedGroundLayers.value & (1 << hit.gameObject.layer)) == 0 ||
-                hit.transform.IsChildOf(transform) || hit.point.y > _controller.bounds.center.y ||
-                hit.normal.y <= 0.01f || hit.normal.y >= 0.999f || hit.normal.y <= slideContactNormal.y)
-            {
-                return;
-            }
-
-            slideContactNormal = hit.normal;
-        }
-
-        private void MoveCharacter(Vector3 displacement)
-        {
-            slideContactNormal = Vector3.zero;
-            _controller.stepOffset = Grounded && _verticalVelocity <= 0.0f ? groundedStepOffset : 0.0f;
-            CollisionFlags collisions = _controller.Move(displacement);
-            if ((collisions & CollisionFlags.Above) != 0 && _verticalVelocity > 0.0f)
-            {
-                _verticalVelocity = 0.0f;
-            }
-
-            GroundedCheck();
-            if (Grounded && (collisions & CollisionFlags.Below) != 0 && _verticalVelocity < 0f)
-            {
-                _verticalVelocity = -2f;
-            }
+            distance = lift + (Motor != null ? Motor.SkinWidth : controller.skinWidth) + 0.015f;
         }
 
         private void OnDisable()
@@ -284,19 +184,13 @@ namespace StarterAssets
             hasMovementReference = false;
             _jumpBufferDelta = 0f;
             _coyoteTimeDelta = 0f;
+            _speed = 0f;
             _input?.ClearJumpInput();
             Velocity = Vector3.zero;
+            IsJumping = false;
+            IsSliding = false;
+            Motor?.SetSuspended(true);
             movementPresentation?.ResetPresentation();
-            ClearSlide();
-            if (_controller != null)
-            {
-                _controller.stepOffset = groundedStepOffset;
-            }
-        }
-
-        private float GetGroundedSlopeLimit()
-        {
-            return _controller != null ? _controller.slopeLimit : 45.0f;
         }
 
         private Vector3 CalculateHorizontalMovement(float deltaTime, out bool hasMoveInput)
@@ -329,11 +223,11 @@ namespace StarterAssets
                 if (!LockMoveRotation)
                 {
                     _targetRotation = targetRotation;
-                    float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
+                    float rotation = Mathf.SmoothDampAngle(Motor.Rotation.eulerAngles.y, _targetRotation, ref _rotationVelocity,
                         ResolvedRotationSmoothTime, Mathf.Infinity, deltaTime);
 
                     // Face the shared direction without using collision-adjusted camera rotation.
-                    transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
+                    Motor.SetRotation(Quaternion.Euler(0.0f, rotation, 0.0f));
                 }
             }
 
@@ -374,15 +268,21 @@ namespace StarterAssets
 
         public void ResetVerticalVelocity()
         {
-            _verticalVelocity = 0.0f;
             _jumpBufferDelta = 0f;
             _coyoteTimeDelta = 0f;
+            _speed = 0f;
             _input?.ClearJumpInput();
             Velocity = Vector3.zero;
-            movementPresentation?.ResetPresentation();
             IsJumping = false;
+            IsSliding = false;
             hasMovementReference = false;
-            ClearSlide();
+            if (Motor != null)
+            {
+                Motor.ResetMotion();
+                Motor.RefreshGround();
+                Grounded = Motor.Grounded;
+            }
+            movementPresentation?.ResetPresentation();
         }
 
         public Vector3 GetWorldMoveInputDirection()
@@ -437,6 +337,7 @@ namespace StarterAssets
         public void SetMovementProfile(PlayerMovementProfile profile)
         {
             movementProfile = profile;
+            ConfigureMotor();
         }
 
         public void ApplyGrabMovementConstraint(float speedMultiplier, Vector3 axis, float inputThreshold)
@@ -487,7 +388,7 @@ namespace StarterAssets
             hasMovementReference = true;
             _targetRotation = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
             _rotationVelocity = 0.0f;
-            transform.rotation = Quaternion.Euler(0.0f, _targetRotation, 0.0f);
+            Motor.SetRotation(Quaternion.Euler(0.0f, _targetRotation, 0.0f));
         }
 
         private Vector3 ConstrainDirectionToGrabAxis(Vector3 direction, out float axisInputAmount)
@@ -503,47 +404,6 @@ namespace StarterAssets
             float alignment = Vector3.Dot(normalizedDirection, moveAxisConstraint);
             axisInputAmount = Mathf.Abs(alignment);
             return alignment < 0.0f ? -moveAxisConstraint : moveAxisConstraint;
-        }
-
-        private void JumpAndGravity(float deltaTime)
-        {
-            UpdateJumpCooldown(deltaTime);
-            TryStartJump(IsMovementInputBlocked());
-            UpdateGravity(deltaTime);
-        }
-
-        private void UpdateGravity(float deltaTime)
-        {
-            if (IsSliding)
-            {
-                Vector3 gravity = Vector3.up * ResolvedGravity * ResolvedSlideGravityMultiplier;
-                slideVelocity = Vector3.ProjectOnPlane(slideVelocity, slideNormal) +
-                    Vector3.ProjectOnPlane(gravity, slideNormal) * deltaTime;
-                slideVelocity = Vector3.ClampMagnitude(slideVelocity, ResolvedMaxSlideSpeed);
-                _verticalVelocity = 0f;
-                return;
-            }
-
-            if (Grounded && _verticalVelocity < 0f)
-            {
-                _verticalVelocity = -2f;
-            }
-
-            float terminalVelocity = Mathf.Max(0.01f, Mathf.Abs(ResolvedTerminalVelocity));
-            _verticalVelocity = Mathf.Max(_verticalVelocity + ResolvedGravity * deltaTime, -terminalVelocity);
-        }
-
-        private Vector3 GetGravityVelocity()
-        {
-            return IsSliding ? slideVelocity : Vector3.up * _verticalVelocity;
-        }
-
-        private void ClearSlide()
-        {
-            IsSliding = false;
-            slideVelocity = Vector3.zero;
-            slideNormal = Vector3.up;
-            slideContactNormal = Vector3.zero;
         }
 
         private void UpdateJumpCooldown(float deltaTime)
@@ -584,11 +444,11 @@ namespace StarterAssets
                 return;
             }
 
-            _verticalVelocity = Mathf.Sqrt(ResolvedJumpHeight * -2.0f * ResolvedGravity);
+            Motor.Launch(Mathf.Sqrt(ResolvedJumpHeight * -2.0f * ResolvedGravity));
             _jumpTimeoutDelta = ResolvedJumpTimeout;
             Grounded = false;
             IsJumping = true;
-            ClearSlide();
+            IsSliding = false;
             _jumpBufferDelta = 0.0f;
             _coyoteTimeDelta = 0.0f;
 
@@ -612,7 +472,8 @@ namespace StarterAssets
             Gizmos.color = Grounded ? Color.green : (IsSliding ? Color.yellow : Color.red);
             GetGroundProbe(out Vector3 probeOrigin, out float probeDistance);
             CharacterController controller = _controller != null ? _controller : GetComponent<CharacterController>();
-            Vector3 footCenter = new Vector3(probeOrigin.x, controller.bounds.min.y, probeOrigin.z);
+            Bounds bounds = Motor != null ? Motor.Bounds : controller.bounds;
+            Vector3 footCenter = new Vector3(probeOrigin.x, bounds.min.y, probeOrigin.z);
             float radius = GetFootSupportRadius();
 
             Gizmos.DrawLine(probeOrigin, probeOrigin + Vector3.down * probeDistance);
@@ -631,7 +492,7 @@ namespace StarterAssets
 
             if (IsSliding)
             {
-                Gizmos.DrawRay(footCenter, slideVelocity * 0.25f);
+                Gizmos.DrawRay(footCenter, SlideVelocity * 0.25f);
             }
         }
 
@@ -639,7 +500,7 @@ namespace StarterAssets
         {
             if (landingSoundId != SoundId.None)
             {
-                GameServices.Audio?.PlayAt(landingSoundId, transform.TransformPoint(_controller.center), landingVolume);
+                GameServices.Audio?.PlayAt(landingSoundId, Motor.Bounds.center, landingVolume);
             }
         }
     }
