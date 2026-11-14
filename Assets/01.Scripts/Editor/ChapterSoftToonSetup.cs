@@ -12,6 +12,9 @@ public static class ChapterSoftToonSetup
     public const string ShaderPath = "Assets/02.Art/Common/Shaders/SoftToon.shadergraph";
     public const string MaterialFolder = "Assets/02.Art/Chapter01/Materials/SoftToon";
     public const string MappingPath = "Assets/01.Scripts/Editor/LookDev/ChapterOneSoftToonMap.asset";
+    public const string ChapterTwoScenePath = "Assets/00.Scenes/Chap_02/Chap_02.unity";
+    public const string ChapterTwoMaterialFolder = "Assets/02.Art/Chapter02/Materials/SoftToon";
+    public const string ChapterTwoMappingPath = "Assets/01.Scripts/Editor/LookDev/ChapterTwoSoftToonMap.asset";
 
     [MenuItem("ToYourMemory/Look Dev/Open Soft Toon Graph", false, 221)]
     public static void OpenGraph()
@@ -23,28 +26,61 @@ public static class ChapterSoftToonSetup
     [MenuItem("ToYourMemory/Look Dev/Chapter 1/Apply Soft Toon", false, 230)]
     public static void ApplyFromMenu()
     {
-        if (OpenChapter()) { Debug.Log(Apply()); }
+        if (OpenChapter(ScenePath)) { Debug.Log(Apply()); }
     }
 
     [MenuItem("ToYourMemory/Look Dev/Chapter 1/Restore Original Materials", false, 231)]
     public static void RestoreFromMenu()
     {
-        if (OpenChapter()) { Debug.Log(Restore()); }
+        if (OpenChapter(ScenePath)) { Debug.Log(Restore()); }
+    }
+
+    [MenuItem("ToYourMemory/Look Dev/Chapter 2/Apply Soft Toon", false, 240)]
+    public static void ApplyChapterTwoFromMenu()
+    {
+        if (OpenChapter(ChapterTwoScenePath)) { Debug.Log(ApplyChapterTwo()); }
+    }
+
+    [MenuItem("ToYourMemory/Look Dev/Chapter 2/Restore Original Materials", false, 241)]
+    public static void RestoreChapterTwoFromMenu()
+    {
+        if (OpenChapter(ChapterTwoScenePath)) { Debug.Log(RestoreChapterTwo()); }
     }
 
     public static string Apply()
     {
-        Scene scene = RequireChapter();
+        return Apply(ScenePath, MaterialFolder, MappingPath);
+    }
+
+    public static string ApplyChapterTwo()
+    {
+        return Apply(ChapterTwoScenePath, ChapterTwoMaterialFolder, ChapterTwoMappingPath);
+    }
+
+    public static string Restore()
+    {
+        return Restore(ScenePath, MappingPath);
+    }
+
+    public static string RestoreChapterTwo()
+    {
+        return Restore(ChapterTwoScenePath, ChapterTwoMappingPath);
+    }
+
+    private static string Apply(string scenePath, string materialFolder, string mappingPath)
+    {
+        Scene scene = RequireChapter(scenePath);
         Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath);
         if (shader == null || ShaderUtil.ShaderHasError(shader)) { throw new InvalidOperationException("Soft Toon shader has errors."); }
-        EnsureFolder(MaterialFolder);
+        EnsureFolder(materialFolder);
         EnsureFolder("Assets/01.Scripts/Editor/LookDev");
-        SoftToonMaterialMap mapping = AssetDatabase.LoadAssetAtPath<SoftToonMaterialMap>(MappingPath);
+        SoftToonMaterialMap mapping = AssetDatabase.LoadAssetAtPath<SoftToonMaterialMap>(mappingPath);
+        if (mapping != null && mapping.scenePath != scenePath) { throw new InvalidOperationException("The material mapping belongs to a different scene."); }
         if (mapping == null)
         {
             mapping = ScriptableObject.CreateInstance<SoftToonMaterialMap>();
-            mapping.scenePath = ScenePath;
-            AssetDatabase.CreateAsset(mapping, MappingPath);
+            mapping.scenePath = scenePath;
+            AssetDatabase.CreateAsset(mapping, mappingPath);
         }
         Dictionary<Material, Material> converted = new Dictionary<Material, Material>();
         int slots = 0;
@@ -67,7 +103,7 @@ public static class ChapterSoftToonSetup
                 if (!converted.TryGetValue(source, out Material toon))
                 {
                     AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source, out string guid, out long fileId);
-                    string path = MaterialFolder + "/Toon_" + guid + "_" + fileId + ".mat";
+                    string path = materialFolder + "/Toon_" + guid + "_" + fileId + ".mat";
                     toon = AssetDatabase.LoadAssetAtPath<Material>(path);
                     if (toon == null)
                     {
@@ -100,15 +136,16 @@ public static class ChapterSoftToonSetup
         }
         EditorUtility.SetDirty(mapping);
         AssetDatabase.SaveAssetIfDirty(mapping);
-        if (!EditorSceneManager.SaveScene(scene, ScenePath)) { throw new InvalidOperationException("Could not save the chapter."); }
-        return $"Soft Toon applied: renderers={mapping.renderers.Count}, slots={slots}, materials={converted.Count}, excludedSlots={skipped}. Original material mapping: {MappingPath}";
+        if (!EditorSceneManager.SaveScene(scene, scenePath)) { throw new InvalidOperationException("Could not save the chapter."); }
+        return $"Soft Toon applied: renderers={mapping.renderers.Count}, slots={slots}, materials={converted.Count}, excludedSlots={skipped}. Original material mapping: {mappingPath}";
     }
 
-    public static string Restore()
+    private static string Restore(string scenePath, string mappingPath)
     {
-        Scene scene = RequireChapter();
-        SoftToonMaterialMap mapping = AssetDatabase.LoadAssetAtPath<SoftToonMaterialMap>(MappingPath);
+        Scene scene = RequireChapter(scenePath);
+        SoftToonMaterialMap mapping = AssetDatabase.LoadAssetAtPath<SoftToonMaterialMap>(mappingPath);
         if (mapping == null) { return "No original material mapping exists."; }
+        if (mapping.scenePath != scenePath) { throw new InvalidOperationException("The material mapping belongs to a different scene."); }
         int restored = 0;
         foreach (SoftToonMaterialMap.RendererEntry entry in mapping.renderers)
         {
@@ -131,7 +168,7 @@ public static class ChapterSoftToonSetup
             renderer.sharedMaterials = current;
             PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
         }
-        if (!EditorSceneManager.SaveScene(scene, ScenePath)) { throw new InvalidOperationException("Could not save the chapter."); }
+        if (!EditorSceneManager.SaveScene(scene, scenePath)) { throw new InvalidOperationException("Could not save the chapter."); }
         return $"Restored {restored} material slots. Other renderer changes were preserved.";
     }
 
@@ -141,18 +178,18 @@ public static class ChapterSoftToonSetup
             .Where(renderer => (renderer is MeshRenderer || renderer is SkinnedMeshRenderer) && renderer.GetComponentInParent<Canvas>() == null);
     }
 
-    private static bool OpenChapter()
+    private static bool OpenChapter(string scenePath)
     {
         if (EditorApplication.isPlaying) { Debug.LogWarning("Exit Play Mode before changing chapter materials."); return false; }
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) { return false; }
-        if (SceneManager.GetActiveScene().path != ScenePath) { EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single); }
+        if (SceneManager.GetActiveScene().path != scenePath) { EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single); }
         return true;
     }
 
-    private static Scene RequireChapter()
+    private static Scene RequireChapter(string scenePath)
     {
         Scene scene = SceneManager.GetActiveScene();
-        if (EditorApplication.isPlaying || scene.path != ScenePath) { throw new InvalidOperationException("Open Chapter 1 in Edit Mode first."); }
+        if (EditorApplication.isPlaying || scene.path != scenePath) { throw new InvalidOperationException($"Open {scenePath} in Edit Mode first."); }
         return scene;
     }
 
