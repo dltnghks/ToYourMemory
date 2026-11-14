@@ -281,7 +281,7 @@ MonoBehaviour:
   priority: 0
   blendDistance: 0
   weight: 1
-  sharedProfile: {fileID: 11400000, guid: d9820c89c900e9e4e98b9775a5b4219a, type: 2}
+  sharedProfile: {fileID: 11400000, guid: 401e874cada94e143b6232055cdd40a1, type: 2}
 --- !u!4 &961860119
 Transform:
   m_ObjectHideFlags: 0
@@ -569,9 +569,37 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2167101567677936766, guid: 8ca6b075f317acc48841e428d29723fc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 434d9ab027ebc7642b014e3aca7079fa, type: 2}
+    - target: {fileID: 3528400943562532751, guid: 8ca6b075f317acc48841e428d29723fc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a970692376363134a9685afa3c64bbee, type: 2}
+    - target: {fileID: 3627454477547783351, guid: 8ca6b075f317acc48841e428d29723fc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 313ef3f9b058f3742ae90df1998cfc6a, type: 2}
+    - target: {fileID: 5208014916045822006, guid: 8ca6b075f317acc48841e428d29723fc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9b2b0b878a9881b4dbe987674bc6e1c1, type: 2}
+    - target: {fileID: 5600847765622149344, guid: 8ca6b075f317acc48841e428d29723fc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a81c041cc7549334abd660088511649f, type: 2}
     - target: {fileID: 6101046909828982332, guid: 8ca6b075f317acc48841e428d29723fc, type: 3}
       propertyPath: m_Name
       value: CH02_Map
+      objectReference: {fileID: 0}
+    - target: {fileID: 6381789359910465294, guid: 8ca6b075f317acc48841e428d29723fc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 239908fbfc55867408591d764b326441, type: 2}
+    - target: {fileID: 6403660198563252298, guid: 8ca6b075f317acc48841e428d29723fc, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6908686181230820486, guid: 8ca6b075f317acc48841e428d29723fc, type: 3}
       propertyPath: m_LocalPosition.x
