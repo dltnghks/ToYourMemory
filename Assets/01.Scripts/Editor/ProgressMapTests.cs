@@ -55,7 +55,7 @@ public sealed class ProgressMapTests
     }
 
     [Test]
-    public void DevelopmentSetup_OnlyFirstTwoChaptersAreCompletedUnlockedAndSelectable()
+    public void DevelopmentSetup_OnlyFirstTwoChaptersAreCompletedAndUnlocked()
     {
         fixture.SceneFlow.InitializeSceneAudio(SceneId.TestScene);
         typeof(SceneFlowManager).GetMethod("ConfigureCompletedChaptersForDevelopment", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -68,8 +68,8 @@ public sealed class ProgressMapTests
             Assert.That(fixture.SceneFlow.IsChapterCompleted(chapter), Is.EqualTo(available), chapter.ToString());
             Assert.That(fixture.SceneFlow.IsChapterUnlocked(chapter), Is.EqualTo(available), chapter.ToString());
             SerializedProperty entry = GetDestination(popup, chapter);
-            Assert.That(((Button)entry.FindPropertyRelative("slotButton").objectReferenceValue).interactable, Is.EqualTo(available));
-            Assert.That(((Button)entry.FindPropertyRelative("indexButton").objectReferenceValue).interactable, Is.EqualTo(available));
+            Assert.That(((Button)entry.FindPropertyRelative("slotButton").objectReferenceValue).interactable, Is.True);
+            Assert.That(((Button)entry.FindPropertyRelative("indexButton").objectReferenceValue).interactable, Is.True);
             Assert.That(((GameObject)entry.FindPropertyRelative("lockedOverlay").objectReferenceValue).activeSelf, Is.EqualTo(!available));
         }
     }
@@ -121,7 +121,7 @@ public sealed class ProgressMapTests
             Button index = destination.FindPropertyRelative("indexButton").objectReferenceValue as Button;
             Assert.That(slot, Is.Not.Null);
             Assert.That(index, Is.Not.Null);
-            Assert.That(slot.interactable, Is.EqualTo(chapter == ChapterId.Attic), slot.name);
+            Assert.That(slot.interactable, Is.True, slot.name);
             Assert.That(index.interactable, Is.EqualTo(slot.interactable), index.name);
             Assert.That(slot.targetGraphic.raycastTarget, Is.True);
             Assert.That(index.targetGraphic.raycastTarget, Is.True);
@@ -131,8 +131,8 @@ public sealed class ProgressMapTests
         Assert.That(popup.TryTravelTo(ChapterId.LivingRoom), Is.False);
         fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter01Attic);
         popup.RefreshDestinations();
-        Assert.That(popupObject.transform.Find("MapPanel/MapSlotStairs").GetComponent<Button>().interactable, Is.False);
-        Assert.That(popupObject.transform.Find("MapPanel/MapSlotAttic").GetComponent<Button>().interactable, Is.False);
+        Assert.That(popupObject.transform.Find("MapPanel/MapSlotStairs").GetComponent<Button>().interactable, Is.True);
+        Assert.That(popupObject.transform.Find("MapPanel/MapSlotAttic").GetComponent<Button>().interactable, Is.True);
     }
 
     [TestCase(ChapterId.Attic)]
@@ -182,7 +182,7 @@ public sealed class ProgressMapTests
     [TestCase(ChapterId.LivingRoom)]
     [TestCase(ChapterId.OwnerRoom)]
     [TestCase(ChapterId.Hallway)]
-    public void IncompleteDestination_HasNoHoverOrSelection(ChapterId chapter)
+    public void IncompleteDestination_HoverEnlargesOnlyTheNameTag(ChapterId chapter)
     {
         fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter02Stairs);
         ProgressMapPopup popup = CreatePopup();
@@ -191,18 +191,21 @@ public sealed class ProgressMapTests
         Button slot = (Button)destination.FindPropertyRelative("slotButton").objectReferenceValue;
         Button label = (Button)destination.FindPropertyRelative("indexButton").objectReferenceValue;
         Assert.That(fixture.SceneFlow.IsChapterCompleted(chapter), Is.False);
-        Assert.That(slot.interactable || label.interactable, Is.False);
+        Assert.That(slot.interactable && label.interactable, Is.True);
         UIButtonMotion motion = slot.GetComponent<UIButtonMotion>();
         Assert.That(motion, Is.Not.Null);
-        Assert.That(new SerializedObject(motion).FindProperty("hoverWhenDisabled").boolValue, Is.False);
+        Assert.That(motion.enabled, Is.True);
+        Assert.That(new SerializedObject(motion).FindProperty("motionTarget").objectReferenceValue, Is.SameAs(label.transform));
         typeof(UIButtonMotion).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(motion, null);
         Vector3 slotScale = slot.transform.localScale;
         Vector3 labelScale = label.transform.localScale;
         DispatchHover(label.transform, true);
         DOTween.Complete(label.transform);
         Assert.That(slot.transform.localScale, Is.EqualTo(slotScale));
+        Assert.That(Vector3.Distance(label.transform.localScale, labelScale * 1.05f), Is.LessThan(0.0001f));
+        DispatchHover(label.transform, false);
+        DOTween.Complete(label.transform);
         Assert.That(label.transform.localScale, Is.EqualTo(labelScale));
-        Assert.That(popup.TryTravelTo(chapter), Is.False);
     }
 
     private ProgressMapPopup CreatePopup()
@@ -290,7 +293,7 @@ public sealed class ProgressMapTests
     }
 
     [Test]
-    public void CurrentChapter_StaysVisuallyUnlockedWhenTravelIsDisabled()
+    public void CurrentChapter_StaysVisuallyUnlockedAndInteractive()
     {
         fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter02Stairs);
         ProgressMapPopup popup = CreatePopup();
@@ -299,7 +302,7 @@ public sealed class ProgressMapTests
         AssertCard(popup, ChapterId.Stairs, true);
         UnityEngine.UI.Button button = (UnityEngine.UI.Button)GetDestination(popup, ChapterId.Stairs)
             .FindPropertyRelative("slotButton").objectReferenceValue;
-        Assert.That(button.interactable, Is.False);
+        Assert.That(button.interactable, Is.True);
     }
 
     [Test]
@@ -313,7 +316,7 @@ public sealed class ProgressMapTests
         AssertCard(popup, ChapterId.Stairs, true);
         UnityEngine.UI.Button button = (UnityEngine.UI.Button)GetDestination(popup, ChapterId.Stairs)
             .FindPropertyRelative("slotButton").objectReferenceValue;
-        Assert.That(button.interactable, Is.False);
+        Assert.That(button.interactable, Is.True);
         fixture.SceneFlow.CompleteChapter(ChapterId.Stairs);
         Assert.That(button.interactable, Is.True);
     }

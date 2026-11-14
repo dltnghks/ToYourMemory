@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -22,20 +23,20 @@ public sealed class ProgressMapPopup : InGameMenuPopup
         public Button SlotButton => slotButton;
         public Button IndexButton => indexButton;
 
-        public void Refresh(bool unlocked, bool canTravel, bool isCurrent)
+        public void Refresh(bool unlocked, bool canInteract, bool isCurrent)
         {
             if (slotButton != null)
             {
-                slotButton.interactable = canTravel;
+                slotButton.interactable = canInteract;
                 UIButtonMotion motion = slotButton.GetComponent<UIButtonMotion>();
                 if (motion != null)
                 {
-                    motion.enabled = canTravel;
+                    motion.enabled = canInteract;
                 }
             }
             if (indexButton != null)
             {
-                indexButton.interactable = canTravel;
+                indexButton.interactable = canInteract;
             }
             if (progressImage != null)
             {
@@ -50,10 +51,13 @@ public sealed class ProgressMapPopup : InGameMenuPopup
 
     [SerializeField] private Destination[] destinations = new Destination[0];
     [SerializeField] private ChapterTravelConfirmationPopup travelConfirmationPrefab;
+    [SerializeField] private GameObject lockedMessageRoot;
+    [SerializeField, Min(0.1f)] private float lockedMessageDuration = 3f;
 
     private readonly Dictionary<Button, UnityAction> navigationActions = new Dictionary<Button, UnityAction>();
     private ChapterTravelConfirmationPopup pendingConfirmation;
     private int confirmationClosedFrame = -1;
+    private Coroutine lockedMessageRoutine;
 
     protected override bool CanHandleBackInput => base.CanHandleBackInput && pendingConfirmation == null &&
         confirmationClosedFrame != Time.frameCount;
@@ -67,6 +71,7 @@ public sealed class ProgressMapPopup : InGameMenuPopup
     protected override void OnShow()
     {
         base.OnShow();
+        HideLockedMessage();
         BindDestinations();
         EventBus.Unsubscribe<ChapterCompletedEvent>(HandleChapterCompleted);
         EventBus.Subscribe<ChapterCompletedEvent>(HandleChapterCompleted);
@@ -76,6 +81,7 @@ public sealed class ProgressMapPopup : InGameMenuPopup
     protected override void OnHide()
     {
         CancelTravelConfirmation();
+        HideLockedMessage();
         EventBus.Unsubscribe<ChapterCompletedEvent>(HandleChapterCompleted);
         base.OnHide();
     }
@@ -83,6 +89,7 @@ public sealed class ProgressMapPopup : InGameMenuPopup
     private void OnDisable()
     {
         CancelTravelConfirmation();
+        HideLockedMessage();
     }
 
     private void OnDestroy()
@@ -96,8 +103,19 @@ public sealed class ProgressMapPopup : InGameMenuPopup
     {
         SceneFlowManager sceneFlow = GameServices.SceneFlow;
         if (!IsOpen || PresentationState != UIPresentationState.Visible || Manager == null || Manager.TopPopup != this ||
-            pendingConfirmation != null || !CanSelectDestination(sceneFlow, chapterId) ||
-            travelConfirmationPrefab == null)
+            pendingConfirmation != null || sceneFlow == null || sceneFlow.IsTransitioning || !HasDestination(chapterId))
+        {
+            return false;
+        }
+
+        if (!sceneFlow.IsChapterUnlocked(chapterId))
+        {
+            ShowLockedMessage();
+            return false;
+        }
+
+        HideLockedMessage();
+        if (!CanSelectDestination(sceneFlow, chapterId) || travelConfirmationPrefab == null)
         {
             return false;
         }
@@ -123,7 +141,56 @@ public sealed class ProgressMapPopup : InGameMenuPopup
 
     private static bool CanSelectDestination(SceneFlowManager sceneFlow, ChapterId chapterId)
     {
-        return sceneFlow != null && sceneFlow.IsChapterCompleted(chapterId) && sceneFlow.CanTravelToChapter(chapterId);
+        return sceneFlow != null && sceneFlow.CanTravelToChapter(chapterId);
+    }
+
+    private bool HasDestination(ChapterId chapterId)
+    {
+        foreach (Destination destination in destinations)
+        {
+            if (destination != null && destination.ChapterId == chapterId)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void ShowLockedMessage()
+    {
+        HideLockedMessage();
+        if (lockedMessageRoot == null)
+        {
+            return;
+        }
+        lockedMessageRoot.SetActive(true);
+        if (Application.isPlaying)
+        {
+            lockedMessageRoutine = StartCoroutine(HideLockedMessageAfterDelay());
+        }
+    }
+
+    private IEnumerator HideLockedMessageAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(lockedMessageDuration);
+        lockedMessageRoutine = null;
+        if (lockedMessageRoot != null)
+        {
+            lockedMessageRoot.SetActive(false);
+        }
+    }
+
+    private void HideLockedMessage()
+    {
+        if (lockedMessageRoutine != null)
+        {
+            StopCoroutine(lockedMessageRoutine);
+            lockedMessageRoutine = null;
+        }
+        if (lockedMessageRoot != null)
+        {
+            lockedMessageRoot.SetActive(false);
+        }
     }
 
     internal void ReleaseTravelConfirmation(ChapterTravelConfirmationPopup confirmation)
@@ -157,9 +224,9 @@ public sealed class ProgressMapPopup : InGameMenuPopup
             bool unlocked = sceneFlow != null
                 ? sceneFlow.IsChapterUnlocked(destination.ChapterId)
                 : destination.ChapterId == ChapterId.Attic;
-            bool canTravel = CanSelectDestination(sceneFlow, destination.ChapterId);
+            bool canInteract = sceneFlow != null && !sceneFlow.IsTransitioning;
             bool isCurrent = sceneFlow != null && sceneFlow.CurrentChapterId == destination.ChapterId;
-            destination.Refresh(unlocked, canTravel, isCurrent);
+            destination.Refresh(unlocked, canInteract, isCurrent);
         }
     }
 

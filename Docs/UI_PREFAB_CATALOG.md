@@ -46,11 +46,11 @@ InteractionMessageView message = GameServices.UI.CreateOverlay<InteractionMessag
 - 버튼, 이미지, 하위 슬롯, 생성된 인스턴스를 전역 카탈로그에 등록하지 않습니다.
 - Presenter Host 내부의 Presenter 프리팹 참조와 팝업 내부의 하위 프리팹 참조는 기존 연결을 사용합니다.
 
-진행도 맵은 `travelConfirmationPrefab`으로 `ChapterTravelConfirmationPopup`을 직접 참조합니다. 이동 가능한 챕터의 카드/인덱스를 누르면 이동할 챕터 이름과 취소·이동하기 버튼을 표시합니다. 확인 버튼만 기존 `SceneFlowManager.TryTravelToChapter`를 호출하며, 확인 시점에도 현재 챕터·해금·전환·씬 등록 조건을 다시 검사합니다. 취소·닫기·Escape는 지도를 유지하고, 지도가 숨겨지면 대기 중인 확인 요청도 취소합니다. 확인창이 열린 동안 지도 입력을 차단하며 같은 Escape가 지도까지 닫히지 않도록 입력 프레임을 구분합니다. 기존 종료 확인창의 그림·레이아웃을 재사용한 별도 프리팹이며 종료 처리 컴포넌트는 포함하지 않습니다.
+진행도 맵은 `travelConfirmationPrefab`으로 `ChapterTravelConfirmationPopup`을 직접 참조합니다. 완료 여부와 관계없이 해금되어 이동 가능한 챕터의 카드/인덱스를 누르면 이동할 챕터 이름과 취소·이동하기 버튼을 표시합니다. 확인 버튼만 기존 `SceneFlowManager.TryTravelToChapter`를 호출하며, 확인 시점에도 현재 챕터·해금·전환·씬 등록 조건을 다시 검사합니다. 취소·닫기·Escape는 지도를 유지하고, 지도가 숨겨지면 대기 중인 확인 요청도 취소합니다. 확인창이 열린 동안 지도 입력을 차단하며 같은 Escape가 지도까지 닫히지 않도록 입력 프레임을 구분합니다. 기존 종료 확인창의 그림·레이아웃을 재사용한 별도 프리팹이며 종료 처리 컴포넌트는 포함하지 않습니다.
 
 이동 질문은 `[다락방]으로 이동하시겠습니까?`처럼 선택한 챕터 이름을 대괄호로 묶어 제목 한 문장으로 표시합니다. 이름 끝의 받침에 따라 `으로/로`를 선택합니다. 기존 별도 목적지 설명과 종료용 고정 강조 이미지는 숨겨 두며, 질문의 글자 크기와 500 UI 단위 폭은 유지합니다.
 
-맵 호버는 카드 이미지와 이름표를 함께 1.05배로 확대합니다. 각 `MapSlot`에 기존 `UIButtonMotion`을 연결하고 motionTarget을 카드 자신으로 지정합니다. 이름표는 원래 카드의 자식이므로 부모 배율을 그대로 받으며, 이름표 자체의 중복 모션은 제거했습니다. 카드·이름표 어느 쪽에서 진입해도 같은 부모의 호버가 유지되고 이탈·닫기·재열기에서 원래 배율로 복원됩니다. 기존 프리셋의 0.1초 전환과 hoverWhenDisabled 설정을 유지해 현재/잠긴 챕터도 호버 표현은 제공하며 이동 가능 조건은 그대로 적용합니다.
+맵 호버는 카드 이미지와 이름표 중 어느 곳에 올려도 이름표만 1.05배로 확대합니다. 각 `MapSlot`의 `UIButtonMotion.motionTarget`은 이름표를 가리키며 카드·이미지 배율은 유지합니다. 현재 위치와 잠긴 챕터도 호버·클릭할 수 있습니다. 현재 위치 클릭은 이동하지 않고, 잠긴 챕터 클릭은 `MapPanel/LockedMapMessage`의 로컬 말풍선에 화자 `로로`, 본문 `아직 이곳엔 갈 수 없어...`를 표시합니다. 기존 `GUI_UI_SpeechBubble_01`과 OkDanDan 폰트를 재사용하며 지도 오른쪽 위에 배치합니다. 전역 대화를 시작하지 않고 입력을 가로채지 않으며, unscaled 시간 3초 후 숨기고 반복 클릭하면 표시 시간을 갱신합니다. 지도 닫기·재열기·비활성화·해금 챕터 클릭 시에도 숨깁니다. 씬 전환 중에는 카드·이름표 입력과 호버를 막습니다.
 
 현재 위치는 별도 마커 대신 카드 이미지를 교체해 표시합니다. `ProgressMapPopup.Destination.currentImage`가 있고 `SceneFlowManager.CurrentChapterId`와 일치하면 현재용 이미지를 사용하고, 다른 챕터는 기존 해금/잠금 이미지를 사용합니다. 제공된 [Drive 폴더](https://drive.google.com/drive/folders/1lOlzjCRQgGR7SrfAsuKAFwhxI-rGUVhC)의 다락방·계단 로로 이미지는 `Assets/06.UI/MainUI/Map/Current/`에 연결했습니다. 기존 다락방 AfterClear 이미지는 로로 없는 원본으로 교체해 다른 챕터에 있을 때 캐릭터가 남지 않게 했습니다. 현재 전용 이미지가 제공되지 않은 03~05는 기존 해금 이미지를 사용하며 추후 currentImage만 연결하면 됩니다.
 

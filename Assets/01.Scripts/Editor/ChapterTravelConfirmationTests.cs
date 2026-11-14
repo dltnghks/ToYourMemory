@@ -81,42 +81,91 @@ public sealed class ChapterTravelConfirmationTests
     }
 
     [Test]
-    public void LockedAndCurrentDestinations_DoNotOpenConfirmation()
+    public void CurrentDestination_DoesNotOpenConfirmationOrShowLockedMessage()
     {
         Assert.That(map.TryTravelTo(ChapterId.Attic), Is.False);
-        Assert.That(map.TryTravelTo(ChapterId.LivingRoom), Is.False);
-        Assert.That(manager.TopPopup, Is.SameAs(map));
-        Assert.That(confirmation.IsOpen, Is.False);
+        Assert.That(LockedMessage().activeSelf, Is.False);
+        AssertMapRemainsOpen();
+    }
+
+    [TestCase("slotButton")]
+    [TestCase("indexButton")]
+    public void LockedDestination_ShowsMessageWithoutOpeningConfirmation(string field)
+    {
+        GameObject message = LockedMessage();
+        Assert.That(message.activeSelf, Is.False);
+        DestinationButton(ChapterId.Hallway, field).onClick.Invoke();
+        Assert.That(message.activeSelf, Is.True);
+        AssertMapRemainsOpen();
+        DestinationButton(ChapterId.Hallway, field).onClick.Invoke();
+        Assert.That(message.activeSelf, Is.True);
+        AssertMapRemainsOpen();
     }
 
     [Test]
-    public void UnlockedButIncompleteDestination_CannotOpenConfirmationFromEitherButton()
+    public void LockedMessage_HidesOnCloseReopenAndOpeningConfirmation()
+    {
+        Assert.That(map.TryTravelTo(ChapterId.Hallway), Is.False);
+        Assert.That(LockedMessage().activeSelf, Is.True);
+        map.Close();
+        Assert.That(LockedMessage().activeSelf, Is.False);
+        manager.OpenPopup(map);
+        Assert.That(LockedMessage().activeSelf, Is.False);
+        Assert.That(map.TryTravelTo(ChapterId.Hallway), Is.False);
+        Assert.That(LockedMessage().activeSelf, Is.True);
+        OpenConfirmation();
+        Assert.That(LockedMessage().activeSelf, Is.False);
+    }
+
+    [Test]
+    public void Transitioning_BlocksLockedMessageAndAllDestinationButtons()
+    {
+        FieldInfo travelling = typeof(SceneFlowManager).GetField("isTravelling", BindingFlags.Instance | BindingFlags.NonPublic);
+        travelling.SetValue(fixture.SceneFlow, true);
+        try
+        {
+            map.RefreshDestinations();
+            foreach (ChapterId chapter in new[] { ChapterId.Attic, ChapterId.Stairs, ChapterId.LivingRoom, ChapterId.Hallway, ChapterId.OwnerRoom })
+            {
+                DestinationButton(chapter, "slotButton", false);
+                DestinationButton(chapter, "indexButton", false);
+            }
+            Assert.That(map.TryTravelTo(ChapterId.Hallway), Is.False);
+            Assert.That(LockedMessage().activeSelf, Is.False);
+            Assert.That(manager.TopPopup, Is.SameAs(map));
+            Assert.That(confirmation.IsOpen, Is.False);
+        }
+        finally
+        {
+            travelling.SetValue(fixture.SceneFlow, false);
+        }
+    }
+
+    [TestCase("slotButton")]
+    [TestCase("indexButton")]
+    public void UnlockedButIncompleteDestination_OpensConfirmationFromEitherButton(string field)
     {
         fixture.SceneFlow.ResetChapterProgress();
         fixture.SceneFlow.CompleteChapter(ChapterId.Attic);
         map.RefreshDestinations();
         Assert.That(fixture.SceneFlow.IsChapterUnlocked(ChapterId.Stairs), Is.True);
         Assert.That(fixture.SceneFlow.IsChapterCompleted(ChapterId.Stairs), Is.False);
-        Assert.That(map.TryTravelTo(ChapterId.Stairs), Is.False);
-        foreach (string field in new[] { "slotButton", "indexButton" })
-        {
-            Button button = DestinationButton(ChapterId.Stairs, field, false);
-            button.onClick.Invoke();
-            Assert.That(manager.TopPopup, Is.SameAs(map));
-            Assert.That(confirmation.IsOpen, Is.False);
-        }
+        DestinationButton(ChapterId.Stairs, field).onClick.Invoke();
+        Assert.That(manager.TopPopup, Is.SameAs(confirmation));
+        Assert.That(confirmation.IsOpen, Is.True);
+        Assert.That(confirmation.Destination, Is.EqualTo(ChapterId.Stairs));
+        Assert.That(fixture.SceneFlow.IsTransitioning, Is.False);
     }
 
     [Test]
-    public void CompletionRevokedBeforeConfirm_RejectsStillUnlockedDestination()
+    public void CompletionRevokedButUnlocked_CanStillRequestConfirmation()
     {
-        OpenConfirmation();
         fixture.SceneFlow.ResetChapterProgress();
         fixture.SceneFlow.CompleteChapter(ChapterId.Attic);
-        Assert.That(fixture.SceneFlow.CanTravelToChapter(ChapterId.Stairs), Is.True);
         Assert.That(fixture.SceneFlow.IsChapterCompleted(ChapterId.Stairs), Is.False);
-        Assert.That(confirmation.ConfirmTravel(), Is.False);
-        AssertMapRemainsOpen();
+        Assert.That(map.TryTravelTo(ChapterId.Stairs), Is.True);
+        Assert.That(manager.TopPopup, Is.SameAs(confirmation));
+        Assert.That(confirmation.Destination, Is.EqualTo(ChapterId.Stairs));
     }
 
     [TestCase("slotButton")]
@@ -242,6 +291,15 @@ public sealed class ChapterTravelConfirmationTests
         Assert.That(manager.TopPopup, Is.SameAs(confirmation));
         Assert.That(confirmation.Destination, Is.EqualTo(ChapterId.Attic));
         Assert.That(fixture.SceneFlow.IsTransitioning, Is.False);
+    }
+
+    private GameObject LockedMessage()
+    {
+        SerializedProperty property = new SerializedObject(map).FindProperty("lockedMessageRoot");
+        Assert.That(property, Is.Not.Null);
+        GameObject message = (GameObject)property.objectReferenceValue;
+        Assert.That(message, Is.Not.Null);
+        return message;
     }
 
     private void OpenConfirmation()
