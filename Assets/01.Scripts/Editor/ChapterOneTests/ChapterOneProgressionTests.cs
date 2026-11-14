@@ -313,6 +313,74 @@ public sealed class ChapterOneProgressionTests
         Assert.That(fixture.SceneFlow.IsChapterCompleted(ChapterId.Attic), Is.False);
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DoorClose_WithoutInstalledKnobDoesNotStartMissDialogue(bool ownsKnob)
+    {
+        if (ownsKnob)
+        {
+            fixture.Inventory.AddItem(fixture.Doorknob);
+        }
+        fixture.Puzzle("attic_door").SetAvailable();
+        Assert.That(fixture.Puzzle("attic_door").OpenPuzzle(null), Is.True);
+        fixture.Puzzle("attic_door").ClosePuzzle();
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        Assert.That(fixture.StartedDialogues, Does.Not.Contain("ch01.room.door_miss"));
+    }
+
+    [Test]
+    public void DoorClose_WithInstalledKnobKeepsMissDialogueAfterRestore()
+    {
+        fixture.Puzzle("attic_door").SetAvailable();
+        fixture.PuzzleProgress.SavePlacement("attic_door", DoorPuzzlePopup.DoorknobPlacementId, DoorPuzzlePopup.DoorknobSlotId);
+        GameSaveData restored = JsonUtility.FromJson<GameSaveData>(JsonUtility.ToJson(
+            new GameSaveData { puzzles = fixture.PuzzleProgress.CaptureState() }));
+        fixture.PuzzleProgress.ClearAll();
+        fixture.PuzzleProgress.RestoreState(restored.puzzles);
+        Assert.That(fixture.Puzzle("attic_door").OpenPuzzle(null), Is.True);
+        fixture.Puzzle("attic_door").ClosePuzzle();
+        Assert.That(fixture.StartedDialogues, Does.Contain("ch01.room.door_miss"));
+    }
+
+    [TestCase(PuzzleState.Completed)]
+    [TestCase(PuzzleState.Rewarded)]
+    public void CompletedDoor_OnAtticReturnRoutesToStairsWithoutLadderGuide(PuzzleState state)
+    {
+        DataRegistry data = fixture.SceneFlow.gameObject.AddComponent<DataRegistry>();
+        data.Initialize();
+        typeof(GameServices).GetField("data", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, data);
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter01Attic);
+        fixture.SceneFlow.CompleteChapter(ChapterId.Attic);
+        fixture.SeedPuzzleState("attic_door", state);
+        PuzzleInteractable interaction = fixture.Interaction("attic_door");
+        GameObject door = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/04.Prefabs/Chapter01/Gameplay/Puzzles/CH01_Door.prefab");
+        EditorUtility.CopySerialized(door.GetComponentInChildren<PuzzleInteractable>(true), interaction);
+        interaction.SetPuzzleController(fixture.Puzzle("attic_door"));
+        SerializedProperty destination = new SerializedObject(interaction).FindProperty("completedTravelChapter");
+        Assert.That(destination, Is.Not.Null);
+        Assert.That(destination.enumValueIndex, Is.EqualTo((int)ChapterId.Stairs));
+        PuzzleWorldState world = Object.Instantiate(door).GetComponent<PuzzleWorldState>();
+        try
+        {
+            PuzzleController worldController = world.GetComponent<PuzzleController>();
+            typeof(PuzzleController).GetField("state", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(worldController, state);
+            world.RefreshState();
+            Assert.That(world.GetComponentInChildren<PuzzleInteractable>(true).isActiveAndEnabled, Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(world.gameObject);
+        }
+        Assert.That(fixture.SceneFlow.CanTravelToChapter(ChapterId.Stairs), Is.True);
+        Assert.That(fixture.CanClickPuzzle("attic_door"), Is.True);
+        fixture.ClickPuzzle("attic_door");
+        Assert.That(fixture.Puzzle("attic_door").IsPuzzleOpen, Is.False);
+        Assert.That(fixture.Dialogue.IsPlaying, Is.False);
+        Assert.That(fixture.Tutorial.PendingTutorial, Is.Null);
+        Assert.That(fixture.BlockedMessages, Is.Empty);
+    }
+
     [Test]
     public void DoorCompletion_CompletesChapterAndAwardsBedPhotoOnce()
     {

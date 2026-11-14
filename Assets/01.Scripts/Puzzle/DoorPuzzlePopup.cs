@@ -15,6 +15,8 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
 
     private bool hasDoorknob;
     private int repairedPointCount;
+    private Quaternion initialDoorknobRotation;
+    private bool hasInitialDoorknobRotation;
 
     public bool HasDoorknob => hasDoorknob;
     internal ItemDefinition DoorknobItem => doorknobItem;
@@ -43,7 +45,9 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
                 repairedPointCount++;
             }
         }
-        SetDoorknobRotation(0f);
+        bool repaired = controller != null && (controller.IsSolved ||
+            hasDoorknob && repairPoints.Length > 0 && repairedPointCount == repairPoints.Length);
+        SetDoorknobRotation(repaired);
         SetDoorknobVisible(hasDoorknob);
         RefreshInteraction();
     }
@@ -104,7 +108,7 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
         repairedPointCount++;
         if (repairedPointCount >= repairPoints.Length)
         {
-            SetDoorknobRotation(0f);
+            SetDoorknobRotation(true);
             SetRepairPointsInteractable(false);
             CompletePuzzle();
         }
@@ -121,11 +125,11 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
         }
     }
 
-    private void SetDoorknobRotation(float zRotation)
+    private void SetDoorknobRotation(bool repaired)
     {
         if (doorknobImage != null)
         {
-            doorknobImage.rectTransform.localEulerAngles = new Vector3(0f, 0f, zRotation);
+            doorknobImage.rectTransform.localRotation = repaired ? Quaternion.identity : initialDoorknobRotation;
         }
     }
 
@@ -156,6 +160,11 @@ public sealed class DoorPuzzlePopup : PuzzlePopupBase
     private void RebuildReferences()
     {
         doorknobImage = doorknobImage != null ? doorknobImage : FindChild<Image>("DoorknobImage");
+        if (!hasInitialDoorknobRotation && doorknobImage != null)
+        {
+            initialDoorknobRotation = doorknobImage.rectTransform.localRotation;
+            hasInitialDoorknobRotation = true;
+        }
         installTarget = installTarget != null ? installTarget : GetComponentInChildren<DoorKnobInstallTarget>(true);
         if (repairPoints == null || repairPoints.Length == 0)
         {

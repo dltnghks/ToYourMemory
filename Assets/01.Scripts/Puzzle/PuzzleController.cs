@@ -24,6 +24,7 @@ public class PuzzleController : MonoBehaviour
     private Action<bool> pendingOpenCallback;
     private PuzzleCameraPresentation pendingPresentation;
 
+    public static PuzzleController ActivePuzzle => activePuzzle;
     public PuzzleDefinition Definition => definition;
     public PuzzlePopupBase PopupPrefabOverride => popupPrefabOverride;
     public PuzzleState State => state;

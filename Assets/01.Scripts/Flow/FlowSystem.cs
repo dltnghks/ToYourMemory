@@ -345,6 +345,12 @@ public sealed class FlowSystem : MonoBehaviour
             case FlowConditionType.Custom:
                 return condition.ConditionKey != null &&
                     Extension != null && Extension.EvaluateCondition(condition.ConditionKey);
+            case FlowConditionType.PuzzlePlacement:
+                return condition.PuzzleDefinition != null && GameServices.PuzzleProgress != null &&
+                    !string.IsNullOrWhiteSpace(condition.PlacementPieceId) &&
+                    !string.IsNullOrWhiteSpace(condition.PlacementSlotId) &&
+                    GameServices.PuzzleProgress.TryGetPlacement(condition.PuzzleDefinition.PuzzleId,
+                        condition.PlacementPieceId, out string slotId) && slotId == condition.PlacementSlotId;
             default:
                 return false;
         }

@@ -42,7 +42,8 @@ public enum FlowConditionType
     ItemOwned,
     Custom,
     PuzzleSolved,
-    DialogueCompleted
+    DialogueCompleted,
+    PuzzlePlacement
 }
 
 public enum FlowActionType
@@ -140,6 +141,9 @@ public sealed class FlowCondition
     [SerializeField] private FlowFlagKey flagKey;
     [SerializeField] private bool flagValue = true;
 
+    [SerializeField] private string placementPieceId;
+    [SerializeField] private string placementSlotId;
+
     public FlowConditionType Type => type;
     public PuzzleDefinition PuzzleDefinition => puzzleDefinition;
     public PuzzleState PuzzleState => puzzleState;
@@ -150,6 +154,8 @@ public sealed class FlowCondition
     public bool Invert => invert;
     public FlowFlagKey FlagKey => flagKey;
     public bool FlagValue => flagValue;
+    public string PlacementPieceId => placementPieceId;
+    public string PlacementSlotId => placementSlotId;
 }
 
 [Serializable]

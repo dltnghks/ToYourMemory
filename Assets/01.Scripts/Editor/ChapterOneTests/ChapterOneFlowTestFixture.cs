@@ -170,6 +170,8 @@ public sealed class ChapterOneFlowTestFixture : IDisposable
         interactions[puzzleId].PointerInteract(actor);
     }
 
+    public PuzzleInteractable Interaction(string puzzleId) => interactions[puzzleId];
+
     public bool CanClickPuzzle(string puzzleId)
     {
         return interactions[puzzleId].CanPointerInteract(actor);

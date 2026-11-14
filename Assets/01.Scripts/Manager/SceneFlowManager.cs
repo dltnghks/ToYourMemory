@@ -356,11 +356,17 @@ public sealed class SceneFlowManager : MonoBehaviour
 
     private IEnumerator AdvanceChapterRoutine(ChapterDefinition chapter, ChapterDefinition nextChapter, string sceneName)
     {
-        // PuzzleCompleted is published before rewards and automatic popup closure finish.
+        PuzzleController completedPuzzle = PuzzleController.ActivePuzzle;
+        // Completion listeners run before automatic closure is scheduled.
         yield return null;
 
         try
         {
+            while (completedPuzzle != null && completedPuzzle.IsPuzzleOpen)
+            {
+                yield return null;
+            }
+
             GameServices.Manager.SetState(GameState.Cutscene);
             StopSceneAudio();
             UIManager uiManager = GameServices.UI;

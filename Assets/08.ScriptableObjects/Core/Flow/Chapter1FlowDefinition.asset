@@ -74,6 +74,8 @@ MonoBehaviour:
       invert: 1
       flagKey: {fileID: 0}
       flagValue: 0
+      placementPieceId: 
+      placementSlotId: 
     successActions:
     - type: 0
       dialogueGroup: {fileID: 11400000, guid: c231c6683ef903b4290e2f92c0553cf9, type: 2}
@@ -164,6 +166,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 0}
       flagValue: 0
+      placementPieceId: 
+      placementSlotId: 
     - type: 4
       puzzleDefinition: {fileID: 0}
       puzzleState: 0
@@ -174,6 +178,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 0}
       flagValue: 0
+      placementPieceId: 
+      placementSlotId: 
     successActions:
     - type: 0
       dialogueGroup: {fileID: 11400000, guid: efdbf61378e1efb4fac0ce3506a72380, type: 2}
@@ -230,6 +236,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 0}
       flagValue: 0
+      placementPieceId: 
+      placementSlotId: 
     - type: 4
       puzzleDefinition: {fileID: 0}
       puzzleState: 0
@@ -240,6 +248,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 0}
       flagValue: 0
+      placementPieceId: 
+      placementSlotId: 
     successActions:
     - type: 0
       dialogueGroup: {fileID: 11400000, guid: 669e211a07dd7b640a6b638e2e01a175, type: 2}
@@ -296,6 +306,8 @@ MonoBehaviour:
       invert: 1
       flagKey: {fileID: 0}
       flagValue: 0
+      placementPieceId: 
+      placementSlotId: 
     successActions:
     - type: 0
       dialogueGroup: {fileID: 11400000, guid: c98fd82814d948c41bc8e9ee1d5889ca, type: 2}
@@ -339,6 +351,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 0}
       flagValue: 1
+      placementPieceId: 
+      placementSlotId: 
     - type: 3
       puzzleDefinition: {fileID: 0}
       puzzleState: 3
@@ -349,6 +363,8 @@ MonoBehaviour:
       invert: 1
       flagKey: {fileID: 0}
       flagValue: 1
+      placementPieceId: 
+      placementSlotId: 
     - type: 1
       puzzleDefinition: {fileID: 0}
       puzzleState: 3
@@ -359,6 +375,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 11400000, guid: 4e02e94d69b219e4bb069446782846b8, type: 2}
       flagValue: 0
+      placementPieceId: 
+      placementSlotId: 
     successActions:
     - type: 0
       dialogueGroup: {fileID: 11400000, guid: 122402b399d2abf41a6ffd40516e9ddd, type: 2}
@@ -369,7 +387,7 @@ MonoBehaviour:
       albumEntry: {fileID: 0}
       albumMemory: {fileID: 0}
       chapterId: 0
-      message:
+      message: 
       blockInteraction: 0
       flagKey: {fileID: 0}
       flagValue: 1
@@ -435,6 +453,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 0}
       flagValue: 0
+      placementPieceId: 
+      placementSlotId: 
     successActions:
     - type: 0
       dialogueGroup: {fileID: 11400000, guid: c1c1cf69613ee8241a38d9f99420d1b4, type: 2}
@@ -478,6 +498,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 0}
       flagValue: 1
+      placementPieceId: 
+      placementSlotId: 
     - type: 1
       puzzleDefinition: {fileID: 0}
       puzzleState: 3
@@ -488,6 +510,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 11400000, guid: 267ac1c2e20b48146911e1bf8aab0790, type: 2}
       flagValue: 0
+      placementPieceId: 
+      placementSlotId: 
     successActions:
     - type: 3
       dialogueGroup: {fileID: 0}
@@ -532,6 +556,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 11400000, guid: 267ac1c2e20b48146911e1bf8aab0790, type: 2}
       flagValue: 1
+      placementPieceId: 
+      placementSlotId: 
     successActions: []
     failureActions:
     - type: 3
@@ -576,6 +602,8 @@ MonoBehaviour:
       invert: 0
       flagKey: {fileID: 0}
       flagValue: 1
+      placementPieceId: 
+      placementSlotId: 
     successActions: []
     failureActions:
     - type: 3
@@ -587,7 +615,7 @@ MonoBehaviour:
       albumEntry: {fileID: 0}
       albumMemory: {fileID: 0}
       chapterId: 0
-      message:
+      message: 
       blockInteraction: 1
       flagKey: {fileID: 0}
       flagValue: 0
@@ -608,7 +636,19 @@ MonoBehaviour:
       currentPuzzleState: 1
       tutorialDefinition: {fileID: 0}
       chapterId: 0
-    conditions: []
+    conditions:
+    - type: 7
+      puzzleDefinition: {fileID: 11400000, guid: c9c6bc40cc5fbff49a2cdb9a5266ee4e, type: 2}
+      puzzleState: 0
+      dialogueGroup: {fileID: 0}
+      itemDefinition: {fileID: 0}
+      itemQuantity: 0
+      conditionKey: {fileID: 0}
+      invert: 0
+      flagKey: {fileID: 0}
+      flagValue: 0
+      placementPieceId: doorknob
+      placementSlotId: installed
     successActions:
     - type: 0
       dialogueGroup: {fileID: 11400000, guid: a6848b90c83123b42b6dc672fe2f3466, type: 2}

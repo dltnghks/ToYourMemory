@@ -33,6 +33,16 @@
 
 ## 퍼즐 연결
 
+### 문고리 설치·고정·재방문
+
+문고리는 설치 후에도 팝업 프리팹의 초기 회전(현재 Z=20°)을 유지한다. 나사 하나만 조였거나 중간에 닫았다 다시 열어도 회전을 바꾸지 않으며, 두 나사를 모두 조인 뒤 Z=0°로 바꾼다. 완료 상태 복원은 0°, 진행 초기화는 초기 회전으로 복원한다.
+
+문 클리어 후에는 `Attic_Door.AutoClosePopupOnComplete`와 `AutoClosePopupDelay`(현재 1초)를 따른다. `SceneFlowManager`는 완료 당시 활성 퍼즐의 `IsPuzzleOpen`이 false가 될 때까지 기다린 뒤 Cutscene·화면 전환을 시작한다. 실제 PopupPuzzleRunner는 닫기 애니메이션이 끝나 Hidden 알림을 받은 뒤 이 상태를 해제한다. 자동 닫힘을 끄면 사용자가 직접 팝업을 닫은 뒤 진행하며, 이미 닫힌 상태에서는 추가 대기하지 않는다.
+
+`ch01.door.miss` 대화 규칙은 `PuzzlePlacement` 조건으로 `attic_door`의 `doorknob → installed` 저장 진행을 확인한다. 인벤토리에 문고리가 있어도 설치하지 않고 닫으면 대화하지 않는다. 설치 후 나사 고정을 끝내지 않고 닫을 때의 기존 대화는 유지한다. Flow 편집기에서 배치 조건의 퍼즐·Piece ID·Slot ID를 편집할 수 있다.
+
+`CH01_Door`의 PuzzleInteractable은 완료 시 비활성화하지 않는다. `completedTravelChapter=Stairs`로 설정돼 있고 현재 다락방 챕터 완료와 문 퍼즐 완료 상태가 모두 충족되면 클릭 시 기존 `SceneFlowManager.TryTravelToChapter`로 계단에 이동한다. 이 경로는 첫 진입 때의 사다리 안내나 문고리 팝업을 다시 열지 않는다. 다른 퍼즐의 이동 대상 기본값은 None이며 기존 상호작용을 유지한다.
+
 | 오브젝트 | 퍼즐 데이터 | 월드 상태 변경 |
 |---|---|---|
 | Curtain | Attic_Curtains | 닫힌 커튼 → 열린 커튼, 나머지 첫 단계 퍼즐 잠금 해제 |

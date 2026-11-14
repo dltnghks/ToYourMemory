@@ -6,6 +6,7 @@ public sealed class PuzzleInteractable : FlowInteractableBase, IPointerInteracta
 {
     [SerializeField] private PuzzleController puzzleController;
     [SerializeField] private string interactionPrompt = "\uD37C\uC990 \uD480\uAE30";
+    [SerializeField] private ChapterId completedTravelChapter;
 
     public string InteractionPrompt => interactionPrompt;
     public Transform InteractionTransform => transform;
@@ -32,6 +33,11 @@ public sealed class PuzzleInteractable : FlowInteractableBase, IPointerInteracta
             return false;
         }
 
+        if (UsesCompletedTravel())
+        {
+            return GameServices.SceneFlow.CanTravelToChapter(completedTravelChapter);
+        }
+
         if (puzzleController.CanOpenPuzzle(actor))
         {
             return true;
@@ -44,6 +50,12 @@ public sealed class PuzzleInteractable : FlowInteractableBase, IPointerInteracta
 
     public void PointerInteract(GameObject actor)
     {
+        if (UsesCompletedTravel())
+        {
+            GameServices.SceneFlow.TryTravelToChapter(completedTravelChapter);
+            return;
+        }
+
         if (puzzleController == null || !PassesFlowCheck(actor, FlowInteractionType.OpenPuzzle))
         {
             return;
@@ -56,5 +68,12 @@ public sealed class PuzzleInteractable : FlowInteractableBase, IPointerInteracta
                 PublishFlowInteraction(actor, FlowInteractionType.OpenPuzzle);
             }
         });
+    }
+
+    private bool UsesCompletedTravel()
+    {
+        SceneFlowManager sceneFlow = GameServices.SceneFlow;
+        return completedTravelChapter != ChapterId.None && puzzleController != null && puzzleController.IsSolved &&
+            sceneFlow != null && sceneFlow.IsChapterCompleted(sceneFlow.CurrentChapterId);
     }
 }

@@ -1,0 +1,34 @@
+{
+  "status": "completed",
+  "duration": 0.48,
+  "summary": {
+    "total": 3,
+    "passed": 1,
+    "failed": 2,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "ChapterAdvanceCloseTests.Advance_WaitsForPopupHiddenBeforeCutscene(False)",
+      "Status": "Failed",
+      "Duration": 0.3402594,
+      "Message": "  No fade or scene load may start while the puzzle is open.\r\n  Expected: null\r\n  But was:  <SceneFlowManager+<FadeTo>d__78>\r\n",
+      "StackTrace": "at ChapterAdvanceCloseTests.Advance_WaitsForPopupHiddenBeforeCutscene (System.Boolean automaticClose) [0x00079] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterAdvanceCloseTests.cs:55\r\n"
+    },
+    {
+      "FullName": "ChapterAdvanceCloseTests.Advance_WaitsForPopupHiddenBeforeCutscene(True)",
+      "Status": "Failed",
+      "Duration": 0.0264097,
+      "Message": "  No fade or scene load may start while the puzzle is open.\r\n  Expected: null\r\n  But was:  <SceneFlowManager+<FadeTo>d__78>\r\n",
+      "StackTrace": "at ChapterAdvanceCloseTests.Advance_WaitsForPopupHiddenBeforeCutscene (System.Boolean automaticClose) [0x00079] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ChapterAdvanceCloseTests.cs:55\r\n"
+    },
+    {
+      "FullName": "ChapterAdvanceCloseTests.Advance_WithoutAnOpenPuzzleCanStartTransition",
+      "Status": "Passed",
+      "Duration": 0.0390958,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

@@ -848,6 +848,7 @@ MonoBehaviour:
   flowObjectDefinition: {fileID: 11400000, guid: 43445566778899aabbccddeeff001122, type: 2}
   puzzleController: {fileID: 4877463941198775751}
   interactionPrompt: "\uBB38\uACE0\uB9AC"
+  completedTravelChapter: 2
 --- !u!114 &7566608498850581137
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -865,8 +866,7 @@ MonoBehaviour:
   beforeCompletionObjects: []
   afterCompletionObjects:
   - {fileID: 6861441124552907564}
-  disableOnCompletion:
-  - {fileID: 6786483543897670666}
+  disableOnCompletion: []
   transformStates: []
   completionGuard: {fileID: 0}
 --- !u!114 &4397033564038175556

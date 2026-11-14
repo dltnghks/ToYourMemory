@@ -1,0 +1,384 @@
+{
+  "status": "completed",
+  "duration": 1.82,
+  "summary": {
+    "total": 53,
+    "passed": 53,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "ChapterOneContentTests.LadderCompletion_GrantsTheItemWhosePlacementUnlocksDoorFlow",
+      "Status": "Passed",
+      "Duration": 0.1511645,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RequiredDialogueGroups_HavePlayableLines(\"ch01.room.door\")",
+      "Status": "Passed",
+      "Duration": 0.004115,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneContentTests.RequiredDialogueGroups_HavePlayableLines(\"ch01.room.door_miss\")",
+      "Status": "Passed",
+      "Duration": 0.0000873,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneGameplayPrefabTests.Map_LadderKeepsItsDoorAnchorAndWorldSaveBinding",
+      "Status": "Passed",
+      "Duration": 0.0009612,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneGameplayPrefabTests.Map_PuzzleUsesItsOwnPrefabAndKeepsInternalWiring(\"Door\",\"CH01_Door\")",
+      "Status": "Passed",
+      "Duration": 0.0033276,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneLadderPlacementTests.LadderItem_CannotBeUsedOnAnotherFloorAboveDoor",
+      "Status": "Passed",
+      "Duration": 0.0356024,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneLadderPlacementTests.LadderItem_CanOnlyBeUsedWithinDoorRange(0.0f,True)",
+      "Status": "Passed",
+      "Duration": 0.0052293,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneLadderPlacementTests.LadderItem_CanOnlyBeUsedWithinDoorRange(2.5f,True)",
+      "Status": "Passed",
+      "Duration": 0.001115,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneLadderPlacementTests.LadderItem_CanOnlyBeUsedWithinDoorRange(2.6f,False)",
+      "Status": "Passed",
+      "Duration": 0.0011807,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneLadderPlacementTests.LadderItem_MissingPlacementAnchorCannotUnlockDoor",
+      "Status": "Passed",
+      "Duration": 0.0034949,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneLadderPlacementTests.OccupiedInstallationWithoutASafePoint_PreservesLadderItemAndDoorGate",
+      "Status": "Passed",
+      "Duration": 0.0054236,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneLadderPlacementTests.RestoredOccupiedLadder_DefersAppearanceAndDoorAccessUntilThePlayerClears",
+      "Status": "Passed",
+      "Duration": 0.0026451,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.CompletedDoor_OnAtticReturnRoutesToStairsWithoutLadderGuide(Completed)",
+      "Status": "Passed",
+      "Duration": 0.2305972,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.CompletedDoor_OnAtticReturnRoutesToStairsWithoutLadderGuide(Rewarded)",
+      "Status": "Passed",
+      "Duration": 0.0463047,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.CorrectSuit_GrantsDoorknobAtDialogueRewardAndStopsFurtherInteraction",
+      "Status": "Passed",
+      "Duration": 0.0493688,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorClose_WithInstalledKnobKeepsMissDialogueAfterRestore",
+      "Status": "Passed",
+      "Duration": 0.030352,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorClose_WithoutInstalledKnobDoesNotStartMissDialogue(False)",
+      "Status": "Passed",
+      "Duration": 0.0248712,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorClose_WithoutInstalledKnobDoesNotStartMissDialogue(True)",
+      "Status": "Passed",
+      "Duration": 0.0501064,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorCompletion_CompletesChapterAndAwardsBedPhotoOnce",
+      "Status": "Passed",
+      "Duration": 0.0460484,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorInteraction_MissingPlacedLadderBlocksProgressRegardlessOfKnob(False)",
+      "Status": "Passed",
+      "Duration": 0.0254472,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorInteraction_MissingPlacedLadderBlocksProgressRegardlessOfKnob(True)",
+      "Status": "Passed",
+      "Duration": 0.0243826,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorInteraction_NoOwnedKnobOpensOnlyWhenLadderIsInstalled(False,False)",
+      "Status": "Passed",
+      "Duration": 0.0254488,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorInteraction_NoOwnedKnobOpensOnlyWhenLadderIsInstalled(False,True)",
+      "Status": "Passed",
+      "Duration": 0.0604773,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorInteraction_NoOwnedKnobOpensOnlyWhenLadderIsInstalled(True,False)",
+      "Status": "Passed",
+      "Duration": 0.0151241,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorInteraction_NoOwnedKnobOpensOnlyWhenLadderIsInstalled(True,True)",
+      "Status": "Passed",
+      "Duration": 0.0244592,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorInteraction_OwnedLadderDoesNotAllowAccessUntilPlaced",
+      "Status": "Passed",
+      "Duration": 0.0259463,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorInteraction_PastKnobAcquisitionDoesNotGateEntry",
+      "Status": "Passed",
+      "Duration": 0.0237869,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorInteraction_RechecksPlacementAfterIntroductionHasExecuted",
+      "Status": "Passed",
+      "Duration": 0.0253508,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorInteraction_RequiresThePlayerToRemainOnTheLadderTop",
+      "Status": "Passed",
+      "Duration": 0.0257116,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorInteraction_RestoredLadderStillRequiresCurrentTopSupport",
+      "Status": "Passed",
+      "Duration": 0.0313077,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorTutorial_ConsumedKnobAllowsReentryWithoutGuideIncludingRestoredHistory(False)",
+      "Status": "Passed",
+      "Duration": 0.026397,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorTutorial_ConsumedKnobAllowsReentryWithoutGuideIncludingRestoredHistory(True)",
+      "Status": "Passed",
+      "Duration": 0.0256606,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorTutorial_LadderOnlyGuidesInstallationThenDoorOpensWithoutKnob",
+      "Status": "Passed",
+      "Duration": 0.0243744,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorTutorial_OwnedLadderShowsOnceRegardlessOfKnobAndRepair(False,False)",
+      "Status": "Passed",
+      "Duration": 0.0266251,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorTutorial_OwnedLadderShowsOnceRegardlessOfKnobAndRepair(False,True)",
+      "Status": "Passed",
+      "Duration": 0.0254954,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorTutorial_OwnedLadderShowsOnceRegardlessOfKnobAndRepair(True,False)",
+      "Status": "Passed",
+      "Duration": 0.0242489,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.DoorTutorial_OwnedLadderShowsOnceRegardlessOfKnobAndRepair(True,True)",
+      "Status": "Passed",
+      "Duration": 0.0239522,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneProgressionTests.UnlockedTreasureChest_ClutterOpensAndReopensWithoutDoorknob",
+      "Status": "Passed",
+      "Duration": 0.0232416,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterTwoCollisionTests.StructureAndDoors_BlockCameraWithoutFading_AndStairsUseTheirMesh",
+      "Status": "Passed",
+      "Duration": 0.0590355,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.ClosingAfterKnobInstallation_AllowsReentryAndPreservesScrews(False)",
+      "Status": "Passed",
+      "Duration": 0.0103973,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.ClosingAfterKnobInstallation_AllowsReentryAndPreservesScrews(True)",
+      "Status": "Passed",
+      "Duration": 0.0038376,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.FreshDoor_OpensWithoutKnobAndRequiresInstallationInsidePopup",
+      "Status": "Passed",
+      "Duration": 0.0030758,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.InstalledKnob_DoesNotBypassOtherRequiredItems",
+      "Status": "Passed",
+      "Duration": 0.0044446,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.InstalledKnob_DoesNotBypassRequirementsForAnotherPopup",
+      "Status": "Passed",
+      "Duration": 0.0054778,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.InstalledKnob_SatisfiesOnlyOneRequiredKnob",
+      "Status": "Passed",
+      "Duration": 0.0031817,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.KnobRotation_ChangesOnlyAfterBothScrews_AndSurvivesReentry",
+      "Status": "Passed",
+      "Duration": 0.0078918,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.ResettingProgress_AllowsEntryAndClearsInstalledKnob",
+      "Status": "Passed",
+      "Duration": 0.0032494,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.RestoredInstallation_AllowsReentryAfterJsonRoundTrip",
+      "Status": "Passed",
+      "Duration": 0.0040885,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.UnrelatedPlacement_DoesNotSatisfyTheKnobRequirement(\"doorknob\",\"wrong_slot\")",
+      "Status": "Passed",
+      "Duration": 0.0032656,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "DoorPuzzleReentryTests.UnrelatedPlacement_DoesNotSatisfyTheKnobRequirement(\"another_piece\",\"installed\")",
+      "Status": "Passed",
+      "Duration": 0.00262,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzleCheckpointTests.Door_ConsumedKnobAndPartialScrewsSurviveJsonRestore",
+      "Status": "Passed",
+      "Duration": 0.0281472,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzleCheckpointTests.VersionOneMigration_RecoversOnlyTheConsumedDoorknob(False)",
+      "Status": "Passed",
+      "Duration": 0.0072474,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzleCheckpointTests.VersionOneMigration_RecoversOnlyTheConsumedDoorknob(True)",
+      "Status": "Passed",
+      "Duration": 0.0017243,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

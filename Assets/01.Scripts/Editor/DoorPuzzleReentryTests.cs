@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
@@ -112,6 +113,32 @@ public sealed class DoorPuzzleReentryTests
         Assert.That(inventory.GetQuantity(knob), Is.Zero);
         controller.ClosePuzzle();
         Assert.That(controller.OpenPuzzle(null), Is.True, "Repeated close and reopen must also work.");
+        controller.ClosePuzzle();
+    }
+
+    [Test]
+    public void KnobRotation_ChangesOnlyAfterBothScrews_AndSurvivesReentry()
+    {
+        Transform image = popup.GetComponentsInChildren<Transform>(true).Single(t => t.name == "DoorknobImage");
+        Transform source = definition.PopupPrefab.GetComponentsInChildren<Transform>(true).Single(t => t.name == "DoorknobImage");
+        Quaternion looseRotation = source.localRotation;
+        InstallKnob(false);
+        Assert.That(Quaternion.Angle(image.localRotation, looseRotation), Is.LessThan(0.01f));
+        DoorKnobPoint[] points = popup.GetComponentsInChildren<DoorKnobPoint>(true);
+        Assert.That(Invoke(popup, "TryRepairPoint", points[0], driver), Is.True);
+        Assert.That(Quaternion.Angle(image.localRotation, looseRotation), Is.LessThan(0.01f));
+        controller.ClosePuzzle();
+        Assert.That(controller.OpenPuzzle(null), Is.True);
+        Assert.That(Quaternion.Angle(image.localRotation, looseRotation), Is.LessThan(0.01f));
+        Assert.That(Invoke(popup, "TryRepairPoint", points[1], driver), Is.True);
+        Assert.That(Quaternion.Angle(image.localRotation, Quaternion.identity), Is.LessThan(0.01f));
+        controller.ClosePuzzle();
+        Assert.That(controller.OpenPuzzle(null), Is.True);
+        Assert.That(Quaternion.Angle(image.localRotation, Quaternion.identity), Is.LessThan(0.01f));
+        controller.ClosePuzzle();
+        controller.ResetProgressToAvailable();
+        Assert.That(controller.OpenPuzzle(null), Is.True);
+        Assert.That(Quaternion.Angle(image.localRotation, looseRotation), Is.LessThan(0.01f));
         controller.ClosePuzzle();
     }
 

@@ -543,7 +543,8 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             summary = "Own " + GetReferenceName(first.FindPropertyRelative("itemDefinition")) +
                 " x" + first.FindPropertyRelative("itemQuantity").intValue;
         }
-        else if (type == FlowConditionType.PuzzleState || type == FlowConditionType.PuzzleCompleted || type == FlowConditionType.PuzzleSolved)
+        else if (type == FlowConditionType.PuzzleState || type == FlowConditionType.PuzzleCompleted ||
+                 type == FlowConditionType.PuzzleSolved || type == FlowConditionType.PuzzlePlacement)
         {
             summary = GetReferenceName(first.FindPropertyRelative("puzzleDefinition")) + " " + type;
         }
@@ -687,7 +688,8 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
         {
             SerializedProperty condition = conditions.GetArrayElementAtIndex(i);
             FlowConditionType type = (FlowConditionType)condition.FindPropertyRelative("type").enumValueIndex;
-            if (((type == FlowConditionType.PuzzleState || type == FlowConditionType.PuzzleCompleted || type == FlowConditionType.PuzzleSolved) &&
+            if (((type == FlowConditionType.PuzzleState || type == FlowConditionType.PuzzleCompleted ||
+                  type == FlowConditionType.PuzzleSolved || type == FlowConditionType.PuzzlePlacement) &&
                  condition.FindPropertyRelative("puzzleDefinition").objectReferenceValue == null) ||
                 (type == FlowConditionType.ItemOwned &&
                  condition.FindPropertyRelative("itemDefinition").objectReferenceValue == null) ||
@@ -699,6 +701,12 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
                  condition.FindPropertyRelative("dialogueGroup").objectReferenceValue == null))
             {
                 warnings.Add("Condition " + (i + 1) + " has a missing reference.");
+            }
+            if (type == FlowConditionType.PuzzlePlacement &&
+                (string.IsNullOrWhiteSpace(condition.FindPropertyRelative("placementPieceId").stringValue) ||
+                 string.IsNullOrWhiteSpace(condition.FindPropertyRelative("placementSlotId").stringValue)))
+            {
+                warnings.Add("Condition " + (i + 1) + " needs placement piece and slot IDs.");
             }
         }
 
@@ -823,6 +831,12 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
             {
                 EditorGUILayout.PropertyField(condition.FindPropertyRelative("itemDefinition"), new GUIContent("Item"));
                 EditorGUILayout.PropertyField(condition.FindPropertyRelative("itemQuantity"), new GUIContent("Quantity"));
+            }
+            else if (type == FlowConditionType.PuzzlePlacement)
+            {
+                EditorGUILayout.PropertyField(condition.FindPropertyRelative("puzzleDefinition"), new GUIContent("Puzzle"));
+                EditorGUILayout.PropertyField(condition.FindPropertyRelative("placementPieceId"), new GUIContent("Piece ID"));
+                EditorGUILayout.PropertyField(condition.FindPropertyRelative("placementSlotId"), new GUIContent("Slot ID"));
             }
             else if (type == FlowConditionType.Custom)
             {
@@ -996,6 +1010,8 @@ public sealed class FlowDefinitionEditorWindow : EditorWindow
         condition.FindPropertyRelative("invert").boolValue = false;
         condition.FindPropertyRelative("flagKey").objectReferenceValue = null;
         condition.FindPropertyRelative("flagValue").boolValue = true;
+        condition.FindPropertyRelative("placementPieceId").stringValue = string.Empty;
+        condition.FindPropertyRelative("placementSlotId").stringValue = string.Empty;
     }
 
     private static void ResetAction(SerializedProperty action)

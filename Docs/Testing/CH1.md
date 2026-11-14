@@ -1,5 +1,23 @@
 # CH1 자동 테스트
 
+## 문고리 회전·완료 후 재방문·종료 대화 — 2026-11-14
+
+후속 자동 닫힘 순서 수정: 기존 AdvanceChapterRoutine은 완료 이벤트 다음 프레임에 CloseAllPopups와 Fade를 시작해 설정된 2초 자동 닫힘을 우회했다. 완료 시점의 활성 퍼즐을 캡처하고 러너의 닫힘 완료를 기다린 뒤 Cutscene을 시작하도록 바꿨다. `ChapterAdvanceCloseTests`는 수정 전 자동/수동 2조건에서 조기 Fade를 재현했고 수정 후 3/3 통과했다. Close 요청만으로는 진행하지 않고 NotifyRunnerClosed 뒤에 진행하며 열린 퍼즐이 없으면 정상 시작하는 것을 확인한다.
+
+커밋 시 작업 트리에 추가돼 있던 AutoClosePopupDelay=1초 편집도 포함했다. 아래 실제 Play 계측은 변경 전 2초 설정에서 수행한 결과이며, 1초 설정으로 전체 영상·씬 이동을 다시 실행한 결과는 아니다.
+
+격리 Play의 실제 문 프리팹·팝업·마지막 나사 완료와 `ch01.chapter.complete` 규칙으로 검증했다. 1초 시점에 팝업 열린 상태와 GameState.Puzzle이 유지됐고, 2.174651초에 Hidden, 2.174964초에 Cutscene이 기록됐다. 이후 CH01_ANI_Clear(47.433초) 재생 후 실제 Chap_02 로드와 전환 종료를 확인했다. 최초 진단의 20초 관찰 제한이 영상보다 짧아 load=0/passed=false로 남았으며 원본을 보존하고 영상 종료 후 새 관찰을 `play-auto-close-after-video.json`으로 기록했다. 이는 합성 설치·나사 사용 API로 완료한 검증이며 물리 마우스 입력은 검증하지 않았다. 저장 쓰기를 비활성화했고 검증용 Play 종료 후 Chap_01·dirty=false와 백그라운드 설정을 복구했다. 결과·진단 소스는 같은 door-fixes 진단 폴더의 auto-close 및 VerifyDoorCloseSequence 파일들에 있다.
+
+문고리 팝업을 초기화할 때 Z=20°를 0°로 덮어쓰던 것을 수정했다. 두 나사를 조이기 전에는 초기 Quaternion을 유지하고 마지막 나사 이후 0°로 바꾼다. 중간 닫기·재진입·완료 복원·초기화 회귀 검사를 추가했다. `ch01.door.miss`에는 기존 배치 저장의 doorknob/installed 조건을 추가해 문고리 소유 여부와 무관하게 미설치 종료는 무음으로 처리한다. 설치 상태 JSON 복원 후에는 기존 실패 대화가 유지된다.
+
+완료 문 프리팹은 PuzzleInteractable을 끄지 않으며, 다락방 챕터와 문 퍼즐이 완료된 상태에서 Stairs 이동 경로를 사용한다. 독립 검수에서 최초 구현의 `disableOnCompletion` 설정이 클릭 컴포넌트를 끄는 결함을 발견해 제거했다. Completed/Rewarded 복원 후 PuzzleWorldState.RefreshState로 실제 활성 상태를 검사한다. 최신 Door 필터 Edit Mode 53/53 통과, Unity 6000.4.2f1 컴파일 오류 없음.
+
+격리된 빈 씬의 코어·실제 CH01_Door 프리팹·완료 상태를 사용해 Play 검증했다. 완료 상태 적용과 프레임 경과 후 합성 Mouse 위치를 실제 PointerInteractionController의 Raycast 대상 선택·클릭 경로에 전달했다. 클릭 대상으로 선택됐고 ChapterLoadRequested(Stairs) 1회, 실제 Chap_02 로드, 전환 종료를 확인했다. 첫 Play 검사는 생성 직후 상호작용 API를 직접 호출해 비활성화 결함을 검출하지 못했으므로 `play-travel.json`은 예비 결과이며 최종 근거는 `play-pointer-travel.json`이다. 저장 쓰기 컴포넌트는 비활성화했고 검증용 Play 종료 후 원래 Chap_01 씬과 백그라운드 설정을 복원했다. 물리 마우스·실제 저장 파일에서 복귀하는 전체 플레이·빌드는 검증하지 않았다.
+
+전체 ChapterOneProgressionTests를 확장 실행한 결과 40개 중 39개 통과, `SceneStartToChapterClear_FollowsRealDialogueRewardsAndAlbumRules` 1개는 문 도달 전 attic_musicbox 입장에서 실패했다. 기존 문 종료 규칙으로 복구한 격리 실험에서도 동일 지점이 실패했으며 이번 문 수정 범위에서 변경하지 않았다. 초기에는 검사 맵을 CH01_Map으로 바꾸는 실험을 했으나 같은 실패가 나타났고, 공용 진행 fixture의 기존 CH1Map 경로는 유지했다. 재방문 검사는 실제 CH01_Door 상호작용 설정을 별도로 복제해 검사한다. Console에는 기존 ItemAcquiredPopup 정리 오류와 Editor Inspector 스타일 초기화 오류도 관찰됐으며 숨기거나 수정하지 않았다.
+
+재현 실패 원본·실험 결과·최종 검사·Play 진단 소스는 `Artifacts/Diagnostics/door-fixes-2026-11-14`에 보관한다. 직접 확인하려면 Chap_01에서 문고리 설치와 나사 1개 후의 기울기를 확인하고 재진입, 두 번째 나사 후 수평 회전을 확인한다. 미설치 상태에서는 닫아도 대화하지 않아야 하며, 챕터 완료 후 다락방에 돌아와 완료 문을 클릭하면 계단으로 이동해야 한다.
+
 ## 실행 방법
 
 1. Unity의 **Window > General > Test Runner**를 연다.
