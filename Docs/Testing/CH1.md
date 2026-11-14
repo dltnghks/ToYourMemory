@@ -531,3 +531,11 @@ UISetting GamePage의 활성 행을 `아웃라인 효과`, `할 일 목록`, `�
 Unity 6000.4.2f1 컴파일 오류 없음. Settings 필터 Edit Mode 67/67 통과. 기본값·이전 JSON·OFF 저장/Reload·Reset/Cancel, 3개 활성 행 순서·정의/프리팹 연결·균등 간격, 편집값 분리, 전체 13개 미리보기, 이미 켜진 world 효과 OFF 및 새 요청 차단/ON 복원, pickup silhouette OFF/ON, 닫기 1회 저장과 재열기를 확인했다. 이 실행의 CLI test_status는 종료 후에도 running을 반환하고 임시 상태 파일이 없어, 새로 생성된 원본 TestResults.xml의 실행시각(2026-11-14 05:00:04Z~05:00:07Z), 새 테스트 이름 5개와 67/67 결과를 대조해 보관했다. 상태 파일이나 로그를 수정하지 않았다. 후속 PuzzlePresentationGateTests는 정상 상태 응답으로 18/18 통과해 기존 커튼 안내·거리·레이어·대화/팝업 제한을 확인했다.
 
 별도 임시 씬에서 실제 UISetting 프리팹을 1920×1080으로 렌더해 세 행의 글씨·간격·교차 배경·ON 주황색 선택과 OFF 주황색 선택을 검수했다. 실제 OFF 버튼 콜백 호출 후 Runtime=false, Current=true로 저장 전 미리보기 분리가 유지됐고 설정 행 선택 테두리도 유지됐다. 실제 Play Mode·물리 마우스·3D 장면에서의 윤곽선 렌더·Player 빌드는 수행하지 않았다. 진단 서비스·오브젝트를 정리하고 원래 Chap_02 씬의 미저장 변경 없음 상태로 복원했다. 독립 정적 검수에서 작업 전 프리팹 사본과 대조해 기존 재질·탭·버튼·이벤트 변경이 보존됐음을 확인했다. 원본 시험 결과·화면·진단 소스·작업 전 프리팹은 `Artifacts/Diagnostics/settings-game-options-2026-11-14/`에 보관한다.
+
+## 공통 탭 아래쪽 2 UI 단위 배치 — 2026-11-14
+
+사용자 요청으로 PopupTabLayout에 Following Tabs Offset Y(기본 2)를 추가했다. 선택 탭보다 배열 순서상 아래인 탭만 슬롯의 TransformVector(Vector3.down * 2)만큼 내리고, 위쪽/선택 탭은 기본 슬롯 Y를 유지한다. 월드 위치에 계속 더하지 않고 매번 슬롯 중심에서 계산해 탭 선택 변경·반복 Refresh·Canvas 재배치에 이동이 누적되지 않는다. 기존 선택 레이어·X 돌출·선택 호버 없음·미선택 중앙 확대를 유지한다. 공통 PopupLayoutTemplate에 2를 직렬화해 설정/앨범/인벤토리 및 타이틀 변형에도 적용한다.
+
+원격은 fetch 후 origin/ESY/Test5의 마지막 커밋 3a4fdac7만 비교했다. UISetting의 TabSlots spacing=3과 선택 탭 x=1.5를 반영했다. 직렬화된 탭 위치를 직접 복사해도 ExecuteAlways 레이아웃이 덮어쓰므로 간격의 프리팹 override로 반영한다. 기본 selectedOffsetX=-18은 앞/뒤 레이어의 좌표차 때문에 이미 x=1.5를 만들며 추가 X 보정은 불필요하다. 초기 진단에서 -18.5를 중복 적용해 x=1이 됐던 결과를 보존했고, 최종은 -18로 복원했다. Game 선택 시 최종 Y는 -180/-245/-308/-371/-434이며 원격의 기본 위치에 아래 탭 2 단위 하강이 합쳐진 값이다. 해당 커밋의 언어 활성화 등 위치 이외 변경과 다른 UI 파일은 이번 작업으로 추가 적용하지 않았다.
+
+Unity 6000.4.2f1 컴파일 오류 없음. PopupTabLayoutTests 7/7 및 SettingsBindingCatalogTests 5/5 통과. 공통 탭을 쓰는 설정·앨범·인벤토리·타이틀 변형의 선택/호버/슬롯 간격과 두 배율에서 0→2→4→1→0 선택·반복 갱신의 비누적 위치를 검사했다. 임시 씬의 실제 UISetting 프리팹을 1920×1080으로 렌더하고 실제 버튼 콜백으로 Game→Audio→Game을 전환해 화면을 검수했다. Audio 선택 시 위쪽 Control=-243으로 복원되고 아래 Graphics=-371, Accessibility=-434가 유지되며 Game 복귀 후 모든 탭 위치가 첫 캡처와 같았다. 진단 서비스·임시 오브젝트를 정리하고 원래 Chap_01의 미저장 변경 없음 상태로 복원했다. 실제 Play Mode·물리 마우스·Player 빌드는 수행하지 않았다. 원본 테스트 결과·좌표·화면·진단 소스는 Artifacts/Diagnostics/popup-tab-offset-2026-11-14/에 보관한다.

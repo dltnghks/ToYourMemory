@@ -1,0 +1,50 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "const string templatePath=\"Assets/04.Prefabs/UI/Popup/Common/PopupLayoutTemplate.prefab\";\nvar template=UnityEditor.PrefabUtility.LoadPrefabContents(templatePath);\ntry{var layout=template.GetComponentInChildren<PopupTabLayout>(true);var so=new UnityEditor.SerializedObject(layout);so.FindProperty(\"followingTabsOffsetY\").floatValue=2f;so.ApplyModifiedPropertiesWithoutUndo();UnityEditor.PrefabUtility.SaveAsPrefabAsset(template,templatePath);}finally{UnityEditor.PrefabUtility.UnloadPrefabContents(template);}\nconst string path=\"Assets/04.Prefabs/UI/Popup/UISetting/UISetting.prefab\";\nvar root=UnityEditor.PrefabUtility.LoadPrefabContents(path);\ntry{\nvar layout=root.GetComponentInChildren<PopupTabLayout>(true);layout.SlotLayout.spacing=3f;var so=new UnityEditor.SerializedObject(layout);so.FindProperty(\"selectedOffsetX\").floatValue=-18.5f;so.ApplyModifiedPropertiesWithoutUndo();layout.RefreshLayout();UnityEditor.PrefabUtility.SaveAsPrefabAsset(root,path);\nreturn new{spacing=layout.SlotLayout.spacing,selectedOffsetX=so.FindProperty(\"selectedOffsetX\").floatValue,followingOffset=layout.FollowingTabsOffsetY,tabs=layout.Tabs.Select(t=>new{t.name,pos=((UnityEngine.RectTransform)t.transform).anchoredPosition.ToString()}).ToArray()};\n}finally{UnityEditor.PrefabUtility.UnloadPrefabContents(root);}"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "spacing": 3,
+        "selectedOffsetX": -18.5,
+        "followingOffset": 2,
+        "tabs": [
+          {
+            "name": "GameButton",
+            "pos": "(1.00, -180.00)"
+          },
+          {
+            "name": "ControlButton",
+            "pos": "(20.00, -245.00)"
+          },
+          {
+            "name": "AudioButton",
+            "pos": "(20.00, -308.00)"
+          },
+          {
+            "name": "GraphicsButton",
+            "pos": "(20.00, -371.00)"
+          },
+          {
+            "name": "AccessibilityButton",
+            "pos": "(20.00, -434.00)"
+          }
+        ]
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

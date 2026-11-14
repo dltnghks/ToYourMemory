@@ -1,0 +1,59 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();var stage=UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage();var root=UnityEditor.PrefabUtility.LoadPrefabContents(\"Assets/04.Prefabs/UI/Popup/UISetting/UISetting.prefab\");try{var l=root.GetComponentInChildren<PopupTabLayout>(true);var so=new UnityEditor.SerializedObject(l);var page=root.GetComponentsInChildren<SettingPageView>(true).First(x=>x.name==\"GamePage\");return new{scene=scene.path,scene.isDirty,playing=UnityEditor.EditorApplication.isPlaying,prefabStage=stage!=null?stage.assetPath:\"\",spacing=l.SlotLayout.spacing,selectedOffsetX=so.FindProperty(\"selectedOffsetX\").floatValue,selected=l.SelectedTab!=null?l.SelectedTab.name:\"\",tabs=l.Tabs.Select(t=>new{t.name,pos=((UnityEngine.RectTransform)t.transform).anchoredPosition.ToString()}).ToArray(),gameRows=Enumerable.Range(0,page.transform.childCount).Select(i=>page.transform.GetChild(i)).Where(t=>t.gameObject.activeSelf).Select(t=>t.name).ToArray()};}finally{UnityEditor.PrefabUtility.UnloadPrefabContents(root);}"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "scene": "Assets/00.Scenes/Chap_01.unity",
+        "isDirty": false,
+        "playing": false,
+        "prefabStage": "",
+        "spacing": 5,
+        "selectedOffsetX": -18,
+        "selected": "GameButton",
+        "tabs": [
+          {
+            "name": "GameButton",
+            "pos": "(1.50, -180.00)"
+          },
+          {
+            "name": "ControlButton",
+            "pos": "(20.00, -245.00)"
+          },
+          {
+            "name": "AudioButton",
+            "pos": "(20.00, -310.00)"
+          },
+          {
+            "name": "GraphicsButton",
+            "pos": "(20.00, -375.00)"
+          },
+          {
+            "name": "AccessibilityButton",
+            "pos": "(20.00, -440.00)"
+          }
+        ],
+        "gameRows": [
+          "ToggleElement - 아웃라인 효과",
+          "ToggleElement - 할 일 목록",
+          "SelectElement - 대사 속도"
+        ]
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

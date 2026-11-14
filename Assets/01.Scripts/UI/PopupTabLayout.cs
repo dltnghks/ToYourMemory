@@ -17,6 +17,7 @@ public sealed class PopupTabLayout : MonoBehaviour, UnityEngine.UI.ICanvasElemen
 
     [Header("Layout")]
     [SerializeField] private float selectedOffsetX = -18f;
+    [SerializeField, Min(0f)] private float followingTabsOffsetY = 2f;
 
     [Header("Hover")]
     [SerializeField, Min(1f)] private float hoverScale = 1.04f;
@@ -29,6 +30,7 @@ public sealed class PopupTabLayout : MonoBehaviour, UnityEngine.UI.ICanvasElemen
     public UnityEngine.UI.VerticalLayoutGroup SlotLayout => slotLayout;
     public float HoverScale => hoverScale;
     public float HoverDuration => hoverDuration;
+    public float FollowingTabsOffsetY => followingTabsOffsetY;
 
     private void OnEnable()
     {
@@ -103,6 +105,7 @@ public sealed class PopupTabLayout : MonoBehaviour, UnityEngine.UI.ICanvasElemen
             return;
         }
 
+        int selectedIndex = System.Array.IndexOf(tabs, selectedTab);
         for (int i = 0; i < tabs.Length; i++)
         {
             PopupTabButton tab = tabs[i];
@@ -117,6 +120,10 @@ public sealed class PopupTabLayout : MonoBehaviour, UnityEngine.UI.ICanvasElemen
             if (tab == selectedTab)
             {
                 position += slot.TransformVector(Vector3.right * selectedOffsetX);
+            }
+            else if (selectedIndex >= 0 && i > selectedIndex)
+            {
+                position += slot.TransformVector(Vector3.down * followingTabsOffsetY);
             }
 
             if (rect.sizeDelta != slot.rect.size)
