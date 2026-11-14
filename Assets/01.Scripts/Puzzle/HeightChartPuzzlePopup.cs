@@ -1,12 +1,29 @@
+using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
-public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
+public sealed class HeightChartPuzzlePopup : PuzzlePopupBase, IPointerDownHandler, IDragHandler,
+    IPointerUpHandler, IEndDragHandler
 {
     [Header("Height Chart")]
     [SerializeField] private Image[] dustLayers;
+
+    private const float MinimumHorizontalMovement = 0.5f;
+    private const float SoundIdleSeconds = 0.12f;
+    private PuzzleItemUseController itemUse;
+    private HeightChartDustTarget activeDust;
+    private ItemDefinition strokeItem;
+    private IDisposable cleaningSound;
+    private Vector2 previousPoint;
+    private float lastCleanTime;
+    private int pointerId;
+    private bool hasBrushInput;
+    private bool hasPreviousPoint;
+
+    internal bool CanClean => isActiveAndEnabled && IsOpen && Controller != null && Controller.State == PuzzleState.InProgress;
 
     public int DustLayerCount => dustLayers != null ? dustLayers.Length : 0;
 
@@ -21,7 +38,9 @@ public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
 
             for (int i = 0; i < dustLayers.Length; i++)
             {
-                if (dustLayers[i] != null && dustLayers[i].gameObject.activeSelf)
+                Image dust = dustLayers[i];
+                HeightChartDustTarget target = dust != null ? dust.GetComponent<HeightChartDustTarget>() : null;
+                if (dust != null && dust.gameObject.activeSelf && (target == null || target.CleanedFraction < 1f))
                 {
                     return true;
                 }
@@ -35,6 +54,12 @@ public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
     {
         base.Awake();
         RebuildReferences();
+        itemUse = GetComponent<PuzzleItemUseController>();
+        if (itemUse != null)
+        {
+            itemUse.SelectedItemChanged -= HandleSelectedItemChanged;
+            itemUse.SelectedItemChanged += HandleSelectedItemChanged;
+        }
 
         HeightChartDustTarget[] targets = GetComponentsInChildren<HeightChartDustTarget>(true);
         for (int i = 0; i < targets.Length; i++)
@@ -47,6 +72,7 @@ public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
     protected override void OnPuzzleInitialized(PuzzleController controller)
     {
         base.OnPuzzleInitialized(controller);
+        StopBrushing();
         RebuildReferences();
         foreach (Image dust in dustLayers)
         {
@@ -54,7 +80,14 @@ public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
             HeightChartDustTarget target = dust.GetComponent<HeightChartDustTarget>();
             bool cleaned = controller != null && (controller.IsSolved ||
                 target != null && controller.IsTargetCompleted(target.ProgressId));
-            dust.gameObject.SetActive(!cleaned);
+            if (target != null)
+            {
+                target.RestoreCleaning(cleaned);
+            }
+            else
+            {
+                dust.gameObject.SetActive(!cleaned);
+            }
         }
     }
 
@@ -71,10 +104,187 @@ public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
             return false;
         }
 
-        dust.gameObject.SetActive(false);
         HeightChartDustTarget target = dust.GetComponent<HeightChartDustTarget>();
-        if (target != null) { HandleDustCleaned(target); }
+        if (target != null)
+        {
+            if (target.CleanedFraction >= 1f) { return false; }
+            target.CompleteCleaning();
+        }
+        else
+        {
+            dust.gameObject.SetActive(false);
+            if (Controller != null && Controller.State == PuzzleState.InProgress && !HasDustRemaining)
+            {
+                CompletePuzzle();
+            }
+        }
         return true;
+    }
+
+    protected override void OnHide()
+    {
+        StopBrushing();
+        base.OnHide();
+    }
+
+    private void OnDisable()
+    {
+        StopBrushing();
+    }
+
+    private void Update()
+    {
+        if (cleaningSound != null && Time.unscaledTime - lastCleanTime > SoundIdleSeconds)
+        {
+            StopCleaningSound();
+        }
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (!IsLeftPointer(eventData) || (hasBrushInput && pointerId != eventData.pointerId) || !CanReceiveBrushInput())
+        {
+            return;
+        }
+
+        StopBrushing();
+        if (!IsValidHit(eventData.pointerCurrentRaycast.gameObject))
+        {
+            return;
+        }
+
+        hasBrushInput = true;
+        pointerId = eventData.pointerId;
+        strokeItem = itemUse.SelectedItem;
+        OnDrag(eventData);
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        if (!IsLeftPointer(eventData) || !hasBrushInput || pointerId != eventData.pointerId)
+        {
+            return;
+        }
+        if (!CanReceiveBrushInput() || itemUse.SelectedItem != strokeItem)
+        {
+            StopBrushing();
+            return;
+        }
+
+        GameObject hit = eventData.pointerCurrentRaycast.gameObject;
+        HeightChartDustTarget nextDust = IsValidHit(hit) ? hit.GetComponentInParent<HeightChartDustTarget>() : null;
+        RectTransform dustRect = nextDust != null ? nextDust.transform as RectTransform : null;
+        RectTransform rootRect = transform as RectTransform;
+        if (nextDust == null || dustRect == null || rootRect == null || !nextDust.CanUseItem(strokeItem) ||
+            !RectTransformUtility.RectangleContainsScreenPoint(dustRect, eventData.position, eventData.pressEventCamera) ||
+            !RectTransformUtility.ScreenPointToLocalPointInRectangle(rootRect, eventData.position, eventData.pressEventCamera, out Vector2 point))
+        {
+            ClearActiveDust();
+            return;
+        }
+
+        if (nextDust != activeDust || !hasPreviousPoint)
+        {
+            ClearActiveDust();
+            activeDust = nextDust;
+            previousPoint = point;
+            hasPreviousPoint = true;
+            return;
+        }
+
+        float distance = Mathf.Abs(point.x - previousPoint.x);
+        if (distance < MinimumHorizontalMovement)
+        {
+            return;
+        }
+        previousPoint = point;
+        if (nextDust.Brush(strokeItem, distance))
+        {
+            lastCleanTime = Time.unscaledTime;
+            if (cleaningSound == null && CanClean && hasBrushInput)
+            {
+                cleaningSound = GameServices.Audio?.PlayLoop(SoundId.DustClean);
+            }
+            if (!nextDust.gameObject.activeSelf || nextDust.CleanedFraction >= 1f)
+            {
+                ClearActiveDust();
+            }
+        }
+        else
+        {
+            ClearActiveDust();
+        }
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        EndBrushInput(eventData);
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        EndBrushInput(eventData);
+    }
+
+    private void EndBrushInput(PointerEventData eventData)
+    {
+        if (IsLeftPointer(eventData) && hasBrushInput && pointerId == eventData.pointerId)
+        {
+            StopBrushing();
+        }
+    }
+
+    private bool CanReceiveBrushInput()
+    {
+        return CanClean && itemUse != null && !itemUse.IsUseAnimationPlaying && itemUse.SelectedItem != null &&
+            GameServices.Inventory != null && GameServices.Inventory.HasItem(itemUse.SelectedItem);
+    }
+
+    private bool IsValidHit(GameObject hit)
+    {
+        return hit != null && hit.GetComponentInParent<HeightChartPuzzlePopup>() == this &&
+            hit.GetComponentInParent<Selectable>() == null && hit.GetComponentInParent<PuzzleInventoryIndexItem>() == null;
+    }
+
+    private static bool IsLeftPointer(PointerEventData eventData)
+    {
+        return eventData != null && eventData.button == PointerEventData.InputButton.Left;
+    }
+
+    private void HandleSelectedItemChanged(ItemDefinition item)
+    {
+        if (item != strokeItem)
+        {
+            StopBrushing();
+        }
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused)
+        {
+            StopBrushing();
+        }
+    }
+
+    private void StopBrushing()
+    {
+        hasBrushInput = false;
+        strokeItem = null;
+        ClearActiveDust();
+    }
+
+    private void ClearActiveDust()
+    {
+        activeDust = null;
+        hasPreviousPoint = false;
+        StopCleaningSound();
+    }
+
+    private void StopCleaningSound()
+    {
+        cleaningSound?.Dispose();
+        cleaningSound = null;
     }
 
     private void RebuildReferences()
@@ -123,6 +333,11 @@ public sealed class HeightChartPuzzlePopup : PuzzlePopupBase
 
     private void OnDestroy()
     {
+        StopBrushing();
+        if (itemUse != null)
+        {
+            itemUse.SelectedItemChanged -= HandleSelectedItemChanged;
+        }
         foreach (HeightChartDustTarget target in GetComponentsInChildren<HeightChartDustTarget>(true))
         {
             target.Used -= HandleDustCleaned;

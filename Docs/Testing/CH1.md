@@ -515,6 +515,15 @@ Unity 씬 저장 시 기존 RequireComponent 자동 보완·누락 프리팹 직
 
 2026-11-14 남은 변경사항 커밋: 사용자 요청에 따라 Chap_01의 DialogueCamera 로컬 위치를 (-0.089, 0.213, 1.718)로 조정한 기존 씬 변경과 Camera 비활성 override를 그대로 커밋한다. 이 카메라는 연출 pose 참조이며, 기본 프리팹의 Camera 비활성 설정도 유지된다. 이전 `d86b23bc` 세바스찬 대화 카메라 기능의 진단 자료도 함께 보관한다. 자료의 36/36 결과는 당시 검증이며 이번 씬 구도를 새로 플레이 검증한 결과는 아니다. 이번에는 변경 범위와 git diff --check만 확인했고 사용자 Play·씬 설정을 조작하지 않았다.
 
+## 키재기판 좌우 드래그 청소 — 2026-11-14
+
+사용자 요청에 따라 `HeightChartDustTarget`의 클릭 입력을 제거하고, `HeightChartPuzzlePopup`이 포인터를 누른 상태의 가로 이동을 받도록 변경했다. 올바른 먼지털이를 소유·선택한 상태에서 같은 먼지 영역 안의 가로 이동 거리만 누적해 원본 Image alpha를 0까지 줄인다. 기본 완료 거리는 240 UI 단위이며 Canvas 배율을 보정한다. 수직 이동·클릭·영역 간 점프는 청소량에 포함하지 않는다. 도구 프리뷰와 6개 먼지의 기존 ID·완료/보상 흐름을 유지했다. 완전히 제거한 먼지만 저장하고 부분 진행은 재초기화 시 복원한다. 실제 청소 중 기존 DustClean 루프를 한 개 재생하며 유휴·해제·이탈·취소·숨김·포커스 손실에 정리한다.
+
+Unity 6000.4.2f1 컴파일 오류 없음. 실제 프리팹 기반 `HeightChartBrushingTests` 10/10 및 기존 `PuzzleCheckpointTests` 13/13 통과. 클릭/수직 입력 무시, 잘못된 도구, 두 Canvas 배율의 점진 alpha, 한 번 누른 채 두 먼지 제거, 영역 이탈 기준 초기화, 해제/취소/창 닫기, 6개 전체 완료와 먼지털이 보존, 부분/완료 복원을 검사했다. 실제 GraphicRaycaster와 이벤트 수신 부모도 확인했다. 초기 두 실행은 렌더 전 Edit Mode Graphic depth=-1 및 화면 기준 차이로 Raycast 검사 1건이 실패했고, 테스트용 카메라에 렌더한 뒤 검사하도록 테스트 환경을 수정했다. 런타임 입력 구현은 이 수정으로 변경하지 않았다.
+
+별도 임시 씬에서 실제 프리팹을 1920×1080으로 렌더하고 GraphicRaycaster가 반환한 대상을 통해 합성 uGUI 포인터 입력을 전달했다. Dust01은 alpha 1 → 0.51875(48.125% 청소) → 0, 마지막에는 비활성화됐고 사운드 루프 핸들은 청소 중 생성·제거 완료 시 해제됐다. 이전·중간·제거 후 이미지를 각각 검수했다. 실제 Play Mode·물리 마우스 입력·청취·Player 빌드는 수행하지 않았다. 종료 시 테스트 서비스·오브젝트를 정리하고 원래 Chap_02 씬의 미저장 변경 없음 상태로 복원했다. 작업 시작 전 수정돼 있던 Chap_01·CH02_Map·GameplayPrefabs 세 파일의 SHA-256은 유지됐다. 결과·초기 실패 원본·화면·진단 소스는 `Artifacts/Diagnostics/heightchart-drag-2026-11-14/`에 보관한다.
+커밋 전 최신 소스로 `HeightChartBrushingTests`를 다시 실행해 10/10 통과했다. 새 원본 결과는 같은 진단 폴더의 `tests-precommit.json`에 보관한다. 독립 읽기 검수에서도 커밋을 막을 코드 결함은 발견되지 않았다.
+
 ## GamePage 할 일 목록·아웃라인 옵션 — 2026-11-14
 
 UISetting GamePage의 활성 행을 `아웃라인 효과`, `할 일 목록`, `대사 속도` 3개로 구성했다. 새 아웃라인 행은 SettingToggleElement의 연결된 인스턴스이며 기존 VerticalLayoutGroup에서 y=-241/-318/-395, 77 UI 단위 간격으로 배치된다. AutoHint.asset의 표시명과 기존 행 이름만 할 일 목록으로 바꿔 저장 ID와 기존 체크리스트 기능을 유지한다. 새 OutlineEffects ID는 enum 끝에 추가했으며 기본값은 ON, 이전 JSON에 필드가 없을 때도 ON이다. 기존 Settings Runtime 미리보기와 창 닫기 Apply/저장·Reset/Cancel 흐름을 사용한다. RendererInteractionHighlight의 허용 검사·요청·렌더 조회 및 UIPickupOutline의 요청·재질·메시에서 OFF를 확인한다. 이미 표시 중인 world/pickup 효과는 기존 LateUpdate 갱신에서 해제되며 커튼 안내도 예외가 아니다. 상호작용 자체와 UI 선택 테두리는 유지한다.

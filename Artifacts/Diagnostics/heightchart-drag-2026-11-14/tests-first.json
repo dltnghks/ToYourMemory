@@ -1,0 +1,83 @@
+{
+  "status": "completed",
+  "duration": 1.05,
+  "summary": {
+    "total": 10,
+    "passed": 9,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "HeightChartBrushingTests.CancelReleaseAndClose_RequireFreshPress",
+      "Status": "Passed",
+      "Duration": 0.4973527,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HeightChartBrushingTests.ClickAndVerticalDrag_DoNotRemoveDust",
+      "Status": "Passed",
+      "Duration": 0.0330982,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HeightChartBrushingTests.HorizontalDrag_FadesOriginalAlphaByReferenceDistance(1.0f)",
+      "Status": "Passed",
+      "Duration": 0.0320617,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HeightChartBrushingTests.HorizontalDrag_FadesOriginalAlphaByReferenceDistance(0.5f)",
+      "Status": "Passed",
+      "Duration": 0.0320772,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HeightChartBrushingTests.Initialize_RestoresCompletedTargetsAndResetsPartialFade",
+      "Status": "Passed",
+      "Duration": 0.0352866,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HeightChartBrushingTests.LeavingDust_ResetsDistanceBaseline",
+      "Status": "Passed",
+      "Duration": 0.0328255,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HeightChartBrushingTests.OneHeldDrag_CleansTwoDustPatchesAndPreservesDuster",
+      "Status": "Passed",
+      "Duration": 0.03105,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HeightChartBrushingTests.RealRaycastRoutesDustAndBoardDragsToPopup",
+      "Status": "Failed",
+      "Duration": 0.038128,
+      "Message": "  Expected: not <empty>\r\n  But was:  <empty>\r\n",
+      "StackTrace": "at HeightChartBrushingTests.RealRaycastRoutesDustAndBoardDragsToPopup () [0x0002c] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\HeightChartBrushingTests.cs:158\r\n"
+    },
+    {
+      "FullName": "HeightChartBrushingTests.RemovingAllSixDustPatches_UsesExistingCompletionFlow",
+      "Status": "Passed",
+      "Duration": 0.0373366,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HeightChartBrushingTests.WrongToolOrNoTool_DoesNotClean",
+      "Status": "Passed",
+      "Duration": 0.0436469,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

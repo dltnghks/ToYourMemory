@@ -1,0 +1,448 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "UnityEngine.GameObject root=UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(\"Assets/04.Prefabs/UI/Popup/Puzzle/HeightChartPuzzlePopup.prefab\");\nreturn root.GetComponentsInChildren<UnityEngine.UI.Image>(true).Select(image=>{string p=image.name;UnityEngine.Transform t=image.transform;while(t.parent!=null){t=t.parent;p=t.name+\"/\"+p;}return new {node=p,size=image.rectTransform.rect.size.ToString(),image.color.a,raycast=image.raycastTarget,active=image.gameObject.activeInHierarchy,material=UnityEditor.AssetDatabase.GetAssetPath(image.material),sprite=UnityEditor.AssetDatabase.GetAssetPath(image.sprite),components=image.GetComponents<UnityEngine.Component>().Select(c=>c!=null?c.GetType().Name:\"Missing\").ToArray()};}).Where(row=>row.node.Contains(\"Dust\")||row.node.EndsWith(\"Background\")||row.node.Contains(\"HeightChart\")).Take(38).ToArray();"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": [
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/PuzzleBorder",
+          "size": "(1100.00, 780.00)",
+          "a": 1,
+          "raycast": false,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/Puzzle/Puzzle_border_01.png",
+          "components": [
+            "RectTransform",
+            "Image",
+            "CanvasRenderer"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/CloseButton",
+          "size": "(50.00, 50.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "",
+          "components": [
+            "RectTransform",
+            "Image",
+            "Button",
+            "CanvasRenderer",
+            "UIButtonMotion"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/CloseButton/Background",
+          "size": "(50.00, 50.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/MainUI/GUI_UI_CancelButton_01.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/ContentRoot/Panel",
+          "size": "(1050.00, 730.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/Puzzle/Chapter1/EP2.003/CH01_BG_HeightChart_01.png",
+          "components": [
+            "RectTransform",
+            "Image",
+            "CanvasRenderer"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/ContentRoot/DustGroup/Dust01",
+          "size": "(165.00, 127.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/Puzzle/Chapter1/EP2.003/CH01_PROP_Dust_01.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "HeightChartDustTarget"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/ContentRoot/DustGroup/Dust03",
+          "size": "(360.00, 249.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/Puzzle/Chapter1/EP2.003/CH01_PROP_Dust_03.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "HeightChartDustTarget"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/ContentRoot/DustGroup/Dust02",
+          "size": "(267.00, 181.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/Puzzle/Chapter1/EP2.003/CH01_PROP_Dust_02.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "HeightChartDustTarget"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/ContentRoot/DustGroup/Dust04",
+          "size": "(137.00, 91.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/Puzzle/Chapter1/EP2.003/CH01_PROP_Dust_04.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "HeightChartDustTarget"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/ContentRoot/DustGroup/Dust05",
+          "size": "(174.00, 140.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/Puzzle/Chapter1/EP2.003/CH01_PROP_Dust_05.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "HeightChartDustTarget"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/ContentRoot/DustGroup/Dust06",
+          "size": "(235.00, 173.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/Puzzle/Chapter1/EP2.003/CH01_PROP_Dust_06.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "HeightChartDustTarget"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot",
+          "size": "(114.00, 682.00)",
+          "a": 0,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "",
+          "components": [
+            "RectTransform",
+            "PuzzleInventoryIndex",
+            "CanvasRenderer",
+            "Image"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/Background",
+          "size": "(114.00, 682.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/MainUI/Index/GUI_UI_Index_01.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot01",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/MainUI/Index/GUI_UI_IndexSlot_01_Default.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "PuzzleInventoryIndexItem"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot01/Icon",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": false,
+          "active": false,
+          "material": "",
+          "sprite": "",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot02",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/MainUI/Index/GUI_UI_IndexSlot_01_Default.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "PuzzleInventoryIndexItem"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot02/Icon",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": false,
+          "active": false,
+          "material": "",
+          "sprite": "",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot03",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/MainUI/Index/GUI_UI_IndexSlot_01_Default.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "PuzzleInventoryIndexItem"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot03/Icon",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": false,
+          "active": false,
+          "material": "",
+          "sprite": "",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot04",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/MainUI/Index/GUI_UI_IndexSlot_01_Default.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "PuzzleInventoryIndexItem"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot04/Icon",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": false,
+          "active": false,
+          "material": "",
+          "sprite": "",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot05",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/MainUI/Index/GUI_UI_IndexSlot_01_Default.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "PuzzleInventoryIndexItem"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot05/Icon",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": false,
+          "active": false,
+          "material": "",
+          "sprite": "",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot06",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/MainUI/Index/GUI_UI_IndexSlot_01_Default.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "PuzzleInventoryIndexItem"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/SlotGroup/Slot06/Icon",
+          "size": "(90.00, 90.00)",
+          "a": 1,
+          "raycast": false,
+          "active": false,
+          "material": "",
+          "sprite": "",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/ScrollUpButton",
+          "size": "(90.00, 35.00)",
+          "a": 0,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "Button"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/ScrollUpButton/Arrow",
+          "size": "(28.00, 19.00)",
+          "a": 1,
+          "raycast": false,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/MainUI/Index/GUI_UI_IndexButton_01_Click.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/ScrollDownButton",
+          "size": "(90.00, 35.00)",
+          "a": 0,
+          "raycast": true,
+          "active": false,
+          "material": "",
+          "sprite": "",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image",
+            "Button"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/Body/InventoryRoot/ScrollDownButton/Arrow",
+          "size": "(28.00, 19.00)",
+          "a": 1,
+          "raycast": false,
+          "active": false,
+          "material": "",
+          "sprite": "Assets/06.UI/MainUI/Index/GUI_UI_IndexButton_02_Click.png",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image"
+          ]
+        },
+        {
+          "node": "HeightChartPuzzlePopup/PuzzleFrame/ItemUsePreviewRoot/ItemUsePreview",
+          "size": "(96.00, 96.00)",
+          "a": 0.86,
+          "raycast": false,
+          "active": false,
+          "material": "",
+          "sprite": "",
+          "components": [
+            "RectTransform",
+            "CanvasRenderer",
+            "Image"
+          ]
+        }
+      ]
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

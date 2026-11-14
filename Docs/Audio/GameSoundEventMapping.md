@@ -23,7 +23,7 @@
 | `PlayerLand` | `CH01_SFX_Drop` | 착지 애니메이션 이벤트마다 한 번 재생한다. 루트 Animator가 없는 Lolo는 접지 전환으로 보완하고 계속 접지 중인 프레임의 중복을 막는다. | `ThirdPersonController.OnLand`, `GroundedCheck` |
 | `CurtainMove` | `CH01_SFX_Curtain` | 허용된 드래그로 커튼 진행도가 변할 때 반복 재생. 드래그 정지·놓기·완료·닫힘·비활성화·파괴 시 정지한다. | `CurtainPuzzlePopup.OnDrag`, `StopCurtainMovementSound` |
 | `ItemAcquired` | `CH01_SFX_Item_Get` | 실제 수량 증가 시 재생하되, 같은 획득음이 재생 중이면 추가 요청을 합쳐 중첩·재시작하지 않는다. 소리가 끝난 뒤의 새 획득은 다시 재생한다. 실패·반환·기존 아이템 데이터 갱신은 무음이며 획득 수량과 이벤트는 각각 유지한다. | `InventoryManager.AddItem`, `AudioManager.PlayIfNotPlaying` |
-| `DustClean` | `CH01_SFX_Cleaning` | 올바른 청소 도구와 먼지의 사용이 승인된 뒤 사용 애니메이션 동안 반복 재생. 성공·취소·대상 무효화·닫힘·비활성화·파괴 시 정지한다. 즉시 사용은 성공 시 한 번 재생한다. | `HeightChartDustTarget`, `PuzzleItemUseController` |
+| `DustClean` | `CH01_SFX_Cleaning` | 키재기판에서 올바른 먼지털이를 선택하고 좌우 드래그로 실제 청소가 진행될 때 반복 재생. 0.12초 유휴·버튼 해제·먼지 이탈·완료·선택 취소·닫힘·포커스 상실 시 정지한다. | `HeightChartPuzzlePopup` |
 | `PasswordChange` | `CH01_SFX_Password` | 활성 숫자 다이얼의 증가·감소마다 한 번 재생. 초기값 설정과 초기화는 무음이다. 일반 버튼 클릭음은 억제한다. | `PuzzleKeypad.Increase`, `Decrease` |
 | `BoxOpen` | `CH01_SFX_BoxOpen` | 보물상자의 정답 코드가 맞고 실제 퍼즐 완료가 성공했을 때 한 번 재생한다. 공통 퍼즐 완료에서는 재생하지 않는다. | `TreasureChestPuzzlePopup.CheckAnswer` |
 | `ItemPlaced` | `CH01_SFX_Item_Place` | 조각의 올바른 드롭, 문 손잡이 설치, 오르골 손잡이 연결이 성공했을 때 한 번 재생. 초기 배치·저장 복원·같은 드롭의 중복 호출은 무음이다. | `PlacementPuzzlePopup.HandleDrop`, `DoorPuzzlePopup.InstallDoorknob`, `WinderPuzzlePopup.TryConnectHandle` |
@@ -34,7 +34,7 @@
 | `ToolUse` | `CH01_SFX_Tool` | 사다리 나사 조임과 문 손잡이 수리의 실제 도구 사용이 승인됐을 때 한 번 재생한다. | `LadderScrewTarget.UseItem`, `DoorPuzzlePopup.TryRepairPoint` |
 | `PuzzleFail` | `CH01_SFX_Fail` | 절단 경로 이탈·미완료 놓기 등 실제 절단 실패마다 한 번 재생. 이미 완료한 대상의 중복 실패는 무음이다. | `RepairPuzzlePopup.FailCut` |
 
-청소는 현재 구현된 클릭 → 도구 사용 애니메이션 → 먼지·얼룩 제거 흐름에 연결했다. 드래그 마찰이나 포인터를 계속 누르는 청소 동작은 현재 구현돼 있지 않다.
+키재기판 청소는 좌우 드래그 거리 누적과 이미지 투명도 변화에 연결한다. 먼지 클릭 시 사용 애니메이션을 거쳐 즉시 제거하던 경로는 사용하지 않는다.
 
 시트의 스프링 이탈 조건은 실수 3회다. 기존 오르골은 곡 종료 시 누적 실수와 `maxMistakes`를 비교해 실패를 판단하므로, 그 실제 실패 종료에 소리를 연결했다. 세 번째 실수 직후에 게임을 중단하도록 판정 시점을 바꾸지는 않았다.
 
