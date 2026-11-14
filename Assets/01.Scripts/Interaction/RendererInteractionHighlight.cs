@@ -25,7 +25,8 @@ public sealed class RendererInteractionHighlight : MonoBehaviour, IInteractionHi
 
     internal static IReadOnlyList<RendererInteractionHighlight> ActiveHighlights => activeHighlights;
     internal Renderer[] TargetRenderers => targetRenderers;
-    internal bool IsHighlighted => isHighlighted;
+    internal bool IsHighlighted => isHighlighted && EffectsEnabled;
+    private static bool EffectsEnabled => GameServices.Settings == null || GameServices.Settings.Runtime.Game.OutlineEffects;
 
     private void Awake()
     {
@@ -51,6 +52,12 @@ public sealed class RendererInteractionHighlight : MonoBehaviour, IInteractionHi
 
     private void LateUpdate()
     {
+        if (!EffectsEnabled)
+        {
+            SetHighlighted(false);
+            return;
+        }
+
         if (isHighlighted)
         {
             RefreshColors();
@@ -82,7 +89,7 @@ public sealed class RendererInteractionHighlight : MonoBehaviour, IInteractionHi
 
     internal bool CanHighlight(GameObject actor, Vector3 playerPosition, float range, LayerMask interactionLayers)
     {
-        if (!isActiveAndEnabled || actor == null)
+        if (!isActiveAndEnabled || !EffectsEnabled || actor == null)
         {
             return false;
         }
@@ -148,7 +155,7 @@ public sealed class RendererInteractionHighlight : MonoBehaviour, IInteractionHi
 
     public void SetHighlighted(bool highlighted)
     {
-        highlighted = highlighted && isActiveAndEnabled;
+        highlighted = highlighted && isActiveAndEnabled && EffectsEnabled;
         if (isHighlighted == highlighted)
         {
             return;

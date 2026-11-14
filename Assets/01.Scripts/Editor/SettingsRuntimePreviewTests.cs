@@ -95,7 +95,7 @@ public sealed class SettingsRuntimePreviewTests
             changed++;
         }
 
-        Assert.That(changed, Is.EqualTo(12), "The real prefab currently has twelve available settings.");
+        Assert.That(changed, Is.EqualTo(13), "The real prefab currently has thirteen available settings.");
     }
 
     [Test]
@@ -131,6 +131,7 @@ public sealed class SettingsRuntimePreviewTests
         int applyEvents = 0;
         settings.SettingsApplied += () => applyEvents++;
         Toggle(SettingOptionId.AutoHint).SetValue(false);
+        Toggle(SettingOptionId.OutlineEffects).SetValue(false);
         SliderOption(SettingOptionId.MasterVolume).SetValue(0.35f);
         string preview = JsonUtility.ToJson(settings.Runtime);
         AssertCurrentAndPreferencesUnchanged();
@@ -145,6 +146,7 @@ public sealed class SettingsRuntimePreviewTests
 
         popup.Show();
         Assert.That(Toggle(SettingOptionId.AutoHint).Value, Is.False);
+        Assert.That(Toggle(SettingOptionId.OutlineEffects).Value, Is.False);
         Assert.That(SliderOption(SettingOptionId.MasterVolume).Value, Is.EqualTo(0.35f).Within(0.0001f));
         Assert.That(applyEvents, Is.EqualTo(1));
     }
@@ -198,6 +200,68 @@ public sealed class SettingsRuntimePreviewTests
         Assert.That(checklist.gameObject.activeSelf, Is.True);
         Assert.That(settings.Runtime.Game.AutoHint, Is.True);
         AssertCurrentAndPreferencesUnchanged();
+    }
+
+    [Test]
+    public void OutlineEffectsOff_ClearsExistingWorldHighlightAndRejectsNewRequests()
+    {
+        GameObject target = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        try
+        {
+            RendererInteractionHighlight highlight = target.AddComponent<RendererInteractionHighlight>();
+            Invoke(highlight, "Awake");
+            Renderer renderer = target.GetComponent<Renderer>();
+            MaterialPropertyBlock block = new MaterialPropertyBlock();
+            highlight.SetHighlighted(true);
+            renderer.GetPropertyBlock(block, 0);
+            Assert.That(block.GetFloat("_InteractionHighlightStrength"), Is.GreaterThan(0f));
+
+            Toggle(SettingOptionId.OutlineEffects).SetValue(false);
+            Assert.That(settings.Current.Game.OutlineEffects, Is.True);
+            Assert.That(settings.Runtime.Game.OutlineEffects, Is.False);
+            Invoke(highlight, "LateUpdate");
+            renderer.GetPropertyBlock(block, 0);
+            Assert.That(block.isEmpty, Is.True, "Turning Off restores the renderer's original properties.");
+            highlight.SetHighlighted(true);
+            renderer.GetPropertyBlock(block, 0);
+            Assert.That(block.isEmpty, Is.True, "Hover and curtain guidance cannot override Off.");
+
+            Toggle(SettingOptionId.OutlineEffects).SetValue(true);
+            highlight.SetHighlighted(true);
+            renderer.GetPropertyBlock(block, 0);
+            Assert.That(block.GetFloat("_InteractionHighlightStrength"), Is.GreaterThan(0f));
+            AssertCurrentAndPreferencesUnchanged();
+        }
+        finally { UnityEngine.Object.DestroyImmediate(target); }
+    }
+
+    [Test]
+    public void OutlineEffectsOff_DisablesPickupSilhouetteWithoutDisablingTheImage()
+    {
+        GameObject target = new GameObject("SettingsPickupOutline", typeof(RectTransform), typeof(Image), typeof(UIPickupOutline));
+        Material outlineMaterial = new Material(Shader.Find("UI/Default"));
+        Material baseMaterial = target.GetComponent<Image>().defaultMaterial;
+        try
+        {
+            UIPickupOutline outline = target.GetComponent<UIPickupOutline>();
+            SerializedObject serialized = new SerializedObject(outline);
+            serialized.FindProperty("outlineMaterial").objectReferenceValue = outlineMaterial;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            outline.SetHighlighted(true);
+            Assert.That(outline.GetModifiedMaterial(baseMaterial), Is.Not.SameAs(baseMaterial));
+            Toggle(SettingOptionId.OutlineEffects).SetValue(false);
+            outline.SetHighlighted(true);
+            Assert.That(outline.GetModifiedMaterial(baseMaterial), Is.SameAs(baseMaterial));
+            Assert.That(target.GetComponent<Image>().enabled && target.activeSelf, Is.True);
+            Toggle(SettingOptionId.OutlineEffects).SetValue(true);
+            outline.SetHighlighted(true);
+            Assert.That(outline.GetModifiedMaterial(baseMaterial), Is.Not.SameAs(baseMaterial));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(target);
+            UnityEngine.Object.DestroyImmediate(outlineMaterial);
+        }
     }
 
     private void AssertPreview(int previousEvents, int previewEvents, int appliedEvents, SettingOptionId id)

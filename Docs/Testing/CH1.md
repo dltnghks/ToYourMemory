@@ -514,3 +514,11 @@ Unity 씬 저장 시 기존 RequireComponent 자동 보완·누락 프리팹 직
 2026-11-14 사용자 요청에 따라 진행도 맵 네임택 호버·완료 맵 선택 제한과 TestScene의 챕터 2까지 진행 준비를 검증 기록과 함께 커밋한다. 최종 Editor 직접 호출 39/39, TestScene Play 상태와 SAVE 보존 결과를 확인했고 커밋 단계에서는 동작 검사를 반복하지 않았다. 기존 Chap_01 씬 수정과 세바스찬 카메라 진단 폴더는 이번 커밋에서 제외한다.
 
 2026-11-14 남은 변경사항 커밋: 사용자 요청에 따라 Chap_01의 DialogueCamera 로컬 위치를 (-0.089, 0.213, 1.718)로 조정한 기존 씬 변경과 Camera 비활성 override를 그대로 커밋한다. 이 카메라는 연출 pose 참조이며, 기본 프리팹의 Camera 비활성 설정도 유지된다. 이전 `d86b23bc` 세바스찬 대화 카메라 기능의 진단 자료도 함께 보관한다. 자료의 36/36 결과는 당시 검증이며 이번 씬 구도를 새로 플레이 검증한 결과는 아니다. 이번에는 변경 범위와 git diff --check만 확인했고 사용자 Play·씬 설정을 조작하지 않았다.
+
+## GamePage 할 일 목록·아웃라인 옵션 — 2026-11-14
+
+UISetting GamePage의 활성 행을 `아웃라인 효과`, `할 일 목록`, `대사 속도` 3개로 구성했다. 새 아웃라인 행은 SettingToggleElement의 연결된 인스턴스이며 기존 VerticalLayoutGroup에서 y=-241/-318/-395, 77 UI 단위 간격으로 배치된다. AutoHint.asset의 표시명과 기존 행 이름만 할 일 목록으로 바꿔 저장 ID와 기존 체크리스트 기능을 유지한다. 새 OutlineEffects ID는 enum 끝에 추가했으며 기본값은 ON, 이전 JSON에 필드가 없을 때도 ON이다. 기존 Settings Runtime 미리보기와 창 닫기 Apply/저장·Reset/Cancel 흐름을 사용한다. RendererInteractionHighlight의 허용 검사·요청·렌더 조회 및 UIPickupOutline의 요청·재질·메시에서 OFF를 확인한다. 이미 표시 중인 world/pickup 효과는 기존 LateUpdate 갱신에서 해제되며 커튼 안내도 예외가 아니다. 상호작용 자체와 UI 선택 테두리는 유지한다.
+
+Unity 6000.4.2f1 컴파일 오류 없음. Settings 필터 Edit Mode 67/67 통과. 기본값·이전 JSON·OFF 저장/Reload·Reset/Cancel, 3개 활성 행 순서·정의/프리팹 연결·균등 간격, 편집값 분리, 전체 13개 미리보기, 이미 켜진 world 효과 OFF 및 새 요청 차단/ON 복원, pickup silhouette OFF/ON, 닫기 1회 저장과 재열기를 확인했다. 이 실행의 CLI test_status는 종료 후에도 running을 반환하고 임시 상태 파일이 없어, 새로 생성된 원본 TestResults.xml의 실행시각(2026-11-14 05:00:04Z~05:00:07Z), 새 테스트 이름 5개와 67/67 결과를 대조해 보관했다. 상태 파일이나 로그를 수정하지 않았다. 후속 PuzzlePresentationGateTests는 정상 상태 응답으로 18/18 통과해 기존 커튼 안내·거리·레이어·대화/팝업 제한을 확인했다.
+
+별도 임시 씬에서 실제 UISetting 프리팹을 1920×1080으로 렌더해 세 행의 글씨·간격·교차 배경·ON 주황색 선택과 OFF 주황색 선택을 검수했다. 실제 OFF 버튼 콜백 호출 후 Runtime=false, Current=true로 저장 전 미리보기 분리가 유지됐고 설정 행 선택 테두리도 유지됐다. 실제 Play Mode·물리 마우스·3D 장면에서의 윤곽선 렌더·Player 빌드는 수행하지 않았다. 진단 서비스·오브젝트를 정리하고 원래 Chap_02 씬의 미저장 변경 없음 상태로 복원했다. 독립 정적 검수에서 작업 전 프리팹 사본과 대조해 기존 재질·탭·버튼·이벤트 변경이 보존됐음을 확인했다. 원본 시험 결과·화면·진단 소스·작업 전 프리팹은 `Artifacts/Diagnostics/settings-game-options-2026-11-14/`에 보관한다.

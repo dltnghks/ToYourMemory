@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="67" result="Passed" total="67" passed="67" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-14 05:00:04Z" end-time="2026-11-14 05:00:07Z" duration="2.0703024">
+  <test-suite type="TestSuite" id="1000" name="ToYourMemory" fullname="ToYourMemory" runstate="Runnable" testcasecount="921" result="Passed" start-time="2026-11-14 05:00:04Z" end-time="2026-11-14 05:00:07Z" duration="2.070302" total="67" passed="67" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2116" name="Assembly-CSharp-Editor.dll" fullname="P:/Unity/ToYourMemory/ToYourMemory/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="921" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:07Z" duration="1.957213" total="67" passed="67" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33160" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1011" name="AudioManagerMixerTests" fullname="AudioManagerMixerTests" classname="AudioManagerMixerTests" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:05Z" duration="0.590115" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1041" name="RoutedExternalSource_PreservesClipPitchAndSpatialSettings" fullname="AudioManagerMixerTests.RoutedExternalSource_PreservesClipPitchAndSpatialSettings" methodname="RoutedExternalSource_PreservesClipPitchAndSpatialSettings" classname="AudioManagerMixerTests" runstate="Runnable" seed="123665453" result="Passed" start-time="2026-11-14 04:59:58Z" end-time="2026-11-14 05:00:05Z" duration="7.543223" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1544" name="HintChecklistTests" fullname="HintChecklistTests" classname="HintChecklistTests" runstate="Runnable" testcasecount="43" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:05Z" duration="0.021929" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1589" name="AutoHint_MenuReenableUsesLatestSettings_AndDoesNotDuplicateSubscription" fullname="HintChecklistTests.AutoHint_MenuReenableUsesLatestSettings_AndDoesNotDuplicateSubscription" methodname="AutoHint_MenuReenableUsesLatestSettings_AndDoesNotDuplicateSubscription" classname="HintChecklistTests" runstate="Runnable" seed="895637870" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:05Z" duration="0.014369" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1614" name="ItemAcquiredPopupVfxTests" fullname="ItemAcquiredPopupVfxTests" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:05Z" duration="0.122207" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1623" name="Configure_InvalidatesCachedResourcesBeforeApplyingNewSettings" fullname="ItemAcquiredPopupVfxTests.Configure_InvalidatesCachedResourcesBeforeApplyingNewSettings" methodname="Configure_InvalidatesCachedResourcesBeforeApplyingNewSettings" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="468735751" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:05Z" duration="0.022375" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1634" name="InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive" fullname="ItemAcquiredPopupVfxTests.InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:05Z" duration="0.093895" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1632" name="InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive(-256,128)" fullname="ItemAcquiredPopupVfxTests.InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive(-256,128)" methodname="InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="2134812017" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:05Z" duration="0.003401" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1633" name="InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive(2048,1024)" fullname="ItemAcquiredPopupVfxTests.InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive(2048,1024)" methodname="InvalidNumericSettings_ClampResolutionAndKeepOutputSizePositive" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="1196026166" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:05Z" duration="0.001003" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1615" name="NativeParticleSource_PreservesOriginalMaterialAndStretchedBillboardSettings" fullname="ItemAcquiredPopupVfxTests.NativeParticleSource_PreservesOriginalMaterialAndStretchedBillboardSettings" methodname="NativeParticleSource_PreservesOriginalMaterialAndStretchedBillboardSettings" classname="ItemAcquiredPopupVfxTests" runstate="Runnable" seed="119231631" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:05Z" duration="0.001854" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1757" name="PlaytestLogUploadTests" fullname="PlaytestLogUploadTests" classname="PlaytestLogUploadTests" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:06Z" duration="0.108437" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1790" name="Settings_RequireTheDeployedHttpsAppsScriptEndpoint" fullname="PlaytestLogUploadTests.Settings_RequireTheDeployedHttpsAppsScriptEndpoint" classname="PlaytestLogUploadTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-14 05:00:05Z" end-time="2026-11-14 05:00:06Z" duration="0.106943" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1786" name="Settings_RequireTheDeployedHttpsAppsScriptEndpoint(&quot;https://script.google.com/macros/s/test/exec&quot;,True)" fullname="PlaytestLogUploadTests.Settings_RequireTheDeployedHttpsAppsScriptEndpoint(&quot;https://script.google.com/macros/s/test/exec&quot;,True)" methodname="Settings_RequireTheDeployedHttpsAppsScriptEndpoint" classname="PlaytestLogUploadTests" runstate="Runnable" seed="1626202417" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.005623" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1787" name="Settings_RequireTheDeployedHttpsAppsScriptEndpoint(&quot;https://script.google.com/macros/s/test/dev&quot;,False)" fullname="PlaytestLogUploadTests.Settings_RequireTheDeployedHttpsAppsScriptEndpoint(&quot;https://script.google.com/macros/s/test/dev&quot;,False)" methodname="Settings_RequireTheDeployedHttpsAppsScriptEndpoint" classname="PlaytestLogUploadTests" runstate="Runnable" seed="1969941386" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.000652" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1788" name="Settings_RequireTheDeployedHttpsAppsScriptEndpoint(&quot;http://script.google.com/macros/s/test/exec&quot;,False)" fullname="PlaytestLogUploadTests.Settings_RequireTheDeployedHttpsAppsScriptEndpoint(&quot;http://script.google.com/macros/s/test/exec&quot;,False)" methodname="Settings_RequireTheDeployedHttpsAppsScriptEndpoint" classname="PlaytestLogUploadTests" runstate="Runnable" seed="884544121" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.000503" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1789" name="Settings_RequireTheDeployedHttpsAppsScriptEndpoint(&quot;https://example.com/macros/s/test/exec&quot;,False)" fullname="PlaytestLogUploadTests.Settings_RequireTheDeployedHttpsAppsScriptEndpoint(&quot;https://example.com/macros/s/test/exec&quot;,False)" methodname="Settings_RequireTheDeployedHttpsAppsScriptEndpoint" classname="PlaytestLogUploadTests" runstate="Runnable" seed="1748310765" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.000393" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1974" name="SettingsAudioPreviewTests" fullname="SettingsAudioPreviewTests" classname="SettingsAudioPreviewTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.313632" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1981" name="Cancel_RestoresAppliedAudioWithoutSavingThePreview" fullname="SettingsAudioPreviewTests.Cancel_RestoresAppliedAudioWithoutSavingThePreview" methodname="Cancel_RestoresAppliedAudioWithoutSavingThePreview" classname="SettingsAudioPreviewTests" runstate="Runnable" seed="619541808" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.052743" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1987" name="ClosedPopup_DoesNotPreviewItsStaleSliderBinding" fullname="SettingsAudioPreviewTests.ClosedPopup_DoesNotPreviewItsStaleSliderBinding" methodname="ClosedPopup_DoesNotPreviewItsStaleSliderBinding" classname="SettingsAudioPreviewTests" runstate="Runnable" seed="1982703051" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.024116" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1986" name="ClosingPopup_AppliesAndSavesThePreviewExactlyOnce" fullname="SettingsAudioPreviewTests.ClosingPopup_AppliesAndSavesThePreviewExactlyOnce" classname="SettingsAudioPreviewTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.069768" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1984" name="ClosingPopup_AppliesAndSavesThePreviewExactlyOnce(&quot;Confirm&quot;)" fullname="SettingsAudioPreviewTests.ClosingPopup_AppliesAndSavesThePreviewExactlyOnce(&quot;Confirm&quot;)" methodname="ClosingPopup_AppliesAndSavesThePreviewExactlyOnce" classname="SettingsAudioPreviewTests" runstate="Runnable" seed="1722420456" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.024387" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1985" name="ClosingPopup_AppliesAndSavesThePreviewExactlyOnce(&quot;Escape&quot;)" fullname="SettingsAudioPreviewTests.ClosingPopup_AppliesAndSavesThePreviewExactlyOnce(&quot;Escape&quot;)" methodname="ClosingPopup_AppliesAndSavesThePreviewExactlyOnce" classname="SettingsAudioPreviewTests" runstate="Runnable" seed="1059715028" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.022843" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1979" name="KeyboardArrowMove_PreviewsEachAdjustmentWithoutSaving" fullname="SettingsAudioPreviewTests.KeyboardArrowMove_PreviewsEachAdjustmentWithoutSaving" methodname="KeyboardArrowMove_PreviewsEachAdjustmentWithoutSaving" classname="SettingsAudioPreviewTests" runstate="Runnable" seed="681512124" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.023026" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1983" name="NonAudioSlider_PreviewsPendingAudioWithoutApplyingEditorGraphics" fullname="SettingsAudioPreviewTests.NonAudioSlider_PreviewsPendingAudioWithoutApplyingEditorGraphics" methodname="NonAudioSlider_PreviewsPendingAudioWithoutApplyingEditorGraphics" classname="SettingsAudioPreviewTests" runstate="Runnable" seed="2096393999" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.021196" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1982" name="ResetButton_PreviewsDefaultsAndRebindsFurtherEdits" fullname="SettingsAudioPreviewTests.ResetButton_PreviewsDefaultsAndRebindsFurtherEdits" methodname="ResetButton_PreviewsDefaultsAndRebindsFurtherEdits" classname="SettingsAudioPreviewTests" runstate="Runnable" seed="740582444" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.022524" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1980" name="SetValue_PreviewsThroughTheSameSliderCallback" fullname="SettingsAudioPreviewTests.SetValue_PreviewsThroughTheSameSliderCallback" methodname="SetValue_PreviewsThroughTheSameSliderCallback" classname="SettingsAudioPreviewTests" runstate="Runnable" seed="399475585" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.021958" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1978" name="SliderValueChanged_PreviewsAudioBeforeThePopupCloses" fullname="SettingsAudioPreviewTests.SliderValueChanged_PreviewsAudioBeforeThePopupCloses" classname="SettingsAudioPreviewTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.076757" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1975" name="SliderValueChanged_PreviewsAudioBeforeThePopupCloses(MasterVolume)" fullname="SettingsAudioPreviewTests.SliderValueChanged_PreviewsAudioBeforeThePopupCloses(MasterVolume)" methodname="SliderValueChanged_PreviewsAudioBeforeThePopupCloses" classname="SettingsAudioPreviewTests" runstate="Runnable" seed="1079878201" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.022025" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1976" name="SliderValueChanged_PreviewsAudioBeforeThePopupCloses(BgmVolume)" fullname="SettingsAudioPreviewTests.SliderValueChanged_PreviewsAudioBeforeThePopupCloses(BgmVolume)" methodname="SliderValueChanged_PreviewsAudioBeforeThePopupCloses" classname="SettingsAudioPreviewTests" runstate="Runnable" seed="1738695504" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.021686" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1977" name="SliderValueChanged_PreviewsAudioBeforeThePopupCloses(SfxVolume)" fullname="SettingsAudioPreviewTests.SliderValueChanged_PreviewsAudioBeforeThePopupCloses(SfxVolume)" methodname="SliderValueChanged_PreviewsAudioBeforeThePopupCloses" classname="SettingsAudioPreviewTests" runstate="Runnable" seed="1622992835" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.032288" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1988" name="SettingsBindingCatalogTests" fullname="SettingsBindingCatalogTests" classname="SettingsBindingCatalogTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.080666" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1992" name="AutoHintToggle_IsAvailable_AndUpdatesOnlyTheWorkingSettings" fullname="SettingsBindingCatalogTests.AutoHintToggle_IsAvailable_AndUpdatesOnlyTheWorkingSettings" methodname="AutoHintToggle_IsAvailable_AndUpdatesOnlyTheWorkingSettings" classname="SettingsBindingCatalogTests" runstate="Runnable" seed="1876645012" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.018168" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1993" name="ChangingOptions_KeepsLayoutOrderAndHighlightsOneRow" fullname="SettingsBindingCatalogTests.ChangingOptions_KeepsLayoutOrderAndHighlightsOneRow" methodname="ChangingOptions_KeepsLayoutOrderAndHighlightsOneRow" classname="SettingsBindingCatalogTests" runstate="Runnable" seed="2061047448" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.021255" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1989" name="GamePage_HasThreeActiveRowsInRequestedOrder" fullname="SettingsBindingCatalogTests.GamePage_HasThreeActiveRowsInRequestedOrder" methodname="GamePage_HasThreeActiveRowsInRequestedOrder" classname="SettingsBindingCatalogTests" runstate="Runnable" seed="79184519" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.021066" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1991" name="SettingsBindingCatalog_MapsSupportedValuesAndQualityChoices" fullname="SettingsBindingCatalogTests.SettingsBindingCatalog_MapsSupportedValuesAndQualityChoices" methodname="SettingsBindingCatalog_MapsSupportedValuesAndQualityChoices" classname="SettingsBindingCatalogTests" runstate="Runnable" seed="1097277498" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.000837" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1990" name="UISettingPopup_AllRowsReferenceMatchingDefinitions" fullname="SettingsBindingCatalogTests.UISettingPopup_AllRowsReferenceMatchingDefinitions" methodname="UISettingPopup_AllRowsReferenceMatchingDefinitions" classname="SettingsBindingCatalogTests" runstate="Runnable" seed="2104869800" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.017948" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1994" name="SettingsMouseSelectionTests" fullname="SettingsMouseSelectionTests" classname="SettingsMouseSelectionTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.252824" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1996" name="BlankRowLeftClick_OnlyShowsItsBorder" fullname="SettingsMouseSelectionTests.BlankRowLeftClick_OnlyShowsItsBorder" methodname="BlankRowLeftClick_OnlyShowsItsBorder" classname="SettingsMouseSelectionTests" runstate="Runnable" seed="1046666251" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.028189" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1997" name="ChildButtonAndSlider_PointerDownShowBorderWithoutChangingValues" fullname="SettingsMouseSelectionTests.ChildButtonAndSlider_PointerDownShowBorderWithoutChangingValues" methodname="ChildButtonAndSlider_PointerDownShowBorderWithoutChangingValues" classname="SettingsMouseSelectionTests" runstate="Runnable" seed="1181392642" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.024119" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2002" name="DisabledGroupAndInactiveRows_DoNotReplaceSelectedHighlight" fullname="SettingsMouseSelectionTests.DisabledGroupAndInactiveRows_DoNotReplaceSelectedHighlight" methodname="DisabledGroupAndInactiveRows_DoNotReplaceSelectedHighlight" classname="SettingsMouseSelectionTests" runstate="Runnable" seed="480594789" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.023104" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2004" name="OptionChangesPreviewImmediatelyAndTabResetCloseClearFeedback" fullname="SettingsMouseSelectionTests.OptionChangesPreviewImmediatelyAndTabResetCloseClearFeedback" methodname="OptionChangesPreviewImmediatelyAndTabResetCloseClearFeedback" classname="SettingsMouseSelectionTests" runstate="Runnable" seed="2137027067" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.025658" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1995" name="PopupAndAllOptions_AreMouseOnlyWithoutInitialFocus" fullname="SettingsMouseSelectionTests.PopupAndAllOptions_AreMouseOnlyWithoutInitialFocus" methodname="PopupAndAllOptions_AreMouseOnlyWithoutInitialFocus" classname="SettingsMouseSelectionTests" runstate="Runnable" seed="573798570" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.021720" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2000" name="RightClickAndDisabledRows_DoNotChangeTheActiveBorderOrValues" fullname="SettingsMouseSelectionTests.RightClickAndDisabledRows_DoNotChangeTheActiveBorderOrValues" methodname="RightClickAndDisabledRows_DoNotChangeTheActiveBorderOrValues" classname="SettingsMouseSelectionTests" runstate="Runnable" seed="915145593" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.023956" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2003" name="SelectedRowBecomingUnavailable_ClearsItsHighlight" fullname="SettingsMouseSelectionTests.SelectedRowBecomingUnavailable_ClearsItsHighlight" methodname="SelectedRowBecomingUnavailable_ClearsItsHighlight" classname="SettingsMouseSelectionTests" runstate="Runnable" seed="1066174687" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.022661" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2001" name="SelectingRow_ClearsPreEnabledBordersAcrossHiddenPages" fullname="SettingsMouseSelectionTests.SelectingRow_ClearsPreEnabledBordersAcrossHiddenPages" methodname="SelectingRow_ClearsPreEnabledBordersAcrossHiddenPages" classname="SettingsMouseSelectionTests" runstate="Runnable" seed="1634451461" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.025827" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1998" name="SwitchingRows_RestoresPreviousSiblingOrderAndKeepsOneBorder" fullname="SettingsMouseSelectionTests.SwitchingRows_RestoresPreviousSiblingOrderAndKeepsOneBorder" methodname="SwitchingRows_RestoresPreviousSiblingOrderAndKeepsOneBorder" classname="SettingsMouseSelectionTests" runstate="Runnable" seed="1535665201" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.025381" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1999" name="VerticalLayout_SelectionTabsAndCloseKeepRowOrderAndSpacing" fullname="SettingsMouseSelectionTests.VerticalLayout_SelectionTabsAndCloseKeepRowOrderAndSpacing" methodname="VerticalLayout_SelectionTabsAndCloseKeepRowOrderAndSpacing" classname="SettingsMouseSelectionTests" runstate="Runnable" seed="2094200792" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.030208" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="2005" name="SettingsRuntimePreviewTests" fullname="SettingsRuntimePreviewTests" classname="SettingsRuntimePreviewTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.191838" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="2010" name="AutoHintPreview_ImmediatelyUpdatesActualInGameChecklist" fullname="SettingsRuntimePreviewTests.AutoHintPreview_ImmediatelyUpdatesActualInGameChecklist" methodname="AutoHintPreview_ImmediatelyUpdatesActualInGameChecklist" classname="SettingsRuntimePreviewTests" runstate="Runnable" seed="2054634878" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.031383" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2008" name="Close_AppliesOnceAndReopeningUsesSavedPreview" fullname="SettingsRuntimePreviewTests.Close_AppliesOnceAndReopeningUsesSavedPreview" methodname="Close_AppliesOnceAndReopeningUsesSavedPreview" classname="SettingsRuntimePreviewTests" runstate="Runnable" seed="1942648331" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.025581" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2006" name="EveryAvailableOption_PreviewsRuntimeImmediatelyWithoutSaving" fullname="SettingsRuntimePreviewTests.EveryAvailableOption_PreviewsRuntimeImmediatelyWithoutSaving" methodname="EveryAvailableOption_PreviewsRuntimeImmediatelyWithoutSaving" classname="SettingsRuntimePreviewTests" runstate="Runnable" seed="2125362189" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.027078" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2009" name="OldBindings_CannotChangeRuntimeOrNewWorkingEdit" fullname="SettingsRuntimePreviewTests.OldBindings_CannotChangeRuntimeOrNewWorkingEdit" methodname="OldBindings_CannotChangeRuntimeOrNewWorkingEdit" classname="SettingsRuntimePreviewTests" runstate="Runnable" seed="1866170567" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.024312" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2011" name="OutlineEffectsOff_ClearsExistingWorldHighlightAndRejectsNewRequests" fullname="SettingsRuntimePreviewTests.OutlineEffectsOff_ClearsExistingWorldHighlightAndRejectsNewRequests" methodname="OutlineEffectsOff_ClearsExistingWorldHighlightAndRejectsNewRequests" classname="SettingsRuntimePreviewTests" runstate="Runnable" seed="1493154226" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.028427" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2012" name="OutlineEffectsOff_DisablesPickupSilhouetteWithoutDisablingTheImage" fullname="SettingsRuntimePreviewTests.OutlineEffectsOff_DisablesPickupSilhouetteWithoutDisablingTheImage" methodname="OutlineEffectsOff_DisablesPickupSilhouetteWithoutDisablingTheImage" classname="SettingsRuntimePreviewTests" runstate="Runnable" seed="1287270275" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.027459" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2007" name="ResetAndCancel_PreviewDefaultsAndRestoreAppliedValues" fullname="SettingsRuntimePreviewTests.ResetAndCancel_PreviewDefaultsAndRestoreAppliedValues" methodname="ResetAndCancel_PreviewDefaultsAndRestoreAppliedValues" classname="SettingsRuntimePreviewTests" runstate="Runnable" seed="822028754" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.025734" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="2013" name="SettingsTests" fullname="SettingsTests" classname="SettingsTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:07Z" duration="0.169043" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="2016" name="ApplyAndReload_RestoresAllSupportedCategories" fullname="SettingsTests.ApplyAndReload_RestoresAllSupportedCategories" methodname="ApplyAndReload_RestoresAllSupportedCategories" classname="SettingsTests" runstate="Runnable" seed="2018417773" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.002172" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2017" name="BeginEdit_UsesLastAppliedValues" fullname="SettingsTests.BeginEdit_UsesLastAppliedValues" methodname="BeginEdit_UsesLastAppliedValues" classname="SettingsTests" runstate="Runnable" seed="27194258" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.000802" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2015" name="Cancel_DiscardsEditsWithoutChangingSavedSettings" fullname="SettingsTests.Cancel_DiscardsEditsWithoutChangingSavedSettings" methodname="Cancel_DiscardsEditsWithoutChangingSavedSettings" classname="SettingsTests" runstate="Runnable" seed="853214438" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.000769" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="2027" name="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce" fullname="SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce" classname="SettingsTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:07Z" duration="0.135748" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="2021" name="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Confirm&quot;)" fullname="SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Confirm&quot;)" methodname="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce" classname="SettingsTests" runstate="Runnable" seed="111175137" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.024239" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="2022" name="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Escape&quot;)" fullname="SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Escape&quot;)" methodname="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce" classname="SettingsTests" runstate="Runnable" seed="1686948906" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.022310" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="2023" name="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Back&quot;)" fullname="SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Back&quot;)" methodname="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce" classname="SettingsTests" runstate="Runnable" seed="1610230855" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.022458" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="2024" name="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Close&quot;)" fullname="SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Close&quot;)" methodname="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce" classname="SettingsTests" runstate="Runnable" seed="486228776" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.021777" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="2025" name="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Hide&quot;)" fullname="SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Hide&quot;)" methodname="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce" classname="SettingsTests" runstate="Runnable" seed="1169619673" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:06Z" duration="0.022650" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="2026" name="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Disable&quot;)" fullname="SettingsTests.ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce(&quot;Disable&quot;)" methodname="ClosingSettingsPopup_AppliesAndSavesChangesExactlyOnce" classname="SettingsTests" runstate="Runnable" seed="975895131" result="Passed" start-time="2026-11-14 05:00:06Z" end-time="2026-11-14 05:00:07Z" duration="0.021195" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="2018" name="LegacySave_MissingFieldsKeepDefaults" fullname="SettingsTests.LegacySave_MissingFieldsKeepDefaults" methodname="LegacySave_MissingFieldsKeepDefaults" classname="SettingsTests" runstate="Runnable" seed="1659019604" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.001021" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2019" name="Load_ClampsOutOfRangeValuesAndInvalidEnums" fullname="SettingsTests.Load_ClampsOutOfRangeValuesAndInvalidEnums" methodname="Load_ClampsOutOfRangeValuesAndInvalidEnums" classname="SettingsTests" runstate="Runnable" seed="1394013753" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.000717" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2014" name="OutlineEffects_DefaultsOnForExistingSettingsAndPersistsOff" fullname="SettingsTests.OutlineEffects_DefaultsOnForExistingSettingsAndPersistsOff" methodname="OutlineEffects_DefaultsOnForExistingSettingsAndPersistsOff" classname="SettingsTests" runstate="Runnable" seed="1587775497" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.001290" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2028" name="ResetButton_RestoresDefaultsAndKeepsEditingInTheOpenTab" fullname="SettingsTests.ResetButton_RestoresDefaultsAndKeepsEditingInTheOpenTab" methodname="ResetButton_RestoresDefaultsAndKeepsEditingInTheOpenTab" classname="SettingsTests" runstate="Runnable" seed="2005117678" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.023735" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2020" name="ResetWorkingToDefaults_DoesNotOverwriteAppliedValuesUntilConfirmed" fullname="SettingsTests.ResetWorkingToDefaults_DoesNotOverwriteAppliedValuesUntilConfirmed" methodname="ResetWorkingToDefaults_DoesNotOverwriteAppliedValuesUntilConfirmed" classname="SettingsTests" runstate="Runnable" seed="15124264" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.000938" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="2036" name="SoundPlaybackSettingsTests" fullname="SoundPlaybackSettingsTests" classname="SoundPlaybackSettingsTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.008228" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="2046" name="ClipVariants_ResolveTheirOwnRangesAndKeepUnconfiguredVariantsFull" fullname="SoundPlaybackSettingsTests.ClipVariants_ResolveTheirOwnRangesAndKeepUnconfiguredVariantsFull" methodname="ClipVariants_ResolveTheirOwnRangesAndKeepUnconfiguredVariantsFull" classname="SoundPlaybackSettingsTests" runstate="Runnable" seed="960605843" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.003340" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2044" name="FadeEnvelope_UsesOriginalClipTimeAndMutesOutsideRange" fullname="SoundPlaybackSettingsTests.FadeEnvelope_UsesOriginalClipTimeAndMutesOutsideRange" methodname="FadeEnvelope_UsesOriginalClipTimeAndMutesOutsideRange" classname="SoundPlaybackSettingsTests" runstate="Runnable" seed="883550049" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.000500" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="2042" name="InvalidBounds_StayWithinClipAndRetainAtLeastOneSample" fullname="SoundPlaybackSettingsTests.InvalidBounds_StayWithinClipAndRetainAtLeastOneSample" classname="SoundPlaybackSettingsTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.001303" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="2039" name="InvalidBounds_StayWithinClipAndRetainAtLeastOneSample(-3.0f,9.0f,0,48000)" fullname="SoundPlaybackSettingsTests.InvalidBounds_StayWithinClipAndRetainAtLeastOneSample(-3.0f,9.0f,0,48000)" methodname="InvalidBounds_StayWithinClipAndRetainAtLeastOneSample" classname="SoundPlaybackSettingsTests" runstate="Runnable" seed="1086347381" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.000406" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="2040" name="InvalidBounds_StayWithinClipAndRetainAtLeastOneSample(9.0f,1.0f,47999,48000)" fullname="SoundPlaybackSettingsTests.InvalidBounds_StayWithinClipAndRetainAtLeastOneSample(9.0f,1.0f,47999,48000)" methodname="InvalidBounds_StayWithinClipAndRetainAtLeastOneSample" classname="SoundPlaybackSettingsTests" runstate="Runnable" seed="622171463" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.000146" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="2041" name="InvalidBounds_StayWithinClipAndRetainAtLeastOneSample(1.0f,0.5f,24000,24001)" fullname="SoundPlaybackSettingsTests.InvalidBounds_StayWithinClipAndRetainAtLeastOneSample(1.0f,0.5f,24000,24001)" methodname="InvalidBounds_StayWithinClipAndRetainAtLeastOneSample" classname="SoundPlaybackSettingsTests" runstate="Runnable" seed="415508320" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.000119" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="2045" name="LongFades_ClampToRangeAndMultiplyWhereTheyOverlap" fullname="SoundPlaybackSettingsTests.LongFades_ClampToRangeAndMultiplyWhereTheyOverlap" methodname="LongFades_ClampToRangeAndMultiplyWhereTheyOverlap" classname="SoundPlaybackSettingsTests" runstate="Runnable" seed="2065304058" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.000230" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2047" name="MissingClip_ResolvesSilentEmptySettings" fullname="SoundPlaybackSettingsTests.MissingClip_ResolvesSilentEmptySettings" methodname="MissingClip_ResolvesSilentEmptySettings" classname="SoundPlaybackSettingsTests" runstate="Runnable" seed="380467692" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.000243" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2043" name="NonFiniteAuthoredValues_UseSafeDefaults" fullname="SoundPlaybackSettingsTests.NonFiniteAuthoredValues_UseSafeDefaults" methodname="NonFiniteAuthoredValues_UseSafeDefaults" classname="SoundPlaybackSettingsTests" runstate="Runnable" seed="110892312" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.000246" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2037" name="UnconfiguredClip_PreservesFullRangeWithoutFades" fullname="SoundPlaybackSettingsTests.UnconfiguredClip_PreservesFullRangeWithoutFades" methodname="UnconfiguredClip_PreservesFullRangeWithoutFades" classname="SoundPlaybackSettingsTests" runstate="Runnable" seed="1891064413" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.000310" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="2038" name="ZeroEnd_UsesClipEndAndStereoFramesAreNotMultipliedByChannels" fullname="SoundPlaybackSettingsTests.ZeroEnd_UsesClipEndAndStereoFramesAreNotMultipliedByChannels" methodname="ZeroEnd_UsesClipEndAndStereoFramesAreNotMultipliedByChannels" classname="SoundPlaybackSettingsTests" runstate="Runnable" seed="610894673" result="Passed" start-time="2026-11-14 05:00:07Z" end-time="2026-11-14 05:00:07Z" duration="0.000256" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/leeso/AppData/LocalLow/새로고침F5/ToYourMemory\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -14,10 +14,11 @@ public sealed class UIPickupOutline : UnityEngine.UI.BaseMeshEffect, UnityEngine
     private readonly List<UIVertex> outlinedVertices = new List<UIVertex>();
     private Material renderingMaterial;
     private bool isHighlighted;
+    private static bool EffectsEnabled => GameServices.Settings == null || GameServices.Settings.Runtime.Game.OutlineEffects;
 
     public void SetHighlighted(bool highlighted)
     {
-        highlighted = highlighted && isActiveAndEnabled && outlineMaterial != null;
+        highlighted = highlighted && isActiveAndEnabled && EffectsEnabled && outlineMaterial != null;
         if (isHighlighted == highlighted)
         {
             return;
@@ -33,7 +34,7 @@ public sealed class UIPickupOutline : UnityEngine.UI.BaseMeshEffect, UnityEngine
 
     public Material GetModifiedMaterial(Material baseMaterial)
     {
-        if (!IsActive() || !isHighlighted || outlineMaterial == null || baseMaterial == null)
+        if (!IsActive() || !isHighlighted || !EffectsEnabled || outlineMaterial == null || baseMaterial == null)
         {
             return baseMaterial;
         }
@@ -54,7 +55,7 @@ public sealed class UIPickupOutline : UnityEngine.UI.BaseMeshEffect, UnityEngine
 
     public override void ModifyMesh(UnityEngine.UI.VertexHelper vertexHelper)
     {
-        if (!IsActive() || !isHighlighted || outlineMaterial == null || outlineWidth <= 0f)
+        if (!IsActive() || !isHighlighted || !EffectsEnabled || outlineMaterial == null || outlineWidth <= 0f)
         {
             return;
         }

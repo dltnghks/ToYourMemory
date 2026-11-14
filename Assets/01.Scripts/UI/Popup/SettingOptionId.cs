@@ -17,5 +17,6 @@ public enum SettingOptionId
     Subtitles,
     FontSize,
     SoundEffectVisualization,
-    ReduceFlashingEffects
+    ReduceFlashingEffects,
+    OutlineEffects
 }

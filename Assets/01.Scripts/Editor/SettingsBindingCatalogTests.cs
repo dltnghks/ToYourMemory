@@ -11,6 +11,41 @@ public sealed class SettingsBindingCatalogTests
     private const string PopupPrefabPath = "Assets/04.Prefabs/UI/Popup/UISetting/UISetting.prefab";
 
     [Test]
+    public void GamePage_HasThreeActiveRowsInRequestedOrder()
+    {
+        GameObject popup = PrefabUtility.LoadPrefabContents(PopupPrefabPath);
+        try
+        {
+            SettingPageView page = popup.GetComponentsInChildren<SettingPageView>(true).Single(view => view.name == "GamePage");
+            Transform[] rows = Enumerable.Range(0, page.transform.childCount).Select(index => page.transform.GetChild(index))
+                .Where(child => child.gameObject.activeSelf).ToArray();
+            Assert.That(rows.Length, Is.EqualTo(3));
+            Assert.That(rows[0].GetComponent<SettingToggleOption>().OptionId, Is.EqualTo(SettingOptionId.OutlineEffects));
+            Assert.That(rows[1].GetComponent<SettingToggleOption>().OptionId, Is.EqualTo(SettingOptionId.AutoHint));
+            Assert.That(rows[2].GetComponent<SettingChoiceOption>().OptionId, Is.EqualTo(SettingOptionId.DialogueSpeed));
+            CollectionAssert.AreEqual(new[] { "아웃라인 효과", "할 일 목록", "대사 속도" }, rows.Select(row =>
+                row.GetComponentsInChildren<TMPro.TMP_Text>(true).Single(text => text.name == "ElementTitle").text).ToArray());
+            Assert.That(rows.Take(2).All(row => PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(row.gameObject)
+                .EndsWith("/Elements/SettingToggleElement.prefab")), Is.True);
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)page.transform);
+            float gap = ((RectTransform)rows[0]).anchoredPosition.y - ((RectTransform)rows[1]).anchoredPosition.y;
+            Assert.That(gap, Is.GreaterThan(0f));
+            Assert.That(((RectTransform)rows[1]).anchoredPosition.y - ((RectTransform)rows[2]).anchoredPosition.y,
+                Is.EqualTo(gap).Within(0.01f));
+            SettingsData current = SettingsData.CreateDefault();
+            SettingsData working = current.Clone();
+            SettingsPopupBindings.Bind(popup.GetComponent<UISettingPopup>(), working);
+            SettingToggleOption outline = rows[0].GetComponent<SettingToggleOption>();
+            Assert.That(outline.Definition.IsAvailable && outline.Value, Is.True);
+            outline.SetValue(false);
+            Assert.That(working.Game.OutlineEffects, Is.False);
+            Assert.That(current.Game.OutlineEffects, Is.True);
+            Assert.That(working.Game.AutoHint, Is.True);
+        }
+        finally { PrefabUtility.UnloadPrefabContents(popup); }
+    }
+
+    [Test]
     public void UISettingPopup_AllRowsReferenceMatchingDefinitions()
     {
         GameObject popup = PrefabUtility.LoadPrefabContents(PopupPrefabPath);

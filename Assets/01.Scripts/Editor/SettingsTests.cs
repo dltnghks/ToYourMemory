@@ -39,6 +39,25 @@ public sealed class SettingsTests
     }
 
     [Test]
+    public void OutlineEffects_DefaultsOnForExistingSettingsAndPersistsOff()
+    {
+        SettingsData legacy = SettingsData.CreateDefault();
+        JsonUtility.FromJsonOverwrite("{\"game\":{\"autoHint\":false}}", legacy);
+        Assert.That(legacy.Game.OutlineEffects, Is.True);
+        Assert.That(legacy.Game.AutoHint, Is.False);
+        manager.BeginEdit().Game.OutlineEffects = false;
+        manager.Apply();
+        manager.Reload();
+        Assert.That(manager.Current.Game.OutlineEffects, Is.False);
+        Assert.That(manager.Working.Game.OutlineEffects, Is.False);
+        manager.ResetWorkingToDefaults();
+        Assert.That(manager.Runtime.Game.OutlineEffects, Is.True);
+        Assert.That(manager.Current.Game.OutlineEffects, Is.False);
+        manager.Cancel();
+        Assert.That(manager.Runtime.Game.OutlineEffects, Is.False);
+    }
+
+    [Test]
     public void Cancel_DiscardsEditsWithoutChangingSavedSettings()
     {
         manager.BeginEdit().Audio.MasterVolume = 0.25f;

@@ -7,6 +7,7 @@ public sealed class GameSettingsData
     [SerializeField] private string language = "ko";
     [SerializeField] private bool autoSave = true;
     [SerializeField] private bool autoHint = true;
+    [SerializeField] private bool outlineEffects = true;
     [SerializeField] private bool showProgressPath = true;
     [SerializeField] private DialogueSpeed dialogueSpeed = DialogueSpeed.Normal;
 
@@ -26,6 +27,12 @@ public sealed class GameSettingsData
     {
         get => autoHint;
         set => autoHint = value;
+    }
+
+    public bool OutlineEffects
+    {
+        get => outlineEffects;
+        set => outlineEffects = value;
     }
 
     public bool ShowProgressPath
