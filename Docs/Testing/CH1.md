@@ -1,5 +1,11 @@
 # CH1 자동 테스트
 
+## 인벤토리 슬롯 호버 소리만 유지 — 2026-11-14
+
+InventoryPopup의 28개 InventorySlotView와 생성 템플릿에 전용 InventorySlot 모션 프리셋을 연결하고 Hover Scale=1로 설정했다. 슬롯 호버의 스프라이트·텍스처·색은 기본 상태와 같으며 전면 이동도 꺼져 있다. 공용 ButtonDefault는 해시가 같고 클릭 누름·펀치 설정은 유지했다. 런타임 코드는 변경하지 않았다.
+
+저장 쓰기를 끈 격리 Play에서 실제 인벤토리 팝업과 아이템으로 합성 pointer enter/exit를 전달했다. 호버 전후 슬롯 크기·배경 스프라이트·색·형제 순서가 같았고, UiSelect 정의에 속한 실제 AudioClip의 AudioSource.isPlaying을 확인했다. 클릭 후 선택 테두리도 활성화됐다. 검증용 Play 종료 후 원래 TestScene·dirty=false와 백그라운드 설정을 복원했다. 신규 자동 테스트·빌드·물리 마우스 및 청감 평가는 수행하지 않았다. 변경 전 사본·적용 검사·Play 진단은 `Artifacts/Diagnostics/inventory-hover-audio-2026-11-14`에 보관한다.
+
 ## 진행도 맵 해금 이동·잠긴 맵 말풍선 — 2026-11-14
 
 기존 완료 맵만 선택하던 규칙을 사용자 요청에 따라 해금 여부로 변경했다. 이동 요청·확정은 기존 CanTravelToChapter의 해금·현재 위치·전환 상태·씬 등록 검사를 유지한다. 잠긴 맵과 현재 위치도 카드/이름표 버튼·이름표 호버를 제공하며 잠긴 맵 클릭은 확인창 없이 지도 오른쪽 위에 `로로 / 아직 이곳엔 갈 수 없어...` 말풍선만 표시한다. 기존 주황색·흰색 SpeechBubble_01과 OkDanDan 폰트를 재사용한 비입력 UI다. 실제 DialogueManager는 사용하지 않는다. 메시지는 unscaled 3초 후 숨기고 반복 클릭 시 시간을 재시작하며, 지도 닫기·재열기·비활성화·해금 맵 클릭에서도 정리한다.

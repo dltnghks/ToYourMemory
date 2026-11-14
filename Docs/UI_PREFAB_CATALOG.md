@@ -46,6 +46,8 @@ InteractionMessageView message = GameServices.UI.CreateOverlay<InteractionMessag
 - 버튼, 이미지, 하위 슬롯, 생성된 인스턴스를 전역 카탈로그에 등록하지 않습니다.
 - Presenter Host 내부의 Presenter 프리팹 참조와 팝업 내부의 하위 프리팹 참조는 기존 연결을 사용합니다.
 
+인벤토리 아이템 슬롯은 호버 시 크기·이미지·색·형제 순서를 바꾸지 않고 `UIButtonSound`의 UiSelect만 재생합니다. `InventoryPopup`의 28개 슬롯과 추가 슬롯 생성용 템플릿에 전용 `InventorySlot` 모션 프리셋(Hover Scale=1)을 연결했습니다. 공용 ButtonDefault와 닫기·사용하기 버튼은 유지하며, 클릭의 누름·선택 테두리·아이템 사용 동작도 유지합니다.
+
 진행도 맵은 `travelConfirmationPrefab`으로 `ChapterTravelConfirmationPopup`을 직접 참조합니다. 완료 여부와 관계없이 해금되어 이동 가능한 챕터의 카드/인덱스를 누르면 이동할 챕터 이름과 취소·이동하기 버튼을 표시합니다. 확인 버튼만 기존 `SceneFlowManager.TryTravelToChapter`를 호출하며, 확인 시점에도 현재 챕터·해금·전환·씬 등록 조건을 다시 검사합니다. 취소·닫기·Escape는 지도를 유지하고, 지도가 숨겨지면 대기 중인 확인 요청도 취소합니다. 확인창이 열린 동안 지도 입력을 차단하며 같은 Escape가 지도까지 닫히지 않도록 입력 프레임을 구분합니다. 기존 종료 확인창의 그림·레이아웃을 재사용한 별도 프리팹이며 종료 처리 컴포넌트는 포함하지 않습니다.
 
 이동 질문은 `[다락방]으로 이동하시겠습니까?`처럼 선택한 챕터 이름을 대괄호로 묶어 제목 한 문장으로 표시합니다. 이름 끝의 받침에 따라 `으로/로`를 선택합니다. 기존 별도 목적지 설명과 종료용 고정 강조 이미지는 숨겨 두며, 질문의 글자 크기와 500 UI 단위 폭은 유지합니다.
