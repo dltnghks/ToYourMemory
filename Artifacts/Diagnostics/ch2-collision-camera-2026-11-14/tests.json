@@ -1,0 +1,160 @@
+[
+  {
+    "fixture": "ChapterTwoCollisionTests",
+    "test": "Props_UseTheirVisualMeshesAndExplicitCameraPolicies",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "ChapterTwoCollisionTests",
+    "test": "StructureAndDoors_BlockCameraWithoutFading_AndKeepStairRamps",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "ChapterTwoCollisionTests",
+    "test": "MeshProp_RemainsAPhysicalObstacleWhileExcludedFromCameraAndFade",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "FadeSetting_FiltersBothCameraCastAndCameraVolume",
+    "args": [
+      true,
+      true,
+      false
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "FadeSetting_FiltersBothCameraCastAndCameraVolume",
+    "args": [
+      false,
+      true,
+      true
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "FadeSetting_FiltersBothCameraCastAndCameraVolume",
+    "args": [
+      true,
+      false,
+      true
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "FadeSetting_FiltersBothCameraCastAndCameraVolume",
+    "args": [
+      false,
+      false,
+      true
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "SolidWallBehindAFadedObject_StillBlocksTheCamera",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "ExplicitCollisionSetting_IsIndependentOfFade",
+    "args": [
+      true,
+      true
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "ExplicitCollisionSetting_IsIndependentOfFade",
+    "args": [
+      false,
+      true
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "ExplicitCollisionSetting_IsIndependentOfFade",
+    "args": [
+      true,
+      false
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "ExplicitCollisionSetting_IsIndependentOfFade",
+    "args": [
+      false,
+      false
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "DisabledCollisionOverride_DoesNotAllowCameraPassThrough",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "LocalSolidExclusion_OverridesAFadedParentGroup",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "ShoulderOffset_UsesTheSameFadeFilter",
+    "args": [
+      true
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "ShoulderOffset_UsesTheSameFadeFilter",
+    "args": [
+      false
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "OrbitPose_DisablesTheUnfilteredBuiltInCollisionSolver",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "fixture": "CameraCollisionTests",
+    "test": "InteractionTrigger_StillDoesNotBlockTheCamera",
+    "args": null,
+    "passed": true,
+    "error": ""
+  }
+]
