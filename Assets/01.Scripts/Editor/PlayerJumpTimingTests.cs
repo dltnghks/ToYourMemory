@@ -129,6 +129,52 @@ public sealed class PlayerJumpTimingTests
     }
 
     [Test]
+    public void GrabbingWithoutAxisConstraint_BlocksJumpButKeepsHorizontalControl()
+    {
+        player.ApplyGrabMovementConstraint(0.5f, Vector3.zero, 0f);
+        input.MoveInput(Vector2.up);
+        TapJump();
+        Invoke("UpdateJumpAssistance", 0.02f);
+        Invoke("TryStartJump", false);
+        Assert.That(player.Motor.VerticalVelocity, Is.LessThanOrEqualTo(0f));
+        Assert.That(player.IsJumping, Is.False);
+        Assert.That(player.IsMovementBlocked, Is.False);
+        Assert.That(player.SpeedMultiplier, Is.EqualTo(0.5f));
+        Assert.That(input.move, Is.EqualTo(Vector2.up));
+    }
+
+    [Test]
+    public void Grabbing_DiscardsJumpBufferedBeforeGrabStarts()
+    {
+        TapJump();
+        Invoke("UpdateJumpAssistance", 0.02f);
+        player.ApplyGrabMovementConstraint(0.5f, Vector3.zero, 0f);
+        player.ClearGrabMovementConstraint();
+        Invoke("UpdateJumpAssistance", 0.02f);
+        Invoke("TryStartJump", false);
+        Assert.That(player.Motor.VerticalVelocity, Is.LessThanOrEqualTo(0f));
+        Assert.That(player.IsJumping, Is.False);
+    }
+
+    [Test]
+    public void ReleasingGrab_DiscardsHeldJumpAndAllowsANewPress()
+    {
+        player.ApplyGrabMovementConstraint(0.5f, Vector3.zero, 0f);
+        input.JumpInput(true);
+        player.ClearGrabMovementConstraint();
+        Invoke("UpdateJumpAssistance", 0.02f);
+        Invoke("TryStartJump", false);
+        Assert.That(player.Motor.VerticalVelocity, Is.LessThanOrEqualTo(0f));
+        input.JumpInput(false);
+        TapJump();
+        Invoke("UpdateJumpAssistance", 0.02f);
+        Invoke("TryStartJump", false);
+        Assert.That(player.Motor.VerticalVelocity, Is.GreaterThan(0f));
+        Assert.That(player.IsJumping, Is.True);
+        Assert.That(player.SpeedMultiplier, Is.EqualTo(1f));
+    }
+
+    [Test]
     public void MovementAndJump_AwaitFixedUpdate()
     {
         input.MoveInput(Vector2.up);

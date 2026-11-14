@@ -39,6 +39,7 @@ namespace StarterAssets
         public PlayerMoveState CurrentMoveState => stateController != null ? stateController.CurrentState : PlayerMoveState.Idle;
 
         private bool hasMoveAxisConstraint;
+        private bool hasGrabMovementConstraint;
         private Vector3 moveAxisConstraint;
         private float moveAxisInputThreshold;
         private ThirdPersonCameraController thirdPersonCameraController;
@@ -125,7 +126,7 @@ namespace StarterAssets
         private void Update()
         {
             // Pausing can stop physics ticks while input callbacks still arrive.
-            if (Time.timeScale <= 0f || IsMovementInputBlocked())
+            if (Time.timeScale <= 0f || IsMovementInputBlocked() || hasGrabMovementConstraint)
             {
                 _input.ClearJumpInput();
                 _jumpBufferDelta = 0f;
@@ -342,6 +343,9 @@ namespace StarterAssets
 
         public void ApplyGrabMovementConstraint(float speedMultiplier, Vector3 axis, float inputThreshold)
         {
+            hasGrabMovementConstraint = true;
+            _jumpBufferDelta = 0f;
+            _input?.ClearJumpInput();
             SpeedMultiplier = Mathf.Max(0.0f, speedMultiplier);
             LockMoveRotation = true;
             SetMoveAxisConstraint(axis, inputThreshold);
@@ -349,6 +353,12 @@ namespace StarterAssets
 
         public void ClearGrabMovementConstraint()
         {
+            if (hasGrabMovementConstraint)
+            {
+                _jumpBufferDelta = 0f;
+                _input?.ClearJumpInput();
+            }
+            hasGrabMovementConstraint = false;
             SpeedMultiplier = 1.0f;
             LockMoveRotation = false;
             ClearMoveAxisConstraint();
@@ -414,7 +424,7 @@ namespace StarterAssets
         private void UpdateJumpAssistance(float deltaTime)
         {
             bool jumpPressed = _input != null && _input.ConsumeJumpPress();
-            if (IsMovementInputBlocked())
+            if (IsMovementInputBlocked() || hasGrabMovementConstraint)
             {
                 _jumpBufferDelta = 0f;
             }
@@ -439,6 +449,11 @@ namespace StarterAssets
 
         private void TryStartJump(bool movementInputBlocked)
         {
+            if (hasGrabMovementConstraint)
+            {
+                _jumpBufferDelta = 0f;
+                return;
+            }
             if (movementInputBlocked || _jumpBufferDelta <= 0.0f || _coyoteTimeDelta <= 0.0f || _jumpTimeoutDelta > 0.0f)
             {
                 return;

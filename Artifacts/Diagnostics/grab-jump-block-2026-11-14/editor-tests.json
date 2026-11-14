@@ -1,0 +1,76 @@
+{
+  "status": "completed",
+  "duration": 0.32,
+  "summary": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "PlayerJumpTimingTests.BufferedJumpBeforeLanding_StartsWhenGrounded",
+      "Status": "Passed",
+      "Duration": 0.0717212,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PlayerJumpTimingTests.CooldownAndBlockedInput_RejectRepeatUntilAllowed",
+      "Status": "Passed",
+      "Duration": 0.040136,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PlayerJumpTimingTests.CoyoteTime_AllowsJumpShortlyAfterLeavingSupport",
+      "Status": "Passed",
+      "Duration": 0.0016996,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PlayerJumpTimingTests.CoyoteTime_ExpiresBeforeLateJump",
+      "Status": "Passed",
+      "Duration": 0.0012277,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PlayerJumpTimingTests.Grabbing_DiscardsJumpBufferedBeforeGrabStarts",
+      "Status": "Passed",
+      "Duration": 0.001358,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PlayerJumpTimingTests.GrabbingWithoutAxisConstraint_BlocksJumpButKeepsHorizontalControl",
+      "Status": "Passed",
+      "Duration": 0.0020593,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PlayerJumpTimingTests.JumpBufferExpiresBeforeLateLanding",
+      "Status": "Passed",
+      "Duration": 0.0009192,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PlayerJumpTimingTests.MovementAndJump_AwaitFixedUpdate",
+      "Status": "Passed",
+      "Duration": 0.0061355,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PlayerJumpTimingTests.ReleasingGrab_DiscardsHeldJumpAndAllowsANewPress",
+      "Status": "Passed",
+      "Duration": 0.0013637,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}
