@@ -539,3 +539,23 @@ Unity 6000.4.2f1 컴파일 오류 없음. Settings 필터 Edit Mode 67/67 통과
 원격은 fetch 후 origin/ESY/Test5의 마지막 커밋 3a4fdac7만 비교했다. UISetting의 TabSlots spacing=3과 선택 탭 x=1.5를 반영했다. 직렬화된 탭 위치를 직접 복사해도 ExecuteAlways 레이아웃이 덮어쓰므로 간격의 프리팹 override로 반영한다. 기본 selectedOffsetX=-18은 앞/뒤 레이어의 좌표차 때문에 이미 x=1.5를 만들며 추가 X 보정은 불필요하다. 초기 진단에서 -18.5를 중복 적용해 x=1이 됐던 결과를 보존했고, 최종은 -18로 복원했다. Game 선택 시 최종 Y는 -180/-245/-308/-371/-434이며 원격의 기본 위치에 아래 탭 2 단위 하강이 합쳐진 값이다. 해당 커밋의 언어 활성화 등 위치 이외 변경과 다른 UI 파일은 이번 작업으로 추가 적용하지 않았다.
 
 Unity 6000.4.2f1 컴파일 오류 없음. PopupTabLayoutTests 7/7 및 SettingsBindingCatalogTests 5/5 통과. 공통 탭을 쓰는 설정·앨범·인벤토리·타이틀 변형의 선택/호버/슬롯 간격과 두 배율에서 0→2→4→1→0 선택·반복 갱신의 비누적 위치를 검사했다. 임시 씬의 실제 UISetting 프리팹을 1920×1080으로 렌더하고 실제 버튼 콜백으로 Game→Audio→Game을 전환해 화면을 검수했다. Audio 선택 시 위쪽 Control=-243으로 복원되고 아래 Graphics=-371, Accessibility=-434가 유지되며 Game 복귀 후 모든 탭 위치가 첫 캡처와 같았다. 진단 서비스·임시 오브젝트를 정리하고 원래 Chap_01의 미저장 변경 없음 상태로 복원했다. 실제 Play Mode·물리 마우스·Player 빌드는 수행하지 않았다. 원본 테스트 결과·좌표·화면·진단 소스는 Artifacts/Diagnostics/popup-tab-offset-2026-11-14/에 보관한다.
+
+## 커서 출력 크기 67×67 — 2026-11-14
+
+사용자 요청에 따라 CursorManager에 Cursor Size(Vector2Int, 기본 67×67)를 추가하고 Core.prefab Cursor 컴포넌트에도 명시했다. 두 원본을 시작 시 readable RGBA32/no-mipmap 출력 텍스처로 GPU 변환해 캐시하며 기본/상호작용/클릭 전환에서는 복사본을 재사용한다. 원본이나 크기가 바뀌면 교체하고 Hotspot은 실제 사용 중인 원본의 가로/세로 비율로 보정·클램프한다. 크기는 투명 여백 포함 전체 텍스처 기준이다. 기존 Auto 모드·선택 상태·도구 사용 숨김·카메라 회전 로직은 유지한다. 비활성 컴포넌트에 늦게 도착한 상호작용 알림은 상태만 갱신하고 커서/텍스처를 재생성하지 않는다. 비활성화·파괴 시 소유한 복사본만 해제한다. 색 공간에 맞춘 GL.sRGBWrite를 명시하고 이전 GPU 상태를 복원한다.
+
+Unity 6000.4.2f1 컴파일 오류 없음. CursorManagerSizeTests Edit Mode 12/12 통과: 기본 67×67, 양 상태 RGBA32·알파, 캐시 재사용, 동일 원본/Hotspot만 갱신, 크기·Inspector 변경, 소스별 Hotspot, 잘못된 크기 클램프, null 대체, 비활성 알림/재활성, unreadable 소스 GPU 변환, RenderTexture.active 복원, Linear 중간 RGB와 두 sRGB write 초기 상태를 검사했다. 독립 정적 검수에서 발견한 disabled 알림의 캐시 재생성 경계를 수정한 뒤 재검토했다.
+
+임시 씬에서 실제 Core Cursor 프리팹 자식을 생성해 두 실제 PNG(256×256)로 출력한 결과가 각각 67×67, RGBA32/readable/mipmapCount=1임을 확인했다. 두 PNG 결과를 시각 검수했고 상태 전환 시 같은 캐시를 사용하는 것도 확인했다. 최초 Edit Mode 진단은 수동으로 호출한 OnEnable과 달리 DestroyImmediate가 비실행 컴포넌트의 정리 콜백을 실행하지 않아 복사본 2개가 남았다. 그 원본 결과를 보존하고 진단 종료에서 OnDisable을 명시 호출하도록 고친 뒤 잔여 2개를 정리했다. 최종 같은 진단은 copiesBefore=0, copiesAfter=0이고 원래 Chap_01의 미저장 변경 없음 상태와 커서 가시성·잠금 상태를 복원했다. 이는 Editor 직접 호출과 실행용 텍스처 검수이며 실제 Play Mode·OS 커서의 물리적 표시 크기·클릭 손맛·Player 빌드 검증은 수행하지 않았다.
+
+커서 원본 PNG 2장과 meta 2개, DevelopBoot.unity의 SHA-256이 전후 동일하다. Core를 네이티브 Prefab API로 저장할 때 섞인 SceneFlow 자동 직렬화 변경은 사전 diff와 대조해 해당 블록만 복원했고, 최종 Core diff는 cursorSize 한 줄이다. 결과·초기 진단·생성 이미지·진단 소스는 Artifacts/Diagnostics/cursor-size-67-2026-11-14/에 보관한다.
+
+## 커서 축소 경계 안티앨리어싱 — 2026-11-14
+
+사용자가 67×67 커서의 테두리가 계단처럼 울퉁불퉁하다고 확인했다. 기존 Graphics.Blit의 단일 Bilinear 축소를 원본 크기 GPU 읽기와 CPU 면적 가중 리샘플링으로 교체했다. 각 출력 픽셀이 덮는 원본 면적을 빠짐없이 평균하고 알파를 가중한 RGB를 복원해 가는 선 누락과 투명 검정 혼입을 줄인다. 확대 방향은 최소 1픽셀 footprint와 경계 정규화로 처리한다. 전체 67×67 크기·투명 여백·Hotspot 비례·캐시·기존 Auto 모드는 유지한다. source/mode/플랫폼 자산은 바꾸지 않았다.
+
+원인 분리용 8×8 투명 바탕의 흰색 1픽셀 세로선을 2×2로 축소했을 때, 이전 단일 Blit 결과는 왼쪽 alpha=0으로 선을 놓쳤고 새 변환은 alpha=0.2509804/RGB=(1,1,1), 오른쪽 alpha=0으로 면적을 보존했다. 실제 기본 커서의 중간 알파 픽셀은 85→193, 알파 면적 비율은 0.168905→0.168961(원본 0.168960)로 확인했다. 상호작용 커서도 중간 알파가 1879→1987로 바뀌었고 면적 비율은 유지됐다. 두 67×67 결과 이미지를 이전 결과와 시각 비교했다.
+
+Unity 6000.4.2f1 컴파일 오류 없음. CursorManagerSizeTests Edit Mode 14/14 통과. 앞선 12개에 가는 선 면적/흰색 보존, 비정수 배율 대각선의 부분 알파 검사를 추가했다. 독립 정적 검수에서 샘플 범위·가중치·경계 정규화와 임시 readback/RenderTexture 정리를 확인했다. 실제 Core Cursor 사본의 기본/상호작용 출력과 캐시 전환, RGBA32/readable/no-mipmap 상태를 재확인했고 임시 복사본은 0→0, 원래 Chap_01은 미저장 변경 없음 상태로 복원했다. PNG/meta 및 DevelopBoot SHA-256은 보존됐다. 실제 OS 커서 화면은 컴퓨터 사용 도구의 CryptUnprotectData 오류로 확인하지 못했으며 Play Mode/물리 마우스/Player 빌드 검증은 하지 않았다.
+
+앞서 동적 텍스처의 alphaIsTransparency=false를 품질 원인으로 언급한 설명은 정정했다. Unity Texture2D.alphaIsTransparency API는 Editor에서 임포트 여부를 나타내며 동적 텍스처에 값을 바꿔도 효과가 없다고 명시한다. 그 플래그를 런타임에 사용하지 않고 실제 픽셀의 알파 보간으로 수정했다. 문서: https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/texture2d/alphaistransparency . 원본 테스트 결과·재현 소스·이전/수정 이미지·면적 비교와 원본 보존 검사는 Artifacts/Diagnostics/cursor-aliasing-2026-11-14/에 보관한다.

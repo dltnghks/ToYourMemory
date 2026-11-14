@@ -1,0 +1,53 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "return new[]{\"default-before.png\",\"default-after.png\",\"interaction-before.png\",\"interaction-after.png\"}.Select(p=>{var t=new UnityEngine.Texture2D(2,2,UnityEngine.TextureFormat.RGBA32,false);try{UnityEngine.ImageConversion.LoadImage(t,System.IO.File.ReadAllBytes(\"Artifacts/Diagnostics/cursor-aliasing-2026-11-14/\"+p),false);var pixels=t.GetPixels32();int soft=pixels.Count(x=>x.a>0&&x.a<255);double coverage=pixels.Sum(x=>(double)x.a/255)/pixels.Length;return new{p,t.width,t.height,soft,coverage};}finally{UnityEngine.Object.DestroyImmediate(t);}}).ToArray();"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": [
+        {
+          "p": "default-before.png",
+          "width": 67,
+          "height": 67,
+          "soft": 85,
+          "coverage": 0.16890525423802843
+        },
+        {
+          "p": "default-after.png",
+          "width": 67,
+          "height": 67,
+          "soft": 193,
+          "coverage": 0.16896116432761574
+        },
+        {
+          "p": "interaction-before.png",
+          "width": 67,
+          "height": 67,
+          "soft": 1879,
+          "coverage": 0.3143693298214801
+        },
+        {
+          "p": "interaction-after.png",
+          "width": 67,
+          "height": 67,
+          "soft": 1987,
+          "coverage": 0.3143719506069296
+        }
+      ]
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

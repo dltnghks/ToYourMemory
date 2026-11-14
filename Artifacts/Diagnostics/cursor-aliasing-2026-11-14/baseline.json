@@ -1,0 +1,77 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "var result=new System.Collections.Generic.List<object>();\nforeach(var p in new[]{\"Assets/06.UI/Cursor/GUI_UI_Cursor_01_Default.png\",\"Artifacts/Diagnostics/cursor-size-67-2026-11-14/default-67.png\",\"Assets/06.UI/Cursor/GUI_UI_Cursor_01_Interact.png\",\"Artifacts/Diagnostics/cursor-size-67-2026-11-14/interaction-67.png\"}){var t=new UnityEngine.Texture2D(2,2,UnityEngine.TextureFormat.RGBA32,false);try{UnityEngine.ImageConversion.LoadImage(t,System.IO.File.ReadAllBytes(p),false);var pixels=t.GetPixels32();int minX=t.width,minY=t.height,maxX=-1,maxY=-1,soft=0,solid=0;double sum=0;for(int y=0;y<t.height;y++)for(int x=0;x<t.width;x++){int a=pixels[y*t.width+x].a;sum+=a/255.0;if(a>8){minX=System.Math.Min(minX,x);maxX=System.Math.Max(maxX,x);minY=System.Math.Min(minY,y);maxY=System.Math.Max(maxY,y);}if(a>0&&a<255)soft++;if(a==255)solid++;}result.Add(new{p,t.width,t.height,minX,minY,maxX,maxY,soft,solid,alphaCoverage=sum/(t.width*t.height)});}finally{UnityEngine.Object.DestroyImmediate(t);}}\nreturn new{quality=UnityEngine.QualitySettings.names[UnityEngine.QualitySettings.GetQualityLevel()],globalMipLimit=UnityEngine.QualitySettings.globalTextureMipmapLimit,textures=result};"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "quality": "PC",
+        "globalMipLimit": 0,
+        "textures": [
+          {
+            "p": "Assets/06.UI/Cursor/GUI_UI_Cursor_01_Default.png",
+            "width": 256,
+            "height": 256,
+            "minX": 49,
+            "minY": 41,
+            "maxX": 214,
+            "maxY": 197,
+            "soft": 676,
+            "solid": 10737,
+            "alphaCoverage": 0.16896033193550858
+          },
+          {
+            "p": "Artifacts/Diagnostics/cursor-size-67-2026-11-14/default-67.png",
+            "width": 67,
+            "height": 67,
+            "minX": 13,
+            "minY": 11,
+            "maxX": 55,
+            "maxY": 51,
+            "soft": 85,
+            "solid": 715,
+            "alphaCoverage": 0.16890525423802843
+          },
+          {
+            "p": "Assets/06.UI/Cursor/GUI_UI_Cursor_01_Interact.png",
+            "width": 256,
+            "height": 256,
+            "minX": 0,
+            "minY": 32,
+            "maxX": 233,
+            "maxY": 248,
+            "soft": 27123,
+            "solid": 9542,
+            "alphaCoverage": 0.31436336741728227
+          },
+          {
+            "p": "Artifacts/Diagnostics/cursor-size-67-2026-11-14/interaction-67.png",
+            "width": 67,
+            "height": 67,
+            "minX": 0,
+            "minY": 9,
+            "maxX": 60,
+            "maxY": 64,
+            "soft": 1879,
+            "solid": 633,
+            "alphaCoverage": 0.3143693298214801
+          }
+        ]
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

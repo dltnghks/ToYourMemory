@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "UnityEngine.Texture2D source = new UnityEngine.Texture2D(8, 8, UnityEngine.TextureFormat.RGBA32, false);\nUnityEngine.Color32[] pixels = new UnityEngine.Color32[64];\nfor (int y = 0; y < 8; y++) { pixels[y * 8] = new UnityEngine.Color32(255, 255, 255, 255); }\nsource.SetPixels32(pixels);\nsource.Apply(false, false);\nUnityEngine.RenderTexture previous = UnityEngine.RenderTexture.active;\nbool previousSrgb = UnityEngine.GL.sRGBWrite;\nUnityEngine.RenderTexture temporary = UnityEngine.RenderTexture.GetTemporary(2, 2, 0, UnityEngine.RenderTextureFormat.ARGB32);\nUnityEngine.Texture2D legacy = new UnityEngine.Texture2D(2, 2, UnityEngine.TextureFormat.RGBA32, false);\nUnityEngine.Texture2D current = null;\ntry\n{\n    UnityEngine.GL.sRGBWrite = temporary.sRGB;\n    UnityEngine.Graphics.Blit(source, temporary);\n    UnityEngine.RenderTexture.active = temporary;\n    legacy.ReadPixels(new UnityEngine.Rect(0f, 0f, 2f, 2f), 0, 0, false);\n    legacy.Apply(false, false);\n    current = (UnityEngine.Texture2D)typeof(CursorManager).GetMethod(\"ResizeCursor\", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)\n        .Invoke(null, new object[] { source, new UnityEngine.Vector2Int(2, 2) });\n    return new\n    {\n        sourcePattern = \"Opaque white column x=0 on transparent black, 8x8 to 2x2\",\n        oldLeftAlpha = legacy.GetPixel(0, 0).a,\n        newLeftAlpha = current.GetPixel(0, 0).a,\n        newRightAlpha = current.GetPixel(1, 0).a,\n        newEdgeColor = current.GetPixel(0, 0).ToString()\n    };\n}\nfinally\n{\n    UnityEngine.RenderTexture.active = previous;\n    UnityEngine.GL.sRGBWrite = previousSrgb;\n    UnityEngine.RenderTexture.ReleaseTemporary(temporary);\n    UnityEngine.Object.DestroyImmediate(source);\n    UnityEngine.Object.DestroyImmediate(legacy);\n    if (current != null) { UnityEngine.Object.DestroyImmediate(current); }\n}\n"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "sourcePattern": "Opaque white column x=0 on transparent black, 8x8 to 2x2",
+        "oldLeftAlpha": 0,
+        "newLeftAlpha": 0.2509804,
+        "newRightAlpha": 0,
+        "newEdgeColor": "RGBA(1.000, 1.000, 1.000, 0.251)"
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

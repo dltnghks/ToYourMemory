@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "const string path=\"Assets/04.Prefabs/Core.prefab\";var root=UnityEditor.PrefabUtility.LoadPrefabContents(path);try{var cursor=root.GetComponentInChildren<CursorManager>(true);var so=new UnityEditor.SerializedObject(cursor);var size=so.FindProperty(\"cursorSize\");if(size==null)throw new System.Exception(\"CursorSize not yet compiled\");size.vector2IntValue=new UnityEngine.Vector2Int(67,67);so.ApplyModifiedPropertiesWithoutUndo();UnityEditor.PrefabUtility.SaveAsPrefabAsset(root,path);return new{size=cursor.CursorSize.ToString(),mode=so.FindProperty(\"cursorMode\").enumDisplayNames[so.FindProperty(\"cursorMode\").enumValueIndex]};}finally{UnityEditor.PrefabUtility.UnloadPrefabContents(root);}"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "size": "(67, 67)",
+        "mode": "Auto"
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

@@ -1,0 +1,54 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;\nCursorManager previousCursor = typeof(GameServices).GetField(\"cursor\", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null) as CursorManager;\nbool previousVisible = UnityEngine.Cursor.visible;\nUnityEngine.CursorLockMode previousLock = UnityEngine.Cursor.lockState;\nUnityEngine.SceneManagement.Scene original = UnityEngine.SceneManagement.SceneManager.GetActiveScene();\nUnityEngine.SceneManagement.Scene temporary = UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Additive);\nUnityEngine.SceneManagement.SceneManager.SetActiveScene(temporary);\nUnityEngine.GameObject clone = null;\nobject result = null;\nint copiesBefore = UnityEngine.Resources.FindObjectsOfTypeAll<UnityEngine.Texture2D>().Count(t => t.name.EndsWith(\" (Runtime Cursor)\"));\ntry\n{\n    UnityEngine.GameObject core = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(\"Assets/04.Prefabs/Core.prefab\");\n    CursorManager authored = core.GetComponentInChildren<CursorManager>(true);\n    clone = UnityEngine.Object.Instantiate(authored.gameObject);\n    CursorManager cursor = clone.GetComponent<CursorManager>();\n    typeof(CursorManager).GetMethod(\"Awake\", flags).Invoke(cursor, null);\n    typeof(CursorManager).GetMethod(\"OnEnable\", flags).Invoke(cursor, null);\n    UnityEngine.Texture2D normal = (UnityEngine.Texture2D)typeof(CursorManager).GetField(\"resizedDefaultCursor\", flags).GetValue(cursor);\n    UnityEngine.Texture2D pressed = (UnityEngine.Texture2D)typeof(CursorManager).GetField(\"resizedPressedCursor\", flags).GetValue(cursor);\n    UnityEngine.Texture2D source = (UnityEngine.Texture2D)typeof(CursorManager).GetField(\"defaultCursor\", flags).GetValue(cursor);\n    UnityEngine.Texture2D pressedSource = (UnityEngine.Texture2D)typeof(CursorManager).GetField(\"pressedCursor\", flags).GetValue(cursor);\n    System.IO.File.WriteAllBytes(\"Artifacts/Diagnostics/cursor-size-67-2026-11-14/default-67.png\", normal.EncodeToPNG());\n    System.IO.File.WriteAllBytes(\"Artifacts/Diagnostics/cursor-size-67-2026-11-14/interaction-67.png\", pressed.EncodeToPNG());\n    cursor.SetInteractionAvailable(true);\n    bool interactionUsesCache = (UnityEngine.Texture2D)typeof(CursorManager).GetField(\"appliedCursor\", flags).GetValue(cursor) == pressed;\n    cursor.SetInteractionAvailable(false);\n    bool normalUsesCache = (UnityEngine.Texture2D)typeof(CursorManager).GetField(\"appliedCursor\", flags).GetValue(cursor) == normal;\n    result = new\n    {\n        output = new[] { normal.width, normal.height },\n        interactionOutput = new[] { pressed.width, pressed.height },\n        source = new[] { source.width, source.height },\n        interactionSource = new[] { pressedSource.width, pressedSource.height },\n        format = normal.format.ToString(), normal.isReadable, normal.mipmapCount,\n        interactionUsesCache, normalUsesCache,\n        hotspot = ((UnityEngine.Vector2)typeof(CursorManager).GetField(\"appliedHotspot\", flags).GetValue(cursor)).ToString(),\n        cursorMode = new UnityEditor.SerializedObject(cursor).FindProperty(\"cursorMode\").intValue\n    };\n}\nfinally\n{\n    if (clone != null) { UnityEngine.Object.DestroyImmediate(clone); }\n    if (previousCursor != null && previousCursor.isActiveAndEnabled)\n    {\n        bool wasPressed = (bool)typeof(CursorManager).GetField(\"isPressed\", flags).GetValue(previousCursor);\n        typeof(CursorManager).GetMethod(\"ApplyCursor\", flags).Invoke(previousCursor, new object[] { wasPressed, true });\n    }\n    UnityEngine.Cursor.lockState = previousLock;\n    UnityEngine.Cursor.visible = previousVisible;\n    UnityEngine.SceneManagement.SceneManager.SetActiveScene(original);\n    UnityEditor.SceneManagement.EditorSceneManager.CloseScene(temporary, true);\n}\nreturn new\n{\n    result,\n    copiesBefore,\n    copiesAfter = UnityEngine.Resources.FindObjectsOfTypeAll<UnityEngine.Texture2D>().Count(t => t.name.EndsWith(\" (Runtime Cursor)\")),\n    scene = original.path,\n    dirty = original.isDirty\n};\n"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "result": {
+          "output": [
+            67,
+            67
+          ],
+          "interactionOutput": [
+            67,
+            67
+          ],
+          "source": [
+            256,
+            256
+          ],
+          "interactionSource": [
+            256,
+            256
+          ],
+          "format": "RGBA32",
+          "isReadable": true,
+          "mipmapCount": 1,
+          "interactionUsesCache": true,
+          "normalUsesCache": true,
+          "hotspot": "(0.00, 0.00)",
+          "cursorMode": 0
+        },
+        "copiesBefore": 0,
+        "copiesAfter": 2,
+        "scene": "Assets/00.Scenes/Chap_01.unity",
+        "dirty": false
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}
