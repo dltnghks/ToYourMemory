@@ -1,0 +1,71 @@
+[
+  {
+    "test": "Conversion_PreservesTextureCoordinatesTintAndEmission_WithoutChangingSource",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "test": "GltfWithoutEmissionTexture_DoesNotBecomeSelfIlluminated",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "test": "TransparentAndUnlitMaterials_AreExcluded",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "test": "CustomGltfUvRotation_IsPreservedByExcludingTheMaterial",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "test": "Graph_ProvidesLightingIncludeAndCameraCompatiblePasses",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "test": "CameraOcclusion_CanFadeAndRestoreSoftToon_WithoutChangingSource",
+    "args": null,
+    "passed": true,
+    "error": ""
+  },
+  {
+    "test": "Lighting_ScreenSpaceOcclusionAffectsAmbientAndDirectLight_ExceptTransparentSurfaces",
+    "args": [
+      true,
+      false,
+      0.25,
+      0.8125
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "test": "Lighting_ScreenSpaceOcclusionAffectsAmbientAndDirectLight_ExceptTransparentSurfaces",
+    "args": [
+      false,
+      false,
+      1.0,
+      1.0
+    ],
+    "passed": true,
+    "error": ""
+  },
+  {
+    "test": "Lighting_ScreenSpaceOcclusionAffectsAmbientAndDirectLight_ExceptTransparentSurfaces",
+    "args": [
+      true,
+      true,
+      1.0,
+      1.0
+    ],
+    "passed": true,
+    "error": ""
+  }
+]

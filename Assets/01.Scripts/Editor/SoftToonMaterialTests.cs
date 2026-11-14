@@ -7,6 +7,7 @@ using UnityEngine.Rendering;
 public sealed class SoftToonMaterialTests
 {
     private readonly List<Object> owned = new List<Object>();
+    private readonly Dictionary<string, Vector4> temporaryVectors = new Dictionary<string, Vector4>();
     private Shader shader;
 
     [SetUp]
@@ -119,6 +120,112 @@ public sealed class SoftToonMaterialTests
             Assert.That(source.GetColor("_BaseColor").a, Is.EqualTo(1f));
         }
         Assert.That(renderer.sharedMaterial, Is.SameAs(source));
+    }
+
+    [TestCase(true, false, 0.25f, 0.8125f)]
+    [TestCase(false, false, 1f, 1f)]
+    [TestCase(true, true, 1f, 1f)]
+    public void Lighting_ScreenSpaceOcclusionAffectsAmbientAndDirectLight_ExceptTransparentSurfaces(
+        bool screenSpaceOcclusion, bool transparent, float expectedAmbient, float expectedDirect)
+    {
+        if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+        {
+            Assert.Ignore("The lighting regression requires a graphics device.");
+        }
+        string defines = (screenSpaceOcclusion ? "#define _SCREEN_SPACE_OCCLUSION 1\n" : "") +
+            (transparent ? "#define _SURFACE_TYPE_TRANSPARENT 1\n" : "");
+        Shader probeShader = Own(ShaderUtil.CreateShaderAsset(@"
+Shader ""Hidden/ToYourMemory/SoftToonOcclusionTest""
+{
+    SubShader
+    {
+        Pass
+        {
+            Cull Off ZWrite Off ZTest Always
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+" + defines + @"
+            #include ""Assets/02.Art/Common/Shaders/SoftToonLighting.hlsl""
+            float4 Vert(uint id : SV_VertexID) : SV_POSITION
+            {
+                return float4(id == 2 ? 3 : -1, id == 1 ? 3 : -1, 0, 1);
+            }
+            float4 Frag() : SV_Target
+            {
+                float3 direction, radiance, additional, ambient;
+                float specular;
+                MemoryToonLighting_float(0, float3(0, 0, 1), float3(0, 0, 1), float2(0.5, 0.5),
+                    0.23, 0.67, 0.035, 0.52, 0, direction, radiance, additional, ambient, specular);
+                return float4(ambient.r, radiance.r, 0, 1);
+            }
+            ENDHLSL
+        }
+    }
+}
+"));
+        Assert.That(ShaderUtil.ShaderHasError(probeShader), Is.False);
+        Material probe = Own(new Material(probeShader));
+        Texture2D aoTexture = Own(new Texture2D(1, 1, TextureFormat.RGBAFloat, false, true));
+        aoTexture.SetPixel(0, 0, new Color(0.25f, 0.25f, 0.25f, 1f));
+        aoTexture.Apply();
+        RenderTexture output = Own(new RenderTexture(4, 4, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear));
+        output.Create();
+        Texture2D pixels = Own(new Texture2D(4, 4, TextureFormat.RGBAFloat, false, true));
+        RenderTexture previous = RenderTexture.active;
+        bool asyncCompilation = ShaderUtil.allowAsyncCompilation;
+        Texture oldTexture = Shader.GetGlobalTexture("_ScreenSpaceOcclusionTexture");
+        using (CommandBuffer commands = new CommandBuffer())
+        {
+            try
+            {
+                ShaderUtil.allowAsyncCompilation = false;
+                commands.SetRenderTarget(output);
+                commands.ClearRenderTarget(false, true, Color.black);
+                SetTemporaryVector(commands, "unity_SHAr", new Vector4(0f, 0f, 0f, 1f));
+                SetTemporaryVector(commands, "unity_SHAg", new Vector4(0f, 0f, 0f, 1f));
+                SetTemporaryVector(commands, "unity_SHAb", new Vector4(0f, 0f, 0f, 1f));
+                foreach (string property in new[] { "unity_SHBr", "unity_SHBg", "unity_SHBb", "unity_SHC" })
+                {
+                    SetTemporaryVector(commands, property, Vector4.zero);
+                }
+                SetTemporaryVector(commands, "_AmbientOcclusionParam", new Vector4(1f, 0f, 0f, 0.25f));
+                SetTemporaryVector(commands, "_MainLightColor", Vector4.one);
+                SetTemporaryVector(commands, "unity_LightData", new Vector4(0f, 0f, 1f, 0f));
+                commands.SetGlobalTexture("_ScreenSpaceOcclusionTexture", aoTexture);
+                commands.DrawProcedural(Matrix4x4.identity, probe, 0, MeshTopology.Triangles, 3);
+                commands.SetGlobalTexture("_ScreenSpaceOcclusionTexture", oldTexture);
+                foreach (KeyValuePair<string, Vector4> pair in temporaryVectors)
+                {
+                    commands.SetGlobalVector(pair.Key, pair.Value);
+                }
+                Graphics.ExecuteCommandBuffer(commands);
+                RenderTexture.active = output;
+                pixels.ReadPixels(new Rect(0, 0, 4, 4), 0, 0);
+                pixels.Apply();
+                Color sample = pixels.GetPixel(2, 2);
+                Assert.That(sample.r, Is.EqualTo(expectedAmbient).Within(0.002f), "Ambient SSAO");
+                Assert.That(sample.g, Is.EqualTo(expectedDirect).Within(0.002f), "Direct SSAO strength");
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                ShaderUtil.allowAsyncCompilation = asyncCompilation;
+                Shader.SetGlobalTexture("_ScreenSpaceOcclusionTexture", oldTexture);
+                foreach (KeyValuePair<string, Vector4> pair in temporaryVectors)
+                {
+                    Shader.SetGlobalVector(pair.Key, pair.Value);
+                }
+                temporaryVectors.Clear();
+            }
+        }
+    }
+
+    private void SetTemporaryVector(CommandBuffer commands, string property, Vector4 value)
+    {
+        temporaryVectors.Add(property, Shader.GetGlobalVector(property));
+        commands.SetGlobalVector(property, value);
     }
 
     private T Own<T>(T value) where T : Object
