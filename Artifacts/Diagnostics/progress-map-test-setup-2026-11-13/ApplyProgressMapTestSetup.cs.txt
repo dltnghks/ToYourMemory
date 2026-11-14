@@ -1,0 +1,43 @@
+using System;
+using System.IO;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public static class ApplyProgressMapTestSetup
+{
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve user Play."); }
+        const string path = "Assets/00.Scenes/TestScene.unity";
+        const string output = "Artifacts/Diagnostics/progress-map-test-setup-2026-11-13";
+        Directory.CreateDirectory(output);
+        File.Copy(path, "Temp/TestScene.before-progress-map-setup.unity.txt", true);
+        Scene original = SceneManager.GetActiveScene();
+        Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+        try
+        {
+            PuzzleTestLauncher launcher = null;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                launcher = root.GetComponentInChildren<PuzzleTestLauncher>(true);
+                if (launcher != null) { break; }
+            }
+            if (launcher == null) { throw new InvalidOperationException("TestScene launcher missing."); }
+            ProgressMapTestSetup setup = launcher.GetComponent<ProgressMapTestSetup>();
+            if (setup == null) { setup = launcher.gameObject.AddComponent<ProgressMapTestSetup>(); }
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) { throw new InvalidOperationException("TestScene save failed."); }
+            object result = new { saved = true, path, host = launcher.name, lastCompletedChapter = "Stairs", savesDisabledDuringTestPlay = true };
+            File.WriteAllText(output + "/application.json", JsonConvert.SerializeObject(result, Formatting.Indented));
+            return result;
+        }
+        finally
+        {
+            SceneManager.SetActiveScene(original);
+            EditorSceneManager.CloseScene(scene, true);
+        }
+    }
+}

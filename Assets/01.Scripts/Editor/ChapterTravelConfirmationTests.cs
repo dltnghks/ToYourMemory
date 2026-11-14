@@ -47,6 +47,7 @@ public sealed class ChapterTravelConfirmationTests
         DisablePresentation(confirmation);
         fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter01Attic);
         fixture.SceneFlow.CompleteChapter(ChapterId.Attic);
+        fixture.SceneFlow.CompleteChapter(ChapterId.Stairs);
         manager.OpenPopup(map);
     }
 
@@ -86,6 +87,36 @@ public sealed class ChapterTravelConfirmationTests
         Assert.That(map.TryTravelTo(ChapterId.LivingRoom), Is.False);
         Assert.That(manager.TopPopup, Is.SameAs(map));
         Assert.That(confirmation.IsOpen, Is.False);
+    }
+
+    [Test]
+    public void UnlockedButIncompleteDestination_CannotOpenConfirmationFromEitherButton()
+    {
+        fixture.SceneFlow.ResetChapterProgress();
+        fixture.SceneFlow.CompleteChapter(ChapterId.Attic);
+        map.RefreshDestinations();
+        Assert.That(fixture.SceneFlow.IsChapterUnlocked(ChapterId.Stairs), Is.True);
+        Assert.That(fixture.SceneFlow.IsChapterCompleted(ChapterId.Stairs), Is.False);
+        Assert.That(map.TryTravelTo(ChapterId.Stairs), Is.False);
+        foreach (string field in new[] { "slotButton", "indexButton" })
+        {
+            Button button = DestinationButton(ChapterId.Stairs, field, false);
+            button.onClick.Invoke();
+            Assert.That(manager.TopPopup, Is.SameAs(map));
+            Assert.That(confirmation.IsOpen, Is.False);
+        }
+    }
+
+    [Test]
+    public void CompletionRevokedBeforeConfirm_RejectsStillUnlockedDestination()
+    {
+        OpenConfirmation();
+        fixture.SceneFlow.ResetChapterProgress();
+        fixture.SceneFlow.CompleteChapter(ChapterId.Attic);
+        Assert.That(fixture.SceneFlow.CanTravelToChapter(ChapterId.Stairs), Is.True);
+        Assert.That(fixture.SceneFlow.IsChapterCompleted(ChapterId.Stairs), Is.False);
+        Assert.That(confirmation.ConfirmTravel(), Is.False);
+        AssertMapRemainsOpen();
     }
 
     [TestCase("slotButton")]
@@ -228,7 +259,7 @@ public sealed class ChapterTravelConfirmationTests
         Assert.That(fixture.SceneFlow.CurrentChapterId, Is.EqualTo(ChapterId.Attic));
     }
 
-    private Button DestinationButton(ChapterId chapter, string field)
+    private Button DestinationButton(ChapterId chapter, string field, bool interactable = true)
     {
         SerializedProperty destinations = new SerializedObject(map).FindProperty("destinations");
         for (int i = 0; i < destinations.arraySize; i++)
@@ -238,7 +269,7 @@ public sealed class ChapterTravelConfirmationTests
             {
                 Button button = (Button)destination.FindPropertyRelative(field).objectReferenceValue;
                 Assert.That(button, Is.Not.Null);
-                Assert.That(button.interactable, Is.True);
+                Assert.That(button.interactable, Is.EqualTo(interactable));
                 return button;
             }
         }

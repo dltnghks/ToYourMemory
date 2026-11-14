@@ -48,6 +48,9 @@ public sealed class SceneFlowManager : MonoBehaviour
     private readonly HashSet<ChapterId> completedChapters = new HashSet<ChapterId>();
     private readonly HashSet<ChapterId> advancedChapters = new HashSet<ChapterId>();
     private readonly HashSet<ChapterId> visitedChapters = new HashSet<ChapterId>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private ChapterId developmentChapterLimit;
+#endif
 
     public ChapterId CurrentChapterId { get; private set; }
     public ChapterEntryMode EntryMode { get; private set; }
@@ -163,6 +166,13 @@ public sealed class SceneFlowManager : MonoBehaviour
             return false;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (developmentChapterLimit != ChapterId.None && chapterId > developmentChapterLimit)
+        {
+            return false;
+        }
+#endif
+
         if (chapterId == firstChapter || visitedChapters.Contains(chapterId) || completedChapters.Contains(chapterId))
         {
             return true;
@@ -245,7 +255,26 @@ public sealed class SceneFlowManager : MonoBehaviour
         completedChapters.Clear();
         advancedChapters.Clear();
         visitedChapters.Clear();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        developmentChapterLimit = ChapterId.None;
+#endif
     }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    internal void ConfigureCompletedChaptersForDevelopment(ChapterId lastChapter)
+    {
+        ResetChapterProgress();
+        developmentChapterLimit = lastChapter;
+        foreach (ChapterId chapter in System.Enum.GetValues(typeof(ChapterId)))
+        {
+            if (chapter != ChapterId.None && chapter <= lastChapter)
+            {
+                completedChapters.Add(chapter);
+                visitedChapters.Add(chapter);
+            }
+        }
+    }
+#endif
 
     public void CaptureChapterProgress(GameSaveData data)
     {

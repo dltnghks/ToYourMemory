@@ -55,6 +55,39 @@ public sealed class ProgressMapTests
     }
 
     [Test]
+    public void DevelopmentSetup_OnlyFirstTwoChaptersAreCompletedUnlockedAndSelectable()
+    {
+        fixture.SceneFlow.InitializeSceneAudio(SceneId.TestScene);
+        typeof(SceneFlowManager).GetMethod("ConfigureCompletedChaptersForDevelopment", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(fixture.SceneFlow, new object[] { ChapterId.Stairs });
+        ProgressMapPopup popup = CreatePopup();
+        popup.Show();
+        foreach (ChapterId chapter in new[] { ChapterId.Attic, ChapterId.Stairs, ChapterId.LivingRoom, ChapterId.Hallway, ChapterId.OwnerRoom })
+        {
+            bool available = chapter == ChapterId.Attic || chapter == ChapterId.Stairs;
+            Assert.That(fixture.SceneFlow.IsChapterCompleted(chapter), Is.EqualTo(available), chapter.ToString());
+            Assert.That(fixture.SceneFlow.IsChapterUnlocked(chapter), Is.EqualTo(available), chapter.ToString());
+            SerializedProperty entry = GetDestination(popup, chapter);
+            Assert.That(((Button)entry.FindPropertyRelative("slotButton").objectReferenceValue).interactable, Is.EqualTo(available));
+            Assert.That(((Button)entry.FindPropertyRelative("indexButton").objectReferenceValue).interactable, Is.EqualTo(available));
+            Assert.That(((GameObject)entry.FindPropertyRelative("lockedOverlay").objectReferenceValue).activeSelf, Is.EqualTo(!available));
+        }
+    }
+
+    [Test]
+    public void ResetProgress_RemovesDevelopmentChapterLimitForNormalProgression()
+    {
+        typeof(SceneFlowManager).GetMethod("ConfigureCompletedChaptersForDevelopment", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(fixture.SceneFlow, new object[] { ChapterId.Stairs });
+        Assert.That(fixture.SceneFlow.IsChapterUnlocked(ChapterId.LivingRoom), Is.False);
+        fixture.SceneFlow.ResetChapterProgress();
+        fixture.SceneFlow.CompleteChapter(ChapterId.Stairs);
+        fixture.SceneFlow.CompleteChapter(ChapterId.LivingRoom);
+        Assert.That(fixture.SceneFlow.IsChapterUnlocked(ChapterId.LivingRoom), Is.True);
+        Assert.That(fixture.SceneFlow.IsChapterCompleted(ChapterId.Attic), Is.False);
+    }
+
+    [Test]
     public void CompletingAttic_UnlocksStairsAndTransitionBlocksTravel()
     {
         SceneFlowManager flow = fixture.SceneFlow;
@@ -72,6 +105,7 @@ public sealed class ProgressMapTests
     [Test]
     public void Popup_ImageAndIndexShareUnlockRulesForEveryMap()
     {
+        fixture.SceneFlow.CompleteChapter(ChapterId.Attic);
         fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter02Stairs);
         ProgressMapPopup popup = CreatePopup();
         popup.Show();
@@ -97,64 +131,78 @@ public sealed class ProgressMapTests
         Assert.That(popup.TryTravelTo(ChapterId.LivingRoom), Is.False);
         fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter01Attic);
         popup.RefreshDestinations();
-        Assert.That(popupObject.transform.Find("MapPanel/MapSlotStairs").GetComponent<Button>().interactable, Is.True);
+        Assert.That(popupObject.transform.Find("MapPanel/MapSlotStairs").GetComponent<Button>().interactable, Is.False);
         Assert.That(popupObject.transform.Find("MapPanel/MapSlotAttic").GetComponent<Button>().interactable, Is.False);
     }
 
-    [TestCase("MapSlotAttic")]
-    [TestCase("MapSlotStairs")]
-    [TestCase("MapSlotLivingroom")]
-    [TestCase("MapSlotMastersRoom")]
-    [TestCase("MapSlotHallway")]
-    public void SlotHover_EnlargesWholeSlotEvenWhenTravelIsDisabled(string slotName)
+    [TestCase(ChapterId.Attic)]
+    [TestCase(ChapterId.Stairs)]
+    public void CompletedDestination_HoverEnlargesOnlyTheNameTag(ChapterId chapter)
+    {
+        fixture.SceneFlow.CompleteChapter(chapter);
+        fixture.SceneFlow.InitializeSceneAudio(chapter == ChapterId.Attic ? SceneId.Chapter02Stairs : SceneId.Chapter01Attic);
+        ProgressMapPopup popup = CreatePopup();
+        popup.Show();
+        SerializedProperty destination = GetDestination(popup, chapter);
+        Button slot = (Button)destination.FindPropertyRelative("slotButton").objectReferenceValue;
+        Button label = (Button)destination.FindPropertyRelative("indexButton").objectReferenceValue;
+        UnityEngine.UI.Image image = (UnityEngine.UI.Image)destination.FindPropertyRelative("progressImage").objectReferenceValue;
+        Assert.That(slot.interactable && label.interactable, Is.True);
+        Assert.That(label.GetComponent<UIButtonMotion>(), Is.Null);
+        UIButtonMotion motion = slot.GetComponent<UIButtonMotion>();
+        Assert.That(motion, Is.Not.Null);
+        Assert.That(new SerializedObject(motion).FindProperty("motionTarget").objectReferenceValue, Is.SameAs(label.transform));
+        typeof(UIButtonMotion).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(motion, null);
+        Vector3 slotScale = slot.transform.localScale;
+        Vector3 imageScale = image.transform.lossyScale;
+        Vector3 labelScale = label.transform.localScale;
+
+        ExecuteEvents.Execute(slot.gameObject, new PointerEventData(null), ExecuteEvents.pointerEnterHandler);
+        DOTween.Complete(label.transform);
+        Assert.That(Vector3.Distance(label.transform.localScale, labelScale * 1.05f), Is.LessThan(0.0001f));
+        DispatchHover(label.transform, true);
+        DOTween.Complete(label.transform);
+        Assert.That(Vector3.Distance(label.transform.localScale, labelScale * 1.05f), Is.LessThan(0.0001f));
+        Assert.That(slot.transform.localScale, Is.EqualTo(slotScale));
+        Assert.That(image.transform.lossyScale, Is.EqualTo(imageScale));
+        DispatchHover(label.transform, false);
+        DOTween.Complete(label.transform);
+        Assert.That(label.transform.localScale, Is.EqualTo(labelScale));
+        motion.OnPointerEnter(new PointerEventData(null));
+        DOTween.Complete(label.transform);
+        popup.Hide();
+        // Edit Mode does not dispatch MonoBehaviour.OnDisable on the instantiated UI.
+        typeof(UIButtonMotion).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(motion, null);
+        Assert.That(label.transform.localScale, Is.EqualTo(labelScale));
+        Assert.That(image.transform.lossyScale, Is.EqualTo(imageScale));
+    }
+
+    [TestCase(ChapterId.Attic)]
+    [TestCase(ChapterId.Stairs)]
+    [TestCase(ChapterId.LivingRoom)]
+    [TestCase(ChapterId.OwnerRoom)]
+    [TestCase(ChapterId.Hallway)]
+    public void IncompleteDestination_HasNoHoverOrSelection(ChapterId chapter)
     {
         fixture.SceneFlow.InitializeSceneAudio(SceneId.Chapter02Stairs);
         ProgressMapPopup popup = CreatePopup();
         popup.Show();
-        Transform slot = popupObject.transform.Find("MapPanel/" + slotName);
-        Assert.That(slot, Is.Not.Null);
-        SerializedProperty destinations = new SerializedObject(popup).FindProperty("destinations");
-        Button indexButton = null;
-        for (int i = 0; i < destinations.arraySize; i++)
-        {
-            SerializedProperty destination = destinations.GetArrayElementAtIndex(i);
-            Button slotButton = destination.FindPropertyRelative("slotButton").objectReferenceValue as Button;
-            if (slotButton != null && slotButton.transform == slot)
-            {
-                indexButton = destination.FindPropertyRelative("indexButton").objectReferenceValue as Button;
-                break;
-            }
-        }
-        Assert.That(indexButton, Is.Not.Null);
-        Assert.That(indexButton.transform.IsChildOf(slot), Is.True);
+        SerializedProperty destination = GetDestination(popup, chapter);
+        Button slot = (Button)destination.FindPropertyRelative("slotButton").objectReferenceValue;
+        Button label = (Button)destination.FindPropertyRelative("indexButton").objectReferenceValue;
+        Assert.That(fixture.SceneFlow.IsChapterCompleted(chapter), Is.False);
+        Assert.That(slot.interactable || label.interactable, Is.False);
         UIButtonMotion motion = slot.GetComponent<UIButtonMotion>();
         Assert.That(motion, Is.Not.Null);
-        Vector3 original = slot.localScale;
-        Vector3 labelLocalScale = indexButton.transform.localScale;
-        Vector3 labelLossyScale = indexButton.transform.lossyScale;
+        Assert.That(new SerializedObject(motion).FindProperty("hoverWhenDisabled").boolValue, Is.False);
         typeof(UIButtonMotion).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(motion, null);
-
-        motion.OnPointerEnter(new PointerEventData(null));
-        DOTween.Complete(slot);
-        Assert.That(Vector3.Distance(slot.localScale, original * 1.05f), Is.LessThan(0.0001f));
-        Assert.That(Vector3.Distance(indexButton.transform.localScale, labelLocalScale), Is.LessThan(0.0001f));
-        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale * 1.05f), Is.LessThan(0.0001f));
-
-        motion.OnPointerExit(new PointerEventData(null));
-        DOTween.Complete(slot);
-        Assert.That(Vector3.Distance(slot.localScale, original), Is.LessThan(0.0001f));
-        Assert.That(Vector3.Distance(indexButton.transform.localScale, labelLocalScale), Is.LessThan(0.0001f));
-        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale), Is.LessThan(0.0001f));
-
-        motion.OnPointerEnter(new PointerEventData(null));
-        DOTween.Complete(slot);
-        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale * 1.05f), Is.LessThan(0.0001f));
-        popup.Hide();
-        // Edit Mode does not dispatch MonoBehaviour.OnDisable on the instantiated UI.
-        typeof(UIButtonMotion).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(motion, null);
-        Assert.That(Vector3.Distance(slot.localScale, original), Is.LessThan(0.0001f));
-        Assert.That(Vector3.Distance(indexButton.transform.localScale, labelLocalScale), Is.LessThan(0.0001f));
-        Assert.That(Vector3.Distance(indexButton.transform.lossyScale, labelLossyScale), Is.LessThan(0.0001f));
+        Vector3 slotScale = slot.transform.localScale;
+        Vector3 labelScale = label.transform.localScale;
+        DispatchHover(label.transform, true);
+        DOTween.Complete(label.transform);
+        Assert.That(slot.transform.localScale, Is.EqualTo(slotScale));
+        Assert.That(label.transform.localScale, Is.EqualTo(labelScale));
+        Assert.That(popup.TryTravelTo(chapter), Is.False);
     }
 
     private ProgressMapPopup CreatePopup()
@@ -167,6 +215,23 @@ public sealed class ProgressMapTests
         serialized.FindProperty("preset").objectReferenceValue = null;
         serialized.ApplyModifiedPropertiesWithoutUndo();
         return popupObject.GetComponent<ProgressMapPopup>();
+    }
+
+    private static void DispatchHover(Transform target, bool entered)
+    {
+        // uGUI sends enter/exit to every ancestor; ExecuteHierarchy stops at the child Button.
+        while (target != null)
+        {
+            if (entered)
+            {
+                ExecuteEvents.Execute(target.gameObject, new PointerEventData(null), ExecuteEvents.pointerEnterHandler);
+            }
+            else
+            {
+                ExecuteEvents.Execute(target.gameObject, new PointerEventData(null), ExecuteEvents.pointerExitHandler);
+            }
+            target = target.parent;
+        }
     }
 
     [Test]
@@ -248,6 +313,8 @@ public sealed class ProgressMapTests
         AssertCard(popup, ChapterId.Stairs, true);
         UnityEngine.UI.Button button = (UnityEngine.UI.Button)GetDestination(popup, ChapterId.Stairs)
             .FindPropertyRelative("slotButton").objectReferenceValue;
+        Assert.That(button.interactable, Is.False);
+        fixture.SceneFlow.CompleteChapter(ChapterId.Stairs);
         Assert.That(button.interactable, Is.True);
     }
 

@@ -1,0 +1,244 @@
+{
+  "mode": "Editor-invoked existing NUnit fixture methods with SetUp/TearDown; not a Test Runner or Play run",
+  "total": 39,
+  "passed": 38,
+  "failed": 1,
+  "results": [
+    {
+      "test": "ProgressMapTests.ChapterCompletion_RefreshesTheNextCardWithoutReopening()",
+      "passed": true,
+      "milliseconds": 296,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.CompletedDestination_HoverEnlargesOnlyTheNameTag(Attic)",
+      "passed": true,
+      "milliseconds": 77,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.CompletedDestination_HoverEnlargesOnlyTheNameTag(Stairs)",
+      "passed": true,
+      "milliseconds": 48,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.CompletingAttic_UnlocksStairsAndTransitionBlocksTravel()",
+      "passed": true,
+      "milliseconds": 43,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.CurrentChapter_RefreshMovesImageBetweenAtticAndStairs()",
+      "passed": true,
+      "milliseconds": 49,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.CurrentChapter_StaysVisuallyUnlockedWhenTravelIsDisabled()",
+      "passed": true,
+      "milliseconds": 48,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.CurrentChapterWithoutSpecificImage_UsesUnlockedImage(Chapter03LivingRoom,LivingRoom)",
+      "passed": true,
+      "milliseconds": 47,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.CurrentChapterWithoutSpecificImage_UsesUnlockedImage(Chapter04Hallway,Hallway)",
+      "passed": true,
+      "milliseconds": 47,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.CurrentChapterWithoutSpecificImage_UsesUnlockedImage(Chapter05OwnerRoom,OwnerRoom)",
+      "passed": true,
+      "milliseconds": 46,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.DevelopmentSetup_OnlyFirstTwoChaptersAreCompletedUnlockedAndSelectable()",
+      "passed": true,
+      "milliseconds": 69,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.EnteringStairs_AllowsAtticReturnAndKeepsStairsUnlocked()",
+      "passed": true,
+      "milliseconds": 73,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.IncompleteDestination_HasNoHoverOrSelection(Attic)",
+      "passed": true,
+      "milliseconds": 44,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.IncompleteDestination_HasNoHoverOrSelection(Stairs)",
+      "passed": true,
+      "milliseconds": 45,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.IncompleteDestination_HasNoHoverOrSelection(LivingRoom)",
+      "passed": true,
+      "milliseconds": 48,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.IncompleteDestination_HasNoHoverOrSelection(OwnerRoom)",
+      "passed": true,
+      "milliseconds": 43,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.IncompleteDestination_HasNoHoverOrSelection(Hallway)",
+      "passed": true,
+      "milliseconds": 51,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.NewProgress_ShowsOnlyTheAtticUnlocked()",
+      "passed": true,
+      "milliseconds": 52,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.Popup_ImageAndIndexShareUnlockRulesForEveryMap()",
+      "passed": true,
+      "milliseconds": 55,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.Prefab_WiresEveryCardAndKeepsLockGraphicsPassive()",
+      "passed": true,
+      "milliseconds": 49,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.ReopeningMap_RestoresCurrentChapterImage()",
+      "passed": true,
+      "milliseconds": 50,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.ResetProgress_RemovesDevelopmentChapterLimitForNormalProgression()",
+      "passed": false,
+      "milliseconds": 49,
+      "errors": [
+        "NUnit.Framework.AssertionException:   Expected: True\r\n  But was:  False\r\n\r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00039] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0 \r\n  at ProgressMapTests.ResetProgress_RemovesDevelopmentChapterLimitForNormalProgression () [0x00073] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\ProgressMapTests.cs:85 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <f713e1c3c5f545ce9b1df47230f4f853>:0 "
+      ]
+    },
+    {
+      "test": "ProgressMapTests.ResetProgress_RestoresLocksWhenThePopupIsReopened()",
+      "passed": true,
+      "milliseconds": 52,
+      "errors": []
+    },
+    {
+      "test": "ProgressMapTests.VisitedChapter_StaysUnlockedAfterReturningToTheAttic()",
+      "passed": true,
+      "milliseconds": 50,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.AtticCard_OpensConfirmationWhenReturningFromStairs()",
+      "passed": true,
+      "milliseconds": 117,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.Back_CancelsConfirmationAndKeepsMapOpen()",
+      "passed": true,
+      "milliseconds": 54,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.CancelButton_LeavesMapOpenWithoutTravel()",
+      "passed": true,
+      "milliseconds": 53,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.CancelThenRequestAnotherDestination_UpdatesCachedPopup()",
+      "passed": true,
+      "milliseconds": 46,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.CloseButton_LeavesMapOpenWithoutTravel()",
+      "passed": true,
+      "milliseconds": 53,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.CompletionRevokedBeforeConfirm_RejectsStillUnlockedDestination()",
+      "passed": true,
+      "milliseconds": 51,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.Confirm_ClosesOnceEvenWhenEditModeTravelFails()",
+      "passed": true,
+      "milliseconds": 51,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.DestinationButton_OpensConfirmationWithoutStartingTravel(slotButton)",
+      "passed": true,
+      "milliseconds": 51,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.DestinationButton_OpensConfirmationWithoutStartingTravel(indexButton)",
+      "passed": true,
+      "milliseconds": 50,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.DuplicateRequest_DoesNotReplacePendingConfirmation()",
+      "passed": true,
+      "milliseconds": 53,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.HiddenMap_CancelsPendingConfirmation()",
+      "passed": true,
+      "milliseconds": 51,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.LockedAndCurrentDestinations_DoNotOpenConfirmation()",
+      "passed": true,
+      "milliseconds": 51,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.Prefabs_ReferenceConfirmationAndWireControls()",
+      "passed": true,
+      "milliseconds": 31,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.ResetBeforeConfirm_RejectsStaleDestination()",
+      "passed": true,
+      "milliseconds": 51,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.TransitionBeforeConfirm_RejectsRequest()",
+      "passed": true,
+      "milliseconds": 52,
+      "errors": []
+    },
+    {
+      "test": "ChapterTravelConfirmationTests.UnlockedButIncompleteDestination_CannotOpenConfirmationFromEitherButton()",
+      "passed": true,
+      "milliseconds": 51,
+      "errors": []
+    }
+  ]
+}

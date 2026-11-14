@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Newtonsoft.Json;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+public static class ValidateProgressMapNameTagHover
+{
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying || EditorApplication.isCompiling)
+        {
+            throw new InvalidOperationException("Run in the stopped, compiled Editor.");
+        }
+
+        List<object> results = new List<object>();
+        int failed = 0;
+        Type[] fixtures = { typeof(ProgressMapTests), typeof(ChapterTravelConfirmationTests) };
+        foreach (Type type in fixtures)
+        {
+            MethodInfo[] tests = type.GetMethods().Where(method => method.IsDefined(typeof(TestAttribute), true) || method.IsDefined(typeof(TestCaseAttribute), true))
+                .OrderBy(method => method.Name).ToArray();
+            foreach (MethodInfo test in tests)
+            {
+                TestCaseAttribute[] cases = test.GetCustomAttributes(typeof(TestCaseAttribute), true).Cast<TestCaseAttribute>().ToArray();
+                foreach (object[] arguments in cases.Length == 0 ? new[] { new object[0] } : cases.Select(item => item.Arguments).ToArray())
+                {
+                object fixture = Activator.CreateInstance(type);
+                List<string> errors = new List<string>();
+                Stopwatch watch = Stopwatch.StartNew();
+                try
+                {
+                    foreach (MethodInfo setup in type.GetMethods().Where(method => method.IsDefined(typeof(SetUpAttribute), true)))
+                    {
+                        setup.Invoke(fixture, null);
+                    }
+                    test.Invoke(fixture, arguments);
+                }
+                catch (Exception exception)
+                {
+                    errors.Add(Unwrap(exception).ToString());
+                }
+                finally
+                {
+                    foreach (MethodInfo teardown in type.GetMethods().Where(method => method.IsDefined(typeof(TearDownAttribute), true)))
+                    {
+                        try { teardown.Invoke(fixture, null); }
+                        catch (Exception exception) { errors.Add("TearDown: " + Unwrap(exception)); }
+                    }
+                }
+                watch.Stop();
+                if (errors.Count > 0) { failed++; }
+                results.Add(new { test = type.Name + "." + test.Name + "(" + string.Join(",", arguments.Select(argument => argument.ToString())) + ")", passed = errors.Count == 0, milliseconds = watch.ElapsedMilliseconds, errors });
+                }
+            }
+        }
+        object result = new { mode = "Editor-invoked existing NUnit fixture methods with SetUp/TearDown; not a Test Runner or Play run", total = results.Count, passed = results.Count - failed, failed, results };
+        Directory.CreateDirectory("Artifacts/Diagnostics/progress-map-nametag-hover-2026-11-13");
+        File.WriteAllText("Artifacts/Diagnostics/progress-map-nametag-hover-2026-11-13/editor-fixture-validation.json", JsonConvert.SerializeObject(result, Formatting.Indented));
+        return result;
+    }
+
+    private static Exception Unwrap(Exception exception)
+    {
+        while (exception is TargetInvocationException && exception.InnerException != null)
+        {
+            exception = exception.InnerException;
+        }
+        return exception;
+    }
+}

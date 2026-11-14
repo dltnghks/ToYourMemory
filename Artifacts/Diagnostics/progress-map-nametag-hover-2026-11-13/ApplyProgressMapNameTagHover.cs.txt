@@ -1,0 +1,42 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+
+public static class ApplyProgressMapNameTagHover
+{
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve user Play."); }
+        const string path = "Assets/Resources/UI/Popup/InGame/ProgressMapPopup.prefab";
+        const string output = "Artifacts/Diagnostics/progress-map-nametag-hover-2026-11-13";
+        Directory.CreateDirectory(output);
+        GameObject root = PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            List<object> changes = new List<object>();
+            SerializedProperty destinations = new SerializedObject(root.GetComponent<ProgressMapPopup>()).FindProperty("destinations");
+            for (int i = 0; i < destinations.arraySize; i++)
+            {
+                SerializedProperty destination = destinations.GetArrayElementAtIndex(i);
+                UnityEngine.UI.Button slot = (UnityEngine.UI.Button)destination.FindPropertyRelative("slotButton").objectReferenceValue;
+                UnityEngine.UI.Button label = (UnityEngine.UI.Button)destination.FindPropertyRelative("indexButton").objectReferenceValue;
+                UIButtonMotion motion = slot.GetComponent<UIButtonMotion>();
+                if (motion == null || label.GetComponent<UIButtonMotion>() != null) { throw new InvalidOperationException("Unexpected map motion wiring."); }
+                SerializedObject settings = new SerializedObject(motion);
+                settings.FindProperty("motionTarget").objectReferenceValue = label.transform;
+                settings.FindProperty("hoverWhenDisabled").boolValue = false;
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                changes.Add(new { slot = slot.name, hoverTarget = label.name, disabledHover = false });
+            }
+            PrefabUtility.SaveAsPrefabAsset(root, path, out bool saved);
+            if (!saved) { throw new InvalidOperationException("Prefab save failed."); }
+            object result = new { saved, changes };
+            File.WriteAllText(output + "/application.json", JsonConvert.SerializeObject(result, Formatting.Indented));
+            return result;
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+    }
+}

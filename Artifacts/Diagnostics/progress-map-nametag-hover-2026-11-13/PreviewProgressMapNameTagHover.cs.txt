@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using DG.Tweening;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public static class PreviewProgressMapNameTagHover
+{
+    private const string Output = "Artifacts/Diagnostics/progress-map-nametag-hover-2026-11-13";
+    private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+
+    public static object Main()
+    {
+        if (EditorApplication.isPlaying) { throw new InvalidOperationException("Preserve user Play."); }
+        ChapterTravelConfirmationTests fixture = new ChapterTravelConfirmationTests();
+        List<EventSystem> registry = (List<EventSystem>)typeof(EventSystem).GetField("m_EventSystems", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+        List<EventSystem> previousEvents = new List<EventSystem>(registry);
+        GameObject eventsObject = null;
+        GameObject cameraObject = null;
+        RenderTexture target = null;
+        try
+        {
+            fixture.SetUp();
+            UIManager manager = (UIManager)typeof(ChapterTravelConfirmationTests).GetField("manager", Private).GetValue(fixture);
+            ProgressMapPopup map = (ProgressMapPopup)typeof(ChapterTravelConfirmationTests).GetField("map", Private).GetValue(fixture);
+            ChapterTravelConfirmationPopup confirmation = (ChapterTravelConfirmationPopup)typeof(ChapterTravelConfirmationTests).GetField("confirmation", Private).GetValue(fixture);
+            confirmation.gameObject.SetActive(false);
+            SceneFlowManager flow = GameServices.SceneFlow;
+            Canvas canvas = manager.RootCanvas;
+            cameraObject = new GameObject("MapPreviewCamera", typeof(Camera));
+            SceneManager.MoveGameObjectToScene(cameraObject, canvas.gameObject.scene);
+            Camera camera = cameraObject.GetComponent<Camera>();
+            camera.enabled = false;
+            camera.scene = canvas.gameObject.scene;
+            camera.cullingMask = 1 << 5;
+            camera.transform.position = new Vector3(0, 0, -10);
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(.12f, .15f, .18f);
+            target = new RenderTexture(1920, 1080, 24);
+            target.Create();
+            camera.targetTexture = target;
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = camera;
+            canvas.planeDistance = 1;
+            foreach (Transform child in canvas.GetComponentsInChildren<Transform>(true)) { child.gameObject.layer = 5; }
+            eventsObject = new GameObject("MapPreviewEvents");
+            SceneManager.MoveGameObjectToScene(eventsObject, canvas.gameObject.scene);
+            eventsObject.SetActive(false);
+            EventSystem events = eventsObject.AddComponent<EventSystem>();
+            StandaloneInputModule module = eventsObject.AddComponent<StandaloneInputModule>();
+            registry.Clear();
+            registry.Add(events);
+            PointerEventData pointer = new PointerEventData(events) { button = PointerEventData.InputButton.Left };
+            GraphicRaycaster raycaster = canvas.GetComponent<GraphicRaycaster>();
+            if (raycaster == null) { raycaster = canvas.gameObject.AddComponent<GraphicRaycaster>(); }
+            SerializedProperty destinations = new SerializedObject(map).FindProperty("destinations");
+            SerializedProperty stairs = Enumerable.Range(0, destinations.arraySize).Select(destinations.GetArrayElementAtIndex)
+                .Single(entry => (ChapterId)entry.FindPropertyRelative("chapterId").enumValueIndex == ChapterId.Stairs);
+            Button slot = (Button)stairs.FindPropertyRelative("slotButton").objectReferenceValue;
+            Button label = (Button)stairs.FindPropertyRelative("indexButton").objectReferenceValue;
+            UnityEngine.UI.Image image = (UnityEngine.UI.Image)stairs.FindPropertyRelative("progressImage").objectReferenceValue;
+            UIButtonMotion motion = slot.GetComponent<UIButtonMotion>();
+            typeof(UIButtonMotion).GetMethod("OnEnable", Private).Invoke(motion, null);
+            Canvas.ForceUpdateCanvases();
+            Capture(camera, "normal");
+            Vector3 rest = label.transform.localScale;
+            Vector3 slotRest = slot.transform.localScale;
+            Vector3 imageRest = image.transform.lossyScale;
+            List<object> observations = new List<object>();
+            foreach (string area in new[] { "image", "name" })
+            {
+                RectTransform rect = area == "image" ? image.rectTransform : (RectTransform)label.transform;
+                GameObject hit = Hit(raycaster, pointer, camera, rect);
+                Move(module, pointer, hit);
+                DOTween.Complete(label.transform);
+                Require(Vector3.Distance(label.transform.localScale, rest * 1.05f) < .0001f, "Name tag did not enlarge from " + area);
+                Require(Vector3.Distance(slot.transform.localScale, slotRest)<.0001f && Vector3.Distance(image.transform.lossyScale,imageRest)<.0001f, "Map image enlarged: slot="+slot.transform.localScale+" rest="+slotRest+" image="+image.transform.lossyScale+" rest="+imageRest);
+                Capture(camera, "hover-" + area);
+                GameObject clickHandler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit);
+                ExecuteEvents.Execute(clickHandler, pointer, ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(clickHandler, pointer, ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(clickHandler, pointer, ExecuteEvents.pointerClickHandler);
+                Require(confirmation.IsOpen && manager.TopPopup == confirmation, "Native " + area + " click did not open confirmation");
+                Require(!flow.IsTransitioning, "Preview must not start scene travel");
+                observations.Add(new { area, hit = hit.name, clicked = clickHandler.name, confirmationOpened = confirmation.IsOpen, labelScale = label.transform.localScale.x, imageScale = image.transform.lossyScale.x });
+                confirmation.CancelTravel();
+                Move(module, pointer, null);
+                DOTween.Complete(label.transform);
+            }
+            flow.ResetChapterProgress();
+            flow.InitializeSceneAudio(SceneId.Chapter01Attic);
+            flow.CompleteChapter(ChapterId.Attic);
+            map.RefreshDestinations();
+            // Edit Mode does not deliver the component lifecycle callback automatically.
+            typeof(UIButtonMotion).GetMethod("OnDisable", Private).Invoke(motion, null);
+            Require(flow.IsChapterUnlocked(ChapterId.Stairs) && !flow.IsChapterCompleted(ChapterId.Stairs), "Expected unlocked incomplete destination");
+            foreach (string area in new[] { "image", "name" })
+            {
+                RectTransform rect = area == "image" ? image.rectTransform : (RectTransform)label.transform;
+                GameObject hit = Hit(raycaster, pointer, camera, rect);
+                Move(module, pointer, hit);
+                DOTween.Complete(label.transform);
+                GameObject clickHandler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit);
+                ExecuteEvents.Execute(clickHandler, pointer, ExecuteEvents.pointerClickHandler);
+                Require(label.transform.localScale == rest && !slot.interactable && !label.interactable && !motion.enabled, "Incomplete map reacted to hover");
+                Require(manager.TopPopup == map && !confirmation.IsOpen, "Incomplete map opened confirmation");
+                observations.Add(new { area = "incomplete-" + area, hit = hit.name, blocked = true });
+                Move(module, pointer, null);
+            }
+            Capture(camera, "incomplete-no-hover");
+            object result = new { success = true, mode = "Stopped Editor prefab rendering, native uGUI ancestor enter/exit and raycast-targeted Button events; no Play or scene travel", resolution = new[] { 1920, 1080 }, observations };
+            File.WriteAllText(Output + "/pointer-preview-validation.json", JsonConvert.SerializeObject(result, Formatting.Indented));
+            return result;
+        }
+        finally
+        {
+            if (eventsObject != null) { UnityEngine.Object.DestroyImmediate(eventsObject); }
+            registry.Clear();
+            registry.AddRange(previousEvents);
+            if (cameraObject != null) { UnityEngine.Object.DestroyImmediate(cameraObject); }
+            if (target != null) { target.Release(); UnityEngine.Object.DestroyImmediate(target); }
+            fixture.TearDown();
+        }
+    }
+
+    private static GameObject Hit(GraphicRaycaster raycaster, PointerEventData pointer, Camera camera, RectTransform rect)
+    {
+        Canvas.ForceUpdateCanvases();
+        pointer.position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center));
+        List<RaycastResult> hits = new List<RaycastResult>();
+        raycaster.Raycast(pointer, hits);
+        Require(hits.Count > 0, "No UI hit at " + rect.name);
+        return hits[0].gameObject;
+    }
+
+    private static void Move(PointerInputModule module, PointerEventData pointer, GameObject target)
+    {
+        typeof(PointerInputModule).GetMethod("HandlePointerExitAndEnter", Private).Invoke(module, new object[] { pointer, target });
+    }
+
+    private static void Capture(Camera camera, string name)
+    {
+        Directory.CreateDirectory(Output);
+        Canvas.ForceUpdateCanvases();
+        camera.Render();
+        RenderTexture previous = RenderTexture.active;
+        Texture2D image = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+        try
+        {
+            RenderTexture.active = camera.targetTexture;
+            image.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            image.Apply();
+            File.WriteAllBytes(Output + "/" + name + ".png", image.EncodeToPNG());
+        }
+        finally { RenderTexture.active = previous; UnityEngine.Object.DestroyImmediate(image); }
+    }
+
+    private static void Require(bool condition, string message)
+    {
+        if (!condition) { throw new InvalidOperationException(message); }
+    }
+}

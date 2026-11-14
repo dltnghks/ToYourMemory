@@ -27,6 +27,11 @@ public sealed class ProgressMapPopup : InGameMenuPopup
             if (slotButton != null)
             {
                 slotButton.interactable = canTravel;
+                UIButtonMotion motion = slotButton.GetComponent<UIButtonMotion>();
+                if (motion != null)
+                {
+                    motion.enabled = canTravel;
+                }
             }
             if (indexButton != null)
             {
@@ -91,7 +96,7 @@ public sealed class ProgressMapPopup : InGameMenuPopup
     {
         SceneFlowManager sceneFlow = GameServices.SceneFlow;
         if (!IsOpen || PresentationState != UIPresentationState.Visible || Manager == null || Manager.TopPopup != this ||
-            pendingConfirmation != null || sceneFlow == null || !sceneFlow.CanTravelToChapter(chapterId) ||
+            pendingConfirmation != null || !CanSelectDestination(sceneFlow, chapterId) ||
             travelConfirmationPrefab == null)
         {
             return false;
@@ -112,8 +117,13 @@ public sealed class ProgressMapPopup : InGameMenuPopup
     {
         SceneFlowManager sceneFlow = GameServices.SceneFlow;
         return IsOpen && PresentationState == UIPresentationState.Visible && pendingConfirmation == confirmation &&
-            Manager != null && Manager.TopPopup == confirmation && sceneFlow != null &&
+            Manager != null && Manager.TopPopup == confirmation && CanSelectDestination(sceneFlow, chapterId) &&
             sceneFlow.TryTravelToChapter(chapterId);
+    }
+
+    private static bool CanSelectDestination(SceneFlowManager sceneFlow, ChapterId chapterId)
+    {
+        return sceneFlow != null && sceneFlow.IsChapterCompleted(chapterId) && sceneFlow.CanTravelToChapter(chapterId);
     }
 
     internal void ReleaseTravelConfirmation(ChapterTravelConfirmationPopup confirmation)
@@ -147,7 +157,7 @@ public sealed class ProgressMapPopup : InGameMenuPopup
             bool unlocked = sceneFlow != null
                 ? sceneFlow.IsChapterUnlocked(destination.ChapterId)
                 : destination.ChapterId == ChapterId.Attic;
-            bool canTravel = sceneFlow != null && sceneFlow.CanTravelToChapter(destination.ChapterId);
+            bool canTravel = CanSelectDestination(sceneFlow, destination.ChapterId);
             bool isCurrent = sceneFlow != null && sceneFlow.CurrentChapterId == destination.ChapterId;
             destination.Refresh(unlocked, canTravel, isCurrent);
         }
