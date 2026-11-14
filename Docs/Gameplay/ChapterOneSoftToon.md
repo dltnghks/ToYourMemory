@@ -50,3 +50,13 @@ CH1의 기존 적용·복원 진입점을 유지하고 챕터별 경로만 분�
 Unity 6000.4.2f1에서 컴파일 오류 없이 완료했다. `SoftToonMaterialTests` 6개는 Editor에서 fixture 메서드를 직접 호출해 통과했다. 실제 CH2의 슬롯 332개를 복원하고 씬을 다시 열어 원본 연결을 확인했으며, 재적용·재로드 후에도 툰 연결이 일치했다. 연속 재적용 시 씬·매핑·복제 재질 내용과 재질 수가 그대로 유지됐다. 보호 파일 158개(CH1의 기존 수정 씬, CH1 툰 재질·매핑·셰이더, CH2 원본 재질과 참조 프리팹)의 SHA-256이 변경 전과 일치했다.
 
 같은 구도의 Scene View 전후 캡처에서 툰 명암과 텍스처를 확인했다(`Temp/ChapterTwoSoftToon/before.png`, `after.png`). 이번에는 Play 모드 입력, 챕터 전체 플레이, 대상 플랫폼 빌드, 성능 측정을 수행하지 않았다. CH2 씬에서 Play해 실제 카메라와 이동 중 표현을 확인할 수 있다.
+
+## CH2 유리 재질 병합·툰 적용 (2026-11-15)
+
+`origin/KSY/Final`의 `27df8999`에서 추가한 `M_Glass_Translucent`와 `T_Glass_Ripple_Amber`를 병합했다. 두 원본과 `.meta`는 원격 내용·GUID 그대로 유지한다. 현재 `CH02_Map.prefab`의 나머지 슬롯은 이미 툰 재질을 사용하므로 새 유리만 같은 SoftToon 그래프로 복제했다. 원격이 지정한 `arched_window_door_root`의 `anchor_001_grp/glass_007_mesh`, `anchor_002_grp/glass_010_mesh`, `glass_017_mesh` 세 슬롯에 연결한다.
+
+새 재질은 `Assets/02.Art/Chapter02/Materials/SoftToon/Toon_19410240bc69b4f48a11f864ff7e5440_2100000.mat`이다. 원본의 Base Map·UV·색·알파 `0.78431374`를 유지하고 Transparent·SrcAlpha/OneMinusSrcAlpha·Queue 3000·ZWrite 꺼짐·Cast Shadows 꺼짐을 적용한다. 원본 Lit의 물리 기반 하이라이트 대신 기존 SoftToon 명암과 하이라이트를 사용한다. 일반 변환기의 반투명 제외 규칙은 유지하며, 이번에 명시적으로 요청한 유리만 별도 변환했다.
+
+씬 재질 오버라이드 충돌은 기존 씬을 유지하고 프리팹의 해당 세 슬롯에 원격 변경을 반영하는 방식으로 해결했다. 실제 Chap_02에서도 세 유리가 새 재질을 상속한다. 맵 프리팹 diff는 재질 GUID 세 줄뿐이며 크기·배치·충돌·Fade와 기존 Desk Deco·축음기 음영 보정은 그대로다. 씬 파일과 기존 툰 재질·셰이더·매핑을 포함한 보호 파일 362개의 SHA-256이 유지됐다.
+
+Unity 6000.4.2f1에서 `SoftToonMaterialTests` 9/9 통과, 셰이더 오류 없음. 실제 CH2 씬을 임시 카메라로 렌더해 원본 Lit 유리와 툰 유리의 무늬·색·투명 표면을 비교했다. 최초 캡처는 뒷면을 바라봐 유리가 렌더되지 않아 유효한 비교에서 제외했고, 반대쪽 카메라의 최종 비교에서 유리 영역만 달라지는 것을 확인했다. 검증용 프리팹 로드의 객체 ID 조회와 그래프 `_CastShadows` 재검증에서 확인한 초기 실패도 보존하고 경로 조회·설정 보완 후 다시 통과했다. 진단 소스·최초 결과·최종 검사·비교 이미지는 `Artifacts/Diagnostics/ch2-final-toon-2026-11-15`에 있다. 원래 Chap_01 씬·dirty=false를 복원했으며 Play 입력·대상 플랫폼 빌드·성능은 이번 범위에서 검증하지 않았다.
