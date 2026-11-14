@@ -1,0 +1,40 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "const string path=\"Assets/04.Prefabs/UI/Popup/UISetting/UISetting.prefab\";\nvar hint=UnityEditor.AssetDatabase.LoadAssetAtPath<ToggleSettingOptionDefinition>(\"Assets/08.ScriptableObjects/UI/Settings/Options/Toggle/AutoHint.asset\");\nvar hintSO=new UnityEditor.SerializedObject(hint);hintSO.FindProperty(\"displayName\").stringValue=\"할 일 목록\";hintSO.ApplyModifiedPropertiesWithoutUndo();UnityEditor.EditorUtility.SetDirty(hint);\nconst string definitionPath=\"Assets/08.ScriptableObjects/UI/Settings/Options/Toggle/OutlineEffects.asset\";\nvar outline=UnityEditor.AssetDatabase.LoadAssetAtPath<ToggleSettingOptionDefinition>(definitionPath);\nif(outline==null){outline=UnityEngine.ScriptableObject.CreateInstance<ToggleSettingOptionDefinition>();UnityEditor.AssetDatabase.CreateAsset(outline,definitionPath);}\nvar so=new UnityEditor.SerializedObject(outline);so.FindProperty(\"optionId\").intValue=(int)SettingOptionId.OutlineEffects;so.FindProperty(\"displayName\").stringValue=\"아웃라인 효과\";so.FindProperty(\"isAvailable\").boolValue=true;so.ApplyModifiedPropertiesWithoutUndo();UnityEditor.EditorUtility.SetDirty(outline);\nvar root=UnityEditor.PrefabUtility.LoadPrefabContents(path);\ntry{\nvar page=root.GetComponentsInChildren<SettingPageView>(true).First(x=>x.name==\"GamePage\");\nvar old=page.GetComponentsInChildren<SettingToggleOption>(true).Single(x=>x.OptionId==SettingOptionId.AutoHint);\nvar row=page.GetComponentsInChildren<SettingToggleOption>(true).FirstOrDefault(x=>x.OptionId==SettingOptionId.OutlineEffects);\nif(row==null){var source=UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(\"Assets/04.Prefabs/UI/Popup/UISetting/Elements/SettingToggleElement.prefab\");row=((UnityEngine.GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(source,page.transform)).GetComponent<SettingToggleOption>();}\nrow.name=\"ToggleElement - 아웃라인 효과\";row.SetDefinition(outline);row.gameObject.SetActive(true);\nvar rect=(UnityEngine.RectTransform)row.transform;var oldRect=(UnityEngine.RectTransform)old.transform;rect.anchorMin=oldRect.anchorMin;rect.anchorMax=oldRect.anchorMax;rect.pivot=oldRect.pivot;rect.sizeDelta=oldRect.sizeDelta;rect.localScale=oldRect.localScale;\nrow.transform.SetSiblingIndex(old.transform.GetSiblingIndex());\nold.name=\"ToggleElement - 할 일 목록\";\nvar title=old.GetComponentsInChildren<TMPro.TMP_Text>(true).First(x=>x.name==\"ElementTitle\");title.text=\"할 일 목록\";\nvar newTitle=row.GetComponentsInChildren<TMPro.TMP_Text>(true).First(x=>x.name==\"ElementTitle\");newTitle.text=\"아웃라인 효과\";newTitle.font=title.font;newTitle.fontSharedMaterial=title.fontSharedMaterial;newTitle.fontSize=title.fontSize;newTitle.color=title.color;newTitle.enableAutoSizing=title.enableAutoSizing;\nrow.Initialize(\"아웃라인 효과\",true,null);\nvar activeRows=Enumerable.Range(0,page.transform.childCount).Select(i=>page.transform.GetChild(i)).Where(x=>x.gameObject.activeSelf).ToArray();\nfor(int i=0;i<activeRows.Length;i++){var bg=activeRows[i].Find(\"Background\").GetComponent<UnityEngine.UI.Image>();bg.sprite=UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Sprite>(\"Assets/06.UI/MainUI/Setting_Album_Inventory/Setting/Element/GUI_UI_SettingList_0\"+(i%2==0?\"1\":\"2\")+\".png\");}\nUnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((UnityEngine.RectTransform)page.transform);\nUnityEditor.PrefabUtility.SaveAsPrefabAsset(root,path);\nreturn activeRows.Select(x=>new{x.name,pos=((UnityEngine.RectTransform)x).anchoredPosition.ToString(),source=UnityEditor.PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(x.gameObject)}).ToArray();\n}finally{UnityEditor.PrefabUtility.UnloadPrefabContents(root);UnityEditor.AssetDatabase.SaveAssetIfDirty(hint);UnityEditor.AssetDatabase.SaveAssetIfDirty(outline);}"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": [
+        {
+          "name": "ToggleElement - 아웃라인 효과",
+          "pos": "(218.00, -241.00)",
+          "source": "Assets/04.Prefabs/UI/Popup/UISetting/Elements/SettingToggleElement.prefab"
+        },
+        {
+          "name": "ToggleElement - 할 일 목록",
+          "pos": "(218.00, -318.00)",
+          "source": "Assets/04.Prefabs/UI/Popup/UISetting/Elements/SettingToggleElement.prefab"
+        },
+        {
+          "name": "SelectElement - 대사 속도",
+          "pos": "(218.00, -395.00)",
+          "source": "Assets/04.Prefabs/UI/Popup/UISetting/Elements/SettingChoiceLevelsElement.prefab"
+        }
+      ]
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

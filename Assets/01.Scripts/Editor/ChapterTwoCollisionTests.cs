@@ -50,7 +50,7 @@ public sealed class ChapterTwoCollisionTests
         {
             if (group.name == "door_01") { structural.AddRange(group.GetComponentsInChildren<Collider>(true)); }
         }
-        Assert.That(structural.Count, Is.EqualTo(51));
+        Assert.That(structural.Count, Is.EqualTo(50));
         foreach (Collider collider in structural)
         {
             CameraOccluder policy = collider.GetComponentInParent<CameraOccluder>(true);
@@ -68,11 +68,9 @@ public sealed class ChapterTwoCollisionTests
         {
             Assert.That(stairs.Find("Collision/" + name).GetComponent<Collider>(), Is.Null, name);
         }
-        foreach (string name in new[] { "TurningLanding", "UpperLanding" })
-        {
-            BoxCollider collider = stairs.Find("Collision/" + name).GetComponent<BoxCollider>();
-            Assert.That(collider != null && collider.enabled && !collider.isTrigger, Is.True, name);
-        }
+        Assert.That(stairs.Find("Collision/TurningLanding"), Is.Null);
+        BoxCollider landing = stairs.Find("Collision/UpperLanding").GetComponent<BoxCollider>();
+        Assert.That(landing != null && landing.enabled && !landing.isTrigger, Is.True, "UpperLanding");
     }
 
     [Test]

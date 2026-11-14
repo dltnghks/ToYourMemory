@@ -1,0 +1,165 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "var path=\"Assets/04.Prefabs/UI/Popup/UISetting/UISetting.prefab\";var root=UnityEditor.PrefabUtility.LoadPrefabContents(path);\ntry{\nvar page=root.GetComponentsInChildren<SettingPageView>(true).First(x=>x.name==\"GamePage\");\nreturn new {scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene().path,dirty=UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty,playing=UnityEditor.EditorApplication.isPlaying,pageComponents=page.GetComponents<UnityEngine.Component>().Select(c=>c.GetType().Name).ToArray(), children=Enumerable.Range(0,page.transform.childCount).Select(i=>page.transform.GetChild(i)).Select(x=>new {x.name,x.gameObject.activeSelf,position=((UnityEngine.RectTransform)x).anchoredPosition.ToString(),size=((UnityEngine.RectTransform)x).sizeDelta.ToString(),source=UnityEditor.PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(x.gameObject),components=x.GetComponents<UnityEngine.Component>().Select(c=>c.GetType().Name).ToArray(),texts=x.GetComponentsInChildren<TMPro.TMP_Text>(true).Select(y=>new{y.name,y.text}).ToArray(),definition=x.GetComponent<SettingToggleOption>()!=null?UnityEditor.AssetDatabase.GetAssetPath(x.GetComponent<SettingToggleOption>().Definition):x.GetComponent<SettingChoiceOption>()!=null?UnityEditor.AssetDatabase.GetAssetPath(x.GetComponent<SettingChoiceOption>().Definition):\"\"}).ToArray(), layout=UnityEditor.EditorJsonUtility.ToJson(page.GetComponent<UnityEngine.UI.VerticalLayoutGroup>())};\n}finally{UnityEditor.PrefabUtility.UnloadPrefabContents(root);}"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "scene": "Assets/00.Scenes/Chap_02/Chap_02.unity",
+        "dirty": false,
+        "playing": false,
+        "pageComponents": [
+          "RectTransform",
+          "VerticalLayoutGroup",
+          "SettingPageView"
+        ],
+        "children": [
+          {
+            "name": "SettingTitleGroup",
+            "activeSelf": false,
+            "position": "(576.64, -286.50)",
+            "size": "(717.28, 91.00)",
+            "source": "",
+            "components": [
+              "RectTransform",
+              "HorizontalLayoutGroup"
+            ],
+            "texts": [],
+            "definition": ""
+          },
+          {
+            "name": "SelectElement - 해상도",
+            "activeSelf": false,
+            "position": "(0.00, 0.00)",
+            "size": "(717.28, 60.00)",
+            "source": "Assets/04.Prefabs/UI/Popup/UISetting/SelectElement.prefab",
+            "components": [
+              "RectTransform"
+            ],
+            "texts": [
+              {
+                "name": "ElementTitle",
+                "text": "해상도"
+              },
+              {
+                "name": "Text (TMP)",
+                "text": "1920x1080"
+              }
+            ],
+            "definition": ""
+          },
+          {
+            "name": "SelectElement - 언어",
+            "activeSelf": false,
+            "position": "(218.00, -241.00)",
+            "size": "(798.00, 77.00)",
+            "source": "Assets/04.Prefabs/UI/Popup/UISetting/Elements/SettingChoiceElement.prefab",
+            "components": [
+              "RectTransform",
+              "SettingChoiceOption"
+            ],
+            "texts": [
+              {
+                "name": "ElementTitle",
+                "text": "언어"
+              },
+              {
+                "name": "Text (TMP)",
+                "text": "한국어"
+              }
+            ],
+            "definition": "Assets/08.ScriptableObjects/UI/Settings/Options/Choice/Language.asset"
+          },
+          {
+            "name": "ToggleElement - 자동 저장",
+            "activeSelf": false,
+            "position": "(0.00, 0.00)",
+            "size": "(717.28, 60.00)",
+            "source": "Assets/04.Prefabs/UI/Popup/UISetting/ToggleElement.prefab",
+            "components": [
+              "RectTransform"
+            ],
+            "texts": [
+              {
+                "name": "ElementTitle",
+                "text": "자동 저장"
+              },
+              {
+                "name": "OnButtonText",
+                "text": "On"
+              },
+              {
+                "name": "OnButtonText",
+                "text": "Off"
+              }
+            ],
+            "definition": ""
+          },
+          {
+            "name": "ToggleElement - 자동 힌트",
+            "activeSelf": true,
+            "position": "(0.00, 0.00)",
+            "size": "(798.00, 77.00)",
+            "source": "Assets/04.Prefabs/UI/Popup/UISetting/Elements/SettingToggleElement.prefab",
+            "components": [
+              "RectTransform",
+              "SettingToggleOption"
+            ],
+            "texts": [
+              {
+                "name": "ElementTitle",
+                "text": "자동 힌트"
+              },
+              {
+                "name": "OnButtonText",
+                "text": "ON"
+              },
+              {
+                "name": "OnButtonText",
+                "text": "OFF"
+              }
+            ],
+            "definition": "Assets/08.ScriptableObjects/UI/Settings/Options/Toggle/AutoHint.asset"
+          },
+          {
+            "name": "SelectElement - 대사 속도",
+            "activeSelf": true,
+            "position": "(0.00, 0.00)",
+            "size": "(798.00, 77.00)",
+            "source": "Assets/04.Prefabs/UI/Popup/UISetting/Elements/SettingChoiceLevelsElement.prefab",
+            "components": [
+              "RectTransform",
+              "SettingChoiceOption"
+            ],
+            "texts": [
+              {
+                "name": "ElementTitle",
+                "text": "대사 속도"
+              },
+              {
+                "name": "Text (TMP)",
+                "text": "느림"
+              }
+            ],
+            "definition": "Assets/08.ScriptableObjects/UI/Settings/Options/Choice/DialogueSpeed.asset"
+          }
+        ],
+        "layout": "{\"MonoBehaviour\":{\"m_Enabled\":true,\"m_EditorHideFlags\":0,\"m_Name\":\"\",\"m_EditorClassIdentifier\":\"UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup\",\"m_Padding\":{\"m_Left\":218,\"m_Right\":0,\"m_Top\":241,\"m_Bottom\":0},\"m_ChildAlignment\":0,\"m_Spacing\":0.0,\"m_ChildForceExpandWidth\":false,\"m_ChildForceExpandHeight\":false,\"m_ChildControlWidth\":false,\"m_ChildControlHeight\":false,\"m_ChildScaleWidth\":false,\"m_ChildScaleHeight\":false,\"m_ReverseArrangement\":false}}"
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

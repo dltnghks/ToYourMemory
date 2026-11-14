@@ -7345,7 +7345,7 @@ MonoBehaviour:
   fadeEnabled: 0
   renderers:
   - {fileID: 4753607884118012526}
-  cameraCollision: 0
+  cameraCollision: 1
 --- !u!1 &3595602248863776670
 GameObject:
   m_ObjectHideFlags: 0
@@ -20336,34 +20336,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6336382300426402778}
     m_Modifications:
-    - target: {fileID: 303341560906316136, guid: f7d21f7dd87d5214c9cde7b1d5d3df70, type: 3}
-      propertyPath: m_ConstrainProportionsScale
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2421019046174610978, guid: f7d21f7dd87d5214c9cde7b1d5d3df70, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 207b1d88daffc40489d79c6797fe9ec6, type: 2}
-    - target: {fileID: 6637449333133406802, guid: f7d21f7dd87d5214c9cde7b1d5d3df70, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: ea0ba85027dffe745a17e4a35286c0e4, type: 2}
-    - target: {fileID: 7566608498850581137, guid: f7d21f7dd87d5214c9cde7b1d5d3df70, type: 3}
-      propertyPath: transformStates.Array.size
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 8174897414495817941, guid: f7d21f7dd87d5214c9cde7b1d5d3df70, type: 3}
       propertyPath: m_Name
       value: Door
       objectReference: {fileID: 0}
-    - target: {fileID: 8388753859062876243, guid: f7d21f7dd87d5214c9cde7b1d5d3df70, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 5541936afa27d4a46ba717db2c18608f, type: 2}
-    - target: {fileID: 8868266368152038661, guid: f7d21f7dd87d5214c9cde7b1d5d3df70, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 2cd3c780f82bcf449a413c0f6d829a5e, type: 2}
     - target: {fileID: 8990584344123134763, guid: f7d21f7dd87d5214c9cde7b1d5d3df70, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.278607
