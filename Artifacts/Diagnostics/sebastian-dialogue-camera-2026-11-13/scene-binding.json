@@ -1,0 +1,37 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "CameraPresentationDirector director=UnityEngine.Object.FindObjectsByType<CameraPresentationDirector>(UnityEngine.FindObjectsInactive.Include,UnityEngine.FindObjectsSortMode.None).Single(d=>d.gameObject.scene.path==\"Assets/00.Scenes/Chap_01.unity\");\nUnityEditor.SerializedObject data=new UnityEditor.SerializedObject(director);\nUnityEngine.Transform pose=data.FindProperty(\"dialogueCameraPose\").objectReferenceValue as UnityEngine.Transform;\nUnityEngine.Camera camera=pose!=null?pose.GetComponent<UnityEngine.Camera>():null;\nreturn new {director=director.name,pose=pose!=null?pose.name:null,poseParent=pose?.parent?.name,cameraPresent=camera!=null,cameraEnabled=camera!=null&&camera.enabled,listener=pose?.GetComponent<UnityEngine.AudioListener>()!=null,fov=camera?.fieldOfView,optionalTarget=data.FindProperty(\"dialogueFocusTarget\").objectReferenceValue?.name,featuredDialogues=data.FindProperty(\"featuredDialogues\").arraySize,playing=UnityEditor.EditorApplication.isPlaying,sceneDirty=director.gameObject.scene.isDirty,sceneCount=UnityEngine.SceneManagement.SceneManager.sceneCount};"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "director": "CH01_Player",
+        "pose": "DialogueCamera",
+        "poseParent": "CH01_Player",
+        "cameraPresent": true,
+        "cameraEnabled": false,
+        "listener": false,
+        "fov": 48,
+        "optionalTarget": null,
+        "featuredDialogues": 4,
+        "playing": false,
+        "sceneDirty": false,
+        "sceneCount": 1
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}

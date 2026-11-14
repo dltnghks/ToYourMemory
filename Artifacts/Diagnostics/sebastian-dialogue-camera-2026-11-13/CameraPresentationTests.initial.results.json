@@ -1,0 +1,258 @@
+{
+  "status": "completed",
+  "duration": 0.82,
+  "summary": {
+    "total": 35,
+    "passed": 35,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "CameraPresentationTests.AuthoredMap_AllThirteenPuzzleControllersHaveAValidPresentation",
+      "Status": "Passed",
+      "Duration": 0.6151443,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.AuthoredPrefabs_WireBothPuzzlesAndFeaturedDialogues",
+      "Status": "Passed",
+      "Duration": 0.0609485,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.ClosePendingRequest_CancelsCallbackAndReleasesTheReservation",
+      "Status": "Passed",
+      "Duration": 0.0063025,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.Completion_ClosesWithoutARevealHold",
+      "Status": "Passed",
+      "Duration": 0.004667,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.CompletionAfterClosing_DoesNotStartAnotherPreview",
+      "Status": "Passed",
+      "Duration": 0.0025637,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.CompletionDuringDialogue_DoesNotReplaceDialogueFocus",
+      "Status": "Passed",
+      "Duration": 0.0039135,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.CompletionWithoutEntry_DoesNotMoveCamera(Solved)",
+      "Status": "Passed",
+      "Duration": 0.0019466,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.CompletionWithoutEntry_DoesNotMoveCamera(Completed)",
+      "Status": "Passed",
+      "Duration": 0.0018627,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.CompletionWithoutEntry_DoesNotMoveCamera(Rewarded)",
+      "Status": "Passed",
+      "Duration": 0.0008796,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.DestroyedRequester_ReleasesEvenBeforeTheFirstRenderedFrame",
+      "Status": "Passed",
+      "Duration": 0.0016308,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.DialoguePreemptsEntry_WithoutOpeningAPuzzleBehindTheConversation",
+      "Status": "Passed",
+      "Duration": 0.0011489,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.DirectRequest_UsesTheSamePreviewAndReportsActualOpenOnce",
+      "Status": "Passed",
+      "Duration": 0.0018503,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.DisabledCamera_ReleasesPresentationInput",
+      "Status": "Passed",
+      "Duration": 0.0010381,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.DisableDuringPreview_CancelsCallbackAndReleasesInput",
+      "Status": "Passed",
+      "Duration": 0.0014259,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.Entry_PreviewsBeforeOpeningAndRestoresPlayingOnClose",
+      "Status": "Passed",
+      "Duration": 0.0016589,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.FailedOpen_ReturnsAndAllowsAnotherPreview",
+      "Status": "Passed",
+      "Duration": 0.0012832,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.FeaturedDialogue_MatchesSessionAndDoesNotReplay",
+      "Status": "Passed",
+      "Duration": 0.0013954,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.FeaturedDialogue_UsesAuthoredCameraPoseAndLensEvenWithNearbyPlayer",
+      "Status": "Passed",
+      "Duration": 0.0038049,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.FeaturedDialogue_UsesExplicitTargetAndFallbackLensForTransformPose",
+      "Status": "Passed",
+      "Duration": 0.0019237,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.FinalPoseAndLens_ReturnToTheUnmodifiedGameplayState",
+      "Status": "Passed",
+      "Duration": 0.0025153,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.FocusBlend_DoesNotPlaceTheCameraBehindASolidWall",
+      "Status": "Passed",
+      "Duration": 0.0036765,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.InterruptedDialogue_ImmediatelyReleasesItsCameraAndInput(Interrupted)",
+      "Status": "Passed",
+      "Duration": 0.0012209,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.InterruptedDialogue_ImmediatelyReleasesItsCameraAndInput(Cancelled)",
+      "Status": "Passed",
+      "Duration": 0.0009139,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.LockedPuzzle_DoesNotStartACameraOrConsumeTheClick",
+      "Status": "Passed",
+      "Duration": 0.0014584,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.OtherPuzzle_CannotOpenWhileAPreviewIsReserved",
+      "Status": "Passed",
+      "Duration": 0.0014932,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.PauseOwnedByAnotherSystem_IsNotOverwrittenOnCancellation",
+      "Status": "Passed",
+      "Duration": 0.0013912,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.Reentry_DoesNotRepeatThePreview",
+      "Status": "Passed",
+      "Duration": 0.0015964,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.RepeatedClicksDuringEntry_OpenOnlyOnce",
+      "Status": "Passed",
+      "Duration": 0.0016201,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.RequirementsChangingDuringPreview_AreRecheckedBeforeOpening",
+      "Status": "Passed",
+      "Duration": 0.0026962,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.RestoredCompletion_DoesNotReplayAReveal(Solved)",
+      "Status": "Passed",
+      "Duration": 0.001238,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.RestoredCompletion_DoesNotReplayAReveal(Completed)",
+      "Status": "Passed",
+      "Duration": 0.0010692,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.RestoredCompletion_DoesNotReplayAReveal(Rewarded)",
+      "Status": "Passed",
+      "Duration": 0.0005816,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.SequenceSubcontroller_UsesItsParentPresentation",
+      "Status": "Passed",
+      "Duration": 0.0015146,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.WallMountedFocus_IsOffsetIntoTheRoomInsteadOfInsideTheBackingWall(\"HeightChart\")",
+      "Status": "Passed",
+      "Duration": 0.0032114,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "CameraPresentationTests.WallMountedFocus_IsOffsetIntoTheRoomInsteadOfInsideTheBackingWall(\"Polaroid\")",
+      "Status": "Passed",
+      "Duration": 0.0011978,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

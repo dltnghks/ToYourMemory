@@ -1,0 +1,32 @@
+{
+  "success": true,
+  "command": "command eval",
+  "data": {
+    "command": "eval",
+    "parameters": {
+      "code": "string path=\"Assets/04.Prefabs/Chapter01/CH01_Player.prefab\";\nUnityEngine.GameObject root=UnityEditor.PrefabUtility.LoadPrefabContents(path);\ntry\n{\n CameraPresentationDirector director=root.GetComponent<CameraPresentationDirector>();\n if(director==null)throw new System.InvalidOperationException(\"Camera director missing.\");\n UnityEditor.SerializedObject data=new UnityEditor.SerializedObject(director);\n UnityEditor.SerializedProperty property=data.FindProperty(\"dialogueCameraPose\");\n if(property==null)throw new System.InvalidOperationException(\"Dialogue camera fields are not compiled.\");\n if(property.objectReferenceValue!=null)throw new System.InvalidOperationException(\"A dialogue camera is already configured; preserve it.\");\n if(root.transform.Find(\"DialogueCamera\")!=null)throw new System.InvalidOperationException(\"DialogueCamera already exists.\");\n UnityEngine.Transform sebastian=data.FindProperty(\"sebastian\").objectReferenceValue as UnityEngine.Transform;\n UnityEngine.Transform player=data.FindProperty(\"player\").objectReferenceValue as UnityEngine.Transform;\n if(sebastian==null)throw new System.InvalidOperationException(\"Sebastian reference missing.\");\n UnityEngine.Vector3 focus=sebastian.position+UnityEngine.Vector3.up*0.12f;\n float distance=1.25f;\n if(player!=null&&UnityEngine.Vector3.Distance(player.position,sebastian.position)<1.5f)\n {\n  UnityEngine.Vector3 playerFocus=player.position+UnityEngine.Vector3.up*0.2f;\n  focus=UnityEngine.Vector3.Lerp(focus,playerFocus,0.4f);\n  distance=UnityEngine.Mathf.Max(distance,UnityEngine.Vector3.Distance(playerFocus,sebastian.position)*1.5f);\n }\n UnityEngine.Vector3 position=focus+root.transform.TransformDirection(new UnityEngine.Vector3(1f,0.25f,0.45f).normalized)*distance;\n UnityEngine.GameObject pose=new UnityEngine.GameObject(\"DialogueCamera\");\n UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(pose,root.scene);\n pose.transform.SetParent(root.transform,false);\n pose.transform.SetPositionAndRotation(position,UnityEngine.Quaternion.LookRotation(focus-position));\n UnityEngine.Camera camera=pose.AddComponent<UnityEngine.Camera>();\n camera.enabled=false;\n camera.fieldOfView=48f;\n camera.nearClipPlane=0.05f;\n camera.farClipPlane=100f;\n property.objectReferenceValue=pose.transform;\n data.FindProperty(\"dialogueFieldOfView\").floatValue=48f;\n data.ApplyModifiedPropertiesWithoutUndo();\n bool saved;\n UnityEditor.PrefabUtility.SaveAsPrefabAsset(root,path,out saved);\n if(!saved)throw new System.InvalidOperationException(\"Could not save player prefab.\");\n return new {saved,pose=pose.name,localPosition=pose.transform.localPosition.ToString(\"F4\"),localRotation=pose.transform.localEulerAngles.ToString(\"F4\"),cameraEnabled=camera.enabled,fieldOfView=camera.fieldOfView,sceneSaved=false};\n}\nfinally{UnityEditor.PrefabUtility.UnloadPrefabContents(root);}"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "saved": true,
+        "pose": "DialogueCamera",
+        "localPosition": "(0.8664, 0.3220, 2.7703)",
+        "localRotation": "(12.8428, 245.7723, 0.0000)",
+        "cameraEnabled": false,
+        "fieldOfView": 48,
+        "sceneSaved": false
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "P:\\Unity\\ToYourMemory\\ToYourMemory"
+    },
+    "success": true
+  },
+  "errors": [],
+  "warnings": []
+}
