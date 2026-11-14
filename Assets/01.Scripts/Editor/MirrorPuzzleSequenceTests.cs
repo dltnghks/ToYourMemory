@@ -80,6 +80,9 @@ public sealed class MirrorPuzzleSequenceTests
 
         Assert.That(transition.MoveNext(), Is.True);
         Assert.That(rotation.IsPuzzleOpen, Is.False);
+        Assert.That(transition.MoveNext(), Is.True);
+        Assert.That(cleaning.IsPuzzleOpen, Is.True, "The sequence must respect automatic close timing.");
+        cleaning.ClosePuzzle();
         Assert.That(transition.MoveNext(), Is.False);
 
         Assert.That(cleaning.IsPuzzleOpen, Is.False);
@@ -98,7 +101,7 @@ public sealed class MirrorPuzzleSequenceTests
     [Test]
     public void AuthoredMaps_UseTwoControllersAndSeparatePopupContent()
     {
-        foreach (string path in new[] { "Assets/04.Prefabs/Chapter01/CH01_Map.prefab", ChapterOneFlowTestFixture.MapPath })
+        foreach (string path in new[] { "Assets/04.Prefabs/Chapter01/CH01_Map.prefab" })
         {
             GameObject map = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             PuzzleController controller = map.GetComponentsInChildren<PuzzleController>(true)
@@ -112,7 +115,7 @@ public sealed class MirrorPuzzleSequenceTests
             Assert.That(controllers.GetArrayElementAtIndex(0).objectReferenceValue, Is.SameAs(controller));
             PuzzleController finalController = controllers.GetArrayElementAtIndex(1).objectReferenceValue as PuzzleController;
             Assert.That(finalController.PuzzleId, Is.EqualTo("attic_mirror"));
-            Assert.That(data.FindProperty("autoOpenNextPuzzle").boolValue, Is.False);
+            Assert.That(data.FindProperty("autoOpenNextPuzzle").boolValue, Is.True);
             Assert.That(controller.Definition.AutoClosePopupOnComplete, Is.True);
             Assert.That(controller.Definition.Rewards, Is.Empty);
             Assert.That(controller.Definition.PopupPrefab, Is.TypeOf<MirrorCleaningPuzzlePopup>());

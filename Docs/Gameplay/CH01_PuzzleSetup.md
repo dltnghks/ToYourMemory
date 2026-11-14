@@ -33,6 +33,24 @@
 
 ## 퍼즐 연결
 
+### 거울 닦기 완료 연출과 3D 자동 전환
+
+두 얼룩을 모두 닦으면 기존 완료·마일스톤을 저장하고 손수건 선택을 해제한다. 배경 그림에 남은 선·점 표식만 `MirrorCompletionHighlight`와 `MirrorCompletionShimmer` 머티리얼로 강조한다. 원본 배경과 같은 Sprite/Rect를 사용하는 별도 비입력 Image에서 2D 배치와 같은 변환을 적용해 무지개 그라데이션과 흰 반짝임을 재생한다. 원본 PNG와 공유 머티리얼은 실행 중 바꾸지 않는다.
+
+`Attic_MirrorCleaning.AutoClosePopupDelay`는 현재 2초이며 강조 시간과 자동 닫힘 대기를 함께 정한다. 실제 `CH01_Mirror` 시퀀스는 autoOpenNextPuzzle=true다. 시퀀스는 자동 닫힘을 앞당기지 않고 닫기 완료 뒤 3D 회전 퍼즐을 연다. 3D 팝업의 CleaningTransitionOverlay가 같은 구도의 2D 배경을 0.65초 동안 서서히 걷어내며, 이때 회전 입력을 잠깐 막고 이후 활성화한다. 닫기·비활성화·초기화는 강조와 전환을 정리하며 완료 저장을 복원하면 기존 시퀀스처럼 회전 단계부터 시작한다.
+
+전환용 UIPresentation 프리셋 두 개는 거울 전용 사본이며 다른 퍼즐의 공용 프리셋은 유지한다. 구형 CH1Map 테스트 맵은 변경하지 않고 실제 Chap_01의 CH01_Map 안에 있는 중첩 CH01_Mirror 프리팹에 적용한다.
+
+2D→3D 초기 구도는 1050×730 배경과 MirrorArtworkQuad(6×4.172)를 기준으로 맞춘다. MirrorArtworkProjection.AlignCamera가 회전 전 프레임 중심에 카메라를 정렬하고 직교 크기·화면 비율을 프레임에서 계산한다. 현재 프리팹 카메라는 (0,1.25,-6.51), Orthographic Size=2.086이며 MirrorArtworkBackground의 Scale은 1이다. 시작 각도는 0으로 고정하고 실제 드래그 회전은 유지한다. 선·점은 기존 얼룩 텍스처와 머티리얼을 유지하고, StainOverlay 아래 Line·Dot 오브젝트의 MirrorLineMark·MirrorDotMark 메시에서 각각 표시한다. StainOverlay는 MirrorPivot의 자식으로 함께 회전하며 원본 OctagonalSurface 메시를 수정하지 않는다.
+
+`ToYourMemory/Puzzle/Mirror Layout Editor`에서는 3D 선·점의 위치·회전·크기만 조절한다. 2D 미리보기는 3D 배치의 회전 전 초기 모습을 자동으로 따라간다. 독립 2D 조절값과 프레임 정렬을 바꾸는 카메라 위치·화면 FOV·시작 각도 입력은 제거했다. 배치 저장은 팝업·반사 환경 프리팹과 계산된 MirrorMarkingLayout2D 캐시를 함께 백업한다. 외부 저장과 편집 중 값이 충돌하면 다시 불러오기 전까지 저장을 막는다.
+
+2D 배경·완료 강조·3D 진입 오버레이는 MirrorPuzzlePopup 원본의 3D 배치에서 MirrorArtworkProjection으로 계산한 픽셀 매핑을 사용한다. 부모 StainOverlay의 배치·크기와 자식 Line·Dot의 위치·회전·크기, 뒤집힘에 따른 컬링·비활성 상태까지 반영한다. 2D 캐시는 독립 편집 대상이 아니며 프리팹 Inspector에서 3D 배치를 바꿔도 런타임에 원본에서 다시 계산한다. MirrorMarkingBackground 셰이더가 원래 무늬 자리의 유리색을 복원하고 색 차이를 새 위치에 합성하므로 원본 PNG를 수정하지 않는다. IMaterialModifier는 렌더링용 머티리얼만 복제하며 프리팹 Image의 영구 머티리얼 참조는 유지한다. 3D의 두 대각 반사광은 MirrorIllustratedSurface의 Sheen Strength=0으로 제거했다. 2D 원본 그림의 반사광은 유지한다. 전환 중과 종료 시 3D 화면을 갱신해 새 무늬가 첫 회전 전부터 표시되도록 한다.
+
+거울 속 방은 CH01_Map의 현재 렌더러·재질·조명을 CH1MapVisuals에 복사해 만든다. `ToYourMemory/Setup/Mirror/Sync Visuals From CH01 Map`은 벽을 포함한 현재 툰 재질과 Light·URP 추가 조명 데이터를 반영하며, 기존 환경 프리팹의 숨김·숫자 힌트 Transform 오버라이드와 팝업 카메라 구도를 유지한다. 이전 흰 ReflectionFillLight는 비활성화한다. 원본 CH1 맵·씬은 수정하지 않으며 게임플레이 컴포넌트·충돌체는 복제에서 제외한다.
+
+MirrorReflectionCamera.MatchAtmosphere는 실제 메인 카메라의 HDR·후처리 사용 여부·Volume Layer Mask를 따르고 Volume Trigger를 원래 챕터 카메라 위치에서 평가한다. 떨어진 위치에 있는 거울방에서도 같은 챕터 Volume의 색보정·톤매핑을 받도록 한다. 후처리는 반사 카메라에만 적용하며 2D 배경·프레임을 그리는 StageCamera는 기존처럼 후처리를 끈다. 배치 에디터 미리보기도 같은 설정을 사용한다.
+
 ### 문고리 설치·고정·재방문
 
 문고리는 설치 후에도 팝업 프리팹의 초기 회전(현재 Z=20°)을 유지한다. 나사 하나만 조였거나 중간에 닫았다 다시 열어도 회전을 바꾸지 않으며, 두 나사를 모두 조인 뒤 Z=0°로 바꾼다. 완료 상태 복원은 0°, 진행 초기화는 초기 회전으로 복원한다.

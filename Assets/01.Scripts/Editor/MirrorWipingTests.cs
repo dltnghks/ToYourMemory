@@ -81,6 +81,34 @@ public sealed class MirrorWipingTests
     }
 
     [Test]
+    public void CompletedCleaning_ShowsOnlyTheCompletionEffect_AndResetsOnClose()
+    {
+        MirrorCompletionHighlight effect = popup.GetComponentInChildren<MirrorCompletionHighlight>(true);
+        Assert.That(effect, Is.Not.Null);
+        Assert.That(effect.IsPlaying, Is.False);
+        UnityEngine.UI.Image overlay = effect.GetComponent<UnityEngine.UI.Image>();
+        Material original = overlay.material;
+        Assert.That(overlay.raycastTarget, Is.False);
+        MirrorStainTarget[] targets = popup.GetComponentsInChildren<MirrorStainTarget>(true);
+        targets[0].RestoreCleaning(true);
+        typeof(MirrorCleaningPuzzlePopup).GetMethod("HandleStainCleaned", PrivateInstance)
+            .Invoke(popup, new object[] { targets[0] });
+        Assert.That(effect.IsPlaying, Is.False);
+        targets[1].RestoreCleaning(true);
+        typeof(MirrorCleaningPuzzlePopup).GetMethod("HandleStainCleaned", PrivateInstance)
+            .Invoke(popup, new object[] { targets[1] });
+        Assert.That(effect.IsPlaying, Is.True);
+        Assert.That(overlay.enabled, Is.True);
+        Assert.That(overlay.material, Is.Not.SameAs(original));
+        Assert.That(controller.IsSolved, Is.True);
+        Assert.That(itemUse.SelectedItem, Is.Null);
+        popup.Hide();
+        Assert.That(effect.IsPlaying, Is.False);
+        Assert.That(overlay.enabled, Is.False);
+        Assert.That(overlay.material, Is.SameAs(original));
+    }
+
+    [Test]
     public void Wipe_RemovesPixelsImmediatelyWithoutChangingOriginalSpriteOrTexture()
     {
         PointerEventData point = PointerAt(new Vector2(0.5f, 0.5f));

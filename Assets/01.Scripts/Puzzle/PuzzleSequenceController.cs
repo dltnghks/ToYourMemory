@@ -104,7 +104,8 @@ public sealed class PuzzleSequenceController : MonoBehaviour
     {
         yield return null;
 
-        if (openNext && completedPuzzle.IsPuzzleOpen)
+        if (openNext && completedPuzzle.IsPuzzleOpen &&
+            (completedPuzzle.Definition == null || !completedPuzzle.Definition.AutoClosePopupOnComplete))
         {
             completedPuzzle.ClosePuzzle();
         }

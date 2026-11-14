@@ -1,0 +1,293 @@
+{
+  "status": "completed",
+  "duration": 1.21,
+  "summary": {
+    "total": 40,
+    "passed": 39,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "CH1MapPrefabTests.MirrorEnvironment_ReferencesSharedVisualsWithoutGameplay",
+      "Status": "Passed",
+      "Duration": 0.0229786,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneDeskCollisionTests.AuthoredProps_BlockTheLoloCapsule(\"Gameplay/Mirror\")",
+      "Status": "Passed",
+      "Duration": 0.030324,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneDeskCollisionTests.AuthoredProps_SupportTheLoloCapsuleFromAbove(\"Gameplay/Mirror\")",
+      "Status": "Passed",
+      "Duration": 0.0022121,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneDeskCollisionTests.NewSolidHits_ResolveTheExistingPuzzleInteraction(\"Gameplay/Mirror\")",
+      "Status": "Passed",
+      "Duration": 0.0082374,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "ChapterOneGameplayPrefabTests.Map_PuzzleUsesItsOwnPrefabAndKeepsInternalWiring(\"Mirror\",\"CH01_Mirror\")",
+      "Status": "Passed",
+      "Duration": 0.002741,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "HintChecklistTests.Mirror_ControllersCompleteCleaningAndRotationSeparately_AndRestoreCompletedViews",
+      "Status": "Failed",
+      "Duration": 0.0158324,
+      "Message": "  Expected: True\r\n  But was:  False\r\n",
+      "StackTrace": "at HintChecklistTests.Mirror_ControllersCompleteCleaningAndRotationSeparately_AndRestoreCompletedViews () [0x003aa] in P:\\Unity\\ToYourMemory\\ToYourMemory\\Assets\\01.Scripts\\Editor\\HintChecklistTests.cs:313\r\n"
+    },
+    {
+      "FullName": "MirrorPuzzleSequenceTests.AuthoredMaps_UseTwoControllersAndSeparatePopupContent",
+      "Status": "Passed",
+      "Duration": 0.1233096,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorPuzzleSequenceTests.FreshSequence_OpensCleaningAndKeepsRotationLocked",
+      "Status": "Passed",
+      "Duration": 0.0160262,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorPuzzleSequenceTests.SavedCleaningCompletion_ResumesAtRotation(Completed)",
+      "Status": "Passed",
+      "Duration": 0.0161586,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorPuzzleSequenceTests.SavedCleaningCompletion_ResumesAtRotation(Rewarded)",
+      "Status": "Passed",
+      "Duration": 0.0147057,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorPuzzleSequenceTests.Transition_ClosesCleaningBeforeOpeningRotationAndPreservesActor(True)",
+      "Status": "Passed",
+      "Duration": 0.0164994,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorPuzzleSequenceTests.Transition_ClosesCleaningBeforeOpeningRotationAndPreservesActor(False)",
+      "Status": "Passed",
+      "Duration": 0.0146413,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipeMaskTests.ErasingClonedPixelsPreservesOriginalArrayAndRgb",
+      "Status": "Passed",
+      "Duration": 0.0020968,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipeMaskTests.InvalidDimensionsPixelsAndStrokeAreRejected",
+      "Status": "Passed",
+      "Duration": 0.0010509,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipeMaskTests.LongStrokeErasesContinuousCapsuleBetweenSamples",
+      "Status": "Passed",
+      "Duration": 0.0002119,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipeMaskTests.ProgressUsesOriginalVisibleAlphaAndExcludesTransparentMargins",
+      "Status": "Passed",
+      "Duration": 0.0002952,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipeMaskTests.StationaryStrokeErasesCircleAndRepeatingItDoesNotChangeProgress",
+      "Status": "Passed",
+      "Duration": 0.0001833,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipeMaskTests.StrokeClipsOutsideImageAndCompletelyOutsideIsNoOp",
+      "Status": "Passed",
+      "Duration": 0.0001704,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipeMaskTests.UnequalRadiiUseEllipticalDistance",
+      "Status": "Passed",
+      "Duration": 0.0001004,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.AuthoredStainSprite_CanBeCopiedAndWipedWithoutChangingItsAsset",
+      "Status": "Passed",
+      "Duration": 0.0314149,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.ButtonOrInventoryPress_DoesNotStartWipingAfterDraggingOntoStain",
+      "Status": "Passed",
+      "Duration": 0.0266723,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.CancelToolAndClosePopup_StopTheCurrentStroke",
+      "Status": "Passed",
+      "Duration": 0.0210369,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.CompletedCleaning_ShowsOnlyTheCompletionEffect_AndResetsOnClose",
+      "Status": "Passed",
+      "Duration": 0.0240577,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.CompletedStain_FiresOnceAndPersistsWhilePartialStainResets",
+      "Status": "Passed",
+      "Duration": 0.0400025,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.DisableStain_StopsTheStrokeUntilANewPress",
+      "Status": "Passed",
+      "Duration": 0.0189647,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.LongDrag_ErasesBetweenPointerSamplesOnOverlayAndCameraCanvas(False)",
+      "Status": "Passed",
+      "Duration": 0.0195662,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.LongDrag_ErasesBetweenPointerSamplesOnOverlayAndCameraCanvas(True)",
+      "Status": "Passed",
+      "Duration": 0.0184516,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.MirrorBackgroundPress_CanBeginWipingWhenDraggedOntoStain",
+      "Status": "Passed",
+      "Duration": 0.0185779,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.OneBackgroundPress_CanWipeTwoStainsWithoutReleasing(False)",
+      "Status": "Passed",
+      "Duration": 0.0204218,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.OneBackgroundPress_CanWipeTwoStainsWithoutReleasing(True)",
+      "Status": "Passed",
+      "Duration": 0.0235335,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.PopupBackgroundAndUiBlockers_DoNotEraseUnrelatedStains",
+      "Status": "Passed",
+      "Duration": 0.0233012,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.PressOutsideMirrorSurface_DoesNotArmWiping",
+      "Status": "Passed",
+      "Duration": 0.0194055,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.RaycastFilter_UsesOriginalAlphaEvenAfterTheSpotIsWiped",
+      "Status": "Passed",
+      "Duration": 0.0190711,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.ReinitializePartialStain_RestoresItsOriginalPixels",
+      "Status": "Passed",
+      "Duration": 0.0193821,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.ReleasedBackgroundPress_CannotStartWipingWithoutAnotherPress",
+      "Status": "Passed",
+      "Duration": 0.0176547,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.RemovingHandkerchiefFromInventory_PreventsWipingEvenIfStillSelected",
+      "Status": "Passed",
+      "Duration": 0.0178478,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.RepeatedWipeOnTheSameSpot_DoesNotIncreaseCleanedFraction",
+      "Status": "Passed",
+      "Duration": 0.0191107,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.Wipe_RemovesPixelsImmediatelyWithoutChangingOriginalSpriteOrTexture",
+      "Status": "Passed",
+      "Duration": 0.0188528,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "MirrorWipingTests.WrongItemAndRightMouseButton_DoNotClean",
+      "Status": "Passed",
+      "Duration": 0.0178409,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "PuzzleCheckpointTests.Cleaning_IndividualTargetsRestoreAndCachedPopupResets(\"attic_mirror_cleaning\")",
+      "Status": "Passed",
+      "Duration": 0.0194663,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

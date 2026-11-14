@@ -1,7 +1,24 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 public static class MirrorReflectionCamera
 {
+    public static void MatchAtmosphere(Camera reflection, Camera source)
+    {
+        if (reflection == null || source == null || reflection == source ||
+            !reflection.TryGetComponent(out UniversalAdditionalCameraData reflectionData) ||
+            !source.TryGetComponent(out UniversalAdditionalCameraData sourceData))
+        {
+            return;
+        }
+
+        reflection.allowHDR = source.allowHDR;
+        reflectionData.renderPostProcessing = sourceData.renderPostProcessing;
+        reflectionData.volumeLayerMask = sourceData.volumeLayerMask;
+        // The reflected room is offset from the chapter; evaluate local volumes at the player camera.
+        reflectionData.volumeTrigger = sourceData.volumeTrigger != null ? sourceData.volumeTrigger : source.transform;
+    }
+
     public static void UpdatePose(Camera viewer, Camera reflection, Transform mirror)
     {
         Vector3 normal = -mirror.forward;

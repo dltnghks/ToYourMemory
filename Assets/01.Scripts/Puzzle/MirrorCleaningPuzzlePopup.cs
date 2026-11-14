@@ -9,6 +9,7 @@ public sealed class MirrorCleaningPuzzlePopup : PuzzlePopupBase, IPointerDownHan
 
     [SerializeField] private MirrorStainTarget[] stains;
     [SerializeField] private RectTransform wipeArea;
+    [SerializeField] private MirrorCompletionHighlight completionHighlight;
 
     private PuzzleItemUseController itemUse;
     private MirrorStainTarget activeStain;
@@ -71,6 +72,7 @@ public sealed class MirrorCleaningPuzzlePopup : PuzzlePopupBase, IPointerDownHan
     {
         base.OnPuzzleInitialized(controller);
         StopWiping();
+        completionHighlight?.ResetPresentation();
         if (controller == null || stains == null)
         {
             return;
@@ -89,12 +91,14 @@ public sealed class MirrorCleaningPuzzlePopup : PuzzlePopupBase, IPointerDownHan
     protected override void OnHide()
     {
         StopWiping();
+        completionHighlight?.ResetPresentation();
         base.OnHide();
     }
 
     private void OnDisable()
     {
         StopWiping();
+        completionHighlight?.ResetPresentation();
     }
 
     private void StopWiping()
@@ -250,6 +254,13 @@ public sealed class MirrorCleaningPuzzlePopup : PuzzlePopupBase, IPointerDownHan
         }
 
         GameServices.FlowProgress?.MarkPuzzleMilestoneCompleted(Controller.PuzzleId, CleaningMilestoneId);
+        StopWiping();
+        itemUse?.CancelUse();
+        if (completionHighlight != null)
+        {
+            float duration = Controller.Definition != null ? Controller.Definition.AutoClosePopupDelay : 2f;
+            completionHighlight.Play(duration);
+        }
         CompletePuzzle();
     }
 

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -13,11 +14,13 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
     [Header("Phase Presentation")]
     [SerializeField] private GameObject rotationRoot;
+    [SerializeField] private UnityEngine.UI.Image cleaningTransitionOverlay;
+    [SerializeField, Min(0f)] private float revealDuration = 0.65f;
 
     [Header("Mirror Rotation")]
     [SerializeField] private float minimumYaw = -45f;
     [SerializeField] private float maximumYaw = 45f;
-    [SerializeField] private float initialYaw = 0f;
+    [SerializeField, HideInInspector] private float initialYaw = 0f;
     [SerializeField] private float degreesPerDragPixel = 0.35f;
 
     [Header("3D Presentation")]
@@ -40,12 +43,14 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     private bool isStageBuilt;
     private GameObject fixedStageInstance;
     private MaterialPropertyBlock mirrorProperties;
+    private Coroutine revealRoutine;
 
     public bool IsRotating => CanRotate();
 
     protected override void Awake()
     {
         base.Awake();
+        initialYaw = 0f;
         SetYaw(initialYaw);
     }
 
@@ -53,16 +58,19 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     {
         base.OnShow();
         RefreshPhasePresentation();
+        BeginReveal();
     }
 
     protected override void OnHide()
     {
+        StopReveal();
         SetStageActive(false);
         base.OnHide();
     }
 
     private void OnDisable()
     {
+        StopReveal();
         SetStageActive(false);
     }
 
@@ -70,6 +78,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
     {
         base.OnPuzzleInitialized(controller);
 
+        initialYaw = 0f;
         SetYaw(initialYaw);
         RefreshPhasePresentation();
     }
@@ -139,6 +148,9 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         stageRoot.transform.localScale = Vector3.one;
         BuildFixedStage();
 
+        SetYaw(0f);
+        MirrorArtworkProjection.AlignCamera(stageCamera, frameRenderer);
+
         ConfigureCamera(stageCamera, 1 << MirrorLayer);
         ConfigureCamera(reflectionCamera, 1 << StageLayer);
         reflectionCamera.fieldOfView = reflectionFieldOfView;
@@ -154,6 +166,16 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
         mirrorRenderer.GetPropertyBlock(mirrorProperties);
         mirrorProperties.SetFloat(StainOpacityId, 0f);
         mirrorRenderer.SetPropertyBlock(mirrorProperties);
+    }
+
+    public bool ProjectMarkingsTo(MirrorMarkingLayout2D target)
+    {
+        if (mirrorPivot == null)
+        {
+            return false;
+        }
+        return MirrorArtworkProjection.Project(frameRenderer, mirrorPivot.Find("StainOverlay/Line"),
+            mirrorPivot.Find("StainOverlay/Dot"), target);
     }
 
     private void BuildFixedStage()
@@ -201,7 +223,48 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
 
     private bool CanRotate()
     {
-        return IsOpen && Controller != null && Controller.IsPuzzleOpen;
+        return IsOpen && revealRoutine == null && Controller != null && Controller.IsPuzzleOpen;
+    }
+
+    private void BeginReveal()
+    {
+        StopReveal();
+        if (cleaningTransitionOverlay == null || !Application.isPlaying || revealDuration <= 0f)
+        {
+            return;
+        }
+        cleaningTransitionOverlay.color = Color.white;
+        cleaningTransitionOverlay.gameObject.SetActive(true);
+        revealRoutine = StartCoroutine(RevealStage());
+    }
+
+    private IEnumerator RevealStage()
+    {
+        float elapsed = 0f;
+        while (elapsed < revealDuration)
+        {
+            float progress = Mathf.SmoothStep(0f, 1f, elapsed / revealDuration);
+            cleaningTransitionOverlay.color = new Color(1f, 1f, 1f, 1f - progress);
+            RenderStage();
+            yield return null;
+            elapsed += Time.unscaledDeltaTime;
+        }
+        RenderStage();
+        cleaningTransitionOverlay.gameObject.SetActive(false);
+        revealRoutine = null;
+    }
+
+    private void StopReveal()
+    {
+        if (revealRoutine != null)
+        {
+            StopCoroutine(revealRoutine);
+            revealRoutine = null;
+        }
+        if (cleaningTransitionOverlay != null)
+        {
+            cleaningTransitionOverlay.gameObject.SetActive(false);
+        }
     }
 
     private void RenderStage()
@@ -211,6 +274,7 @@ public sealed class MirrorPuzzlePopup : PuzzlePopupBase, IBeginDragHandler, IDra
             return;
         }
 
+        MirrorReflectionCamera.MatchAtmosphere(reflectionCamera, Camera.main);
         MirrorReflectionCamera.UpdatePose(stageCamera, reflectionCamera, mirrorPivot);
         reflectionCamera.Render();
         stageCamera.Render();

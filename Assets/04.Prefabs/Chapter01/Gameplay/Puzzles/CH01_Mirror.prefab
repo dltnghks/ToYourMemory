@@ -342,6 +342,7 @@ MonoBehaviour:
   flowObjectDefinition: {fileID: 11400000, guid: 3233445566778899aabbccddeeff0011, type: 2}
   puzzleController: {fileID: 8179149826699579295}
   interactionPrompt: "\uAC70\uC6B8"
+  completedTravelChapter: 0
 --- !u!114 &7016138932758745473
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -377,7 +378,7 @@ MonoBehaviour:
   - {fileID: 8179149826699579295}
   - {fileID: 8831090703671604828}
   puzzleInteractable: {fileID: 4687324999132877070}
-  autoOpenNextPuzzle: 0
+  autoOpenNextPuzzle: 1
 --- !u!114 &8548494759623171709
 MonoBehaviour:
   m_ObjectHideFlags: 0

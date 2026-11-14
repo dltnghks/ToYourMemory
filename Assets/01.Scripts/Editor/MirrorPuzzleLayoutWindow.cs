@@ -11,6 +11,8 @@ public sealed class MirrorPuzzleLayoutWindow : EditorWindow
     [SerializeField] private MirrorPuzzleLayoutSettings settings;
     [SerializeField] private float previewYaw;
     [SerializeField] private string savedSnapshot;
+    [SerializeField] private bool show2D;
+    [SerializeField] private bool externalChangeConflict;
 
     private readonly List<Action> refreshControls = new List<Action>();
     private MirrorPuzzlePreview preview;
@@ -19,7 +21,6 @@ public sealed class MirrorPuzzleLayoutWindow : EditorWindow
     private HelpBox status;
     private VisualElement controls;
     private Slider yawSlider;
-    private Slider initialYawSlider;
     private Button saveButton;
     private bool refreshing;
     private bool renderPending;
@@ -78,7 +79,7 @@ public sealed class MirrorPuzzleLayoutWindow : EditorWindow
         toolbar.Add(new Button(() => LoadPreview(true)) { text = "저장된 값 다시 불러오기" });
         toolbar.Add(new Button(Undo.PerformUndo) { text = "Undo" });
         toolbar.Add(new Button(Undo.PerformRedo) { text = "Redo" });
-        saveButton = new Button(Save) { name = "saveLayout", text = "프리팹에 저장" };
+        saveButton = new Button(Save) { name = "saveLayout", text = "배치 저장" };
         saveButton.AddToClassList("mirror-layout-save");
         toolbar.Add(saveButton);
         rootVisualElement.Add(toolbar);
@@ -94,6 +95,18 @@ public sealed class MirrorPuzzleLayoutWindow : EditorWindow
         Label instruction = new Label("미리보기를 좌우로 드래그하면 게임과 같은 범위에서 거울이 회전합니다.");
         instruction.AddToClassList("mirror-layout-description");
         display.Add(instruction);
+        ToolbarToggle view2D = new ToolbarToggle { text = "2D 배경 미리보기", value = show2D };
+        view2D.RegisterValueChangedCallback(evt =>
+        {
+            EndDrag();
+            show2D = evt.newValue;
+            if (preview != null)
+            {
+                previewImage.image = show2D ? preview.Texture2D : preview.Texture;
+                RequestRender();
+            }
+        });
+        display.Add(view2D);
         previewImage = new Image { name = "mirrorPreview", scaleMode = ScaleMode.ScaleToFit };
         previewImage.AddToClassList("mirror-layout-preview");
         previewImage.RegisterCallback<PointerDownEvent>(OnPointerDown);
@@ -123,11 +136,8 @@ public sealed class MirrorPuzzleLayoutWindow : EditorWindow
         AddNote(parent, "Y: 반사되는 방의 높이 / Z: 거울과 방 사이 거리 / X: 좌우 배치");
 
         AddHeading(parent, "카메라 구도");
-        AddVector(parent, "카메라 위치", () => settings.CameraPosition, value => settings.CameraPosition = value);
-        AddVector(parent, "카메라 회전", () => settings.CameraRotation, value => settings.CameraRotation = value);
         AddSlider(parent, "반사 FOV", 1f, 60f, () => settings.ReflectionFieldOfView, value => settings.ReflectionFieldOfView = value);
-        AddSlider(parent, "화면 FOV", 1f, 120f, () => settings.CameraFieldOfView, value => settings.CameraFieldOfView = value);
-        AddNote(parent, "반사 FOV는 거울 속 풍경의 확대·축소, 화면 FOV는 거울 자체가 차지하는 크기를 조절합니다.");
+        AddNote(parent, "반사 FOV는 거울 속 풍경의 확대·축소를 조절합니다. 카메라는 거울 프레임에 자동 정렬됩니다.");
 
         AddHeading(parent, "숫자 187 · 반사 환경 안의 배치");
         AddVector(parent, "숫자 위치", () => settings.NumberPosition, value => settings.NumberPosition = value);
@@ -137,20 +147,22 @@ public sealed class MirrorPuzzleLayoutWindow : EditorWindow
         AddVector(parent, "얼룩 위치", () => settings.MarkingPosition, value => settings.MarkingPosition = value);
         AddVector(parent, "얼룩 크기", () => settings.MarkingScale, value => settings.MarkingScale = value);
 
+        AddHeading(parent, "3D 선 표시");
+        AddVector(parent, "선 위치", () => settings.LinePosition, value => settings.LinePosition = value);
+        AddVector(parent, "선 회전", () => settings.LineRotation, value => settings.LineRotation = value);
+        AddVector(parent, "선 크기", () => settings.LineScale, value => settings.LineScale = value);
+        AddHeading(parent, "3D 점 표시");
+        AddVector(parent, "점 위치", () => settings.DotPosition, value => settings.DotPosition = value);
+        AddVector(parent, "점 회전", () => settings.DotRotation, value => settings.DotRotation = value);
+        AddVector(parent, "점 크기", () => settings.DotScale, value => settings.DotScale = value);
+        AddNote(parent, "2D 표시는 3D 선과 점에서 자동 계산되며, 회전하지 않은 초기 모습을 보여줍니다.");
+
         AddHeading(parent, "거울 회전");
         float minimum = preview != null ? preview.MinimumYaw : -45f;
         float maximum = preview != null ? preview.MaximumYaw : 45f;
         yawSlider = AddSlider(parent, "미리보기 각도", minimum, maximum, () => previewYaw, value => previewYaw = value);
-        initialYawSlider = AddSlider(parent, "게임 시작 각도", minimum, maximum, () => settings.InitialYaw, value => settings.InitialYaw = value);
-        parent.Add(new Button(() =>
-        {
-            Undo.RecordObject(this, "거울 시작 각도 미리보기");
-            previewYaw = settings.InitialYaw;
-            RefreshControls();
-            RequestRender();
-        }) { text = "게임 시작 각도로 보기" });
         AddNote(parent, "미리보기 각도는 저장되지 않습니다. 정답 각도 판정도 추가하지 않습니다.");
-        AddNote(parent, "저장 대상: MirrorPuzzlePopup + CH1MirrorEnvironment\n저장 전 자동 백업 / 원본 CH01_Map은 수정하지 않습니다.");
+        AddNote(parent, "저장 대상: MirrorPuzzlePopup + CH1MirrorEnvironment + 2D 배치\n저장 전 자동 백업 / 원본 CH01_Map은 수정하지 않습니다.");
     }
 
     private void AddVector(VisualElement parent, string label, Func<Vector3> read, Action<Vector3> write)
@@ -223,31 +235,67 @@ public sealed class MirrorPuzzleLayoutWindow : EditorWindow
         try
         {
             preview = new MirrorPuzzlePreview();
+            MirrorPuzzleLayoutSettings current = preview.ReadSettings();
             if (discardChanges || settings == null || string.IsNullOrEmpty(savedSnapshot))
             {
-                settings = preview.ReadSettings();
-                previewYaw = settings.InitialYaw;
+                settings = current;
+                previewYaw = 0f;
                 savedSnapshot = JsonUtility.ToJson(settings);
+                externalChangeConflict = false;
+            }
+            else
+            {
+                if (settings.MarkingSchemaVersion == 0)
+                {
+                    settings.CopyMarkingSettingsFrom(current);
+                }
+
+                settings.MarkingSchemaVersion = 2;
+                MirrorPuzzleLayoutSettings saved = JsonUtility.FromJson<MirrorPuzzleLayoutSettings>(savedSnapshot);
+                if (saved != null && saved.MarkingSchemaVersion == 0)
+                {
+                    saved.CopyMarkingSettingsFrom(current);
+                }
+                if (saved != null)
+                {
+                    saved.MarkingSchemaVersion = 2;
+                    savedSnapshot = JsonUtility.ToJson(saved);
+                }
+
+                if (JsonUtility.ToJson(current) != savedSnapshot)
+                {
+                    if (externalChangeConflict || JsonUtility.ToJson(settings) != savedSnapshot)
+                    {
+                        externalChangeConflict = true;
+                    }
+                    else
+                    {
+                        settings = current;
+                        previewYaw = 0f;
+                        savedSnapshot = JsonUtility.ToJson(settings);
+                    }
+                }
             }
 
             controls.SetEnabled(true);
-            saveButton.SetEnabled(true);
-            previewImage.image = preview.Texture;
+            saveButton.SetEnabled(!externalChangeConflict);
+            previewImage.image = show2D ? preview.Texture2D : preview.Texture;
             if (yawSlider != null)
             {
                 yawSlider.lowValue = preview.MinimumYaw;
                 yawSlider.highValue = preview.MaximumYaw;
             }
 
-            if (initialYawSlider != null)
-            {
-                initialYawSlider.lowValue = preview.MinimumYaw;
-                initialYawSlider.highValue = preview.MaximumYaw;
-            }
-
             previewYaw = Mathf.Clamp(previewYaw, preview.MinimumYaw, preview.MaximumYaw);
             RefreshControls();
-            SetStatus("값을 바꾸면 미리보기가 갱신됩니다. 저장 버튼으로 배치를 반영하세요.", HelpBoxMessageType.Info);
+            if (externalChangeConflict)
+            {
+                SetStatus("외부에서 저장된 배치가 변경되어 현재 수정값과 충돌합니다. 값을 확인한 뒤 저장된 값 다시 불러오기를 눌러주세요.", HelpBoxMessageType.Warning);
+            }
+            else
+            {
+                SetStatus("값을 바꾸면 미리보기가 갱신됩니다. 저장 버튼으로 배치를 반영하세요.", HelpBoxMessageType.Info);
+            }
             RequestRender();
         }
         catch (Exception error)
@@ -262,7 +310,7 @@ public sealed class MirrorPuzzleLayoutWindow : EditorWindow
 
     private void Save()
     {
-        if (preview == null)
+        if (preview == null || externalChangeConflict)
         {
             return;
         }
@@ -302,7 +350,14 @@ public sealed class MirrorPuzzleLayoutWindow : EditorWindow
             previewImage.MarkDirtyRepaint();
             if (renderFailed)
             {
-                SetStatus("미리보기가 갱신되었습니다.", HelpBoxMessageType.Info);
+                if (externalChangeConflict)
+                {
+                    SetStatus("외부에서 저장된 배치가 변경되어 현재 수정값과 충돌합니다. 값을 확인한 뒤 저장된 값 다시 불러오기를 눌러주세요.", HelpBoxMessageType.Warning);
+                }
+                else
+                {
+                    SetStatus("미리보기가 갱신되었습니다.", HelpBoxMessageType.Info);
+                }
                 renderFailed = false;
             }
         }
@@ -353,7 +408,7 @@ public sealed class MirrorPuzzleLayoutWindow : EditorWindow
 
     private void OnPointerDown(PointerDownEvent evt)
     {
-        if (evt.button != 0 || preview == null)
+        if (evt.button != 0 || preview == null || show2D)
         {
             return;
         }

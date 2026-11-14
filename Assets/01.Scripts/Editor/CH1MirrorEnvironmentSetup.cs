@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 public static class CH1MirrorEnvironmentSetup
 {
@@ -20,7 +21,7 @@ public static class CH1MirrorEnvironmentSetup
 
         GameObject source = LoadAsset(MapPath);
         LoadAsset(VisualsPath);
-        GameObject environment = LoadAsset(EnvironmentPath);
+        LoadAsset(EnvironmentPath);
         LoadAsset(PopupPath);
         Transform sourceMirror = source.transform.Find("Gameplay/Mirror/Visual/CH01_PROP_Mirror");
         Transform sourceHint = source.transform.Find("Props/Room_01_0528/number_187");
@@ -31,10 +32,8 @@ public static class CH1MirrorEnvironmentSetup
 
         Vector3 mirrorCenter = source.transform.InverseTransformPoint(sourceMirror.GetComponent<Renderer>().bounds.center);
         Vector3 hintCenter = source.transform.InverseTransformPoint(sourceHint.GetComponent<Renderer>().bounds.center);
-        HashSet<Mesh> hiddenMeshes = CollectHiddenMeshes(environment);
         SynchronizeVisuals(source);
-        SynchronizeEnvironment(mirrorCenter, hintCenter, hiddenMeshes);
-        AlignPopupEnvironment(mirrorCenter);
+        SynchronizeEnvironment(mirrorCenter, hintCenter);
         Debug.Log("Mirror visuals synchronized from CH01_Map, including number_187. Adjust the popup cameras and glass markings to compose the hint.");
     }
 
@@ -42,41 +41,6 @@ public static class CH1MirrorEnvironmentSetup
     private static bool CanSynchronize()
     {
         return !EditorApplication.isPlayingOrWillChangePlaymode;
-    }
-
-    private static HashSet<Mesh> CollectHiddenMeshes(GameObject environment)
-    {
-        HashSet<Mesh> meshes = new HashSet<Mesh>();
-        Transform visuals = environment.transform.Find("CH1MapVisuals");
-        if (visuals == null)
-        {
-            throw new InvalidOperationException("The mirror environment must reference CH1MapVisuals.");
-        }
-
-        PropertyModification[] modifications = PrefabUtility.GetPropertyModifications(visuals.gameObject);
-        if (modifications == null)
-        {
-            return meshes;
-        }
-
-        foreach (PropertyModification modification in modifications)
-        {
-            if (modification.propertyPath != "m_IsActive" || modification.value != "0" ||
-                !(modification.target is GameObject hiddenObject))
-            {
-                continue;
-            }
-
-            foreach (MeshFilter filter in hiddenObject.GetComponentsInChildren<MeshFilter>(true))
-            {
-                if (filter.sharedMesh != null)
-                {
-                    meshes.Add(filter.sharedMesh);
-                }
-            }
-        }
-
-        return meshes;
     }
 
     private static void SynchronizeVisuals(GameObject source)
@@ -91,6 +55,15 @@ public static class CH1MirrorEnvironmentSetup
             }
 
             Transform node = renderer.transform;
+            while (node != null && required.Add(node))
+            {
+                node = node.parent;
+            }
+        }
+
+        foreach (Light light in source.GetComponentsInChildren<Light>(true))
+        {
+            Transform node = light.transform;
             while (node != null && required.Add(node))
             {
                 node = node.parent;
@@ -128,15 +101,42 @@ public static class CH1MirrorEnvironmentSetup
 
         MeshRenderer sourceRenderer = source.GetComponent<MeshRenderer>();
         MeshFilter sourceFilter = source.GetComponent<MeshFilter>();
+        Light sourceLight = source.GetComponent<Light>();
+        UniversalAdditionalLightData sourceLightData = source.GetComponent<UniversalAdditionalLightData>();
         bool hasMesh = sourceRenderer != null && sourceFilter != null && sourceFilter.sharedMesh != null;
-        foreach (Component component in target.GetComponents<Component>())
+        Component[] components = target.GetComponents<Component>();
+        for (int i = components.Length - 1; i >= 0; i--)
         {
-            if (component is Transform || (hasMesh && (component is MeshRenderer || component is MeshFilter)))
+            Component component = components[i];
+            if (component is Transform || (hasMesh && (component is MeshRenderer || component is MeshFilter)) ||
+                (sourceLight != null && component is Light) ||
+                (sourceLight != null && sourceLightData != null && component is UniversalAdditionalLightData))
             {
                 continue;
             }
 
             UnityEngine.Object.DestroyImmediate(component);
+        }
+
+        if (sourceLight != null)
+        {
+            Light light = target.GetComponent<Light>();
+            if (light == null)
+            {
+                light = target.gameObject.AddComponent<Light>();
+            }
+
+            EditorUtility.CopySerialized(sourceLight, light);
+            if (sourceLightData != null)
+            {
+                UniversalAdditionalLightData lightData = target.GetComponent<UniversalAdditionalLightData>();
+                if (lightData == null)
+                {
+                    lightData = target.gameObject.AddComponent<UniversalAdditionalLightData>();
+                }
+
+                EditorUtility.CopySerialized(sourceLightData, lightData);
+            }
         }
 
         if (hasMesh)
@@ -193,31 +193,23 @@ public static class CH1MirrorEnvironmentSetup
         }
     }
 
-    private static void SynchronizeEnvironment(Vector3 mirrorCenter, Vector3 hintCenter, HashSet<Mesh> hiddenMeshes)
+    private static void SynchronizeEnvironment(Vector3 mirrorCenter, Vector3 hintCenter)
     {
         GameObject contents = PrefabUtility.LoadPrefabContents(EnvironmentPath);
         try
         {
             Transform visuals = contents.transform.Find("CH1MapVisuals");
-            PrefabUtility.RevertPrefabInstance(visuals.gameObject, InteractionMode.AutomatedAction);
-            visuals.localPosition = Vector3.zero;
-            visuals.localRotation = Quaternion.identity;
-            visuals.localScale = Vector3.one;
-
-            foreach (MeshFilter filter in visuals.GetComponentsInChildren<MeshFilter>(true))
+            if (visuals == null)
             {
-                if (hiddenMeshes.Contains(filter.sharedMesh))
-                {
-                    filter.gameObject.SetActive(false);
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(filter.gameObject);
-                }
+                throw new InvalidOperationException("The mirror environment must reference CH1MapVisuals.");
             }
 
             HideBranch(visuals, "Gameplay/Mirror");
             HideBranch(visuals, "RoomGeometry/FrontWall");
             contents.transform.Find("MirrorSurfaceAnchor").localPosition = mirrorCenter;
             contents.transform.Find("RearWallTarget").localPosition = hintCenter;
-            contents.transform.Find("ReflectionFillLight").localPosition = mirrorCenter + new Vector3(0f, 1.2f, -2f);
+            Light fillLight = contents.transform.Find("ReflectionFillLight").GetComponent<Light>();
+            fillLight.enabled = false;
             SavePrefab(contents, EnvironmentPath);
         }
         finally
@@ -233,24 +225,6 @@ public static class CH1MirrorEnvironmentSetup
         {
             branch.gameObject.SetActive(false);
             PrefabUtility.RecordPrefabInstancePropertyModifications(branch.gameObject);
-        }
-    }
-
-    private static void AlignPopupEnvironment(Vector3 mirrorCenter)
-    {
-        GameObject contents = PrefabUtility.LoadPrefabContents(PopupPath);
-        try
-        {
-            MirrorPuzzlePopup popup = contents.GetComponent<MirrorPuzzlePopup>();
-            SerializedObject data = new SerializedObject(popup);
-            Transform anchor = (Transform)data.FindProperty("fixedStageAnchor").objectReferenceValue;
-            Transform pivot = (Transform)data.FindProperty("mirrorPivot").objectReferenceValue;
-            anchor.localPosition = pivot.localPosition - mirrorCenter;
-            SavePrefab(contents, PopupPath);
-        }
-        finally
-        {
-            PrefabUtility.UnloadPrefabContents(contents);
         }
     }
 
