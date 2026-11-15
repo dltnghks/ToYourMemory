@@ -2,6 +2,8 @@
 
 Development Build인 Player에서만 플레이 세션을 수집한다. Unity Editor의 Play에서는 수집하지 않으며, 일반 배포 빌드에서는 수집기를 제외한다. 별도 씬·프리팹 배치는 필요 없다. 로컬 JSONL 원본을 유지하면서 설정된 Google Apps Script 웹앱으로 배치 전송한다. [Google Sheets 연결 방법](PlaytestGoogleSheetsSetup.md)을 따른다.
 
+Development Player는 시작 시 `Debug.developerConsoleEnabled`와 `Debug.developerConsoleVisible`을 false로 설정해 게임 화면의 기본 Development Console을 숨긴다. `Debug.unityLogger`·Player.log·진단 콜백·JSONL 수집·시트 전송은 유지한다. 이 설정은 `--disable-playtest-log`와 독립적으로 적용하며 Editor Console에는 적용하지 않는다. 기존 실행 파일에는 소급되지 않으므로 새 Development Build가 필요하다.
+
 ## 확인 방법
 
 1. Development Build를 실행한다. Editor Play에서는 새 로그가 생기지 않는다.
@@ -92,3 +94,7 @@ PlaytestLog.Record(
 퍼즐 팝업은 `PuzzlePopupBase`의 표시·닫기 생명주기로 체류를 기록하므로 상속 시 base 호출을 유지한다. 상태·획득 등의 기존 EventBus 이벤트는 수집기가 구독하며, 새 로그용으로 게임 상태를 다시 변경하지 않는다.
 
 검증: `Assets/01.Scripts/Editor/PlaytestLogTests.cs`에서 JSONL, 순서, 크기 제한, 쓰기 실패, 문맥, 퍼즐 재진입, 스레드 대기열과 이벤트 매핑을 확인한다. 새 로그를 연결한 게임 기능의 기존 테스트와 실제 Play Mode 파일 생성도 별도로 확인한다.
+
+### 2026-11-15 Development Console 숨김 검증
+
+Unity 6000.4.2f1에서 재컴파일 오류 없음. `PlaytestLog` 필터의 Edit Mode 테스트 38/38 통과로 기존 기록·진단·업로드 큐·종료 흐름을 확인했다. Recorder 소스를 `DEVELOPMENT_BUILD`·`UNITY_STANDALONE_WIN`으로 별도 메모리 컴파일하여 Player 전용 콘솔 API 분기의 컴파일 성공을 확인했고, Editor 어셈블리에 숨김 초기화 메서드가 포함되지 않으며 `Debug.unityLogger.logEnabled=true`인 것을 확인했다. 원래 씬의 Play 정지·미저장 변경 없음 상태를 유지했다. 실제 Development Player의 오류 발생 화면·Player.log·시트 수신은 이번에 실행하지 않았으며 새 Development Build에서 확인한다. API 근거: [developerConsoleEnabled](https://docs.unity3d.com/6000.4/Documentation/ScriptReference/Debug-developerConsoleEnabled.html), [developerConsoleVisible](https://docs.unity3d.com/6000.4/Documentation/ScriptReference/Debug-developerConsoleVisible.html).

@@ -64,6 +64,15 @@ public sealed class PlaytestLogRecorder : MonoBehaviour
         CurrentFilePath = null;
     }
 
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+    private static void HideDevelopmentConsole()
+    {
+        Debug.developerConsoleEnabled = false;
+        Debug.developerConsoleVisible = false;
+    }
+#endif
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     public static void EnsureStarted()
     {
