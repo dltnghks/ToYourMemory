@@ -240,7 +240,6 @@ public sealed class SceneFlowManager : MonoBehaviour
                 yield return null;
             }
 
-            uiManager?.ClearSceneUI();
             EventBus.Publish(new ChapterLoadRequestedEvent(chapter.ChapterId, chapter.SceneId, sceneName));
             yield return LoadSceneRoutine(sceneName, GameState.Playing);
         }
@@ -300,7 +299,6 @@ public sealed class SceneFlowManager : MonoBehaviour
         if (chapter == null || IsTransitioning) { onLoaded?.Invoke(false); yield break; }
         GameServices.UI.CloseAllPopups();
         while (GameServices.UI.HasOpenPopup) { yield return null; }
-        GameServices.UI.ClearSceneUI();
         yield return LoadSceneRoutine(GameServices.Data.GetSceneLoadName(chapter.SceneId), GameState.Playing, onLoaded, ChapterEntryMode.LoadGame);
     }
 
@@ -778,6 +776,8 @@ public sealed class SceneFlowManager : MonoBehaviour
                 yield break;
             }
 
+            // Keep the current screen visible until the opaque fade covers its removal.
+            uiManager?.ClearSceneUI();
             operation.allowSceneActivation = false;
             bool isShowingLoadingOverlay = uiManager != null && uiManager.ShowLoadingOverlay();
             double loadingDeadline = 0d;

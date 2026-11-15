@@ -51,6 +51,8 @@ Chapter 1의 `Box01`, `BoxStack/Box02`, `BoxStack/Box03`은 `MovableObject`와 R
 
 씬 전환과 페이드의 소유자는 계속 `SceneFlowManager`다. `SaveManager`가 별도로 `SceneManager.LoadSceneAsync`를 호출하는 두 번째 전환 경로를 만들지 않는다. 각 씬은 `ChapterSceneBindings` 하나로 복원 대상을 연결하며, 매 프레임 전역 검색으로 복원 대상을 모으지 않는다.
 
+현재 화면 UI는 공통 `LoadSceneRoutine`에서 검은 페이드가 완전히 덮이고 비동기 로드 시작에 성공한 뒤 정리한다. `LoadSavedChapter`와 진행도 맵 이동에서는 페이드 전에 `ClearSceneUI`를 호출하지 않는다. 타이틀 LOAD 시 기본 Skybox가 노출되던 구간을 없애고, 로드 시작 자체가 실패하면 기존 화면 UI를 유지한다.
+
 ```mermaid
 flowchart TD
     U[타이틀 Load / 저장 요청] --> S[SaveManager]

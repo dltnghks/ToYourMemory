@@ -1,5 +1,15 @@
 # CH1 자동 테스트
 
+## 타이틀 LOAD 전 기본 배경 노출 수정 — 2026-11-15
+
+LoadSavedChapter가 타이틀 SceneRoot를 먼저 제거하고 0.35초 검은 페이드를 시작해 기본 Unity Skybox가 노출됐다. 공통 LoadSceneRoutine의 opaque 페이드 완료·비동기 로드 시작 성공 이후로 UI 정리를 옮겼다. 같은 선행 정리가 있던 진행도 맵 이동도 공통 순서를 사용한다. 기존 로딩 화면·최소 표시 시간·저장 형식·카메라·씬 에셋은 변경하지 않았다.
+
+Unity 6000.4.2f1 컴파일 오류 없음. UITitleSceneTests 8/8, SaveSystemTests 13/13, 합계 21/21 통과. 실제 Title의 LOAD 버튼에 합성 onClick을 전달하고 Temp의 격리 SaveFileStorage에 만든 CH1 세이브를 사용했다. 수정 전 로딩 화면도 완전한 검은 페이드도 없는 상태에서 타이틀이 사라진 진단 샘플 13개와 실제 기본 Skybox 화면을 확인했다. 수정 후 첫 실행·타이틀 복귀 후 재실행 모두 노출 샘플 0개, 로딩 화면 표시, CH1 복원 성공·Playing을 확인했다. 전후 Game View 캡처를 비교해 페이드 중 타이틀이 유지되는 것을 검수했다. 독립 코드 검수에서도 차단 문제는 없었다.
+
+이번 실행에서도 기존 RoundStool의 dynamic Rigidbody/non-convex MeshCollider 오류와 Play 종료 시 UIManager.ReleaseItemAcquiredEffects의 파괴된 ItemAcquiredPopup 참조 오류를 관찰했다. 두 오류는 이전 검증 기록에도 있으며 이번 전환 순서 수정에서는 변경하지 않았다.
+
+최초 진단의 Core.prefab SaveManager 부재·비활성 부트의 DataRegistry 미초기화, CH2 합성 세이브의 ChapterSceneBindings 부재로 인한 복원 실패, EndOfFrame 이전 검은 캡처도 보존했다. 진단만 보정해 유효한 CH1 전후 실행을 따로 기록했으며 결과를 수동으로 통과 처리하지 않았다. 모든 저장은 새 Temp 디렉터리를 사용하고 autoSave를 껐으며 실제 사용자 저장 파일에는 쓰지 않았다. 검증용 Play 종료 후 원래 Chap_02·dirty=false와 백그라운드 설정을 복원했고, 작업 전 수정돼 있던 RPAsset 4개를 포함한 보호 파일 7개의 SHA-256이 같다. 물리 마우스·사용자 실제 세이브·대상 플랫폼 빌드는 검증하지 않았다. 소스·결과·화면은 `Artifacts/Diagnostics/title-load-cover-2026-11-15`에 보관한다. 직접 확인할 때는 타이틀 LOAD에서 타이틀→검정→로딩 화면→저장된 챕터 사이에 하늘이 보이지 않는지 확인한다.
+
 ## 잡기 중 점프 차단 — 2026-11-14
 
 ThirdPersonController의 잡기 제약 상태로 점프 실행·입력 버퍼를 차단했다. 실제 잡기는 이동 축 제한을 사용하지 않으므로 축 제한 여부와 별도로 처리한다. 잡기 시작 전 예약 입력과 잡기 중 유지·반복 입력은 해제 시에도 버리고, 놓은 뒤 새 점프 입력은 허용한다. 수평 밀기·당기기와 이동 속도 설정은 유지한다.

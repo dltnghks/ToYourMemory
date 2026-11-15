@@ -1,0 +1,6 @@
+{
+  "success": false,
+  "error": "The diagnostic disabled GameManager.Start but did not initialize DataRegistry's chapter lookup.",
+  "correction": "Explicitly initialize the existing registry before preparing a synthetic save; production initialization is unchanged.",
+  "effects": "No load request or save write ran before the failed chapter lookup."
+}

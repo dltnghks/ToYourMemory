@@ -1,0 +1,6 @@
+{
+  "success": false,
+  "error": "Core.prefab does not yet contain the SaveManager that CoreBootstrapper creates at runtime.",
+  "correction": "Create a disabled SaveManager child for the diagnostic scene before entering Play, then redirect storage and enable it in the probe.",
+  "cleanup": "Stopped the agent-started Play and restored the original scene setup before retrying. No load request or save write ran in the failed setup."
+}
