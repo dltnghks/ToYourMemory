@@ -673,3 +673,13 @@ Unity 6000.4.2f1 컴파일 오류 없음. CursorManagerSizeTests Edit Mode 12/12
 Unity 6000.4.2f1 컴파일 오류 없음. CursorManagerSizeTests Edit Mode 14/14 통과. 앞선 12개에 가는 선 면적/흰색 보존, 비정수 배율 대각선의 부분 알파 검사를 추가했다. 독립 정적 검수에서 샘플 범위·가중치·경계 정규화와 임시 readback/RenderTexture 정리를 확인했다. 실제 Core Cursor 사본의 기본/상호작용 출력과 캐시 전환, RGBA32/readable/no-mipmap 상태를 재확인했고 임시 복사본은 0→0, 원래 Chap_01은 미저장 변경 없음 상태로 복원했다. PNG/meta 및 DevelopBoot SHA-256은 보존됐다. 실제 OS 커서 화면은 컴퓨터 사용 도구의 CryptUnprotectData 오류로 확인하지 못했으며 Play Mode/물리 마우스/Player 빌드 검증은 하지 않았다.
 
 앞서 동적 텍스처의 alphaIsTransparency=false를 품질 원인으로 언급한 설명은 정정했다. Unity Texture2D.alphaIsTransparency API는 Editor에서 임포트 여부를 나타내며 동적 텍스처에 값을 바꿔도 효과가 없다고 명시한다. 그 플래그를 런타임에 사용하지 않고 실제 픽셀의 알파 보간으로 수정했다. 문서: https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/texture2d/alphaistransparency . 원본 테스트 결과·재현 소스·이전/수정 이미지·면적 비교와 원본 보존 검사는 Artifacts/Diagnostics/cursor-aliasing-2026-11-14/에 보관한다.
+
+## CH1 밤 분위기 가독성 조정 — 2026-11-15
+
+Chap_01의 실제 Global Volume Profile에서 비네트·빛 번짐·색 필터·대비를 완화하고 중간 밝기를 보강했다. Flat 환경광과 기존 실내 광원 세 개를 조정해 책상·문·뒤쪽 선반의 형태를 드러내며 SkyNight, 창가 달빛, 광원 수·위치·범위·그림자는 유지한다. CH01_Map과 CH1MapVisuals에 같은 광원 값을 적용한다. 현재 수치는 Docs/Gameplay/CH01_PuzzleSetup.md의 밤 분위기 절을 참고한다.
+
+Unity 6000.4.2f1 Edit Mode에서 실제 Chap_01과 PlayerCamera의 HDR·URP 후처리 설정을 복사한 임시 카메라로 1280×720 세 구도를 렌더해 변경 전·후를 시각 비교했다. 첫 약한 시안으로는 가구 가독성이 충분히 개선되지 않아 보강 시안을 저장했다. 검은 러그·구석의 어둠과 따뜻한 실내 광원 분위기를 유지하면서 책상 다리·문·선반·장난감 형태가 더 구분되는 것을 확인했다. 이는 Editor 오프스크린 렌더 검수이며 실제 Play 입력·Player 빌드 검증은 수행하지 않았다. 실제 플레이에서의 최종 밝기 선호도는 사용자 검수 대상이다.
+
+CH1MirrorEnvironmentTests 2/2 통과로 원본 맵·거울방의 모든 광원 및 벽 재질 일치와 기존 힌트 배치를 확인했다. 저장한 Volume 자산을 강제로 다시 임포트한 뒤 새 Midtones 컴포넌트의 영구 저장·활성 상태와 모든 변경 파라미터의 Override를 확인했다. 기존 Console 오류 이후 커서 206부터 새 오류는 없었다. 기존 RoundStool의 concave MeshCollider/dynamic Rigidbody 오류와 ItemAcquiredPopup 정리 오류는 이번 변경 대상이 아니다.
+
+214개 보호 파일의 SHA-256이 전후 동일하다. 공유 셰이더·CH1 툰 재질·CH2 씬·기존 RPAsset 변경 4개·거울 프리팹 및 무늬 캐시를 보존했다. 씬 저장에 섞인 Cinemachine Edit Mode 미리보기의 카메라 Transform은 작업 전 디스크 값으로 복원했으며 최종 Chap_01 diff는 환경광 한 줄이다. 임시 렌더 카메라·RenderTexture·미리보기 Volume 복사본은 정리했고 원래 Chap_01의 Play 정지·미저장 변경 없음 상태를 유지했다. 진단 소스·초기 시안·전후 이미지·원본 테스트 응답·설정 재확인과 보존 검사 결과는 Artifacts/Diagnostics/ch1-night-readability-2026-11-15/에 보관한다.

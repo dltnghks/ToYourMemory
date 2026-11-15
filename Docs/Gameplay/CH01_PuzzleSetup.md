@@ -2,6 +2,12 @@
 
 대상: `Assets/04.Prefabs/Chapter01/CH01_Map.prefab`의 `Gameplay`.
 
+## 밤 분위기와 오브젝트 가독성 — 2026-11-15
+
+`Chap_01`은 SkyNight와 기존 창가 달빛을 유지한다. Flat 환경광을 RGB `(0.38, 0.35, 0.32)`로 조정하고, 기존 `Lighting/Main_Light_01`의 강도를 0.18, `Main_Light_02`를 0.14·색상 `(0.64, 0.76, 1)`, `Desk_Light (1)`을 0.23으로 설정한다. 광원 추가나 범위·그림자·위치 변경 없이 어두운 가구 면의 반사광을 보강한다. `CH1MapVisuals`의 같은 세 광원도 일치시킨다.
+
+실제 씬의 `Assets/00.Scenes/Chap_01/Global Volume Profile.asset`에서 Vignette Intensity는 0.23, Bloom Threshold는 0.8·Intensity는 0.35, Contrast는 5다. Color Filter는 `(0.7850908, 0.7502314, 0.9245283)`로 완화하고, Shadows Midtones Highlights의 Midtones는 `(1, 1, 1, 0.2)`, Shadows Start/End는 0/0.12, Highlights Start/End는 0.6/1로 둔다. Shadows와 Highlights의 색상 보정은 덮어쓰지 않는다. 기존 Exposure·Saturation·Tonemapping, 카메라 구도와 재질·셰이더는 유지한다. 이전 커튼 작업 당시 유지했던 실내 광원·빛 번짐 값은 이 절의 현재 값을 따른다.
+
 ## 첫 커튼 발견 유도
 
 - `CH01_Player`의 `ThirdPersonCameraController`에서 시작 Pitch는 4도, Yaw Offset은 플레이어 방향에서 25도로 설정한다. `ThirdPersonCameraTarget`의 로컬 Y는 1.8이며, 플레이어의 시작 방향은 유지한다.
