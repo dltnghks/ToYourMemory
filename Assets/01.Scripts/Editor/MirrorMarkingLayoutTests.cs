@@ -217,6 +217,25 @@ public sealed class MirrorMarkingLayoutTests
         Assert.That(glass.GetFloat("_SheenStrength"), Is.Zero);
     }
 
+    [Test]
+    public void AuthoredMarks_HaveDepthClearanceInFrontOfGlassAndBehindFrame()
+    {
+        GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(MirrorPuzzlePreview.PopupPath);
+        SerializedObject popup = new SerializedObject(source.GetComponent<MirrorPuzzlePopup>());
+        Transform pivot = (Transform)popup.FindProperty("mirrorPivot").objectReferenceValue;
+        Renderer glass = (Renderer)popup.FindProperty("mirrorRenderer").objectReferenceValue;
+        Renderer frame = (Renderer)popup.FindProperty("frameRenderer").objectReferenceValue;
+        float glassZ = pivot.InverseTransformPoint(glass.transform.position).z;
+        float frameZ = pivot.InverseTransformPoint(frame.transform.position).z;
+        foreach (string path in new[] { "StainOverlay/Line", "StainOverlay/Dot" })
+        {
+            float markZ = pivot.InverseTransformPoint(pivot.Find(path).position).z;
+            // The runtime stage is 10 km from the origin; one float step is nearly 1 mm.
+            Assert.That(glassZ - markZ, Is.GreaterThanOrEqualTo(0.004f), path);
+            Assert.That(markZ, Is.GreaterThan(frameZ), "The frame must still occlude marks outside its opening.");
+        }
+    }
+
     private Texture2D Read(RenderTexture texture)
     {
         RenderTexture previous = RenderTexture.active;

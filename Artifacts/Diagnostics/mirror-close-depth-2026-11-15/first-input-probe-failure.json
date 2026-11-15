@@ -1,0 +1,6 @@
+{
+  "error": "Cannot send delta state events against bitfield controls: Key:/Keyboard/w",
+  "scope": "Diagnostic Input System event injection after the corrected mirror popup had closed.",
+  "correction": "Use a full KeyboardState event, preserve other held keys, and release the synthetic W key in finally.",
+  "evidence": "The first after-depth-samples.json and after-worst-depth.png were generated before this diagnostic exception."
+}

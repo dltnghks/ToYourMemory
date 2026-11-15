@@ -74,6 +74,17 @@ public sealed class PuzzleCameraPresentation : MonoBehaviour
         cancelled?.Invoke();
     }
 
+    public void PrepareForNextPuzzle(PuzzleController puzzle)
+    {
+        if (puzzle == null || puzzle.IsPuzzleOpen || waitingForOpen || (openedPuzzle != null && openedPuzzle != puzzle))
+        {
+            return;
+        }
+
+        director?.ReturnToGameplayForPuzzleTransition(this);
+        openedPuzzle = null;
+    }
+
     private void Update()
     {
         if (director == null)

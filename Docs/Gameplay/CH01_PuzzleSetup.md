@@ -39,9 +39,13 @@
 
 `Attic_MirrorCleaning.AutoClosePopupDelay`는 현재 2초이며 강조 시간과 자동 닫힘 대기를 함께 정한다. 실제 `CH01_Mirror` 시퀀스는 autoOpenNextPuzzle=true다. 시퀀스는 자동 닫힘을 앞당기지 않고 닫기 완료 뒤 3D 회전 퍼즐을 연다. 3D 팝업의 CleaningTransitionOverlay가 같은 구도의 2D 배경을 0.65초 동안 서서히 걷어내며, 이때 회전 입력을 잠깐 막고 이후 활성화한다. 닫기·비활성화·초기화는 강조와 전환을 정리하며 완료 저장을 복원하면 기존 시퀀스처럼 회전 단계부터 시작한다.
 
+자동 다음 퍼즐을 열기 전에는 같은 PuzzleCameraPresentation의 임시 카메라 잠금을 인계한다. 기존 카메라 복귀 블렌드는 계속 진행하고 다음 팝업은 추가 대기 없이 열어, 회전 퍼즐이 카메라 복귀용 Cutscene을 이전 상태로 기억하지 않게 한다. 거울을 닫으면 Playing으로 돌아오며 일반 단독 퍼즐의 복귀 잠금·다른 카메라 소유자·외부 일시정지는 유지한다.
+
 전환용 UIPresentation 프리셋 두 개는 거울 전용 사본이며 다른 퍼즐의 공용 프리셋은 유지한다. 구형 CH1Map 테스트 맵은 변경하지 않고 실제 Chap_01의 CH01_Map 안에 있는 중첩 CH01_Mirror 프리팹에 적용한다.
 
 2D→3D 초기 구도는 1050×730 배경과 MirrorArtworkQuad(6×4.172)를 기준으로 맞춘다. MirrorArtworkProjection.AlignCamera가 회전 전 프레임 중심에 카메라를 정렬하고 직교 크기·화면 비율을 프레임에서 계산한다. 현재 프리팹 카메라는 (0,1.25,-6.51), Orthographic Size=2.086이며 MirrorArtworkBackground의 Scale은 1이다. 시작 각도는 0으로 고정하고 실제 드래그 회전은 유지한다. 선·점은 기존 얼룩 텍스처와 머티리얼을 유지하고, StainOverlay 아래 Line·Dot 오브젝트의 MirrorLineMark·MirrorDotMark 메시에서 각각 표시한다. StainOverlay는 MirrorPivot의 자식으로 함께 회전하며 원본 OctagonalSurface 메시를 수정하지 않는다.
+
+StainOverlay의 로컬 Z는 -0.165이며 거울 표면(-0.160)보다 0.005 앞, 프레임(-0.170)보다 뒤에 둔다. 기존 0.001 간격은 원점에서 10km 떨어진 스테이지의 float 정밀도 때문에 회전 시 깊이 충돌이 발생했다. 표식의 X/Y·크기·2D 연동·회전 범위와 스테이지 위치, 공유 얼룩 재질·셰이더는 유지한다.
 
 `ToYourMemory/Puzzle/Mirror Layout Editor`에서는 3D 선·점의 위치·회전·크기만 조절한다. 2D 미리보기는 3D 배치의 회전 전 초기 모습을 자동으로 따라간다. 독립 2D 조절값과 프레임 정렬을 바꾸는 카메라 위치·화면 FOV·시작 각도 입력은 제거했다. 배치 저장은 팝업·반사 환경 프리팹과 계산된 MirrorMarkingLayout2D 캐시를 함께 백업한다. 외부 저장과 편집 중 값이 충돌하면 다시 불러오기 전까지 저장을 막는다.
 

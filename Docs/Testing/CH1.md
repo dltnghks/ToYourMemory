@@ -1,5 +1,15 @@
 # CH1 자동 테스트
 
+## 거울 회전 표식 가림·종료 후 입력 잠금 수정 — 2026-11-15
+
+MirrorPuzzlePopup의 StainOverlay Z만 -0.161→-0.165로 조정해 불투명 거울 표면(-0.160) 앞에 0.005 깊이 여유를 확보했다. 프레임(-0.170)은 여전히 표식보다 앞에 있다. 실제 원거리 스테이지·원본 메시·공유 얼룩 재질·셰이더·X/Y·크기·회전 범위 -20~20도·2D 배치 연동은 유지한다. 같은 프리팹으로 0.5도 간격 81개 각도를 렌더하고 거울 표면만 잠시 끈 기준 이미지와 표식 색상 픽셀 수를 비교했다. 수정 전 14.5도에서 최저 비율 약 0.664와 점의 일부 가림을 확인했고, 수정 후 모든 각도에서 기준 대비 감소가 없었다. 같은 14.5도 전후 캡처에서도 점의 전체 형태가 복원됐다. 이 검사는 색상 기준의 가림 진단이며 픽셀 단위 동일성이나 GPU 성능 검증은 아니다.
+
+종료 입력 문제는 청소 팝업 Hidden 후 카메라 cue의 Update가 먼저 실행되는 순서에서 재현했다. 이 경우 카메라 복귀가 Playing→Cutscene을 소유한 직후 다음 회전 퍼즐이 Cutscene을 이전 상태로 기억했다. 닫기 버튼으로 UI와 runner를 정상 정리해도 Cutscene과 이동 잠금이 남고 이동 거리는 0이었다. 일반 Update 순서에서는 정상인 결과도 별도로 보존했다. 최종 수정은 자동 다음 퍼즐 열기 전에 해당 카메라가 직접 소유한 임시 잠금만 인계한다. 기존 복귀 블렌드를 유지하고 같은 프레임에 3D 팝업을 열며, 일반 복귀 API·다른 카메라 소유권·외부 Paused·공용 입력/상태 관리자 코드는 바꾸지 않았다.
+
+Unity 6000.4.2f1 컴파일 오류 없음. CameraPresentationTests 40/40, MirrorPuzzleSequenceTests 6/6, MirrorMarkingLayoutTests 8/8, 합계 54/54 통과. 신규 검사는 두 Update 순서의 즉시 다음 퍼즐 열기·Playing 캡처·블렌드 지속·종료 복구, 다른 소유자·외부 일시정지 보존과 표식 깊이 여유를 다룬다. 실제 CH01_Player와 CH01_Mirror의 두 컨트롤러·PopupPuzzleRunner·UIManager를 사용한 격리 Play에서 청소 완료 API로 자동 전환을 재현했다. 일반 순서와 Hidden 직후 cue.Update를 실행한 진단 순서 모두 최종 capturedState=Playing, X에 합성 pointerClick 후 팝업 스택 해제·Playing·이동 복구, InputSystem KeyboardState의 W 수신·실제 이동, 카메라 CanReadInput=true, 재진입 후 UI.HandleBack 종료를 확인했다. 두 실행의 렌더 완료 콜백에서 2D Hidden와 3D Open 사이 UI가 없는 프레임은 0개였다. 물리 마우스·물리 Esc·전체 챕터·사용자 실제 세이브·플랫폼 빌드는 검증하지 않았다.
+
+중간 대기 방식의 통과 기록은 intermediate-wait 파일로 보존하고, 화면 공백을 피하는 최종 인계 방식은 final/final-ordered 결과로 구분한다. 진단용 키 비트필드에 delta 이벤트를 보낼 수 없었던 예외와 후속 식별자 충돌은 진단 코드에서만 보정했다. 렌더 프레임 관찰용 구형 endFrameRendering API의 obsolete 경고는 진단 파일 범위이며 런타임 스크립트 컴파일 오류는 없다. 초기 실패를 수동으로 통과 처리하지 않았다. 저장 쓰기는 비활성화했으며 소유 Play만 종료하고 원래 Chap_01·dirty=false와 백그라운드 설정을 복원했다. 원래 RPAsset 4개 편집을 포함한 보호 에셋 12개 중 의도한 거울 팝업 한 파일만 달라졌고 나머지 11개 해시가 같다. 독립 최종 코드 검수에서 차단 문제는 없었다. 원본 결과·진단 소스·GPU 샘플·캡처는 `Artifacts/Diagnostics/mirror-close-depth-2026-11-15`에 보관한다.
+
 ## 타이틀 LOAD 전 기본 배경 노출 수정 — 2026-11-15
 
 LoadSavedChapter가 타이틀 SceneRoot를 먼저 제거하고 0.35초 검은 페이드를 시작해 기본 Unity Skybox가 노출됐다. 공통 LoadSceneRoutine의 opaque 페이드 완료·비동기 로드 시작 성공 이후로 UI 정리를 옮겼다. 같은 선행 정리가 있던 진행도 맵 이동도 공통 순서를 사용한다. 기존 로딩 화면·최소 표시 시간·저장 형식·카메라·씬 에셋은 변경하지 않았다.

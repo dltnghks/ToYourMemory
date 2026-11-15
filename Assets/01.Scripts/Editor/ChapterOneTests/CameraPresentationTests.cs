@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -110,6 +111,7 @@ public sealed class CameraPresentationTests
 
         puzzle.ClosePuzzle();
         Invoke(cue, "Update");
+        Assert.That(game.CurrentState, Is.EqualTo(GameState.Cutscene));
         Tick(0.4f);
 
         Assert.That(game.CurrentState, Is.EqualTo(GameState.Playing));
@@ -204,6 +206,74 @@ public sealed class CameraPresentationTests
         Assert.That(nested.IsPuzzleOpen, Is.True);
         Assert.That(nestedRunner.Opens, Is.EqualTo(1));
         nested.ClosePuzzle();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AutoSequence_OpensNextPuzzleDuringCameraReturnWithoutKeepingTheInputLock(bool cameraUpdateBeforeSequence)
+    {
+        GameObject child = Child("NextSequencePuzzle");
+        child.transform.SetParent(cue.transform, false);
+        PuzzleController next = child.AddComponent<PuzzleController>();
+        Set(next, "runner", new TestRunner());
+        PuzzleSequenceController sequence = cue.gameObject.AddComponent<PuzzleSequenceController>();
+        Set(sequence, "puzzleInteractable", interaction);
+
+        interaction.PointerInteract(null);
+        Tick(0.5f);
+        Assert.That(puzzle.IsPuzzleOpen, Is.True);
+        IEnumerator transition = (IEnumerator)typeof(PuzzleSequenceController)
+            .GetMethod("TransitionToNextPuzzle", PrivateInstance)
+            .Invoke(sequence, new object[] { puzzle, next, null, true });
+        Assert.That(transition.MoveNext(), Is.True);
+        puzzle.ClosePuzzle();
+        if (cameraUpdateBeforeSequence)
+        {
+            Invoke(cue, "Update");
+        }
+
+        Assert.That(transition.MoveNext(), Is.False);
+        Assert.That(next.IsPuzzleOpen, Is.True);
+        Assert.That(game.CurrentState, Is.EqualTo(GameState.Puzzle));
+        Assert.That(typeof(PuzzleController).GetField("stateBeforePuzzle", PrivateInstance).GetValue(next), Is.EqualTo(GameState.Playing));
+        Assert.That(director.IsPresenting, Is.True, "The normal camera return blend continues during the next popup.");
+        Tick(0.4f);
+        Assert.That(game.CurrentState, Is.EqualTo(GameState.Puzzle));
+        next.ClosePuzzle();
+        Assert.That(game.CurrentState, Is.EqualTo(GameState.Playing));
+        Assert.That(director.IsPresenting, Is.False);
+    }
+
+    [Test]
+    public void SequenceHandoff_DoesNotCancelAnotherCameraOwner()
+    {
+        GameObject otherOwner = Child("OtherCameraOwner");
+        Assert.That(director.TryFocus(otherOwner, pose.position, target, 45f), Is.True);
+        Assert.That(game.CurrentState, Is.EqualTo(GameState.Cutscene));
+
+        cue.PrepareForNextPuzzle(puzzle);
+
+        Assert.That(director.IsOwnedBy(otherOwner), Is.True);
+        Assert.That(game.CurrentState, Is.EqualTo(GameState.Cutscene));
+    }
+
+    [Test]
+    public void SequenceHandoff_DoesNotOverrideExternalPause()
+    {
+        interaction.PointerInteract(null);
+        Tick(0.5f);
+        puzzle.ClosePuzzle();
+        Invoke(cue, "Update");
+        game.SetState(GameState.Paused);
+
+        cue.PrepareForNextPuzzle(puzzle);
+
+        Assert.That(game.CurrentState, Is.EqualTo(GameState.Paused));
+        Assert.That(Time.timeScale, Is.Zero);
+        Assert.That(director.IsOwnedBy(cue), Is.True);
+        game.SetState(GameState.Cutscene);
+        Tick(0.4f);
+        Assert.That(game.CurrentState, Is.EqualTo(GameState.Playing), "The camera must still release its own lock after an external pause ends.");
     }
 
     [TestCase(PuzzleState.Solved)]

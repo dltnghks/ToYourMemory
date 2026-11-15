@@ -118,6 +118,17 @@ public sealed class CameraPresentationDirector : MonoBehaviour
         LockGameplay();
     }
 
+    public void ReturnToGameplayForPuzzleTransition(UnityEngine.Object requester)
+    {
+        ReturnToGameplay(requester);
+        if (IsOwnedBy(requester) && returning &&
+            (lockedManager == null || lockedManager.CurrentState != GameState.Paused))
+        {
+            // The next puzzle needs to capture the gameplay state while the blend continues.
+            ReleaseGameplay();
+        }
+    }
+
     public void Cancel(UnityEngine.Object requester)
     {
         if (IsOwnedBy(requester))

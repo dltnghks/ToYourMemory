@@ -1,0 +1,55 @@
+{
+  "label": "after",
+  "orderedCameraUpdate": false,
+  "beforeClose": {
+    "gameState": "Puzzle",
+    "timeScale": 1.0,
+    "hasPopup": true,
+    "topPopup": "MirrorPuzzlePopup",
+    "puzzleOpen": true,
+    "popupOpen": true,
+    "presentation": "Visible",
+    "popupActive": true,
+    "movementBlocked": true,
+    "inputEnabled": true,
+    "inputActive": true,
+    "actionMap": "Player",
+    "capturedState": "Playing",
+    "cameraPresenting": false
+  },
+  "depth": {
+    "samples": 81,
+    "worstRatio": 1.0,
+    "worstYaw": 0.0,
+    "overlayZ": -0.165
+  },
+  "closeWiring": {
+    "path": "PuzzleFrame/CloseButton",
+    "persistentCalls": 0,
+    "active": true,
+    "interactable": true
+  },
+  "afterClose": {
+    "gameState": "Playing",
+    "timeScale": 1.0,
+    "hasPopup": false,
+    "topPopup": null,
+    "puzzleOpen": false,
+    "popupOpen": false,
+    "presentation": "Hidden",
+    "popupActive": false,
+    "movementBlocked": false,
+    "inputEnabled": true,
+    "inputActive": true,
+    "actionMap": "Player",
+    "capturedState": "Playing",
+    "cameraPresenting": false
+  },
+  "moved": 0.203946665,
+  "returned": true,
+  "keyboardReceived": true,
+  "keyboardMoved": 0.10469339,
+  "cameraInputAllowed": true,
+  "backReturned": true,
+  "saveWriterDisabled": true
+}

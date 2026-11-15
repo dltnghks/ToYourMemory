@@ -115,6 +115,15 @@ public sealed class PuzzleSequenceController : MonoBehaviour
             yield return null;
         }
 
+        if (openNext)
+        {
+            PuzzleCameraPresentation presentation = completedPuzzle.GetComponentInParent<PuzzleCameraPresentation>();
+            if (presentation != null && presentation.isActiveAndEnabled)
+            {
+                presentation.PrepareForNextPuzzle(completedPuzzle);
+            }
+        }
+
         AdvanceToNextPuzzle(nextPuzzle);
         transitionCoroutine = null;
         if (openNext)
