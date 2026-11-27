@@ -347,7 +347,12 @@ public sealed class UITitleScene : UISceneBase
             return;
         }
 
-        uiManager.OpenPopup<ExitConfirmationPopup>();
+        ExitConfirmationPopup popup = uiManager.GetPopup<ExitConfirmationPopup>();
+        if (popup != null)
+        {
+            popup.ConfigureReturnToTitle(false);
+            uiManager.OpenPopup(popup);
+        }
         currentSelectedObject = null;
         ClearSelection();
     }

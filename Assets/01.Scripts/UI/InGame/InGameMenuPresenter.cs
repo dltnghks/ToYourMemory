@@ -396,7 +396,12 @@ public sealed class InGameMenuPresenter : UIPresenterBase
             return;
         }
 
-        uiManager.OpenPopup<ExitConfirmationPopup>();
+        ExitConfirmationPopup popup = uiManager.GetPopup<ExitConfirmationPopup>();
+        if (popup != null)
+        {
+            popup.ConfigureReturnToTitle(true);
+            uiManager.OpenPopup(popup);
+        }
     }
 
 }

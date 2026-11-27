@@ -9,6 +9,7 @@ public sealed class ExitConfirmationPopup : UIPopupBase
     private Button cancelButton;
     private Button closeButton;
     private Coroutine selectDefaultButtonRoutine;
+    private bool returnToTitle;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     private PlaytestLogUploader quitUploader;
     private bool waitingForLogUpload;
@@ -126,6 +127,23 @@ public sealed class ExitConfirmationPopup : UIPopupBase
 
     private void ConfirmExit()
     {
+        if (returnToTitle)
+        {
+            SceneFlowManager sceneFlow = GameServices.SceneFlow;
+            if (sceneFlow == null)
+            {
+                Debug.LogError("ExitConfirmationPopup requires SceneFlowManager to return to the title.");
+                return;
+            }
+
+            if (!sceneFlow.IsTransitioning)
+            {
+                Close();
+                sceneFlow.LoadTitle();
+            }
+            return;
+        }
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (waitingForLogUpload)
         {
@@ -152,6 +170,11 @@ public sealed class ExitConfirmationPopup : UIPopupBase
 #else
         Application.Quit();
 #endif
+    }
+
+    public void ConfigureReturnToTitle(bool enabled)
+    {
+        returnToTitle = enabled;
     }
 
     public override bool HandleBack()
