@@ -8,9 +8,9 @@
     issueKind: '', selectedIssue: '', lastSource: '', connected: false, rawPayloads: [], sheetSnapshot: null,
     graphSession: '', graphRange: null, graphCluster: [], showTimelineList: false,
     timelineMode: 'single', comparisonIds: [], comparisonSlots: {}, comparisonAnchor: '', comparisonLayout: 'overlay',
-    comparisonRange: null, comparisonFocus: '', comparisonEvent: null, comparisonCluster: [] };
+    comparisonRange: null, comparisonFocus: '', comparisonEvent: null, comparisonCluster: [], movementSession: '', movementScene: '', movementStep: null };
   const canReadSheet = typeof window.fetch === 'function';
-  const filterNames = ['version', 'build', 'scene', 'puzzle', 'from', 'to', 'search', 'excludeAssisted', 'excludeSynthetic', 'excludeRestored', 'endedOnly'];
+  const filterNames = ['version', 'build', 'scene', 'puzzle', 'from', 'to', 'hour', 'search', 'excludeAssisted', 'excludeSynthetic', 'excludeRestored', 'endedOnly'];
   const colors = { puzzle: '#18695e', item: '#a17720', flow: '#648157', interaction: '#667a91', diagnostic: '#b0433b', system: '#9aa6a1' };
   const categories = { puzzle: '퍼즐', item: '아이템', flow: '진행 조건', interaction: '상호작용', diagnostic: '진단', system: '시스템' };
   const puzzleNames = { attic_curtains: '커튼', attic_heightchart: '키재기판', attic_ladder: '사다리', attic_desklock: '서랍 자물쇠',
@@ -20,6 +20,38 @@
   const visitColors = { solved: '#18695e', unsolved: '#b07a23', revisit: '#8b9d98', closed: '#708398', incomplete: '#8b9d98' };
   const markerColors = { item: '#9b7018', progress: '#426d9c', warning: '#b07a23', error: '#b0433b' };
   const comparisonColors = ['#226a94', '#b05f26', '#7851a3', '#25816e', '#af4778', '#687e23'];
+
+  function cacheDatabase() {
+    if (!window.indexedDB) return Promise.reject(new Error('이 브라우저에서 로컬 저장소를 사용할 수 없습니다.'));
+    return new Promise((resolve, reject) => {
+      const request = window.indexedDB.open('ToYourMemoryPlaytestDashboard', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('snapshots');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('로컬 저장소를 열 수 없습니다.'));
+      request.onblocked = () => reject(new Error('다른 탭이 로컬 저장소를 사용 중입니다.'));
+    });
+  }
+  async function cacheOperation(mode, action, endpoint, value) {
+    const db = await cacheDatabase();
+    try {
+      return await new Promise((resolve, reject) => {
+        const transaction = db.transaction('snapshots', mode), store = transaction.objectStore('snapshots');
+        const request = action === 'get' ? store.get(endpoint) : action === 'delete' ? store.delete(endpoint) : store.put(value, endpoint);
+        let result;
+        request.onsuccess = () => { result = request.result; };
+        transaction.oncomplete = () => resolve(result);
+        transaction.onerror = () => reject(transaction.error || new Error('로컬 저장에 실패했습니다.'));
+        transaction.onabort = () => reject(transaction.error || new Error('로컬 저장이 취소됐습니다.'));
+      });
+    } finally { db.close(); }
+  }
+  function validCache(cache, endpoint) {
+    const snapshot = cache && cache.snapshot;
+    return !!(cache && cache.version === 1 && cache.endpoint === endpoint && Array.isArray(cache.payloads) &&
+      cache.payloads.every(item => typeof item === 'string') && snapshot && typeof snapshot.sourceId === 'string' && snapshot.sourceId &&
+      Number.isSafeInteger(snapshot.lastRow) && snapshot.lastRow >= 1 && cache.payloads.length === snapshot.lastRow - 1 &&
+      typeof snapshot.lastPayload === 'string' && snapshot.lastPayload === (cache.payloads.at(-1) || ''));
+  }
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -86,7 +118,7 @@
       state.comparisonRange = null; state.comparisonFocus = ''; state.comparisonEvent = null; state.comparisonCluster = [];
     }
     state.sessionLimit = state.issueLimit = 100;
-    for (const view of ['overview', 'sessions', 'puzzles', 'issues']) $(view).replaceChildren();
+    for (const view of ['overview', 'activity', 'sessions', 'movement', 'puzzles', 'issues']) $(view).replaceChildren();
     populateOptions('version', data.sessions.map(session => session.version), '전체 버전');
     populateOptions('build', data.sessions.map(session => session.build), '전체 빌드');
     populateOptions('scene', data.sessions.flatMap(session => session.scenes), '전체 씬');
@@ -117,8 +149,13 @@
       state.rawPayloads = result.payloads;
       state.sheetSnapshot = result.snapshot;
       state.connected = true;
+      let cacheWarning = '';
+      try {
+        await cacheOperation('readwrite', 'put', endpoint, { version: 1, endpoint, snapshot: result.snapshot,
+          payloads: result.payloads, title: result.title, fetchedAtUtc: result.fetchedAtUtc });
+      } catch (_) { cacheWarning = ' · 브라우저 저장 실패: 이 창에서만 유지됩니다.'; }
       setStatus((result.incremental ? (result.addedCount ? '새 로그 ' + result.addedCount.toLocaleString() + '행 반영' : '새 로그가 없습니다.') : '로그 읽기 완료') +
-        ' · 조회 ' + result.pageCount + '회 · ' + ((performance.now() - startedAt) / 1000).toFixed(1) + '초');
+        ' · 조회 ' + result.pageCount + '회 · ' + ((performance.now() - startedAt) / 1000).toFixed(1) + '초' + cacheWarning);
     } catch (error) {
       const message = error.message || String(error);
       setStatus('불러오지 못했습니다. ' + message + (state.data.eventCount ? ' 기존 화면은 유지됩니다.' : ''), true);
@@ -161,11 +198,82 @@
     const sessions = selected();
     health(sessions);
     const excluded = state.data.sessions.length - sessions.length;
-    $('footer').textContent = '표시 ' + sessions.length + '세션 · 필터 제외 ' + excluded + '세션 / 기간은 UTC 세션 시작일 기준 · 데이터는 이 화면에서만 처리됩니다.';
+    $('footer').textContent = '표시 ' + sessions.length + '세션 · 필터 제외 ' + excluded + '세션 / 기간은 UTC 세션 시작일 기준 · 시트 로그는 이 브라우저에 저장될 수 있습니다.';
     if (state.view === 'overview') renderOverview(sessions);
+    if (state.view === 'activity') renderActivity(sessions);
     if (state.view === 'sessions') renderSessions(sessions);
+    if (state.view === 'movement') renderMovement(sessions);
     if (state.view === 'puzzles') renderPuzzles(sessions);
     if (state.view === 'issues') renderIssues(sessions);
+  }
+
+  function renderMovement(sessions) {
+    const root = $('movement'); root.replaceChildren();
+    const intro = panel('상호작용 기반 예상 동선 · CH1', '현재 Unity CH1 씬을 위에서 캡처한 지도와 퍼즐·상호작용 오브젝트 위치를 사용합니다.');
+    intro.appendChild(node('p', 'sub', '점은 대상 오브젝트의 현재 씬 위치입니다. 이동 가능한 세바스찬은 참고 위치이며, 위치를 알 수 없는 대화는 목록에만 표시합니다. 점선은 실제 이동 경로가 아닙니다.'));
+    const eligible = model.movementSessions(sessions);
+    if (!eligible.length) { state.movementSession = ''; state.movementStep = null; intro.appendChild(empty('현재 필터에 CH1 지도에 표시할 수 있는 상호작용이 있는 세션이 없습니다.')); root.appendChild(intro); return; }
+    const selected = eligible.find(item => item.session.id === state.movementSession) || eligible[0];
+    const session = selected.session;
+    if (state.movementSession !== session.id) { state.movementSession = session.id; state.movementStep = null; }
+    const selector = node('select'); selector.setAttribute('aria-label', '예상 동선 세션');
+    eligible.forEach(({ session: item }) => selector.add(new Option(time(item.startedAt) + ' · ' + item.id.slice(0, 10), item.id)));
+    selector.value = session.id;
+    selector.addEventListener('change', () => { state.movementSession = selector.value; state.movementStep = null; renderMovement(sessions); });
+    intro.appendChild(selector); root.appendChild(intro);
+    const trail = selected.trail, points = trail.points;
+    const step = state.movementStep === null ? points.length - 1 : Math.min(Math.max(0, state.movementStep), points.length - 1);
+    const current = points[step], area = panel('추정 방문 순서', '슬라이더를 놓아 시점을 선택하고 번호를 누르면 해당 기록을 확인합니다.');
+    const slider = node('input'); slider.type = 'range'; slider.min = '0'; slider.max = String(points.length - 1); slider.value = String(step);
+    slider.setAttribute('aria-label', '상호작용 순서'); slider.style.width = '100%';
+    slider.addEventListener('change', () => { state.movementStep = Number(slider.value); renderMovement(sessions); });
+    append(area, slider, node('p', '', '기록 ' + (step + 1) + ' / ' + points.length + ' · ' + time(current.event.utcTime) + ' · ' + (current.anchor ? current.anchor.name : '위치 미확인 대화') + (current.dialogue ? ' · ' + current.dialogue.targetId : current.event.eventName === 'dialogue_started' ? ' · ' + current.event.targetId : '')),
+      node('p', 'sub', '위치를 연결하지 못한 상호작용 ' + trail.skipped + '건 · 이 구간은 점선을 끊어 표시합니다. 맵은 현재 씬 기준이므로 과거 빌드와 배치가 다를 수 있습니다.'));
+    const graph = svgNode('svg', { viewBox: '0 0 1200 800', role: 'group', 'aria-label': 'CH1 맵 위 상호작용 추정 순서', style: 'display:block;width:100%;max-width:1000px;background:#eee;border-radius:8px' });
+    graph.appendChild(svgNode('image', { href: 'data:image/png;base64,__CHAP01_MAP_DATA__', x: 0, y: 0, width: 1200, height: 800 }));
+    const x = p => 600 + p.anchor.x * (800 / 5.6), y = p => 400 - p.anchor.z * (800 / 5.6);
+    for (let i = 1; i <= step; i++) {
+      const p = points[i], prev = points[i - 1];
+      if (!p.breakBefore && p.anchor && prev.anchor && !p.anchor.approximate && !prev.anchor.approximate) graph.appendChild(svgNode('line', { x1: x(prev), y1: y(prev), x2: x(p), y2: y(p), stroke: '#fff', 'stroke-width': 4, 'stroke-dasharray': '9 7', opacity: .85 }));
+    }
+    for (let i = 0; i <= step; i++) {
+      const p = points[i]; if (!p.anchor) continue;
+      const pick = graphPick('기록 ' + (i + 1) + ' ' + p.anchor.name + (p.anchor.approximate ? ' · 현재 씬 참고 위치' : '') + ' ' + time(p.event.utcTime), () => openSession(session.id, (p.dialogue || p.event).sequence), i === step);
+      pick.appendChild(svgNode('circle', { cx: x(p), cy: y(p), r: i === step ? 16 : 12, fill: p.anchor.approximate ? '#7357ad' : i === step ? '#d86b30' : '#185e58', stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': p.anchor.approximate ? '4 3' : 'none' }));
+      pick.appendChild(svgNode('text', { x: x(p), y: y(p) + 4, 'text-anchor': 'middle', fill: '#fff', 'font-size': 12, 'font-weight': 700 }, String(i + 1)));
+      graph.appendChild(pick);
+    }
+    append(area, graph, node('p', 'sub', '점이 겹칠 수 있습니다. 슬라이더 또는 아래 목록에서 방문을 선택하세요.'),
+      button('현재 기록의 전후 행동 보기', () => openSession(session.id, (current.dialogue || current.event).sequence), 'button'));
+    const rows = points.map((p, i) => [button(String(i + 1), () => { state.movementStep = i; renderMovement(sessions); }), time(p.event.utcTime), p.anchor ? p.anchor.name : '위치 미확인 대화', p.dialogue ? '대화 시작 · ' + p.dialogue.targetId : model.label(p.event) + (p.event.eventName === 'dialogue_started' ? ' · ' + p.event.targetId : ''), p.anchor && p.anchor.approximate ? 'NPC 현재 씬 참고 위치' : p.breakBefore ? '앞 구간 위치 미확인' : '']);
+    area.appendChild(table(['순서', '시각 (UTC)', '대상', '기록', '비고'], rows)); root.appendChild(area);
+  }
+
+  function renderActivity(sessions) {
+    const root = $('activity'); root.replaceChildren();
+    root.appendChild(append(node('div', 'panel help'), node('h3', '', '날짜 · 시간별 통계'),
+      node('p', '', '모든 집계는 세션 시작 시각(UTC) 기준입니다. 하루 또는 시간대를 선택하면 전체 화면의 필터에 적용됩니다.'),
+      node('p', '', '세션은 게임 실행 단위입니다. 현재 로그에는 사용자 ID가 없어 서로 다른 세션을 한 사용자로 묶거나 사용자 수를 계산할 수 없습니다.')));
+    const days = new Map(), hours = new Map();
+    for (const session of sessions) {
+      const date = new Date(session.startedAt), day = date.toISOString().slice(0, 10), hour = String(date.getUTCHours()).padStart(2, '0');
+      if (!days.has(day)) days.set(day, []);
+      if (!hours.has(hour)) hours.set(hour, []);
+      days.get(day).push(session); hours.get(hour).push(session);
+    }
+    const daily = panel('날짜별 세션', '날짜를 선택하면 해당 날짜의 세션만 표시합니다.');
+    const dailyRows = [...days.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+    daily.appendChild(dailyRows.length ? table(['시작일 (UTC)', '세션', '기록 시간 중앙값', '오류 세션', '종료 기록'], dailyRows.map(([day, list]) => [
+      button(day, () => { $('from').value = day; $('to').value = day; render(); }), list.length,
+      formatSeconds(model.percentile(list.map(s => s.duration), .5)), list.filter(s => s.errors).length, list.filter(s => s.hasEnd).length
+    ])) : empty());
+    const hourly = panel('시간대별 세션', '00:00~23:59 UTC · 세션이 시작된 시간대');
+    const hourRows = [...hours.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    hourly.appendChild(hourRows.length ? table(['시작 시간 (UTC)', '세션', '기록 시간 중앙값', '오류 세션'], hourRows.map(([hour, list]) => [
+      button(hour + ':00–' + hour + ':59', () => { $('hour').value = hour; render(); }), list.length,
+      formatSeconds(model.percentile(list.map(s => s.duration), .5)), list.filter(s => s.errors).length
+    ])) : empty());
+    append(root, daily, hourly);
   }
 
   function renderOverview(sessions) {
@@ -734,6 +842,7 @@
   }
 
   document.querySelectorAll('[data-view]').forEach(tab => tab.addEventListener('click', () => switchView(tab.dataset.view)));
+  for (let hour = 0; hour < 24; hour++) { const value = String(hour).padStart(2, '0'); $('hour').add(new Option(value + ':00–' + value + ':59 UTC', value)); }
   filterNames.forEach(name => $(name).addEventListener($(name).type === 'search' ? 'input' : 'change', () => { state.sessionLimit = state.issueLimit = 100; render(); }));
   $('reset').addEventListener('click', () => {
     filterNames.forEach(name => { if ($(name).type === 'checkbox') $(name).checked = ['excludeAssisted', 'excludeSynthetic'].includes(name); else $(name).value = ''; });
@@ -743,14 +852,17 @@
   $('refresh').addEventListener('click', () => refresh());
   $('full-refresh').addEventListener('click', () => refresh(true));
   $('connection').addEventListener('submit', event => { event.preventDefault(); refresh(); });
-  $('disconnect').addEventListener('click', () => {
+  $('disconnect').addEventListener('click', async () => {
+    setBusy(true);
+    let deleted = true;
+    try { await cacheOperation('readwrite', 'delete', model.apiEndpoint($('api-url').value)); } catch (_) { deleted = false; }
     state.connected = false;
     state.rawPayloads = [];
     state.sheetSnapshot = null;
     filterNames.forEach(name => { if ($(name).type === 'checkbox') $(name).checked = ['excludeAssisted', 'excludeSynthetic'].includes(name); else $(name).value = ''; });
     applyData([], '연결 해제됨');
     setBusy(false); showConnection();
-    setStatus('연결을 해제하고 불러온 데이터를 지웠습니다.');
+    setStatus(deleted ? '연결을 해제하고 이 주소의 브라우저 저장 데이터를 지웠습니다.' : '연결은 해제됐지만 브라우저 저장 데이터를 지우지 못했습니다. 브라우저 사이트 데이터를 확인해 주세요.', !deleted);
   });
   $('csv-button').addEventListener('click', () => $('csv-file').click());
   $('csv-file').addEventListener('change', async event => {
@@ -764,8 +876,23 @@
     } catch (error) { setStatus(error.message + (state.data.eventCount ? ' 기존 화면은 유지됩니다.' : ''), true); }
     finally { setBusy(false); event.target.value = ''; }
   });
-  setBusy(false); showConnection(); render();
-  if (canReadSheet) setStatus('웹앱 API 주소를 확인하고 시트 연결을 누르면 공개된 플레이 테스트 로그를 불러옵니다.');
-  else setStatus('이 브라우저는 직접 조회를 지원하지 않습니다. 최신 브라우저 또는 Events CSV를 사용해 주세요.');
+  async function initialize() {
+    setBusy(true); showConnection(); render();
+    if (!canReadSheet) { setBusy(false); setStatus('이 브라우저는 직접 조회를 지원하지 않습니다. 최신 브라우저 또는 Events CSV를 사용해 주세요.'); return; }
+    try {
+      const endpoint = model.apiEndpoint($('api-url').value);
+      const cached = await cacheOperation('readonly', 'get', endpoint);
+      if (validCache(cached, endpoint)) {
+        applyData(cached.payloads, (cached.title || '저장된 시트') + ' · 브라우저 저장본');
+        state.rawPayloads = cached.payloads; state.sheetSnapshot = cached.snapshot; state.connected = true;
+        setBusy(false); showConnection();
+        await refresh();
+        return;
+      }
+    } catch (_) { /* The dashboard can still read the sheet without persistent storage. */ }
+    setBusy(false); showConnection();
+    setStatus('웹앱 API 주소를 확인하고 시트 연결을 누르면 공개된 플레이 테스트 로그를 불러옵니다.');
+  }
+  initialize();
 })();
 </script>

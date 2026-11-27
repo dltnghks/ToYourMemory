@@ -61,6 +61,66 @@ test('filters synthetic, restored, version, build, scene, puzzle and UTC start d
   assert.equal(model.selectSessions(synthetic, { excludeSynthetic: true }).length, 0);
 });
 
+test('filters session start hour in UTC including midnight', () => {
+  const sessions = model.parsePayloads([entry(1, 'session_start', { utcTime: '2026-10-19T00:30:00Z' }),
+    entry(1, 'session_start', { sessionId: 'b'.repeat(32), utcTime: '2026-10-19T23:30:00Z' })]).sessions;
+  assert.equal(model.selectSessions(sessions, { hour: '00' })[0].id, 'a'.repeat(32));
+  assert.equal(model.selectSessions(sessions, { hour: '23' })[0].id, 'b'.repeat(32));
+  assert.equal(model.selectSessions(sessions, { hour: '12' }).length, 0);
+});
+
+test('position events require valid recorded coordinates and keep scenes separate', () => {
+  const events = [entry(1, 'session_start', { hasPlayerPosition: false, playerPosition: { x: 0, z: 0 } }),
+    entry(2, 'world_click', { hasPlayerPosition: true, playerPosition: { x: 4, z: 7 } }),
+    entry(3, 'world_click', { scene: 'Chap_02', hasPlayerPosition: true, playerPosition: { x: -3, z: 5 } }),
+    entry(4, 'world_click', { hasPlayerPosition: true, playerPosition: { x: 1 } })];
+  const session = model.parsePayloads(events).sessions[0];
+  assert.deepEqual(plain(model.positionEvents(session).map(event => event.sequence)), [2, 3]);
+  assert.deepEqual(plain(model.positionEvents(session, 'Chap_01').map(event => event.sequence)), [2]);
+  assert.deepEqual(plain(model.positionEvents(session, 'Chap_02').map(event => event.sequence)), [3]);
+});
+
+test('infers interaction sequence from mapped targets, merges click and open, and breaks at unknown interactions', () => {
+  const events = [entry(1, 'session_start'),
+    entry(2, 'world_click', { result: 'dispatched', source: 'CH01_Map/Gameplay/Curtain' }),
+    entry(3, 'puzzle_open', { puzzleId: 'attic_curtains', source: 'CH01_Map/Gameplay/Curtain' }),
+    entry(4, 'world_click', { result: 'dispatched', source: 'unknown' }),
+    entry(5, 'puzzle_open', { puzzleId: 'attic_ladder' }),
+    entry(6, 'world_click', { result: 'ignored', source: 'CH01_Map/Gameplay/Curtain' }),
+    entry(7, 'puzzle_open', { scene: 'Chap_02', puzzleId: 'attic_curtains' })];
+  const trail = model.interactionTrail(model.parsePayloads(events).sessions[0]);
+  assert.deepEqual(plain(trail.points.map(point => [point.event.sequence, point.anchor.name, point.breakBefore])),
+    [[3, '커튼', false], [5, '사다리', true]]);
+  assert.equal(trail.skipped, 1);
+});
+
+test('maps NPC clicks as approximate and keeps unattributed dialogue off the map', () => {
+  const events = [entry(1, 'session_start'),
+    entry(2, 'world_click', { result: 'dispatched', source: 'CH01_Player/NPC/Sebastian' }),
+    entry(3, 'dialogue_started', { targetId: 'ch01.room.curtain' }),
+    entry(4, 'dialogue_started', { targetId: 'ch01.room.guide_after' }),
+    entry(5, 'puzzle_open', { puzzleId: 'attic_ladder' })];
+  const trail = model.interactionTrail(model.parsePayloads(events).sessions[0]);
+  assert.equal(trail.points[0].anchor.name, '세바스찬');
+  assert.equal(trail.points[0].anchor.approximate, true);
+  assert.equal(trail.points[0].dialogue.targetId, 'ch01.room.curtain');
+  assert.equal(trail.points[1].anchor, null);
+  assert.equal(trail.points[1].event.targetId, 'ch01.room.guide_after');
+  assert.equal(trail.points[2].breakBefore, true);
+});
+
+test('movement session choices require at least one mapped CH1 interaction', () => {
+  const data = model.parsePayloads([
+    entry(1, 'session_start'), entry(2, 'puzzle_open', { puzzleId: 'attic_curtains' }),
+    entry(1, 'session_start', { sessionId: 'b'.repeat(32) }),
+    entry(2, 'dialogue_started', { sessionId: 'b'.repeat(32), targetId: 'ch01.room.guide_after' }),
+    entry(1, 'session_start', { sessionId: 'c'.repeat(32) }),
+    entry(2, 'world_click', { sessionId: 'c'.repeat(32), result: 'dispatched', source: 'CH01_Player/NPC/Sebastian' })
+  ]);
+  assert.deepEqual(plain(model.movementSessions(data.sessions).map(item => item.session.id).sort()), ['a'.repeat(32), 'c'.repeat(32)]);
+  assert.equal(model.movementSessions([data.sessions.find(session => session.id === 'b'.repeat(32))]).length, 0);
+});
+
 test('computes first clear across visits, excludes time outside puzzle and separates reward', () => {
   const stat = model.puzzleStats(model.parsePayloads(puzzleEvents()).sessions)[0];
   assert.equal(stat.entered, 1);
@@ -664,7 +724,7 @@ test('keeps the deployed API independent of HTML while bundling the local dashbo
   assert.equal(/read-token|PLAYTEST_READ_TOKEN/.test(template), false);
 });
 
-function dashboardClient(fetcher) {
+function dashboardClient(fetcher, indexedDB) {
   class Element {
     constructor(tag = 'div', text = '') {
       this.tagName = tag; this.children = []; this.text = text; this.listeners = new Map(); this.attributes = {};
@@ -692,7 +752,7 @@ function dashboardClient(fetcher) {
     querySelectorAll: () => [], createElement: tag => new Element(tag), createElementNS: (_, tag) => new Element(tag),
     createTextNode: text => new Element('#text', text)
   };
-  const clientContext = vm.createContext({ document, window: { fetch: fetcher }, Node: Element,
+  const clientContext = vm.createContext({ document, window: { fetch: fetcher, indexedDB }, Node: Element,
     Option: class extends Element { constructor(text, value) { super('option', text); this.value = value; } },
     PlaytestAnalytics: model, URL, AbortController, setTimeout, clearTimeout, performance });
   const clientSource = fs.readFileSync(path.join(__dirname, 'DashboardClient.html'), 'utf8').replace(/^<script>\s*|\s*<\/script>\s*$/g, '');
@@ -717,6 +777,7 @@ test('client connects and refreshes without a key, retains data on old-server fa
     return { ok: true, json: async () => result };
   });
   const elements = client.elements;
+  await client.complete();
   assert.equal(elements.has('read-token'), false);
   assert.equal(elements.get('connection').hidden, false);
   assert.equal(elements.get('refresh').disabled, true);
@@ -745,8 +806,52 @@ test('client connects and refreshes without a key, retains data on old-server fa
   assert.equal(elements.get('connection').hidden, true);
   assert.equal(elements.get('refresh').disabled, false);
   elements.get('disconnect').dispatch('click');
+  await client.complete();
   assert.equal(elements.get('connection').hidden, false);
   assert.equal(elements.get('disconnect').hidden, true);
   assert.equal(elements.get('refresh').disabled, true);
   assert.match(elements.get('source').textContent, /0개 이벤트/);
+});
+
+function memoryIndexedDB() {
+  const records = new Map();
+  let created = false;
+  return { records, open() {
+    const request = {};
+    const db = { createObjectStore() {}, close() {}, transaction() {
+      const transaction = { objectStore() { return {
+        get(key) { return operation(() => records.get(key)); },
+        put(value, key) { return operation(() => { records.set(key, structuredClone(value)); }); },
+        delete(key) { return operation(() => records.delete(key)); }
+      }; } };
+      function operation(fn) {
+        const op = {};
+        setImmediate(() => { op.result = fn(); op.onsuccess?.(); transaction.oncomplete?.(); });
+        return op;
+      }
+      return transaction;
+    } };
+    setImmediate(() => { request.result = db; if (!created) { created = true; request.onupgradeneeded?.(); } request.onsuccess?.(); });
+    return request;
+  } };
+}
+
+test('persists sheet snapshot across reopening and fetches only new rows', async () => {
+  const database = memoryIndexedDB(), service = dashboardServer([JSON.stringify(entry(1, 'session_start'))]);
+  const requests = [];
+  const fetcher = async (_, options) => {
+    requests.push(JSON.parse(options.body));
+    return { ok: true, json: async () => JSON.parse(service.server.doPost({ postData: { contents: options.body } }).getContent()) };
+  };
+  const first = dashboardClient(fetcher, database);
+  await first.complete(); first.elements.get('connection').dispatch('submit'); await first.complete();
+  assert.equal(database.records.size, 1);
+  service.append([JSON.stringify(entry(2, 'session_end'))]);
+  const second = dashboardClient(fetcher, database);
+  await second.complete();
+  assert.ok(requests.at(-1).knownSnapshot);
+  assert.match(second.elements.get('source').textContent, /2개 이벤트/);
+  assert.match(second.elements.get('status').textContent, /새 로그 1행 반영/);
+  second.elements.get('disconnect').dispatch('click'); await second.complete();
+  assert.equal(database.records.size, 0);
 });

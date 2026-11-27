@@ -111,6 +111,63 @@ const PlaytestAnalytics = (() => {
     return events.reduce((maximum, event) => Math.max(maximum, Number(event[field]) || 0), 0);
   }
 
+  function positionEvents(session, scene = '') {
+    return session.events.filter(event => event.hasPlayerPosition === true && event.playerPosition && event.scene &&
+      Number.isFinite(event.playerPosition.x) && Number.isFinite(event.playerPosition.z) && (!scene || event.scene === scene));
+  }
+
+  const atticAnchors = {
+    attic_curtains: { name: '커튼', x: 2.936, z: 0.438, path: 'CH01_Map/Gameplay/Curtain' },
+    attic_treasurechest: { name: '보물상자', x: 2.662, z: -0.147, path: 'CH01_Map/Gameplay/TreasureChest' },
+    attic_clutter: { name: '정리', x: 2.662, z: -0.147, path: 'CH01_Map/Gameplay/TreasureChest' },
+    attic_mirror_cleaning: { name: '거울 청소', x: 0.548, z: 1.971, path: 'CH01_Map/Gameplay/Mirror' },
+    attic_mirror: { name: '거울 회전', x: 0.548, z: 1.971, path: 'CH01_Map/Gameplay/Mirror' },
+    attic_polaroid: { name: '폴라로이드', x: 0.964, z: 2.058, path: 'CH01_Map/Gameplay/Polaroid' },
+    attic_winder: { name: '태엽', x: 0.206, z: 1.585, path: 'CH01_Map/Gameplay/MusicBox' },
+    attic_musicbox: { name: '오르골', x: 0.206, z: 1.585, path: 'CH01_Map/Gameplay/MusicBox' },
+    attic_heightchart: { name: '키재기판', x: -3.039, z: -0.003, path: 'CH01_Map/Gameplay/HeightChart' },
+    attic_desklock: { name: '서랍 자물쇠', x: 1.097, z: 1.273, path: 'CH01_Map/Gameplay/MovingDrawer' },
+    attic_ladder: { name: '사다리', x: -0.975, z: 1.623, path: 'CH01_Map/Gameplay/Ladder' },
+    attic_repair: { name: '수선', x: 0.921, z: 1.780, path: 'CH01_Map/Gameplay/CH01_PUZZLE_PROP_towel' },
+    attic_door: { name: '문고리', x: -1.279, z: 2.064, path: 'CH01_Map/Gameplay/Door' }
+  };
+  const sebastianAnchor = { name: '세바스찬', x: -1.250, z: -1.132, path: 'CH01_Player/NPC/Sebastian', approximate: true };
+  function interactionTrail(session) {
+    const points = []; let skipped = 0, gap = false, pendingNpc = null;
+    for (const event of session.events) {
+      if (event.scene !== 'Chap_01') { if (event.eventName === 'scene_enter') { gap = true; pendingNpc = null; } continue; }
+      if (event.eventName === 'dialogue_started') {
+        const previous = points.at(-1);
+        const delta = previous ? Date.parse(event.utcTime) - Date.parse(previous.event.utcTime) : Infinity;
+        if (previous && previous === pendingNpc && !previous.dialogue && delta >= 0 && delta <= 3000) {
+          previous.dialogue = event;
+        } else {
+          points.push({ event, anchor: null, breakBefore: true });
+        }
+        gap = true; pendingNpc = null;
+        continue;
+      }
+      if (event.eventName !== 'puzzle_open' && !(event.eventName === 'world_click' && event.result === 'dispatched')) continue;
+      const source = String(event.source || '');
+      const anchor = atticAnchors[event.puzzleId] || (source === sebastianAnchor.path ? sebastianAnchor : null) || Object.values(atticAnchors).find(item => source === item.path);
+      if (!anchor) { skipped++; gap = true; pendingNpc = null; continue; }
+      const previous = points.at(-1);
+      const delta = previous ? Date.parse(event.utcTime) - Date.parse(previous.event.utcTime) : Infinity;
+      if (!gap && previous && previous.anchor && previous.anchor.path === anchor.path && previous.event.eventName === 'world_click' &&
+          event.eventName === 'puzzle_open' && delta >= 0 && delta <= 3000) {
+        previous.event = event; previous.anchor = anchor; continue;
+      }
+      const point = { event, anchor, breakBefore: gap || !!anchor.approximate };
+      points.push(point); gap = !!anchor.approximate; pendingNpc = anchor === sebastianAnchor ? point : null;
+    }
+    return { points, skipped };
+  }
+
+  function movementSessions(sessions) {
+    return sessions.map(session => ({ session, trail: interactionTrail(session) }))
+      .filter(item => item.trail.points.some(point => point.anchor));
+  }
+
   function selectSessions(sessions, filters = {}) {
     const query = String(filters.search || '').trim().toLowerCase();
     return sessions.filter(session => {
@@ -121,6 +178,7 @@ const PlaytestAnalytics = (() => {
         (!filters.scene || session.scenes.includes(filters.scene)) &&
         (!filters.puzzle || session.events.some(event => event.puzzleId === filters.puzzle)) &&
         (!filters.from || date >= filters.from) && (!filters.to || date <= filters.to) &&
+        (!filters.hour || new Date(session.startedAt).getUTCHours() === Number(filters.hour)) &&
         (!query || [session.id, session.version, session.build, ...session.scenes,
           ...session.events.map(event => event.puzzleId)].join(' ').toLowerCase().includes(query));
     });
@@ -450,7 +508,7 @@ const PlaytestAnalytics = (() => {
     }
   }
 
-  return { parsePayloads, selectSessions, puzzleStats, issues, timeline, timelineGraph, timelineWindow, timelineClusters, compareTimelines, comparisonWindow,
+  return { parsePayloads, selectSessions, positionEvents, interactionTrail, movementSessions, puzzleStats, issues, timeline, timelineGraph, timelineWindow, timelineClusters, compareTimelines, comparisonWindow,
     parseCsv, label, category, isFailure, percentile, loadSheet, apiEndpoint, readApi };
 })();
 </script>

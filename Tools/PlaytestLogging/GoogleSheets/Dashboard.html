@@ -168,6 +168,7 @@
       <label class="field">퍼즐<select id="puzzle"><option value="">전체 퍼즐</option></select></label>
       <label class="field">시작일 (UTC)<input id="from" type="date"></label>
       <label class="field">종료일 (UTC)<input id="to" type="date"></label>
+      <label class="field">시작 시간 (UTC)<select id="hour"><option value="">전체 시간</option></select></label>
       <label class="field">세션 검색<input id="search" type="search" placeholder="세션 ID · 퍼즐 · 빌드"></label>
       <button class="button" id="reset">필터 초기화</button>
     </div>
@@ -180,7 +181,9 @@
   </header>
   <nav aria-label="분석 화면" role="tablist">
     <button class="tab" role="tab" id="tab-overview" data-view="overview" aria-controls="overview" aria-selected="true">플레이 개요</button>
+    <button class="tab" role="tab" id="tab-activity" data-view="activity" aria-controls="activity" aria-selected="false">날짜 · 시간별</button>
     <button class="tab" role="tab" id="tab-sessions" data-view="sessions" aria-controls="sessions" aria-selected="false">세션 타임라인</button>
+    <button class="tab" role="tab" id="tab-movement" data-view="movement" aria-controls="movement" aria-selected="false">예상 동선</button>
     <button class="tab" role="tab" id="tab-puzzles" data-view="puzzles" aria-controls="puzzles" aria-selected="false">퍼즐 분석</button>
     <button class="tab" role="tab" id="tab-issues" data-view="issues" aria-controls="issues" aria-selected="false">실패 · 오류</button>
   </nav>
@@ -198,11 +201,13 @@
       <p>종료 기록이 없다는 사실만으로 충돌을 판단하지 않습니다. 개발용 강제 클리어를 한 번이라도 사용한 세션은 전체를 제외합니다. 원본 Events·Sessions는 수정하지 않습니다.</p>
     </div>
     <section id="overview" role="tabpanel" aria-labelledby="tab-overview"></section>
+    <section id="activity" role="tabpanel" aria-labelledby="tab-activity" hidden></section>
     <section id="sessions" role="tabpanel" aria-labelledby="tab-sessions" hidden></section>
+    <section id="movement" role="tabpanel" aria-labelledby="tab-movement" hidden></section>
     <section id="puzzles" role="tabpanel" aria-labelledby="tab-puzzles" hidden></section>
     <section id="issues" role="tabpanel" aria-labelledby="tab-issues" hidden></section>
   </main>
-  <footer id="footer">불러온 데이터는 화면을 닫으면 메모리에서 해제됩니다. CSV는 브라우저 안에서 처리됩니다.</footer>
+  <footer id="footer">시트 로그는 이 브라우저에 저장될 수 있습니다. CSV는 브라우저 안에서 처리됩니다.</footer>
   <?!= includePlaytestDashboard_('DashboardModel'); ?>
   <?!= includePlaytestDashboard_('DashboardClient'); ?>
 </body>

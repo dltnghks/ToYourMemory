@@ -3,8 +3,10 @@ const path = require('node:path');
 
 function buildDashboard(outputDirectory) {
   const template = fs.readFileSync(path.join(__dirname, 'Dashboard.html'), 'utf8');
+  const mapData = fs.readFileSync(path.join(__dirname, 'chap01-map.png')).toString('base64');
   const html = template.replace(/<\?!= includePlaytestDashboard_\('(DashboardModel|DashboardClient)'\); \?>/g,
-    (_, name) => fs.readFileSync(path.join(__dirname, name + '.html'), 'utf8'));
+    (_, name) => fs.readFileSync(path.join(__dirname, name + '.html'), 'utf8'))
+    .replace('__CHAP01_MAP_DATA__', mapData);
   if (html.includes('<?')) throw new Error('Unresolved Apps Script template.');
   const directory = path.resolve(outputDirectory || path.join(__dirname, '../../../Artifacts/PlaytestDashboard'));
   fs.mkdirSync(directory, { recursive: true });
